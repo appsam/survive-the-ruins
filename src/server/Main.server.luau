@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 
 local RuntimeData = require("./config/RuntimeData")
 local WorldService = require("./services/WorldService")
+local Inventory = require("./services/InventoryService")
 local PathQueue = require("./simulation/PathQueue")
 local SpatialIndex = require("./simulation/SpatialIndex")
 
@@ -139,6 +140,13 @@ local function start(player: Player)
 		end
 	end)
 	session.transition(session.context(), "ACTIVE")
+	local inventory = Inventory.plan(session, { Inventory.openBag(player.UserId) }, function()
+		return HttpService:GenerateGUID(false)
+	end)
+	if inventory == nil or session.commit(session.context(), inventory) == nil then
+		closeWorld()
+		return
+	end
 	publish(session)
 end
 

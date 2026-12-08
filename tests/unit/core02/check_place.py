@@ -66,7 +66,7 @@ def assert_acyclic(modules: Modules) -> None:
     print(f"Require graph: {len(graph)} ModuleScripts, 0 unresolved edges, 0 cycles.", flush=True)
 
 
-def main(place: Path, extra_test: Path | None = None) -> None:
+def main(place: Path, *extra_tests: Path) -> None:
     modules = read_modules(ElementTree.parse(place).getroot())
     assert "ReplicatedStorage/Shared/protocols/Protocol" in modules
     assert "ServerScriptService/Server/state/Coordinator" in modules
@@ -88,7 +88,7 @@ def main(place: Path, extra_test: Path | None = None) -> None:
         shutil.copyfile(test, mirror / test.name)
         shutil.copyfile(fake, mirror / fake.name)
         tests = [test.name]
-        if extra_test is not None:
+        for extra_test in extra_tests:
             shutil.copyfile(extra_test, mirror / extra_test.name)
             tests.append(extra_test.name)
         subprocess.run(["luau-analyze", *sources, fake.name, *tests], cwd=mirror, check=True)
