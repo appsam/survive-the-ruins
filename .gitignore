@@ -1,0 +1,17 @@
+# macOS metadata
+.DS_Store
+
+# Local Roblox Studio and Rojo output
+/build/
+/sourcemap.json
+/*.rbxl
+/*.rbxlx
+
+# Python tooling
+/.venv/
+__pycache__/
+
+# Local environment variables
+.env
+.env.*
+!.env.example
