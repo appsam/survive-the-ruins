@@ -1,0 +1,490 @@
+{
+  "rulesVersion": 1,
+  "status": "INITIAL_CONFIG_REVIEW_PENDING",
+  "world": {
+    "solo": true,
+    "offlineProgress": false,
+    "dayDurationMs": 720000,
+    "daylightMs": 540000,
+    "nightMs": 180000,
+    "startRegionId": "S",
+    "initialHP": 100,
+    "initialHunger": 100,
+    "initialSpeedStudsPerSec": 16,
+    "startingItemGrant": [],
+    "autoSafeZone": false,
+    "tutorial": false
+  },
+  "hunger": {
+    "max": 100,
+    "decayPerTick": 1,
+    "tickMs": 6000,
+    "warnAt": 30,
+    "criticalAt": 10,
+    "starvationDamage": 1,
+    "starvationTickMs": 5000,
+    "starvationSpeedMultiplier": 0.8,
+    "passiveHpRegen": false,
+    "armorReducesStarvation": false
+  },
+  "inventory": {
+    "baseSlots": 12,
+    "quickslots": 5,
+    "materialStack": 50,
+    "ammoStack": 70,
+    "consumableStack": 10,
+    "gearStack": 1,
+    "allowPartialPickup": true,
+    "autoDiscard": false
+  },
+  "craft": {
+    "accessStuds": 10,
+    "nearbyStorageStuds": 10,
+    "jobsPerBench": 1,
+    "inventoryFirst": true,
+    "cancelReturnRatio": 1,
+    "manualClaim": true,
+    "pauseOnPowerLoss": true
+  },
+  "building": {
+    "gridStuds": 4,
+    "rotations": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "placeRangeStuds": 16,
+    "demolishRangeStuds": 8,
+    "demolishHoldMs": 3000,
+    "demolishAfterDamageMs": 5000,
+    "demolishRefundRatio": 0.8,
+    "demolishRounding": "FLOOR_PER_MATERIAL",
+    "requireFullHPForDemolish": true,
+    "destroyedContentsDropRatio": 1,
+    "destroyedStructureRefund": 0,
+    "upgradeAllowed": false
+  },
+  "repair": {
+    "materialRounding": "CEIL_PER_MATERIAL",
+    "durationRule": "max(minMs,1000*ceil(fullLossMs*lossRatio/1000))",
+    "benchMinMs": 2000,
+    "fieldMinMs": 1000,
+    "fieldRangeStuds": 4,
+    "fullRecoveryOnly": true,
+    "fieldCostAtCompletion": true,
+    "interruptOnDamage": true,
+    "durabilityWarnRatio": 0.2,
+    "facilityDamageStages": [
+      0.5,
+      0.25,
+      0
+    ]
+  },
+  "combat": {
+    "armorReductionCap": 0.4,
+    "minDamage": 1,
+    "reloadMoveAllowed": false,
+    "reloadAttackAllowed": false,
+    "initialMagazine": 0,
+    "meleeDurabilityPerAttackWithAnyValidHit": 1,
+    "rangedDurabilityPerShot": 1,
+    "harvestDurabilityPerValidHit": 1,
+    "armorDurabilityPerDamageEvent": 1,
+    "reloadTimingCandidate": "MAX_OF_SHOT_INTERVAL_AND_RELOAD_COMPLETION",
+    "consumableUseCandidate": {
+      "cancelOnDamage": true,
+      "moveAllowed": true
+    }
+  },
+  "resources": {
+    "lootRefillMs": 240000,
+    "nodeRefillMs": 360000,
+    "refillOutdoorClearanceStuds": 25,
+    "droppedItemExpiryMs": 300000,
+    "enemyLootExpiryMs": 300000,
+    "destroyedContentExpiryMs": 600000,
+    "bossRewardExpiryMs": null
+  },
+  "expansion": {
+    "A": {
+      "barrierHP": 18000,
+      "requiredGrade": 2
+    },
+    "B": {
+      "barrierHP": 36000,
+      "requiredGrade": 2
+    },
+    "regenDelayMs": 10000,
+    "regenIntervalMs": 5000,
+    "regenMaxHpRatio": 0.01,
+    "firstRegenAfterMs": 15000,
+    "robotsPerBarrier": 2,
+    "playersPerBarrier": 1,
+    "requiresPriorBoss": false
+  },
+  "robot": {
+    "interactionRangeStuds": 8,
+    "workRadiusStuds": 120,
+    "workMaxOneWayPathStuds": 240,
+    "assignedStorages": 1,
+    "harvestReservationIdleExpiryMs": 10000,
+    "detectRangeStuds": 40,
+    "activityRangeStuds": 60,
+    "followStopStuds": 6,
+    "followResumeStuds": 10,
+    "catchupStartStuds": 12,
+    "catchupSpeedStudsPerSec": 22,
+    "playerTargetPriorityMs": 5000,
+    "returnEnergyRatio": 0.2,
+    "returnSafetyE": 5,
+    "chargeSwitchCooldownCandidateMs": 5000,
+    "recallRangeStuds": 4,
+    "recallHoldMs": 3000,
+    "recallAfterDamageMs": 5000,
+    "placeRangeStuds": 16,
+    "manualStopAutoResumes": false
+  },
+  "power": {
+    "priority": [
+      "DEFENSE",
+      "ROBOT_CHARGE",
+      "CRAFT_AND_PRODUCTION",
+      "LIGHT"
+    ],
+    "tickCandidateMs": 200,
+    "chargeQueue": "FIFO_THEN_ID",
+    "chargeTargetRatio": 1,
+    "simultaneousActionConsumption": "MAX_ACTIVE_RATE",
+    "localBatteryOnly": true
+  },
+  "difficulty": {
+    "baseDay": 1,
+    "maxStatGrowthDays": 50,
+    "hpGrowthPerDay": 0.02,
+    "damageGrowthPerDay": 0.01,
+    "roundDamageAfterMultipliers": true,
+    "roamingTargets": [
+      [
+        1,
+        30
+      ],
+      [
+        5,
+        35
+      ],
+      [
+        10,
+        40
+      ],
+      [
+        20,
+        50
+      ],
+      [
+        30,
+        60
+      ],
+      [
+        40,
+        70
+      ],
+      [
+        51,
+        80
+      ]
+    ],
+    "outerRoamingRatio": 0.5,
+    "nightBudgetStart": 18,
+    "nightBudgetGrowthPerDay": 3,
+    "nightBudgetCap": 150,
+    "waveOffsetsMs": [
+      0,
+      60000,
+      120000
+    ],
+    "respawnMs": 240000,
+    "spawnClearanceStuds": 30,
+    "spawnInPlayerView": false,
+    "ordinaryRoamWeights": {
+      "S": [
+        80,
+        17,
+        3,
+        0,
+        0
+      ],
+      "A": [
+        55,
+        30,
+        10,
+        5,
+        0
+      ],
+      "B": [
+        35,
+        35,
+        20,
+        10,
+        0
+      ]
+    },
+    "enemyWeightOrder": [
+      "ENEMY-WALKER",
+      "ENEMY-RUNNER",
+      "ENEMY-BRUTE",
+      "ENEMY-SPITTER",
+      "ENEMY-BREAKER"
+    ],
+    "nightWarning": false,
+    "nightTypeUnlockDays": {
+      "WALKER": 1,
+      "RUNNER": 4,
+      "BRUTE": 8,
+      "SPITTER": 8,
+      "BREAKER": 15
+    },
+    "spitterAllowedRegions": ["A", "B"],
+    "nightWeights": null,
+    "nightWeightsStatus": "TEST_REQUIRED",
+    "noDawnDespawn": true
+  },
+  "bosses": [
+    {
+      "id": "ENEMY-BOSS-A",
+      "regionId": "A",
+      "nameKo": "채굴 파괴자",
+      "maxHP": 4000,
+      "basicDamage": 20,
+      "specialDamage": 30,
+      "basicRangeStuds": 6,
+      "basicIntervalMs": 2000,
+      "sweepTelegraphMs": 800,
+      "slamRadiusStuds": 12,
+      "slamTelegraphMs": 1200,
+      "slamCooldownMs": 10000,
+      "dashRangeStuds": 24,
+      "dashTelegraphMs": 1000,
+      "dashCooldownMs": 14000,
+      "coreId": "BOSS-01",
+      "blueprints": [
+        "BP-BOSS-03",
+        "BP-BOT-05"
+      ]
+    },
+    {
+      "id": "ENEMY-BOSS-B",
+      "regionId": "B",
+      "nameKo": "전투 지휘관",
+      "maxHP": 8000,
+      "basicDamage": 30,
+      "specialDamage": 45,
+      "meleeRangeStuds": 6,
+      "rangedRangeStuds": 24,
+      "basicIntervalMs": 2000,
+      "slamRadiusStuds": 14,
+      "slamTelegraphMs": 1200,
+      "slamCooldownMs": 12000,
+      "summonHpRatios": [
+        0.7,
+        0.4
+      ],
+      "summonEach": 4,
+      "maxSummons": 8,
+      "coreId": "BOSS-02",
+      "blueprints": [
+        "BP-BOSS-04",
+        "BP-BOT-06"
+      ]
+    }
+  ],
+  "bossCommon": {
+    "enrageAtHpRatio": 0.3,
+    "enrageIntervalMultiplier": 0.8,
+    "respawnMs": 720000,
+    "requireEmptyArena": true,
+    "coreQuantity": 1,
+    "bonusLootStacks": 2,
+    "dayScaling": false,
+    "externalTurretAllowed": false,
+    "arenaConstructionAllowed": false
+  },
+  "death": {
+    "immunityMs": 5000,
+    "reviveHP": 100,
+    "reviveHunger": 100,
+    "deathWaitExpiryMs": null,
+    "freeNewRun": true
+  },
+  "save": {
+    "autosaveMs": 30000,
+    "leaseMs": 120000,
+    "leaseRenewMs": 30000,
+    "storageFailurePauseMs": 60000,
+    "recordTargetBytes": 262144,
+    "recordWarningBytes": 524288
+  },
+  "ai": {
+    "distanceTiers": [
+      [
+        80,
+        200
+      ],
+      [
+        160,
+        500
+      ],
+      [
+        null,
+        2000
+      ]
+    ],
+    "priorityActiveIntervalMs": 200,
+    "pathMinReplanMs": 1000,
+    "spatialCellStuds": 32
+  },
+  "ui": {
+    "cameraElevationDegrees": 55,
+    "zoomCandidateStuds": [
+      36,
+      64
+    ],
+    "minimap": false,
+    "menuMap": true,
+    "defaultLocale": "en",
+    "supportedLocales": [
+      "en",
+      "ko"
+    ],
+    "bgm": false
+  },
+  "limits": {
+    "status": "TEST_REQUIRED_BEFORE_RELEASE",
+    "maxOwnedRobots": null,
+    "maxDeployedRobots": null,
+    "maxFollowingRobots": null,
+    "maxFacilities": null,
+    "maxPoweredDefense": null,
+    "maxActiveEnemies": null,
+    "maxActiveDrops": null,
+    "loadTestCases": [
+      {
+        "enemies": 30,
+        "robots": 10,
+        "facilities": 40
+      },
+      {
+        "enemies": 60,
+        "robots": 20,
+        "facilities": 100
+      },
+      {
+        "enemies": 100,
+        "robots": 30,
+        "facilities": 200
+      },
+      {
+        "enemies": 150,
+        "robots": 50,
+        "facilities": 400
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "id": "ENEMY-WALKER",
+      "nameKo": "일반",
+      "baseHP": 60,
+      "speedStudsPerSec": 9,
+      "basePlayerOrRobotDamage": 10,
+      "baseFacilityDamageRaw": 8,
+      "day1FacilityDamageRounded": 8,
+      "attackIntervalMs": 1400,
+      "rangeStuds": 3.5,
+      "lootChance": 0.15
+    },
+    {
+      "id": "ENEMY-RUNNER",
+      "nameKo": "질주",
+      "baseHP": 36,
+      "speedStudsPerSec": 14.4,
+      "basePlayerOrRobotDamage": 7,
+      "baseFacilityDamageRaw": 5.6,
+      "day1FacilityDamageRounded": 6,
+      "attackIntervalMs": 1200,
+      "rangeStuds": 3,
+      "lootChance": 0.15
+    },
+    {
+      "id": "ENEMY-BRUTE",
+      "nameKo": "중형",
+      "baseHP": 180,
+      "speedStudsPerSec": 5.85,
+      "basePlayerOrRobotDamage": 20,
+      "baseFacilityDamageRaw": 12,
+      "day1FacilityDamageRounded": 12,
+      "attackIntervalMs": 2000,
+      "rangeStuds": 4.5,
+      "lootChance": 0.35
+    },
+    {
+      "id": "ENEMY-SPITTER",
+      "nameKo": "원거리",
+      "baseHP": 48,
+      "speedStudsPerSec": 8.1,
+      "basePlayerOrRobotDamage": 10,
+      "baseFacilityDamageRaw": 4,
+      "day1FacilityDamageRounded": 4,
+      "attackIntervalMs": 2500,
+      "rangeStuds": 18,
+      "lootChance": 0.2
+    },
+    {
+      "id": "ENEMY-BREAKER",
+      "nameKo": "파괴",
+      "baseHP": 120,
+      "speedStudsPerSec": 7.2,
+      "basePlayerOrRobotDamage": 12,
+      "baseFacilityDamageRaw": 24,
+      "day1FacilityDamageRounded": 24,
+      "attackIntervalMs": 1600,
+      "rangeStuds": 4,
+      "lootChance": 0.3
+    }
+  ],
+  "enemyLoot": {
+    "mode": "ONE_ROLL_ONE_STACK",
+    "entries": [
+      {
+        "id": "MAT-03",
+        "weight": 40,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "MAT-06",
+        "weight": 25,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "MAT-02",
+        "weight": 15,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "id": "MEC-01",
+        "weight": 15,
+        "min": 1,
+        "max": 1
+      },
+      {
+        "id": "MED-02",
+        "weight": 5,
+        "min": 1,
+        "max": 1
+      }
+    ]
+  }
+}

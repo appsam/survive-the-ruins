@@ -1,0 +1,166 @@
+{
+  "definitionVersion": 1,
+  "rewardType": "MARK_AND_RECORD_ONLY",
+  "achievements": [
+    {
+      "id": "ACH-SURVIVE-1",
+      "metric": "bestCompletedDays",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-SURVIVE-10",
+      "metric": "bestCompletedDays",
+      "threshold": 10
+    },
+    {
+      "id": "ACH-SURVIVE-30",
+      "metric": "bestCompletedDays",
+      "threshold": 30
+    },
+    {
+      "id": "ACH-SURVIVE-50",
+      "metric": "bestCompletedDays",
+      "threshold": 50
+    },
+    {
+      "id": "ACH-SURVIVE-100",
+      "metric": "bestCompletedDays",
+      "threshold": 100
+    },
+    {
+      "id": "ACH-SURVIVE-200",
+      "metric": "bestCompletedDays",
+      "threshold": 200
+    },
+    {
+      "id": "ACH-SURVIVE-500",
+      "metric": "bestCompletedDays",
+      "threshold": 500
+    },
+    {
+      "id": "ACH-SURVIVE-1000",
+      "metric": "bestCompletedDays",
+      "threshold": 1000
+    },
+    {
+      "id": "ACH-KILL-100",
+      "metric": "lifetimeEnemyKills",
+      "threshold": 100
+    },
+    {
+      "id": "ACH-KILL-1000",
+      "metric": "lifetimeEnemyKills",
+      "threshold": 1000
+    },
+    {
+      "id": "ACH-KILL-10000",
+      "metric": "lifetimeEnemyKills",
+      "threshold": 10000
+    },
+    {
+      "id": "ACH-HARVEST-100",
+      "metric": "lifetimeHarvestUnits",
+      "threshold": 100
+    },
+    {
+      "id": "ACH-HARVEST-1000",
+      "metric": "lifetimeHarvestUnits",
+      "threshold": 1000
+    },
+    {
+      "id": "ACH-HARVEST-10000",
+      "metric": "lifetimeHarvestUnits",
+      "threshold": 10000
+    },
+    {
+      "id": "ACH-BUILD-1",
+      "metric": "lifetimeFacilitiesPlaced",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-BUILD-10",
+      "metric": "lifetimeFacilitiesPlaced",
+      "threshold": 10
+    },
+    {
+      "id": "ACH-BUILD-50",
+      "metric": "lifetimeFacilitiesPlaced",
+      "threshold": 50
+    },
+    {
+      "id": "ACH-ROBOT-1",
+      "metric": "lifetimeRobotsClaimed",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-ROBOT-10",
+      "metric": "lifetimeRobotsClaimed",
+      "threshold": 10
+    },
+    {
+      "id": "ACH-ROBOT-50",
+      "metric": "lifetimeRobotsClaimed",
+      "threshold": 50
+    },
+    {
+      "id": "ACH-REGION-A",
+      "metric": "regionFirstOpened",
+      "targetId": "A",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-BOSS-A-1",
+      "metric": "lifetimeBossKills",
+      "targetId": "ENEMY-BOSS-A",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-BOSS-A-10",
+      "metric": "lifetimeBossKills",
+      "targetId": "ENEMY-BOSS-A",
+      "threshold": 10
+    },
+    {
+      "id": "ACH-REGION-B",
+      "metric": "regionFirstOpened",
+      "targetId": "B",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-BOSS-B-1",
+      "metric": "lifetimeBossKills",
+      "targetId": "ENEMY-BOSS-B",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-BOSS-B-10",
+      "metric": "lifetimeBossKills",
+      "targetId": "ENEMY-BOSS-B",
+      "threshold": 10
+    },
+    {
+      "id": "ACH-SPECIAL-BOSS-03",
+      "metric": "specialCraftFirstClaim",
+      "targetId": "BOSS-03",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-SPECIAL-BOT-05",
+      "metric": "specialCraftFirstClaim",
+      "targetId": "BOT-05",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-SPECIAL-BOSS-04",
+      "metric": "specialCraftFirstClaim",
+      "targetId": "BOSS-04",
+      "threshold": 1
+    },
+    {
+      "id": "ACH-SPECIAL-BOT-06",
+      "metric": "specialCraftFirstClaim",
+      "targetId": "BOT-06",
+      "threshold": 1
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+docs/spec/data/*.json -text
+src/server/config/RuntimeData.luau text eol=lf
+src/shared/definitions/ContentDisplay.luau text eol=lf

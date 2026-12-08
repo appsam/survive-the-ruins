@@ -1,0 +1,129 @@
+{
+  "contract": "STR-CONTRACT",
+  "contractVersion": "1.0",
+  "files": [
+    {
+      "file": "achievements.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f81bd8594ef305fc4aadd",
+      "sourceRevision": "2026-12-08T17:39:12.754Z",
+      "contractVersion": "0.1",
+      "sha256": "f5a447f5ea3b24cd47853021182f578fa90c1adc08750f56c7d2b19dc2cf3da0",
+      "byteLength": 3521,
+      "versions": {
+        "definitionVersion": 1
+      }
+    },
+    {
+      "file": "content.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f816f9bbad4205272ef12",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "9a1499dc6c52f84d28eab524c1ecdf2464bd161e2c80ef4e5d1628de07740b9b",
+      "byteLength": 23914,
+      "versions": {
+        "schemaVersion": 1,
+        "definitionVersion": 1
+      }
+    },
+    {
+      "file": "loot.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f815bb92ed6c7070b4e5b",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "69baf8571c9385ea78c0e91929c40bfc471bf2c737ee817062552299e5d36848",
+      "byteLength": 9089,
+      "versions": {
+        "schemaVersion": 1,
+        "definitionVersion": 1
+      }
+    },
+    {
+      "file": "map-buildings.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f815bb92ed6c7070b4e5b",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "7d8739e786e4028e0429d5a62b5701301742f5b7a7ea860b4c6420ddde1cf5d4",
+      "byteLength": 7355,
+      "versions": {
+        "mapVersion": 1
+      }
+    },
+    {
+      "file": "map-loot-site-refs.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f815bb92ed6c7070b4e5b",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "540f5027d02a5ecf36be3e6dbed94bd46dae3b749c3e53b36bb3312bfa62f404",
+      "byteLength": 31923,
+      "versions": {
+        "mapVersion": 1
+      }
+    },
+    {
+      "file": "map-nodes.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f815bb92ed6c7070b4e5b",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "3bed295c7df74530c665ad14b290769ad61fa55e0b7fafe219780dc83f47645e",
+      "byteLength": 13248,
+      "versions": {
+        "mapVersion": 1
+      }
+    },
+    {
+      "file": "products.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f81bd8594ef305fc4aadd",
+      "sourceRevision": "2026-12-08T17:39:12.754Z",
+      "contractVersion": "0.1",
+      "sha256": "15884674d61fb3e296c058006917543d0ca42a417668f87c445fcae3f9acc108",
+      "byteLength": 6168,
+      "versions": {
+        "definitionVersion": 1
+      }
+    },
+    {
+      "file": "recipes.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f816f9bbad4205272ef12",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "585e1a50672f44da426e291b005779f5bf2e5bbcfec8ad8f768c493483121ed1",
+      "byteLength": 15559,
+      "versions": {
+        "schemaVersion": 1,
+        "definitionVersion": 1
+      }
+    },
+    {
+      "file": "repair.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f816f9bbad4205272ef12",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "af301fe4f265901abb21ef18931c0bd83d3f69cee4bcf90e4cc0a6cda41e452a",
+      "byteLength": 11045,
+      "versions": {
+        "schemaVersion": 1,
+        "definitionVersion": 1
+      }
+    },
+    {
+      "file": "rules.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f81bd8594ef305fc4aadd",
+      "sourceRevision": "2026-12-08T17:39:12.754Z",
+      "contractVersion": "0.1",
+      "sha256": "92e3191d21f34a1c4147fdfae19c417cc36cb664900fb396fae6a9ede7510069",
+      "byteLength": 10507,
+      "versions": {
+        "rulesVersion": 1
+      }
+    },
+    {
+      "file": "validation.json",
+      "notionPage": "https://app.notion.com/p/4300842d874f815bb92ed6c7070b4e5b",
+      "sourceRevision": "2026-12-08T17:37:01.418Z",
+      "contractVersion": "0.1",
+      "sha256": "7b9ed804509aa5d38703504dcb19909ebb1064693f207d9456af57cc61b44107",
+      "byteLength": 308,
+      "versions": {}
+    }
+  ]
+}

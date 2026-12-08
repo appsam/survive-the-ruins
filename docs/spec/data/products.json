@@ -1,0 +1,319 @@
+{
+  "definitionVersion": 1,
+  "saleStatus": "DISABLED_UNTIL_VERIFIED_AND_APPROVED",
+  "priceMatrix": [
+    [
+      69,
+      99,
+      129,
+      169,
+      229
+    ],
+    [
+      89,
+      119,
+      149,
+      189,
+      249
+    ],
+    [
+      109,
+      139,
+      169,
+      209,
+      269
+    ],
+    [
+      139,
+      169,
+      199,
+      239,
+      299
+    ],
+    [
+      169,
+      199,
+      229,
+      269,
+      329
+    ]
+  ],
+  "dayBands": [
+    [
+      1,
+      5
+    ],
+    [
+      6,
+      15
+    ],
+    [
+      16,
+      30
+    ],
+    [
+      31,
+      50
+    ],
+    [
+      51,
+      null
+    ]
+  ],
+  "successfulReviveCountMaxPriceIndex": 4,
+  "reviveRights": {
+    "maxUses": 1,
+    "expiryMs": null,
+    "eligibleTier": "PURCHASED_BASE_TIER_GREATER_OR_EQUAL",
+    "combine": false,
+    "refundPriceDifference": false
+  },
+  "passes": [
+    {
+      "key": "PASS_INV_06",
+      "price": 199,
+      "benefit": {
+        "inventoryBonusSlots": 6
+      },
+      "type": "GAME_PASS",
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "PASS_STORAGE_12",
+      "price": 199,
+      "benefit": {
+        "storageBonusSlots": 12
+      },
+      "type": "GAME_PASS",
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "PASS_SKIN_01",
+      "price": 199,
+      "benefit": {
+        "themeId": "THEME-01",
+        "player": true,
+        "robotTypes": [
+          "BOT-01",
+          "BOT-02",
+          "BOT-03",
+          "BOT-04",
+          "BOT-05",
+          "BOT-06"
+        ]
+      },
+      "type": "GAME_PASS",
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "PASS_SKIN_02",
+      "price": 199,
+      "benefit": {
+        "themeId": "THEME-02",
+        "player": true,
+        "robotTypes": [
+          "BOT-01",
+          "BOT-02",
+          "BOT-03",
+          "BOT-04",
+          "BOT-05",
+          "BOT-06"
+        ]
+      },
+      "type": "GAME_PASS",
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "PASS_SKIN_03",
+      "price": 199,
+      "benefit": {
+        "themeId": "THEME-03",
+        "player": true,
+        "robotTypes": [
+          "BOT-01",
+          "BOT-02",
+          "BOT-03",
+          "BOT-04",
+          "BOT-05",
+          "BOT-06"
+        ]
+      },
+      "type": "GAME_PASS",
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    }
+  ],
+  "developerProducts": [
+    {
+      "key": "REVIVE_69",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 69,
+      "price": 69,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_89",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 89,
+      "price": 89,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_99",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 99,
+      "price": 99,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_109",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 109,
+      "price": 109,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_119",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 119,
+      "price": 119,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_129",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 129,
+      "price": 129,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_139",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 139,
+      "price": 139,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_149",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 149,
+      "price": 149,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_169",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 169,
+      "price": 169,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_189",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 189,
+      "price": 189,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_199",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 199,
+      "price": 199,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_209",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 209,
+      "price": 209,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_229",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 229,
+      "price": 229,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_239",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 239,
+      "price": 239,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_249",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 249,
+      "price": 249,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_269",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 269,
+      "price": 269,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_299",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 299,
+      "price": 299,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    },
+    {
+      "key": "REVIVE_329",
+      "type": "DEVELOPER_PRODUCT",
+      "baseTier": 329,
+      "price": 329,
+      "devPlatformId": null,
+      "prodPlatformId": null,
+      "enabled": false
+    }
+  ]
+}
