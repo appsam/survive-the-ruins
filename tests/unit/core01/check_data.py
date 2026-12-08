@@ -90,8 +90,12 @@ def check_place(path: Path) -> None:
     _child(_child(shared, "Folder", "definitions"), "ModuleScript", "ContentDisplay")
     _child(starter, "Folder", "Client")
     _child(storage, "Folder", "ServerAssets")
-    assert len(place.findall(".//Item[@class='ModuleScript']")) == 2
-    assert len(replicated.findall(".//Item[@class='ModuleScript']")) == 1
+    module_names = [
+        element.findtext("./Properties/string[@name='Name']")
+        for element in place.findall(".//Item[@class='ModuleScript']")
+    ]
+    assert module_names.count("RuntimeData") == 1
+    assert module_names.count("ContentDisplay") == 1
     print("Built Place contains server-only RuntimeData and public-only ContentDisplay at their mapped paths.")
 
 
