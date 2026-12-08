@@ -25,6 +25,7 @@ export type Rules = {
 export type Options = {
 	read binding: Binding, read rules: Rules, read expansion: Regions.Rules,
 	read spawn: SpatialIndex.Point, read nowMs: Clock.Source, read computePath: PathQueue.Compute,
+	read restore: Coordinator.WorldSnapshot?,
 }
 
 type BarrierPermit = { revision: number, phaseRevision: number, update: Regions.Region }
@@ -53,7 +54,12 @@ function WorldService.new(options: Options)
 	for id, region in definitions do
 		regionRecords[id] = toData(region)
 	end
-	local state = Coordinator.new(binding, 0, {
+	local restored = options.restore
+	if restored then
+		assert(restored.worldId == binding.worldId and restored.runId == binding.runId
+			and restored.userId == binding.worldOwnerUserId, "restore authority mismatch")
+	end
+	local state = Coordinator.new(binding, if restored then restored.revision else 0, if restored then restored.slices else {
 		runHeader = { startRegionId = rules.startRegionId },
 		regions = regionRecords,
 		player = { state = {
@@ -61,12 +67,13 @@ function WorldService.new(options: Options)
 			position = { spawn.x, spawn.y, spawn.z }, facing = 0, selectedSlot = 1, reviveImmunityUntilActiveMs = 0,
 		} },
 	})
-	local clock = Clock.new(rules.daylightMs, rules.dayDurationMs, 0, options.nowMs)
+	local clock = Clock.new(rules.daylightMs, rules.dayDurationMs, if restored then restored.activeTimeMs else 0, options.nowMs)
 	local scheduler = Scheduler.new()
 	local spatial = SpatialIndex.new(RuntimeData.rules.ai.spatialCellStuds)
 	local paths = PathQueue.new(options.computePath, 32, options.nowMs, PATH_REQUEST_TIMEOUT_MS)
 	local barrierPlans: { [ChangeSet.Plan]: BarrierPermit } = setmetatable({}, { __mode = "k" })
 	local phase: Phase = "LOADING"
+	local status: "ACTIVE" | "DEAD_PENDING" = if restored then restored.status else "ACTIVE"
 	local phaseRevision = 0
 	local pausedFrom: Phase? = nil
 	local savingFrom: Phase? = nil
@@ -127,10 +134,10 @@ function WorldService.new(options: Options)
 			return nextPhase == savingFrom
 		end
 		if phase == "LOADING" then
-			return nextPhase == "ACTIVE"
+			return nextPhase == status
 		end
 		return (phase == "ACTIVE" and nextPhase == "DEAD_PENDING")
-			or (phase == "DEAD_PENDING" and nextPhase == "SAVING_TRANSITION")
+			or ((phase == "ACTIVE" or phase == "DEAD_PENDING") and nextPhase == "SAVING_TRANSITION")
 	end
 
 	local function transition(current: WorldContext, nextPhase: Phase): (boolean, Code?)
@@ -152,6 +159,9 @@ function WorldService.new(options: Options)
 			savingFrom = nil
 		end
 		phase = nextPhase
+		if phase == "DEAD_PENDING" then
+			status = "DEAD_PENDING"
+		end
 		phaseRevision += 1
 		paths.clear()
 		return true, nil
@@ -159,6 +169,25 @@ function WorldService.new(options: Options)
 
 	local function region(id: Ids.RegionId): Regions.Region
 		return (state.read("regions", id) :: unknown) :: Regions.Region
+	end
+
+	if restored then
+		for _, id in { "A", "B" } do
+			local savedRegion = region(id)
+			assert(savedRegion, "restored region missing")
+			scheduler.set(id, savedRegion.nextAtMs)
+		end
+	end
+
+	local function snapshot(): Coordinator.WorldSnapshot
+		local current = state.snapshot()
+		local saved: Coordinator.WorldSnapshot = {
+			userId = binding.worldOwnerUserId, worldId = binding.worldId, runId = binding.runId,
+			status = status, activeTimeMs = clock.read().activeTimeMs,
+			slices = current.slices, revision = current.revision,
+		}
+		table.freeze(saved)
+		return saved
 	end
 
 	local function regionPlan(updates: { Regions.Region }): ChangeSet.Plan
@@ -264,6 +293,7 @@ function WorldService.new(options: Options)
 		context = context,
 		read = state.read,
 		revision = state.revision,
+		snapshot = snapshot,
 		time = clock.read,
 		region = region,
 		transition = transition,
@@ -317,5 +347,7 @@ function WorldService.new(options: Options)
 		end,
 	})
 end
+
+export type World = typeof(WorldService.new({} :: Options))
 
 return table.freeze(WorldService)

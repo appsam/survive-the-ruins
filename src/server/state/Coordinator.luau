@@ -6,15 +6,20 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 local ChangeSet = require("./ChangeSet")
 
 type Scope = ChangeSet.Scope
-type Slice = { [string]: Value.Data }
-type Slices = { [Scope]: Slice }
-type Head = { read revision: number, read slices: Slices }
+export type Slice = { [string]: Value.Data }
+export type Slices = { [Scope]: Slice }
+export type Snapshot = { read revision: number, read slices: Slices }
+export type WorldSnapshot = Snapshot & {
+	read userId: number, read worldId: string, read runId: string,
+	read status: "ACTIVE" | "DEAD_PENDING", read activeTimeMs: number,
+}
 
 export type ReadPort = {
 	read revision: () -> number,
 	read read: (Scope, string) -> Value.Data?,
 }
 export type Store = ReadPort & {
+	read snapshot: () -> Snapshot,
 	read matches: (State.WorldFence) -> boolean,
 	read commit: (State.WorldFence, ChangeSet.Batch) -> (ChangeSet.Receipt?, Protocol.Code?),
 }
@@ -49,7 +54,7 @@ function Coordinator.new(fence: State.WorldFence, revision: number, initial: Sli
 		assert(type(contents) == "table", "initial state must be inert data")
 		slices[scope] = (contents :: unknown) :: Slice
 	end
-	local head: Head = table.freeze({ revision = revision, slices = table.freeze(slices) })
+	local head: Snapshot = table.freeze({ revision = revision, slices = table.freeze(slices) })
 
 	local function matches(current: State.WorldFence): boolean
 		return current.worldId == binding.worldId
@@ -152,6 +157,7 @@ function Coordinator.new(fence: State.WorldFence, revision: number, initial: Sli
 
 	return table.freeze({
 		revision = function() return head.revision end,
+		snapshot = function() return head end,
 		read = function(scope: Scope, key: string): Value.Data?
 			local slice = head.slices[scope]
 			return if slice then slice[key] else nil
