@@ -31,8 +31,8 @@ local owners: { [Scope]: Owner } = {
 table.freeze(owners)
 
 -- Each write replaces one record. Nil means absent/deleted.
-export type Write = { scope: Scope, key: string, expected: Value.Data?, nextValue: Value.Data? }
-export type Plan = { owner: Owner, writes: { Write } }
+export type Write = { read scope: Scope, read key: string, read expected: Value.Data?, read nextValue: Value.Data? }
+export type Plan = { read owner: Owner, read writes: { Write } }
 export type Event = { read id: string, read kind: string }
 export type Batch = {
 	expectedRevision: number,

@@ -17,6 +17,7 @@ function Fake.context(phase: State.Phase?, nonce: string?, leaseEpoch: number?, 
 		leaseId = "lease-1",
 		leaseEpoch = leaseEpoch or 1,
 		phase = phase or "ACTIVE",
+		phaseRevision = 0,
 		activeTimeMs = 0,
 	}
 end
@@ -60,10 +61,20 @@ function Fake.new(planner: Router.Planner?, admission: ((State.CommandContext, s
 	})
 	local calls = 0
 	local planCraft = planner or Fake.craft
-	local router = Router.new(store, {
-		readContext = function(_actor)
-			return context
+	local authority: Router.Authority = {
+		read = store.read,
+		revision = store.revision,
+		context = function() return context end,
+		checkAuthority = function(captured)
+			if not store.matches(captured) or captured.sessionNonce ~= context.sessionNonce
+				or captured.phaseRevision ~= context.phaseRevision or captured.phase ~= context.phase then
+				return "STALE_SESSION"
+			end
+			return nil
 		end,
+		commit = function(captured, batch) return store.commit(captured, batch) end,
+	}
+	local router = Router.new(authority, {
 		planners = {
 			["Craft.Start"] = function(ctx, command, read)
 				calls += 1

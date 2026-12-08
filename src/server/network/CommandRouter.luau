@@ -17,8 +17,12 @@ export type Decision =
 	| { kind: "READ", result: ResultData? }
 	| { kind: "WRITE", batch: ChangeSet.Batch, result: ResultData?, partial: boolean? }
 export type Planner = (Context, Command, Coordinator.ReadPort) -> Decision
+export type Authority = Coordinator.ReadPort & {
+	read context: () -> Context?,
+	read checkAuthority: (Context) -> Protocol.Code?,
+	read commit: (Context, ChangeSet.Batch) -> (ChangeSet.Receipt?, Protocol.Code?),
+}
 export type Ports = {
-	readContext: (actorUserId: number) -> Context?,
 	planners: { [string]: Planner },
 	validateSetting: ((string, string | number | boolean) -> boolean)?,
 	admit: ((Context, string) -> boolean)?,
@@ -95,7 +99,7 @@ local function publicResult(data: ResultData?): (boolean, ResultData?)
 	return true, table.freeze(table.clone(data))
 end
 
-function Router.new(store: Coordinator.Store, ports: Ports, replayCapacity: number)
+function Router.new(store: Authority, ports: Ports, replayCapacity: number)
 	assert(Value.integer(replayCapacity, 1, 1024), "replay capacity must be bounded")
 	local session: Session? = nil
 	local busy = false
@@ -138,10 +142,15 @@ function Router.new(store: Coordinator.Store, ports: Ports, replayCapacity: numb
 			return response(header, "INTERNAL_ERROR", store.revision(), nil), nil
 		end
 
-		local latest = ports.readContext(context.actorUserId)
+		local latest = store.context()
 		local invalid = authorize(latest, context.actorUserId, header)
-		if latest == nil or invalid or not sameSession(context, latest) or not store.matches(latest) then
+		if latest == nil or invalid or not sameSession(context, latest)
+			or latest.phaseRevision ~= context.phaseRevision then
 			return response(header, invalid or "STALE_SESSION", nil, nil), nil
+		end
+		local stale = store.checkAuthority(context)
+		if stale then
+			return response(header, stale, nil, nil), nil
 		end
 		blocked = phaseError(latest, name)
 		if blocked then
@@ -167,7 +176,7 @@ function Router.new(store: Coordinator.Store, ports: Ports, replayCapacity: numb
 			or result.acceptedQuantity == nil or result.remainingQuantity == nil or result.remainingQuantity <= 0)) then
 			return response(header, "INTERNAL_ERROR", revision, nil), nil
 		end
-		local receipt, code = store.commit(latest, planned.batch)
+		local receipt, code = store.commit(context, planned.batch)
 		if receipt == nil then
 			return response(header, code or "INTERNAL_ERROR", store.revision(), nil), nil
 		end
@@ -181,7 +190,7 @@ function Router.new(store: Coordinator.Store, ports: Ports, replayCapacity: numb
 		end
 		local command = parsed.command
 		local header: Protocol.Header = command
-		local contextRead, context = pcall(ports.readContext, actorUserId)
+		local contextRead, context = pcall(store.context)
 		if not contextRead then
 			return response(header, "INTERNAL_ERROR", nil, nil), nil
 		end
@@ -189,8 +198,9 @@ function Router.new(store: Coordinator.Store, ports: Ports, replayCapacity: numb
 		if denied or context == nil then
 			return response(header, denied or "NOT_READY", nil, nil), nil
 		end
-		if not store.matches(context) then
-			return response(header, "STALE_SESSION", nil, nil), nil
+		local stale = store.checkAuthority(context)
+		if stale then
+			return response(header, stale, nil, nil), nil
 		end
 		if busy then
 			return response(header, "CONFLICT", store.revision(), nil), nil

@@ -19,7 +19,10 @@ local function fixture()
 			sessionNonce = "nonce-1", leaseId = "lease-1", leaseEpoch = 1 },
 		rules = RuntimeData.rules.world, expansion = RuntimeData.rules.expansion,
 		spawn = { x = 0, y = 0, z = 0 }, nowMs = function() return 0 end,
-		computePath = function(_, _, complete) complete(nil) end,
+		computePath = function(_, _, complete)
+			complete(nil)
+			return nil
+		end,
 	})
 	assert(world.transition(world.context(), "ACTIVE"))
 	local serial = 0
@@ -311,7 +314,6 @@ local function commandBoundary()
 			return open("ground-drop", "DROP", 2)
 		end,
 	}
-	local read: Coordinator.ReadPort = { read = world.read, revision = world.revision }
 	local function planner(ctx: ServerState.CommandContext, command: Protocol.Command, inventoryRead: Coordinator.ReadPort): Router.Decision
 		local batch, err, changed = Inventory.planCommand(inventoryRead, ctx, command, access, f.newId)
 		if err then
@@ -328,13 +330,7 @@ local function commandBoundary()
 		end
 		return { kind = "WRITE", batch = batch }
 	end
-	local store: Coordinator.Store = {
-		read = read.read, revision = read.revision,
-		matches = function(fence) return fence.runId == "run-1" and fence.leaseEpoch == 1 end,
-		commit = function(_fence, batch) return world.commit(world.context(), batch) end,
-	}
-	local router = Router.new(store, {
-		readContext = function() return world.context() end,
+	local router = Router.new(world, {
 		planners = { ["Loot.Take"] = planner, ["Inventory.Drop"] = planner, ["Inventory.Move"] = planner,
 			["Inventory.SetQuickslot"] = planner, ["Inventory.SelectQuickslot"] = planner },
 	}, 8)

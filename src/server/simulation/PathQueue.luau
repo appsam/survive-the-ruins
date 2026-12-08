@@ -8,56 +8,64 @@ type Point = SpatialIndex.Point
 export type Waypoint = { read point: Point, read jump: boolean }
 export type Result = { read status: "FOUND" | "NO_PATH", read waypoints: { Waypoint } }
 export type Complete = ({ Waypoint }?) -> ()
-export type Compute = (Point, Point, Complete) -> ()
-type Entry = { isCurrent: () -> boolean, result: Result? }
+export type Cancel = () -> ()
+export type Compute = (Point, Point, Complete) -> Cancel?
+type Entry = { isCurrent: () -> boolean, deadlineMs: number, result: Result?, cancel: Cancel? }
 local NO_WAYPOINTS: { Waypoint } = {}
 table.freeze(NO_WAYPOINTS)
 
--- In-flight work and completed unread results are bounded independently.
-function PathQueue.new(compute: Compute, capacity: number)
+-- Pending requests and unread outcomes both have a bounded lifetime.
+function PathQueue.new(compute: Compute, capacity: number, nowMs: () -> number, timeoutMs: number)
 	assert(Value.integer(capacity, 1, 1024))
+	assert(Value.integer(timeoutMs, 1, 9007199254740991))
 	local entries: { [string]: Entry } = {}
 	local count = 0
-	local inFlight = 0
 
 	local function invalidate(key: string)
-		if entries[key] ~= nil then
+		local entry = entries[key]
+		if entry then
 			entries[key] = nil
 			count -= 1
+			local cancel = entry.cancel
+			if cancel then
+				pcall(cancel)
+			end
+		end
+	end
+
+	local function expired(entry: Entry, now: number): boolean
+		return now >= entry.deadlineMs or not entry.isCurrent()
+	end
+
+	local function expire()
+		local now = nowMs()
+		for key, entry in entries do
+			if expired(entry, now) then
+				invalidate(key)
+			end
 		end
 	end
 
 	local function submit(key: string, origin: Point, target: Point, isCurrent: () -> boolean): boolean
-		if not Value.isId(key) or inFlight >= capacity then
+		if not Value.isId(key) then
 			return false
 		end
-		if count >= capacity and entries[key] == nil then
-			for existingKey, entry in entries do
-				if not entry.isCurrent() then
-					invalidate(existingKey)
-				end
-			end
-			if count >= capacity then
-				return false
-			end
+		expire()
+		if not isCurrent() or (count >= capacity and entries[key] == nil) then
+			return false
 		end
 		local start, goal = SpatialIndex.copyPoint(origin), SpatialIndex.copyPoint(target)
 		invalidate(key)
-		local entry: Entry = { isCurrent = isCurrent }
+		local entry: Entry = { isCurrent = isCurrent, deadlineMs = nowMs() + timeoutMs }
 		entries[key] = entry
 		count += 1
-		inFlight += 1
-		local completed = false
+
 		local function finish(waypoints: { Waypoint }?)
-			if completed then
+			if entries[key] ~= entry or entry.result ~= nil then
 				return
 			end
-			completed = true
-			inFlight -= 1
-			if entries[key] ~= entry then
-				return
-			end
-			if not isCurrent() then
+			entry.cancel = nil
+			if expired(entry, nowMs()) then
 				invalidate(key)
 				return
 			end
@@ -79,8 +87,16 @@ function PathQueue.new(compute: Compute, capacity: number)
 			}
 			entry.result = table.freeze(result)
 		end
-		if not pcall(compute, start, goal, finish) then
+
+		local ok, cancel = pcall(compute, start, goal, finish)
+		if not ok then
 			finish(nil)
+		elseif cancel and entry.result == nil then
+			if entries[key] == entry then
+				entry.cancel = cancel
+			else
+				pcall(cancel)
+			end
 		end
 		return true
 	end
@@ -90,7 +106,7 @@ function PathQueue.new(compute: Compute, capacity: number)
 		if entry == nil then
 			return nil
 		end
-		if not entry.isCurrent() then
+		if expired(entry, nowMs()) then
 			invalidate(key)
 			return nil
 		end
@@ -102,10 +118,11 @@ function PathQueue.new(compute: Compute, capacity: number)
 	end
 
 	return table.freeze({
-		submit = submit, invalidate = invalidate, take = take,
+		submit = submit, invalidate = invalidate, take = take, expire = expire,
 		clear = function()
-			table.clear(entries)
-			count = 0
+			for key in entries do
+				invalidate(key)
+			end
 		end,
 	})
 end

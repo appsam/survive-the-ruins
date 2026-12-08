@@ -25,6 +25,7 @@ export type CommandContext = {
 	read leaseId: Ids.LeaseId,
 	read leaseEpoch: number,
 	read phase: Phase,
+	read phaseRevision: number,
 	read activeTimeMs: number,
 }
 

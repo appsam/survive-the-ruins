@@ -70,6 +70,7 @@ type Stats = {
 	read maxDurability: number?, read inventorySlots: number?, read slots: number?,
 	read cargoUnits: number?, read outputBufferUnits: number?, read outputContentIds: { string }?,
 	read unusedFuelMaxUnits: number?, read fuelId: string?, read role: string?,
+	read harvest: unknown, read explore: unknown, read repairRangeStuds: number?,
 	read combat: { read ammoId: string?, read magazineCapacity: number?, read initialLoadedAmmo: number? }?,
 }
 type Definition = { read id: string, read category: string, read form: string, read stackLimit: unknown, read stats: Stats }
@@ -860,8 +861,16 @@ function Inventory.activeHand(read: ReadPort): Item?
 	end
 	local itemId = Inventory.readQuickslot(read, state.selectedSlot)
 	local item = if itemId then Inventory.readItem(read, itemId) else nil
-	local category = if item then definitions[item.contentId].category else nil
-	return if category == "TOOL" or category == "MELEE" or category == "RANGED" then item else nil
+	if item == nil then
+		return nil
+	end
+	local definition = definitions[item.contentId]
+	local stats = definition.stats
+	if definition.form == "INVENTORY_ITEM"
+		and (stats.harvest ~= nil or stats.explore ~= nil or stats.combat ~= nil or stats.repairRangeStuds ~= nil) then
+		return item
+	end
+	return nil
 end
 
 function Inventory.readRobotLocation(read: ReadPort, id: Ids.RobotId): (State.RobotLocation?, Ids.ItemId?)

@@ -33,9 +33,17 @@ spawnLocation.Duration = 0
 spawnLocation.Position = Vector3.new(spawn.x, spawn.y, spawn.z)
 spawnLocation.Parent = workspace
 
-local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, done: PathQueue.Complete)
-	task.spawn(function()
-		local path: Path? = nil
+local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, done: PathQueue.Complete): PathQueue.Cancel
+	local path: Path? = nil
+	local function release()
+		local allocated = path
+		path = nil
+		if allocated then
+			allocated:Destroy()
+		end
+	end
+
+	local worker = task.defer(function()
 		local ok, waypoints = pcall(function(): { PathQueue.Waypoint }?
 			local computed = PathfindingService:CreatePath()
 			path = computed
@@ -53,11 +61,13 @@ local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, don
 			end
 			return result
 		end)
-		if path then
-			path:Destroy()
-		end
+		release()
 		done(if ok then waypoints else nil)
 	end)
+	return function()
+		pcall(task.cancel, worker)
+		release()
+	end
 end
 
 type World = typeof(WorldService.new(nil :: never))

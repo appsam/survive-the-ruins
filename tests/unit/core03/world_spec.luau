@@ -23,6 +23,7 @@ local function fixture(run: string?, lease: number?)
 		nowMs = function() return now end,
 		computePath = function(_, _, complete)
 			table.insert(completions, complete)
+			return nil
 		end,
 	})
 	return world, function(toMs: number)
