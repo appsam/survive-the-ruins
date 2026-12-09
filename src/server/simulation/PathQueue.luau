@@ -14,6 +14,15 @@ type Entry = { isCurrent: () -> boolean, deadlineMs: number, result: Result?, ca
 local NO_WAYPOINTS: { Waypoint } = {}
 table.freeze(NO_WAYPOINTS)
 
+-- A scoped validator must finish in this turn. A suspended coroutine is never resumed.
+function PathQueue.validate(check: () -> boolean): boolean
+	local thread = coroutine.create(check)
+	local ok, result = coroutine.resume(thread)
+	local finished = coroutine.status(thread) == "dead"
+	if not finished then coroutine.close(thread) end
+	return ok and finished and result == true
+end
+
 -- Pending requests and unread outcomes both have a bounded lifetime.
 function PathQueue.new(compute: Compute, capacity: number, nowMs: () -> number, timeoutMs: number)
 	assert(Value.integer(capacity, 1, 1024))
@@ -101,20 +110,20 @@ function PathQueue.new(compute: Compute, capacity: number, nowMs: () -> number, 
 		return true
 	end
 
-	local function take(key: string): Result?
+	local function take(key: string): (Result?, boolean)
 		local entry = entries[key]
 		if entry == nil then
-			return nil
+			return nil, false
 		end
 		if expired(entry, nowMs()) then
 			invalidate(key)
-			return nil
+			return nil, false
 		end
 		local result = entry.result
 		if result ~= nil then
 			invalidate(key)
 		end
-		return result
+		return result, result == nil
 	end
 
 	return table.freeze({

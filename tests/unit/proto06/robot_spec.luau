@@ -30,11 +30,11 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 	local time, serial = if restore then 900000 else 0, 0
 	local controls = {
 		player = point(0), storage = true, nodeVisible = true, barrierVisible = true,
-		enemy = (nil :: Point?), wall = false, deferPaths = false, longDelivery = false,
+		enemy = (nil :: Point?), wall = false, terrainVersion = 0, deferPaths = false, longDelivery = false,
 		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?),
 	}
 	local held: { () -> () } = {}
-	local paths = 0
+	local paths, cancellations = 0, 0
 	local stations: { Robot.Station } = {}
 	local facilities: { Power.Facility } = {}
 	local function newId(): string
@@ -56,6 +56,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 			table.insert(route, { point = to, jump = false })
 			if controls.deferPaths then
 				table.insert(held, function() done(route) end)
+				return function() cancellations += 1 end
 			else
 				done(route)
 			end
@@ -167,6 +168,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 	local ports: Robot.Ports = {
 		newId = newId, player = function() return controls.player end, placeable = function() return true end,
 		traversable = function(_, from, to) return not wallBetween(from, to) end,
+		pathTerrainVersion = function() return controls.terrainVersion end,
 		visible = function(_, from, to) return not wallBetween(from, to) end,
 		nodes = function(read, content)
 			if not controls.nodeVisible or content ~= "MAT-01" then return {} end
@@ -275,6 +277,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 		inventory = inventory, command = command, send = send, resume = resume, change = change,
 		timeBy = timeBy, tick = tick, step = step, settle = settle, read = read, create = create, commit = commit,
 		useEnergy = useEnergy, pathCount = function() return paths end,
+		cancelled = function() return cancellations end,
 		energy = function(id: string) return Power.readRobotEnergy(world, id, read(id).definitionId) end,
 	}
 end
@@ -743,41 +746,194 @@ local function resourcePlanRemainder()
 	print("[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once")
 end
 
-local function concurrentPaths()
+local function concurrentPaths(delayMs: number)
 	local f = fixture()
 	f.create("BOT-01", "worker", point(0))
 	f.create("BOT-01", "peer", point(0))
+	f.create("BOT-03", "follower", point(0, -1))
 	configureHarvest(f, "worker")
+	f.send("Configure", { robotId = "follower", mode = "FOLLOW" })
+	f.send("Start", { robotId = "follower" })
+	f.controls.player = point(24, -1)
 	f.commit(f.change("resources", "remaining", 8))
 	f.settle()
 	f.controls.deferPaths = true
 	local due: { [number]: number } = {}
 	local nextIndex = 1
-	local function frame(at: number, delayMs: number)
+	for at = 40, 1000, 40 do
 		f.timeBy(40)
 		if at % 200 == 0 then
 			f.settle()
 			f.commit(assert((f.service.planDamage(f.world.context(), "peer", 1))))
+			f.commit(f.change("enemies", "unrelated", at))
 		end
 		for i, expires in due do
 			if at >= expires then f.held[i](); due[i] = nil end
 		end
 		f.step("worker")
+		f.step("follower")
 		while nextIndex <= #f.held do
 			due[nextIndex] = at + delayMs
 			nextIndex += 1
 		end
 	end
-	for at = 40, 1000, 40 do frame(at, 240) end
-	assert(f.pathCount() >= 6 and f.read("worker").route == nil and f.energy("worker") == 100 * E)
-	assert(assert(f.read("worker").position).x == 0 and f.read("peer").hp == 95)
-	print("[PATCH_REQUEST RISK-PATH-01] 240ms paths cannot cross the current world revision fence under 200ms power commits")
+	assert(assert(f.read("worker").position).x > 0 and f.energy("worker") < 100 * E, "R16: worker starved with " .. delayMs .. "ms paths")
+	assert(assert(f.read("follower").position).x > 0 and f.energy("follower") < 150 * E, "R16: concurrent follower starved")
+	assert(f.read("peer").hp == 95 and f.world.read("power", "lastActiveMs") == 1000)
+	print("[R16] " .. delayMs .. "ms paths move both robots amid 200ms power, peer robot and unrelated enemy commits")
+end
 
-	-- A fresh async path can finish between updates. Accepted movement then survives unrelated commits.
-	for at = 1040, 1840, 40 do frame(at, 80) end
-	assert(assert(f.read("worker").position).x > 0 and f.energy("worker") < 100 * E)
-	assert(f.read("peer").hp == 91 and f.world.read("power", "lastActiveMs") == 1800)
-	print("[RISK-PATH-01] Fresh 80ms paths and committed routes progress with power and peer updates running")
+local function scopedQueueContract()
+	local f = fixture()
+	f.controls.deferPaths = true
+	local world = f.world
+	local from, to = point(0), point(12)
+	f.commit(f.change("resources", "navigation", 1))
+	local function valid(read: Coordinator.ReadPort): boolean
+		return table.isfrozen(read) and read.read("resources", "navigation") == 1
+	end
+	local context = world.context()
+	assert(world.requestPath(context, "legacy", from, to))
+	assert(world.requestPath(context, "legacy-unread", from, to))
+	assert(world.requestScopedPath(context, "scoped", from, to, valid))
+	f.held[2]()
+	f.timeBy(200)
+	f.settle()
+	local waitingResult, waiting = world.takeScopedPath(world.context(), "scoped")
+	assert(waitingResult == nil and waiting)
+	assert(world.takePath(world.context(), "legacy-unread") == nil, "Legacy unread outcome crossed a revision")
+	f.held[1]()
+	f.held[3]()
+	assert(world.takePath(world.context(), "legacy") == nil, "Legacy completion crossed a revision")
+	f.timeBy(200)
+	f.settle()
+	local result, stillWaiting = world.takeScopedPath(world.context(), "scoped")
+	assert(result and result.status == "FOUND" and not stillWaiting)
+	assert(world.takeScopedPath(world.context(), "scoped") == nil)
+
+	assert(world.requestScopedPath(world.context(), "finish", from, to, valid))
+	assert(world.requestScopedPath(world.context(), "take", from, to, valid))
+	f.held[5]()
+	f.commit(f.change("resources", "navigation", 2))
+	f.held[4]()
+	f.commit(f.change("resources", "navigation", 1))
+	assert(world.takeScopedPath(world.context(), "finish") == nil, "Invalid completion was retained")
+	f.commit(f.change("resources", "navigation", 2))
+	assert(world.takeScopedPath(world.context(), "take") == nil, "Unread result crossed changed scope")
+	f.commit(f.change("resources", "navigation", 1))
+
+	local yielded: thread? = nil
+	assert(not world.requestScopedPath(world.context(), "yield", from, to, function()
+		yielded = coroutine.running()
+		return coroutine.yield(true)
+	end))
+	assert(yielded and coroutine.status(yielded) == "dead")
+	assert(not world.requestScopedPath(world.context(), "error", from, to, function() error("invalid validator") end))
+	local mode: "ok" | "yield" = "ok"
+	assert(world.requestScopedPath(world.context(), "late-yield", from, to, function()
+		if mode == "yield" then return coroutine.yield(true) end
+		return true
+	end))
+	mode = "yield"
+	f.held[6]()
+	assert(world.takeScopedPath(world.context(), "late-yield") == nil)
+	assert(#f.held == 6)
+
+	local forgedFields: { [string]: Value.Data } = { runId = "other-run", sessionNonce = "other-nonce", leaseId = "other-lease", leaseEpoch = 9,
+		phaseRevision = 9, phase = "LOADING" }
+	for field, wrong in forgedFields do
+		local forged = table.clone((world.context() :: unknown) :: { [string]: Value.Data })
+		forged[field] = wrong
+		assert(not world.requestScopedPath((forged :: unknown) :: WorldService.WorldContext, field, from, to, valid))
+	end
+	assert(world.requestScopedPath(world.context(), "old-phase", from, to, valid))
+	local cancelled = f.cancelled()
+	assert(world.transition(world.context(), "PAUSED_STORAGE"))
+	f.resume()
+	f.held[7]()
+	assert(f.cancelled() == cancelled + 1 and world.takeScopedPath(world.context(), "old-phase") == nil)
+
+	-- Both APIs use the same 32 slots, expiry and cancellation.
+	for i = 1, 32 do
+		assert(world.requestScopedPath(world.context(), "bounded-" .. i, from, to, valid))
+	end
+	assert(not world.requestPath(world.context(), "legacy-overflow", from, to))
+	cancelled = f.cancelled()
+	f.timeBy(5000)
+	assert(f.cancelled() == cancelled + 32 and world.takeScopedPath(world.context(), "bounded-1") == nil)
+	assert(world.requestScopedPath(world.context(), "explicit", from, to, valid))
+	assert(world.invalidatePath(world.context(), "explicit"))
+	f.held[#f.held]()
+	assert(f.cancelled() == cancelled + 33 and world.takeScopedPath(world.context(), "explicit") == nil)
+	print("[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed")
+end
+
+local function discardChangedRobotPaths()
+	local function worker()
+		local f = fixture()
+		f.create("BOT-01", "worker", point(0))
+		configureHarvest(f, "worker")
+		f.commit(f.change("resources", "remaining", 8))
+		f.controls.deferPaths = true
+		f.tick("worker")
+		assert(#f.held == 2)
+		return f
+	end
+	local function noMotion(f: Fixture)
+		local robot = f.read("worker")
+		assert(assert(robot.position).x == 0 and robot.route == nil and robot.nodeId == nil)
+		assert(f.energy("worker") == 100 * E and f.world.read("resources", "remaining") == 8)
+	end
+
+	local work = worker()
+	work.send("Configure", { robotId = "worker", mode = "HARVEST", resourceId = "MAT-02", storageId = "box" })
+	work.send("Start", { robotId = "worker" })
+	for _, done in work.held do done() end
+	work.tick("worker")
+	noMotion(work)
+	assert(work.read("worker").resourceId == "MAT-02")
+
+	local target = worker()
+	target.held[1]()
+	target.commit(target.change("resources", "generation", 2))
+	target.held[2]()
+	target.tick("worker")
+	noMotion(target)
+	assert(#target.held == 4)
+	target.held[3]()
+	target.held[4]()
+	target.tick("worker")
+	assert(target.read("worker").route and target.world.read("robots", "node:lumber") ~= nil)
+
+	local terrain = worker()
+	for _, done in terrain.held do done() end
+	terrain.controls.terrainVersion += 1
+	terrain.controls.wall = true
+	terrain.tick("worker")
+	noMotion(terrain)
+	assert(#terrain.held == 4)
+
+	local region = worker()
+	assert(region.world.hitBarrier(region.world.context(), "A", 18000, 2))
+	for _, done in region.held do done() end
+	region.tick("worker")
+	noMotion(region)
+	assert(#region.held == 4 and region.world.region("A").status == "OPEN")
+
+	local enemy = fixture()
+	enemy.create("BOT-03", "guard", point(0))
+	enemy.controls.enemy = point(12)
+	enemy.controls.deferPaths = true
+	enemy.commit(enemy.change("enemies", "zombie", 40))
+	enemy.tick("guard")
+	assert(#enemy.held == 1)
+	enemy.held[1]()
+	enemy.controls.enemy = point(22)
+	enemy.tick("guard")
+	assert(assert(enemy.read("guard").position).x == 0 and enemy.read("guard").route == nil)
+	assert(enemy.energy("guard") == 150 * E and enemy.world.read("enemies", "zombie") == 40)
+	assert(#enemy.held == 2)
+	print("[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage")
 end
 
 local function discardDestroyedAndOldSessionPaths()
@@ -814,5 +970,8 @@ end
 
 lastMovementUnitDocks()
 resourcePlanRemainder()
-concurrentPaths()
+concurrentPaths(240)
+concurrentPaths(80)
+scopedQueueContract()
+discardChangedRobotPaths()
 discardDestroyedAndOldSessionPaths()

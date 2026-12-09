@@ -88,6 +88,8 @@ export type Ports = {
 	read placeable: (Read, Point) -> boolean,
 	-- Sweep the robot footprint and check ground and unlocked regions for every traversed segment.
 	read traversable: (Read, Point, Point, boolean) -> boolean,
+	-- Monotonic version of the host's navigation geometry, including changes outside Coordinator.
+	read pathTerrainVersion: (Read) -> number,
 	read visible: (Read, Point, Point) -> boolean,
 	read nodes: (Read, string) -> { Node },
 	read resource: ResourcePlans,
@@ -280,19 +282,28 @@ local function storageRoom(read: Read, id: string, contentId: string): number
 	return room
 end
 
-type Goal = { from: Point, to: Point }
+type Goal = {
+	from: Point, to: Point, target: string, generation: number?, dynamic: boolean?,
+	valid: ((Read, Goal) -> boolean)?,
+}
 type Path = { list: { PathQueue.Waypoint }, distance: number }
 type Request = { id: string, goal: Goal, submitted: boolean, done: boolean, path: Path? }
-type Search = { revision: number, context: Context, requests: { Request }, resolvedAt: number? }
+type Search = { context: Context, requests: { Request }, validate: (Read, Goal?) -> boolean, resolvedAt: number? }
 
 local function samePoint(a: Point, b: Point): boolean
 	return a.x == b.x and a.y == b.y and a.z == b.z
 end
 
+local function destinationMatches(goal: Goal, point: Point): boolean
+	return if goal.dynamic then pointDistance(goal.to, point) <= ENDPOINT_TOLERANCE else samePoint(goal.to, point)
+end
+
 local function sameGoals(search: Search, goals: { Goal }): boolean
 	if #search.requests ~= #goals then return false end
 	for i, request in search.requests do
-		if not samePoint(request.goal.from, goals[i].from) or pointDistance(request.goal.to, goals[i].to) > ENDPOINT_TOLERANCE then
+		local old, current = request.goal, goals[i]
+		if old.target ~= current.target or old.generation ~= current.generation
+			or not samePoint(old.from, current.from) or not destinationMatches(old, current.to) then
 			return false
 		end
 	end
@@ -347,59 +358,117 @@ function Robot.new(world: World, ports: Ports)
 		return player ~= nil and pointDistance(player, of) <= reach and ports.visible(world, player, of)
 	end
 
-	-- WorldService fences engine work. Also compare the goals at collection because live geometry
-	-- can change without a Coordinator write (for example the player's current position).
-	local function paths(context: Context, channel: string, goals: { Goal }): { [number]: Path }?
+	local function cancelSearch(context: Context, channel: string, search: Search)
+		for _, request in search.requests do
+			if request.submitted and not request.done then world.invalidatePath(context, request.id) end
+		end
+		searches[channel] = nil
+	end
+
+	local function paths(context: Context, robotId: string, purpose: string, goals: { Goal }): { [number]: Path }?
 		if #goals == 0 then return {} end
+		local channel = purpose .. ":" .. robotId
 		local current = searches[channel]
-		local revision = world.revision()
-		if current and (current.revision ~= revision or world.checkAuthority(current.context) or not sameGoals(current, goals)
-			or (current.resolvedAt and context.activeTimeMs - current.resolvedAt >= sliceMs)) then
-			for _, request in current.requests do
-				if request.submitted and not request.done then world.invalidatePath(context, request.id) end
+		if current then
+			local retained = current
+			if world.checkAuthority(retained.context) or not sameGoals(retained, goals)
+				or not PathQueue.validate(function() return retained.validate(world) end)
+				or (retained.resolvedAt and context.activeTimeMs - retained.resolvedAt >= sliceMs) then
+				cancelSearch(context, channel, retained)
+				current = nil
 			end
-			searches[channel] = nil
-			current = nil
 		end
 		if current == nil then
+			local saved = world.read("robots", key(robotId))
+			local cargo, _, used = firstCargo(world, robotId)
+			local location, itemId = Inventory.readRobotLocation(world, robotId)
+			local terrain = ports.pathTerrainVersion(world)
+			if not Value.integer(terrain, 0, MAX_INTEGER) then return nil end
+			local openA, openB = world.region("A").status == "OPEN", world.region("B").status == "OPEN"
 			local requests: { Request } = {}
 			for _, goal in goals do
-				local same = samePoint(goal.from, goal.to)
-				local request: Request = { id = ports.newId(), goal = goal, done = same, submitted = false,
+				local captured = table.clone(goal)
+				captured.from, captured.to = table.freeze(table.clone(goal.from)), table.freeze(table.clone(goal.to))
+				local same = samePoint(captured.from, captured.to)
+				local request: Request = { id = ports.newId(), goal = captured, done = same, submitted = false,
 					path = if same then { list = {}, distance = 0 } else nil }
 				table.insert(requests, request)
 			end
-			local created: Search = { revision = revision, context = context, requests = requests }
+			local function validate(read: Read, goal: Goal?): boolean
+				if read.read("robots", key(robotId)) ~= saved or ports.pathTerrainVersion(read) ~= terrain
+					or (world.region("A").status == "OPEN") ~= openA or (world.region("B").status == "OPEN") ~= openB then
+					return false
+				end
+				local currentLocation, currentItemId = Inventory.readRobotLocation(read, robotId)
+				local currentCargo, _, currentUsed = firstCargo(read, robotId)
+				if currentLocation ~= location or currentItemId ~= itemId or currentCargo ~= cargo or currentUsed ~= used then
+					return false
+				end
+				if goal then
+					local valid = goal.valid
+					return if valid then valid(read, goal) else true
+				end
+				for _, request in requests do
+					local valid = request.goal.valid
+					if valid and not valid(read, request.goal) then return false end
+				end
+				return true
+			end
+			local created: Search = { context = context, requests = requests, validate = validate }
 			current = created
 			searches[channel] = created
 		end
 		local search = assert(current)
 		local timedOut = context.activeTimeMs - search.context.activeTimeMs >= PATH_TIMEOUT_MS
-		for _, request in search.requests do
-			if request.submitted and not request.done then
-				local result = world.takePath(search.context, request.id)
-				if result then request.path, request.done = validatedPath(request.goal, result), true end
-			end
-		end
-		local pathsReady: { [number]: Path } = {}
+		local ready: { [number]: Path } = {}
 		local pending = false
 		for i, request in search.requests do
-			if not request.done and timedOut then
-				if request.submitted then world.invalidatePath(context, request.id) end
-				request.done = true
-			elseif not request.done and not request.submitted then
-				request.submitted = world.requestPath(context, request.id, request.goal.from, request.goal.to)
-				if request.submitted then
-					local result = world.takePath(context, request.id)
-					if result then request.path, request.done = validatedPath(request.goal, result), true end
+			if not request.done and not request.submitted and not timedOut then
+				local goal = request.goal
+				request.submitted = world.requestScopedPath(context, request.id, goal.from, goal.to, function(read)
+					return search.validate(read, goal)
+				end)
+			end
+			if request.submitted and not request.done then
+				local result, waiting = world.takeScopedPath(context, request.id)
+				if result then
+					request.path, request.done = validatedPath(request.goal, result), true
+				elseif not waiting and not timedOut then
+					cancelSearch(context, channel, search)
+					return nil
 				end
 			end
+			if timedOut and not request.done then
+				if request.submitted then world.invalidatePath(context, request.id) end
+				request.done = true
+			end
 			pending = pending or not request.done
-			pathsReady[i] = request.path
+			ready[i] = request.path
 		end
 		if pending then return nil end
 		search.resolvedAt = search.resolvedAt or context.activeTimeMs
-		return pathsReady
+		return ready
+	end
+
+	local function storageCurrent(read: Read, id: string, contentId: string, point: Point): boolean
+		local box = ports.storage(read, id)
+		return box ~= nil and box.containerId == id and samePoint(box.point, point) and storageRoom(read, id, contentId) > 0
+	end
+
+	local function nodeCurrent(read: Read, contentId: string, id: string, generation: number, point: Point): boolean
+		for _, node in ports.nodes(read, contentId) do
+			if node.id == id then
+				return node.contentId == contentId and node.generation == generation and samePoint(node.point, point)
+			end
+		end
+		return false
+	end
+
+	local function findStation(read: Read, robotId: string, stationId: string): Station?
+		for _, candidate in ports.stations(read, robotId) do
+			if candidate.id == stationId then return candidate end
+		end
+		return nil
 	end
 
 	local function save(context: Context, robot: Record, writes: { ChangeSet.Write }, energy: ChangeSet.Plan?): Batch?
@@ -429,18 +498,18 @@ function Robot.new(world: World, ports: Ports)
 
 	local function move(
 		context: Context, robot: Record, writes: { ChangeSet.Write }, kind: GoalKind, id: string,
-		to: Point, speed: number, arrivedWithin: number, path: Path?
+		to: Point, speed: number, arrivedWithin: number, valid: ((Read, Goal) -> boolean)?, generation: number?
 	): (Batch?, Code?)
 		local from = assert(robot.position)
 		local route = robot.route
 		local dynamic = kind == "FOLLOW" or kind == "ENEMY"
 		if route == nil or route.kind ~= kind or route.target ~= id or route.index > #route.waypoints
 			or (if dynamic then pointDistance(route.destination, to) > rules.followStopStuds else not samePoint(route.destination, to)) then
-			if path == nil then
-				local found = paths(context, "move:" .. robot.id, { { from = from, to = to } })
-				if found == nil then return nil, nil end
-				path = found[1]
-			end
+			local found = paths(context, robot.id, "move", {
+				{ from = from, to = to, target = kind .. ":" .. id, generation = generation, dynamic = dynamic, valid = valid },
+			})
+			if found == nil then return nil, nil end
+			local path = found[1]
 			if path == nil or (kind == "STORAGE" and path.distance > rules.workMaxOneWayPathStuds) then
 				return stand(context, robot, writes, "NO_PATH"), nil
 			end
@@ -560,8 +629,13 @@ function Robot.new(world: World, ports: Ports)
 						robot.activity = if arrived.dockedAt then "CHARGING" else "QUEUE_CHARGE"
 						return true, save(context, robot, writes, nil), nil
 					end
+					local stationId = station.id
 					local motion, err = move(context, robot, writes, if docking then "DOCK" else "CHARGE",
-						station.id, destination, definition.moveStudsPerSec, 0, nil)
+						stationId, destination, definition.moveStudsPerSec, 0, function(read, goal)
+							local current = findStation(read, robot.id, stationId)
+							return current ~= nil and samePoint(goal.to, if docking then current.dockPoint else current.waitPoint)
+								and (not docking or Power.readDock(read, stationId) == robot.id)
+						end)
 					return true, motion, err
 				end
 			end
@@ -571,10 +645,17 @@ function Robot.new(world: World, ports: Ports)
 		local goals: { Goal } = {}
 		for _, candidate in stations do
 			-- Keep waiting and docking as physical travel, including the energy between their points.
-			table.insert(goals, { from = point, to = candidate.waitPoint })
-			table.insert(goals, { from = candidate.waitPoint, to = candidate.dockPoint })
+			local stationId = candidate.id
+			table.insert(goals, { from = point, to = candidate.waitPoint, target = stationId, valid = function(read, goal)
+				local current = findStation(read, robot.id, stationId)
+				return current ~= nil and samePoint(current.waitPoint, goal.to)
+			end })
+			table.insert(goals, { from = candidate.waitPoint, to = candidate.dockPoint, target = stationId, valid = function(read, goal)
+				local current = findStation(read, robot.id, stationId)
+				return current ~= nil and samePoint(current.waitPoint, goal.from) and samePoint(current.dockPoint, goal.to)
+			end })
 		end
-		local ready = paths(context, "charge:" .. robot.id, goals)
+		local ready = paths(context, robot.id, "charge", goals)
 		if ready == nil then return true, nil, nil end
 		local chosen: Station? = nil
 		local chosenPath: Path? = nil
@@ -623,6 +704,7 @@ function Robot.new(world: World, ports: Ports)
 		if box == nil or resourceId == nil or box.containerId ~= storageId then
 			return stand(context, robot, writes, "WAIT_STORAGE"), nil
 		end
+		local boxId = box.containerId
 		local cargo, capacity, used = firstCargo(world, robot.id)
 		local toStore = if cargo then cargo.contentId else resourceId
 		local room = storageRoom(world, box.containerId, toStore)
@@ -636,7 +718,9 @@ function Robot.new(world: World, ports: Ports)
 		if cargo and not finishing then
 			releaseNode(world, writes, robot)
 			if pointDistance(point, box.point) > WORK_REACH_STUDS or not ports.visible(world, point, box.point) then
-				return move(context, robot, writes, "STORAGE", box.containerId, box.point, spec.moveStudsPerSec, 0, nil)
+				return move(context, robot, writes, "STORAGE", boxId, box.point, spec.moveStudsPerSec, 0, function(read, goal)
+					return storageCurrent(read, boxId, toStore, goal.to)
+				end)
 			end
 			local pickup: Pickup = { itemId = cargo.itemId, quantity = math.min(room, cargo.quantity) }
 			local delivery, err = ports.resource.planRobotDeliver(world, context, robot.id, box.containerId, pickup)
@@ -671,10 +755,19 @@ function Robot.new(world: World, ports: Ports)
 			table.sort(available, function(a: Node, b: Node) return a.id < b.id end)
 			local goals: { Goal } = {}
 			for _, node in available do
-				table.insert(goals, { from = point, to = node.point })
-				table.insert(goals, { from = node.point, to = box.point })
+				local nodeId, generation = node.id, node.generation
+				local held = reservation(world, nodeId)
+				table.insert(goals, { from = point, to = node.point, target = nodeId, generation = generation,
+					valid = function(read, goal)
+						return reservation(read, nodeId) == held and nodeCurrent(read, resourceId, nodeId, generation, goal.to)
+					end })
+				table.insert(goals, { from = node.point, to = box.point, target = boxId, generation = generation,
+					valid = function(read, goal)
+						return reservation(read, nodeId) == held and nodeCurrent(read, resourceId, nodeId, generation, goal.from)
+							and storageCurrent(read, boxId, resourceId, goal.to)
+					end })
 			end
-			local found = paths(context, "nodes:" .. robot.id, goals)
+			local found = paths(context, robot.id, "nodes", goals)
 			if found == nil then return nil, nil end
 			local selectedPath: Path? = nil
 			for i, node in available do
@@ -695,7 +788,13 @@ function Robot.new(world: World, ports: Ports)
 		end
 
 		if pointDistance(point, selected.point) > WORK_REACH_STUDS or not ports.visible(world, point, selected.point) then
-			return move(context, robot, writes, "NODE", selected.id, selected.point, spec.moveStudsPerSec, 0, nil)
+			local nodeId, generation = selected.id, selected.generation
+			local held = reservation(world, nodeId)
+			local boxPoint = table.freeze(table.clone(box.point))
+			return move(context, robot, writes, "NODE", nodeId, selected.point, spec.moveStudsPerSec, 0, function(read, goal)
+				return reservation(read, nodeId) == held and nodeCurrent(read, resourceId, nodeId, generation, goal.to)
+					and storageCurrent(read, boxId, toStore, boxPoint)
+			end, generation)
 		end
 		if robot.actionAt == nil then
 			robot.actionAt, robot.activity, robot.route = context.activeTimeMs + NODE_INTERVAL_MS, "WORKING", nil
@@ -759,7 +858,18 @@ function Robot.new(world: World, ports: Ports)
 			robot.enemyId = chosen.id
 			robot.following, robot.catchingUp = nil, nil
 			if pointDistance(point, chosen.point) > attack.rangeStuds or not ports.visible(world, point, chosen.point) then
-				return move(context, robot, writes, "ENEMY", chosen.id, chosen.point, spec.moveStudsPerSec, 0, nil)
+				local targetId = chosen.id
+				return move(context, robot, writes, "ENEMY", targetId, chosen.point, spec.moveStudsPerSec, 0, function(read, goal)
+					local currentAnchor = if robot.mode == "FOLLOW" then ports.player(read) else robot.anchor
+					if currentAnchor == nil then return false end
+					for _, enemy in ports.enemies(read) do
+						if enemy.id == targetId then
+							return destinationMatches(goal, enemy.point)
+								and pointDistance(currentAnchor, enemy.point) <= rules.activityRangeStuds
+						end
+					end
+					return false
+				end)
 			end
 			if robot.actionAt == nil then
 				robot.actionAt, robot.activity, robot.route = context.activeTimeMs + attack.intervalMs, "WORKING", nil
@@ -787,7 +897,10 @@ function Robot.new(world: World, ports: Ports)
 			robot.following = true
 			robot.catchingUp = gap > rules.catchupStartStuds or (robot.catchingUp and gap > rules.followResumeStuds)
 			local speed = if robot.catchingUp then rules.catchupSpeedStudsPerSec else spec.moveStudsPerSec
-			return move(context, robot, writes, "FOLLOW", "player", anchor, speed, rules.followStopStuds, nil)
+			return move(context, robot, writes, "FOLLOW", "player", anchor, speed, rules.followStopStuds, function(read, goal)
+				local target = ports.player(read)
+				return target ~= nil and destinationMatches(goal, target) and pointDistance(goal.from, target) > rules.followStopStuds
+			end)
 		elseif gap > rules.followStopStuds then
 			return move(context, robot, writes, "ANCHOR", robot.id, anchor, spec.moveStudsPerSec, 0, nil)
 		end
@@ -822,7 +935,19 @@ function Robot.new(world: World, ports: Ports)
 		robot.barrierSlot = slot
 		local point = assert(robot.position)
 		if not samePoint(point, target) then
-			return move(context, robot, writes, "BARRIER", regionId, target, spec.moveStudsPerSec, 0, nil)
+			local slotIndex = slot
+			return move(context, robot, writes, "BARRIER", regionId, target, spec.moveStudsPerSec, 0, function(read, goal)
+				local current = ports.barrier(read, regionId)
+				local workPoint = if current then current.workPoints[slotIndex] else nil
+				if workPoint == nil or not samePoint(workPoint, goal.to) then return false end
+				for _, id in Robot.ids(read) do
+					local other = Robot.readRobot(read, id)
+					if other and id ~= robot.id and other.enabled and other.barrierId == regionId and other.barrierSlot == slotIndex then
+						return false
+					end
+				end
+				return true
+			end)
 		end
 		if not ports.visible(world, point, barrier.point) then return stand(context, robot, writes, "NO_PATH"), nil end
 		if robot.actionAt == nil then
