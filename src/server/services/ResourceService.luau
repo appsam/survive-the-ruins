@@ -39,6 +39,10 @@ export type Site = {
 export type Target = { id: string, kind: TargetKind, position: Position, buildingId: string? }
 export type Producer = { position: Position, definitionId: string, contentId: string }
 export type DropKind = "DISCARDED" | "ENEMY" | "DESTROYED" | "BOSS"
+export type Reward = {
+	read id: string, read kind: "ENEMY" | "BOSS", read position: Position,
+	read items: { { contentId: string, quantity: number } }, read expiresAtMs: number?,
+}
 export type Pickup = { itemId: string, quantity: number }
 export type DropItem = Pickup & { from: string }
 
@@ -119,6 +123,17 @@ function Resource.readDrop(read: ReadPort, id: string): Drop?
 end
 
 -- Commands carry a generation-qualified handle. Inventory reuses one container per map site.
+function Resource.dropIds(records: { [string]: Value.Data }?): { string }
+	local ids: { string } = {}
+	if records then
+		for key in records do
+			if string.sub(key, 1, 5) == "drop:" then table.insert(ids, string.sub(key, 6)) end
+		end
+	end
+	table.sort(ids)
+	return ids
+end
+
 local function sourceId(id: string): string return "resource:" .. id end
 local function handle(id: string, generation: number): string return string.format("r:%.0f:%s", generation, id) end
 local function bufferId(id: string): string return "production:" .. id end
@@ -618,6 +633,37 @@ function Resource.new(options: Options)
 		return composite, nil, id
 	end
 
+	local function planRewards(read: ReadPort, context: Context, rewards: { Reward }): (Batch?, Code?)
+		local denied = active(context)
+		if denied then return nil, denied end
+		local operations: { Inventory.Operation } = {}
+		local writes: { ChangeSet.Write } = {}
+		local seen: { [string]: boolean } = {}
+		for _, reward in rewards do
+			local id = reward.id
+			local stamp = "reward:" .. id
+			if seen[id] or read.read("resources", stamp) ~= nil then return nil, "CONFLICT" end
+			if not Value.isId(id) or #reward.items == 0 or not finitePosition(reward.position) then
+				return nil, "INVALID_TARGET"
+			end
+			seen[id] = true
+			-- Boss drops use the same pickup/cleanup path; their absence of expiry preserves the reward.
+			local open: Inventory.Open = { kind = "OPEN", containerKind = "DROP", containerId = id,
+				ownerRef = id, slots = #reward.items }
+			table.insert(operations, open)
+			for _, item in reward.items do
+				local grant: Inventory.Grant = { kind = "GRANT", to = id, contentId = item.contentId, quantity = item.quantity }
+				table.insert(operations, grant)
+			end
+			local drop: Drop = { position = reward.position, kind = reward.kind, expiresAtMs = reward.expiresAtMs }
+			table.insert(writes, write(read, "drop:" .. id, drop))
+			table.insert(writes, write(read, stamp, true))
+		end
+		local inventory, err = Inventory.plan(read, operations, newId)
+		if inventory == nil then return nil, err or "INTERNAL_ERROR" end
+		return combine(read, writes, inventory), nil
+	end
+
 	local function planCommand(context: Context, command: Protocol.Command, read: ReadPort): Router.Decision
 		local batch: Batch? = nil
 		local err: Code? = nil
@@ -654,7 +700,7 @@ function Resource.new(options: Options)
 	end
 
 	return table.freeze({
-		planCommand = planCommand,
+		planCommand = planCommand, planRewards = planRewards,
 		readLootSource = readLootSource,
 		planRefill = planRefill,
 		planHarvest = planHarvest,

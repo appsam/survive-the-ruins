@@ -28,7 +28,7 @@ type Grid = { gridX: number, gridZ: number, rotation: number }
 type StorageChoice = { id: string, distance: number }
 type Definition = {
 	form: string, maxHP: number, gridCells: { number }, role: string, workEPerMin: number?,
-	repairRateOfMaxHpPerSecond: number?, repairRangeStuds: number?,
+	repairRateOfMaxHpPerSecond: number?, repairRangeStuds: number?, outputContentIds: { string }?,
 }
 type DirectRecipe = { outputId: string, materials: MaterialRows }
 type FieldRecipe = {
@@ -43,6 +43,7 @@ export type Facility = Footprint & {
 	id: string, definitionId: string, hp: number, y: number,
 	installedAtActiveMs: number, cost: Materials, storageContainerId: string?, fuelContainerId: string?,
 	lastDamageAtMs: number?, damageRevision: number?,
+	lightEnabled: boolean?, productionId: string?, productionMs: number?, productionCycle: number?,
 }
 type Hold = {
 	token: string, facilityId: string, kind: "DEMOLISH" | "REPAIR", readyAtMs: number,
@@ -478,12 +479,50 @@ function Building.new(ports: Ports)
 		return batch(read, { write(read, HOLD, nil), write(read, key(f.id), repaired) }, inventory), nil
 	end
 
+	local function configure(read: Read, context: Context, id: string, setting: "LIGHT" | "PRODUCTION" | "FILTER",
+		enabled: boolean?, contentId: string?, allowedContentIds: { string }?): (Batch?, Code?)
+		local denied = Building.activeError(context)
+		if denied then return nil, denied end
+		local f = Building.read(read, id)
+		if not f then return nil, "INVALID_TARGET" end
+		denied = checkAccess(read, context, f.id, rules.craft.accessStuds)
+		if denied then return nil, denied end
+		if not Building.powerSettled(read, context) then return nil, "NOT_READY" end
+		local definition = facilities[f.definitionId]
+		if setting == "FILTER" then
+			local container = f.storageContainerId
+			if not container then return nil, "INVALID_TARGET" end
+			local result, rejected = Inventory.plan(read, {
+				{ kind = ("FILTER" :: "FILTER"), containerId = container, allowed = allowedContentIds },
+			}, ports.newId)
+			return result, rejected
+		end
+		local updated = table.clone(f)
+		if setting == "LIGHT" then
+			if definition.role ~= "LIGHT" then return nil, "INVALID_TARGET" end
+			updated.lightEnabled = enabled
+		else
+			local allowed = definition.outputContentIds
+			if not contentId or not allowed or not table.find(allowed, contentId) then return nil, "INVALID_TARGET" end
+			if (updated.productionId or allowed[1]) ~= contentId then
+				updated.productionId, updated.productionMs = contentId, 0
+			end
+		end
+		return batch(read, { write(read, key(f.id), updated) }, nil), nil
+	end
+
 	local function planCommand(context: Context, command: Protocol.Command, read: Read): Router.Decision
 		local result: Batch?, denied: Code?, token: string?
 		if command.command == "Build.PlaceDirect" then
 			result, denied = planPlaceDirect(read, context, command.payload.recipeId, command.payload)
 		elseif command.command == "Build.PlaceItem" then
 			result, denied = planPlaceItem(read, context, command.payload.itemId, command.payload)
+		elseif command.command == "Facility.SetLight" then
+			result, denied = configure(read, context, command.payload.facilityId, "LIGHT", command.payload.enabled, nil, nil)
+		elseif command.command == "Facility.SetProduction" then
+			result, denied = configure(read, context, command.payload.facilityId, "PRODUCTION", nil, command.payload.resourceContentId, nil)
+		elseif command.command == "Storage.SetFilter" then
+			result, denied = configure(read, context, command.payload.facilityId, "FILTER", nil, nil, command.payload.allowedContentIds)
 		elseif command.command == "Build.BeginDemolish" then
 			result, denied, token = begin(read, context, command.payload.facilityId, "DEMOLISH")
 		elseif command.command == "Build.CancelDemolish" then
@@ -503,6 +542,30 @@ function Building.new(ports: Ports)
 		planBeginDemolish = function(read: Read, context: Context, id: string) return begin(read, context, id, "DEMOLISH") end,
 		planBeginRepair = function(read: Read, context: Context, id: string) return begin(read, context, id, "REPAIR") end,
 		planStepAction = planStepAction, planCancel = planCancel,
+		planRepairAction = function(read: Read, context: Context, id: string, stage: "BEGIN" | "TICK"): (Batch?, Code?, number?)
+			if stage == "BEGIN" then
+				local result, failure = begin(read, context, id, "REPAIR")
+				-- A subsequent held tick reads the duration calculated by Building.
+				return result, failure, if result then context.activeTimeMs + 1 else nil
+			end
+			local action = hold(read)
+			if not action or action.kind ~= "REPAIR" or action.facilityId ~= id then return nil, "INVALID_TARGET", nil end
+			local result, failure = planStepAction(read, context, action.token, true)
+			return result, failure, if not result and not failure and action.readyAtMs > context.activeTimeMs then action.readyAtMs else nil
+		end,
+		planProductionProgress = function(read: Read, f: Facility, elapsed: number, cycle: number): Batch
+			local updated = table.clone(f)
+			updated.productionMs, updated.productionCycle = elapsed, cycle
+			return batch(read, { write(read, key(f.id), updated) }, nil)
+		end,
+		pendingDemolish = function(read: Read): string?
+			local action = hold(read)
+			return if action and action.kind == "DEMOLISH" then action.token else nil
+		end,
+		pendingRepair = function(read: Read): string?
+			local action = hold(read)
+			return if action and action.kind == "REPAIR" then action.token else nil
+		end,
 	})
 end
 

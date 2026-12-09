@@ -10,6 +10,7 @@ local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
 local ClientState = require("./ClientState")
 local ClientCommands = require("./ClientCommands")
 local Projection = require("./Projection")
+local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 
 if not RunService:IsStudio() or game.GameId ~= 0 or game.PlaceId ~= 0 then
 	return
@@ -21,6 +22,7 @@ local command = remotes:WaitForChild("Command") :: RemoteEvent
 local result = remotes:WaitForChild("CommandResult") :: RemoteEvent
 local fixtures = ReplicatedStorage:FindFirstChild("Proto08Fixture")
 local preview = if fixtures then fixtures:WaitForChild("Exchange") :: RemoteEvent else nil
+local gameplayView = if not preview then remotes:WaitForChild("GameplayView") :: RemoteEvent else nil
 local world = Workspace:WaitForChild("WorldView")
 local projection: Projection.View? = nil
 
@@ -215,10 +217,16 @@ local heldInput: InputObject? = nil
 type Sheet = "Bag" | "Loot" | "Facilities" | "Death"
 local page: Sheet? = nil
 local confirmReset = false
+local useItem: string? = nil
 local placement: Projection.Build? = nil
 local ghost: Part? = nil
 local rotation = 0
 local gridX, gridZ = 0, 0
+local function rootPart(): BasePart?
+	local character = player.Character
+	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	return if humanoid then humanoid.RootPart else nil
+end
 
 local function stopHold()
 	heldInput = nil
@@ -389,7 +397,35 @@ local function renderPanel()
 			end)
 		end
 		for _, item in data.items do
-			row(item.name .. "  ×" .. item.quantity, nil, nil)
+			row(item.name .. "  ×" .. item.quantity
+				.. (if item.durability then " · 내구도 " .. item.durability else ""), nil, nil)
+			if item.usable then
+				row("사용 준비 · " .. item.name, "Use", function()
+					useItem = item.id
+					setPage(nil)
+				end)
+			end
+			if item.robot then
+				row("배치 · " .. item.name, "PlaceRobot", function()
+					local root = rootPart()
+					if root then
+						local at = root.Position + root.CFrame.LookVector * 6
+						requests.send("Robot.Place", { robotItemId = item.id, position = { at.X, at.Y, at.Z } })
+					end
+				end)
+			end
+			if not preview then
+				row("버리기 · " .. item.name, "DropItem", function()
+					requests.send("Inventory.Drop", { itemId = item.id, quantity = 1 })
+				end)
+				local storage = data.storage
+				if storage then
+					row("보관 · " .. item.name, "Store", function()
+						requests.send("Inventory.Move", { fromContainerId = "bag", toContainerId = storage.id,
+							itemId = item.id, quantity = item.quantity })
+					end)
+				end
+			end
 			if item.equipSlot then
 				row("장착 · " .. item.name, "Equip", function()
 					requests.send("Inventory.Equip", { itemId = item.id, equipSlot = item.equipSlot })
@@ -424,21 +460,13 @@ local function renderPanel()
 			requests.send("Loot.TakeAll", { sourceContainerId = loot.id })
 		end)
 	elseif page == "Facilities" then
-		local station, build, robot = data.station, data.build, data.robot
-		if station then
-			row(station.name .. (if station.light then " · 조명 켜짐" else " · 조명 꺼짐"), nil, nil)
-			row("조명 전환", "Light", function()
-				requests.send("Facility.SetLight", { facilityId = station.id, enabled = not station.light })
-			end)
-			row(if station.jobId then "제작품 받기" else "제작 · " .. station.recipeName, "Craft", function()
-				if station.jobId then
-					requests.send("Craft.Claim", { stationId = station.id, jobId = station.jobId })
-				else
-					requests.send("Craft.Start", { stationId = station.id, recipeId = station.recipeId })
-				end
+		local station, robot = data.station, data.robot
+		for _, recipe in data.freeCraft or {} do
+			row("즉시 제작 · " .. recipe.name, "FreeCraft", function()
+				requests.send("Craft.Instant", { recipeId = recipe.id })
 			end)
 		end
-		if build then
+		for _, build in data.builds or (if data.build then { data.build } else {}) do
 			row("배치 미리보기 · " .. build.name, "Preview", function()
 				clearPreview()
 				placement, rotation = build, 0
@@ -446,28 +474,101 @@ local function renderPanel()
 				message("아바타 앞 격자 · 회전 후 배치")
 			end)
 		end
+		if station then
+			row(station.name, nil, nil)
+			if preview then
+				row("조명 전환", "Light", function()
+					requests.send("Facility.SetLight", { facilityId = station.id, enabled = not station.light })
+				end)
+			end
+			local jobId = station.jobId
+			if jobId then
+				if station.ready ~= false then
+					row("제작품 받기", "Claim", function()
+						requests.send("Craft.Claim", { stationId = station.id, jobId = jobId })
+					end)
+				else
+					row("제작·수리 취소", "CancelCraft", function()
+						requests.send("Craft.Cancel", { stationId = station.id, jobId = jobId })
+					end)
+				end
+			else
+				for _, recipe in station.recipes or { { id = station.recipeId, name = station.recipeName } } do
+					row("제작 · " .. recipe.name, "Craft", function()
+						requests.send("Craft.Start", { stationId = station.id, recipeId = recipe.id })
+					end)
+				end
+				for _, item in station.repairItems or {} do
+					row("수리 · " .. item.name, "Repair", function()
+						requests.send("Craft.StartRepair", { stationId = station.id, itemId = item.id })
+					end)
+				end
+			end
+		end
+		local storage = data.storage
+		if storage then
+			for _, item in storage.items do
+				row("보관함에서 꺼내기 · " .. item.name .. " ×" .. item.quantity, "Withdraw", function()
+					requests.send("Inventory.Move", { fromContainerId = storage.id, toContainerId = "bag",
+						itemId = item.id, quantity = item.quantity })
+				end)
+			end
+		end
+		local facility = data.facility
+		if facility then
+			row(string.format("시설 HP %g%s%s", facility.hp, if facility.battery then " · E " .. facility.battery else "",
+				if facility.powered == nil then "" elseif facility.powered then " · 전력 공급" else " · 전력 부족"), nil, nil)
+			if facility.lightOn ~= nil then
+				row(if facility.lightOn then "조명 끄기" else "조명 켜기", "Light", function()
+					requests.send("Facility.SetLight", { facilityId = facility.id, enabled = not facility.lightOn })
+				end)
+			end
+			for _, id in facility.production or {} do
+				row("생산 품목 · " .. id, "Production", function()
+					requests.send("Facility.SetProduction", { facilityId = facility.id, resourceContentId = id })
+				end)
+			end
+			if facility.fuel ~= nil then
+				row("연료 1개 넣기", "DepositFuel", function()
+					requests.send("Facility.TransferFuel", { facilityId = facility.id, direction = "DEPOSIT", quantity = 1 })
+				end)
+			end
+		end
 		if robot then
-			row(
-				string.format(
-					"%s · %s / %s   HP %g  E %g",
-					robot.name,
-					robot.status,
-					robot.mode,
-					robot.hp,
-					robot.energy
-				),
-				nil,
-				nil
-			)
-			row("작업 설정 전환", "RobotConfigure", function()
-				requests.send(
-					"Robot.Configure",
-					{ robotId = robot.id, mode = if robot.mode == "IDLE" then "HARVEST_CARRY" else "IDLE" }
-				)
+			row(string.format("%s · %s / %s   HP %g  E %g", robot.name, robot.status, robot.mode, robot.hp, robot.energy), nil, nil)
+			if robot.definitionId == "BOT-01" and storage then
+				for index, name in { "목재", "돌", "고철", "철광석" } do
+					row("채집·입고 · " .. name, "RobotConfigure", function()
+						requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST",
+							resourceId = "MAT-0" .. index, storageId = storage.id })
+					end)
+				end
+			elseif robot.definitionId == "BOT-02" then
+				row("A 구역 개척", "RobotConfigure", function()
+					requests.send("Robot.Configure", { robotId = robot.id, mode = "EXPLORE", targetId = "A" })
+				end)
+			elseif robot.definitionId == "BOT-03" or robot.definitionId == "BOT-04" or robot.definitionId == "BOT-06" then
+				local mode = if robot.mode == "FOLLOW" then "DEFEND" else "FOLLOW"
+				row(if mode == "FOLLOW" then "동행" else "방어", "RobotConfigure", function()
+					requests.send("Robot.Configure", { robotId = robot.id, mode = mode })
+				end)
+			elseif preview then
+				row("작업 설정 전환", "RobotConfigure", function()
+					requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST_CARRY" })
+				end)
+			end
+			local running = robot.enabled == true
+			row(if running then "로봇 정지" else "로봇 시작", "RobotToggle", function()
+				requests.send(if running then "Robot.Stop" else "Robot.Start", { robotId = robot.id })
 			end)
-			row(if robot.status == "정지" then "로봇 시작" else "로봇 정지", "RobotToggle", function()
-				requests.send(if robot.status == "정지" then "Robot.Start" else "Robot.Stop", { robotId = robot.id })
-			end)
+			if not preview then
+				row("충전 요청", "RobotCharge", function()
+					requests.send("Robot.RequestCharge", { robotId = robot.id })
+				end)
+				row("운반물 받기", "RobotCargo", function()
+					requests.send("Robot.TakeCargo", { robotId = robot.id })
+				end)
+			end
 		end
 
 	end
@@ -505,12 +606,7 @@ end
 rotate.Activated:Connect(rotatePreview)
 cancel.Activated:Connect(clearPreview)
 
-local function rootPart(): BasePart?
-	local character = player.Character
-	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
-	return if humanoid then humanoid.RootPart else nil
-end
-type Interaction = { kind: "LOOT" | "HARVEST" | "EXPLORE", id: string }
+type Interaction = { kind: "LOOT" | "HARVEST" | "EXPLORE" | "DROP" | "REPAIR", id: string }
 local function nearby(root: BasePart): Interaction?
 	local map = Workspace:FindFirstChild("DEV-PROTO-07")
 	if not map then
@@ -518,17 +614,26 @@ local function nearby(root: BasePart): Interaction?
 	end
 	local best: Interaction? = nil
 	local distance = 8
-	for _, part in map:GetDescendants() do
+	local candidates = map:GetDescendants()
+	local entities = world:FindFirstChild("Entities")
+	if entities then for _, part in entities:GetChildren() do table.insert(candidates, part) end end
+	for _, part in candidates do
 		local loot = part:GetAttribute("LootSiteId")
 		local node = part:GetAttribute("NodeId")
 		local barrier = part:GetAttribute("BarrierId")
-		local id = loot or node or barrier
+		if barrier and map:GetAttribute("RegionAOpen") then continue end
+		local drop = part:GetAttribute("DropId")
+		local facility = part:GetAttribute("FacilityId")
+		local id = loot or node or barrier or drop or facility
 		if type(id) == "string" and (part:IsA("Model") or part:IsA("BasePart")) then
 			local offset = part:GetPivot().Position - root.Position
 			local planar = Vector3.new(offset.X, 0, offset.Z).Magnitude
-			if planar < distance and (barrier or math.abs(offset.Y) < 5) then
+			local near = if facility or barrier then 4.5 else 8
+			if planar < math.min(distance, near) and (barrier or math.abs(offset.Y) < 5) then
 				distance = planar
-				best = { kind = if loot then "LOOT" elseif node then "HARVEST" else "EXPLORE", id = id }
+				local nodeLoot = node and projection and projection.loot and projection.loot.siteId == node
+				best = { kind = if loot then "LOOT" elseif nodeLoot or drop then "DROP" elseif node then "HARVEST"
+					elseif facility then "REPAIR" else "EXPLORE", id = id }
 			end
 		end
 	end
@@ -543,19 +648,17 @@ local function canAct(): boolean
 		and page == nil
 end
 local nextInteraction: Interaction? = nil
-local function press(input: InputObject)
+local function press(input: InputObject, contextual: boolean)
 	if heldInput or not canAct() then
 		return
 	end
 	heldInput = input
 	if placement then
 		if ghost then
-			requests.send("Build.PlaceDirect", {
-				recipeId = placement.recipeId,
-				gridX = gridX,
-				gridZ = gridZ,
-				rotation = rotation,
-			}, function(reply)
+			local itemId = placement.itemId
+			local payload: ClientCommands.Payload = { gridX = gridX, gridZ = gridZ, rotation = rotation }
+			if itemId then payload.itemId = itemId else payload.recipeId = placement.recipeId end
+			requests.send(if itemId then "Build.PlaceItem" else "Build.PlaceDirect", payload, function(reply)
 				if reply and reply.ok then
 					clearPreview()
 				end
@@ -563,7 +666,16 @@ local function press(input: InputObject)
 		end
 		return
 	end
-	local context = nextInteraction
+	if useItem then
+		hold.begin("USE", nil, useItem)
+		useItem = nil
+		return
+	end
+	local context = if contextual or preview then nextInteraction else nil
+	if context and context.kind == "DROP" then
+		setPage("Loot")
+		return
+	end
 	if context and context.kind == "LOOT" then
 		requests.send("Loot.Open", { lootSiteId = context.id }, function(reply)
 			if reply and reply.ok and page == nil then
@@ -573,14 +685,14 @@ local function press(input: InputObject)
 		return
 	end
 	if context then
-		hold.begin(if context.kind == "HARVEST" then "HARVEST" else "EXPLORE", context.id)
+		hold.begin(if context.kind == "HARVEST" then "HARVEST" elseif context.kind == "REPAIR" then "REPAIR" else "EXPLORE", context.id)
 	else
 		hold.begin("ATTACK")
 	end
 end
 action.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-		press(input)
+		press(input, true)
 	end
 end)
 local keys = {
@@ -611,8 +723,10 @@ Input.InputBegan:Connect(function(input, consumed)
 		else
 			reloadWeapon()
 		end
+	elseif key == Enum.KeyCode.E then
+		press(input, true)
 	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
-		press(input)
+		press(input, false)
 	end
 end)
 Input.InputEnded:Connect(function(input)
@@ -652,6 +766,7 @@ sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 		end
 		if not previous or current.sessionNonce ~= previous.sessionNonce or current.runId ~= previous.runId then
 			projection = nil
+			useItem = nil
 			heldInput = nil
 			requests.reset()
 			hold.reset()
@@ -667,6 +782,23 @@ sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 	end
 end)
 result.OnClientEvent:Connect(requests.receive)
+if gameplayView then
+	gameplayView.OnClientEvent:Connect(function(payload: Projection.View)
+		if not Projection.accepts(ClientState.read(), projection, payload) then return end
+		local prior = projection
+		projection = payload
+		showHud()
+		-- Keep controls under the pointer when an unchanged read model is refreshed.
+		local function dataWithoutCursor(data: Projection.View): Value.Data
+			local comparable = table.clone(data)
+			comparable.viewRevision = 0
+			return (comparable :: unknown) :: Value.Data
+		end
+		if page and (not prior or not Value.equal(dataWithoutCursor(prior), dataWithoutCursor(payload))) then
+			renderPanel()
+		end
+	end)
+end
 if preview then
 	preview.OnClientEvent:Connect(function(kind, payload)
 		if kind == "result" then
@@ -707,9 +839,12 @@ RunService.Heartbeat:Connect(function()
 	action.Visible = page == nil
 	action.Text = if build
 		then "배치"
+		elseif useItem then "길게 눌러 사용"
 		elseif not nextInteraction then "공격"
 		elseif nextInteraction.kind == "LOOT" then "파밍 열기"
+		elseif nextInteraction.kind == "DROP" then "줍기"
 		elseif nextInteraction.kind == "HARVEST" then "채집"
+		elseif nextInteraction.kind == "REPAIR" then "시설 수리"
 		else "개척"
 	if build and root then
 		if not ghost then
@@ -721,8 +856,11 @@ RunService.Heartbeat:Connect(function()
 			ghost.Parent = Workspace
 		end
 		local point = root.Position + root.CFrame.LookVector * 8
-		gridX, gridZ = math.round(point.X / build.gridStuds), math.round(point.Z / build.gridStuds)
-		ghost.CFrame = CFrame.new(gridX * build.gridStuds, 0.5, gridZ * build.gridStuds)
+		local quarter = rotation == 90 or rotation == 270
+		local width, depth = if quarter then build.depth else build.width, if quarter then build.width else build.depth
+		gridX = math.round((point.X - width / 2) / build.gridStuds)
+		gridZ = math.round((point.Z - depth / 2) / build.gridStuds)
+		ghost.CFrame = CFrame.new(gridX * build.gridStuds + width / 2, 0.5, gridZ * build.gridStuds + depth / 2)
 			* CFrame.Angles(0, math.rad(rotation), 0)
 	end
 end)

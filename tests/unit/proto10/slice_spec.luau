@@ -1,0 +1,179 @@
+--!strict
+
+local Memory = require("@game/ServerScriptService/Server/persistence/MemoryDataStore")
+local Session = require("@game/ServerScriptService/Server/bootstrap/ServerSession")
+local Vertical = require("@game/ServerScriptService/Server/bootstrap/VerticalWorld")
+local View = require("@game/ServerScriptService/Server/bootstrap/VerticalView")
+local Building = require("@game/ServerScriptService/Server/services/BuildingService")
+local Inventory = require("@game/ServerScriptService/Server/services/InventoryService")
+local Resource = require("@game/ServerScriptService/Server/services/ResourceService")
+local Data = require("@game/ServerScriptService/Server/config/RuntimeData")
+local Power = require("@game/ServerScriptService/Server/services/PowerService")
+local Enemy = require("@game/ServerScriptService/Server/services/EnemyService")
+local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
+
+local user, wall, active, serial = 9010, 0, 0, 0
+local spawn = { x = 0, y = 3, z = 100 }
+local bag = "bag"
+local site = "S01-BL03-FLOOR-01"
+local blocked = false
+local function newId(): string
+	serial += 1
+	return "slice-" .. serial
+end
+local function now(): number return wall end
+local store = Memory(now)
+local map: Vertical.Geometry = {
+	sites = { { id = site, point = { x = 4, y = 3, z = 100 }, loot = true } },
+	arenaCenter = { x = 84, y = 3, z = -72 },
+	barrier = { point = { x = 84, y = 3, z = -24 }, workPoints = {} },
+	inside = function(p) return math.abs(p.x) < 123 and math.abs(p.z) < 123 end,
+	inArena = function(p) return p.x > 54 and p.x < 114 and p.z < -26 end,
+	clear = function() return not blocked end,
+	sweep = function() return not blocked end,
+	floor = function() return if blocked then nil else 3 end,
+	trace = function() return nil end,
+	terrainVersion = function() return 0 end,
+	barricade = function() return nil end,
+}
+type Live = typeof(Vertical.new(nil :: never, nil :: never, nil :: never))
+local mounted: Live? = nil
+local attempt: Session.CharacterPreparation? = nil
+local complete: Session.CompleteCharacter? = nil
+local failMount = true
+local function new()
+	return Session.new({
+		userId = user, store = store, unixMs = now, activeMs = function() return active end, newId = newId, spawn = spawn,
+		prepareCharacter = function(request, callback) attempt, complete = request, callback end,
+		computePath = function(_, to, done) done({ { point = to, jump = false } }); return nil end,
+		gameplay = function(world)
+			if failMount then failMount = false; error("fixture mount error") end
+			local live = Vertical.new(world, map, newId)
+			mounted = live
+			return live
+		end,
+		resolveProduct = function() return nil end,
+		publish = function() end,
+	})
+end
+
+local server = new()
+assert(server.acquire() and server.activate())
+local world = assert(server.world())
+assert(world.context().phase == "LOADING")
+local old = assert(attempt)
+local stale = assert(complete)
+active = 16000
+server.watchdog()
+assert(not old.isCurrent() and assert(attempt) ~= old and world.time().activeTimeMs == 0)
+stale(true)
+server.watchdog()
+assert(world.context().phase == "LOADING")
+assert(complete)(true, function() error("failed readiness check") end)
+server.watchdog()
+assert(world.context().phase == "LOADING")
+active += 1001
+server.watchdog()
+assert(complete)(true)
+server.watchdog()
+assert(world.context().phase == "LOADING")
+active += 1001
+server.watchdog()
+assert(world.context().phase == "ACTIVE")
+local run = world.context().runId
+local originalLive = assert(mounted)
+local sequence = 0
+local function input(name: string, payload: Value.Dictionary)
+	local context = world.context()
+	sequence += 1
+	return server.handle(user, { v = 1, seq = sequence, runId = context.runId, sessionNonce = context.sessionNonce,
+		command = name, payload = payload })
+end
+local function public(rev: number)
+	return View.read(world, map, assert(mounted), rev)
+end
+
+-- Normal route uses only a valid canonical loot roll, never a generated starting item.
+assert(#public(1).items == 0 and public(1).bagCapacity == Data.rules.inventory.baseSlots)
+assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-06", gridX = 2, gridZ = 24, rotation = 0 }).code == "INSUFFICIENT_ITEMS")
+blocked = true
+assert(input("Loot.Open", { lootSiteId = site }).code == "BLOCKED")
+assert(public(2).loot == nil)
+blocked = false
+assert(input("Loot.Open", { lootSiteId = site }).ok)
+local display = assert(public(3).loot)
+assert(display.siteId == site and #display.items > 0)
+assert(input("Loot.TakeAll", { sourceContainerId = display.id }).ok)
+assert(#public(4).items > 0 and public(4).loot == nil and assert(Resource.readSite(world, site)).readyAtMs)
+print("[PROTO10] Router, blocked/open canonical loot, owner view, pickup and empty spawn PASS")
+
+-- Isolated headless fixture. Only this test creates supplies and skips active time.
+local wood: Inventory.Grant = { kind = "GRANT", to = bag, contentId = "MAT-01", quantity = 36 }
+local scrap: Inventory.Grant = { kind = "GRANT", to = bag, contentId = "MAT-03", quantity = 10 }
+local supplies: { Inventory.Operation } = { wood, scrap }
+assert(world.commit(world.context(), assert((Inventory.plan(world, supplies, newId)))))
+assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-01", gridX = -2, gridZ = 24, rotation = 0 }).ok)
+assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-14", gridX = 1, gridZ = 24, rotation = 0 }).ok)
+assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-06", gridX = 2, gridZ = 23, rotation = 0 }).ok)
+assert(#Building.ids(world) == 3 and public(5).station ~= nil and public(5).storage ~= nil)
+assert(server.suspendCharacter())
+assert(world.context().phase == "LOADING" and world.context().runId == run)
+local paused = world.time().activeTimeMs
+assert(input("Loot.Open", { lootSiteId = site }).code == "NOT_READY")
+active += 7000
+server.watchdog()
+assert(world.time().activeTimeMs == paused and #Building.ids(world) == 3)
+assert(complete)(true)
+server.watchdog()
+assert(world.context().phase == "ACTIVE" and originalLive == mounted)
+assert(input("Inventory.SelectQuickslot", { index = 2 }).ok)
+assert(server.close())
+local reconnect = new()
+assert(reconnect.acquire() and reconnect.activate())
+assert(complete)(true)
+reconnect.watchdog()
+local restored = assert(reconnect.world())
+assert(restored.context().runId == run and restored.time().activeTimeMs == paused and #Building.ids(restored) == 3)
+assert(#View.read(restored, map, assert(mounted), 10).items > 0)
+assert(Enemy.population(restored, paused).roamingTarget == Data.rules.difficulty.roamingTargets[1][2])
+print("[PROTO10 FIXTURE] real compose, build costs, active character loss, save/reacquire, and offline freeze PASS")
+
+local function install(definition: string, gridX: number, gridZ: number): string
+	local grant: Inventory.Grant = { kind = "GRANT", to = bag, contentId = definition, quantity = 1, cost = { ["MAT-03"] = 1 } }
+	assert(restored.commit(restored.context(), assert((Inventory.plan(restored, { grant }, newId)))))
+	local itemId: string? = nil
+	for _, id in assert((Inventory.readContainer(restored, bag))).orderedSlotItemRefs do
+		if assert(Inventory.readItem(restored, id)).contentId == definition then itemId = id; break end
+	end
+	local context = restored.context()
+	sequence += 1
+	local reply = reconnect.handle(user, { v = 1, seq = sequence, runId = context.runId, sessionNonce = context.sessionNonce,
+		command = "Build.PlaceItem", payload = { itemId = assert(itemId), gridX = gridX, gridZ = gridZ, rotation = 0 } })
+	assert(reply.ok, reply.code)
+	local ids = Building.ids(restored)
+	return ids[#ids]
+end
+local solar = install("FAC-18", -2, 25)
+local battery = install("FAC-19", 0, 25)
+local light = install("FAC-21", 1, 25)
+local context = restored.context()
+sequence += 1
+assert(reconnect.handle(user, { v = 1, seq = sequence, runId = context.runId, sessionNonce = context.sessionNonce,
+	command = "Facility.SetLight", payload = { facilityId = light, enabled = true } }).ok)
+active += 200
+reconnect.watchdog()
+local flow = assert(assert(mounted).power())
+assert(flow.generation[solar].units == 60 * 200 and flow.consumption[light].units == 2 * 200)
+assert(Power.readBattery(restored, battery) == (60 - 2) * 200)
+print("[PROTO10 FIXTURE] composed solar generation, battery and light demand PASS")
+
+for wave, offset in Data.rules.difficulty.waveOffsetsMs do
+	local target = Data.rules.world.daylightMs + offset
+	active += target - restored.time().activeTimeMs
+	reconnect.watchdog()
+	local population = Enemy.population(restored, target)
+	assert(population.waves[wave] > 0 and population.nightBudget == Data.rules.difficulty.nightBudgetStart)
+	assert(population.active >= population.byPopulation.INVASION)
+end
+assert(reconnect.close())
+print("[PROTO10 FIXTURE] three invasion waves at canonical time boundaries PASS")

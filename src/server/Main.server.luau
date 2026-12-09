@@ -6,6 +6,7 @@ local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Environment = require("./bootstrap/Environment")
 local ServerSession = require("./bootstrap/ServerSession")
@@ -13,7 +14,14 @@ local MemoryDataStore = require("./persistence/MemoryDataStore")
 local Data = require("./config/RuntimeData")
 local Inventory = require("./services/InventoryService")
 local LocalReviveMock = require("./bootstrap/LocalReviveMock")
-local PlayerState = require("./services/PlayerService")
+local VerticalWorld = require("./bootstrap/VerticalWorld")
+local WorldService = require("./services/WorldService")
+local Combat = require("./services/CombatService")
+local Enemy = require("./services/EnemyService")
+local Robot = require("./services/RobotService")
+local Building = require("./services/BuildingService")
+local Resource = require("./services/ResourceService")
+local PublicView = require("./bootstrap/VerticalView")
 local PathQueue = require("./simulation/PathQueue")
 local SpatialIndex = require("./simulation/SpatialIndex")
 
@@ -31,30 +39,27 @@ local function newId(): string
 end
 local store = MemoryDataStore(unixMs)
 local rules = Data.rules
+local lightRange = 0
+for _, def in Data.content.definitions do
+	if def.id == "FAC-21" then lightRange = tonumber(def.stats.radiusStuds) or 0; break end
+end
 local fixture = script:GetAttribute("Proto09StudioFixture") == true
-local spawnXZ = Data.mapBuildings.spawnXZ
-local spawn = { x = spawnXZ[1], y = 3, z = spawnXZ[2] }
+local prototype = ServerStorage:WaitForChild("ServerAssets"):WaitForChild("prototype"):WaitForChild("DEV-PROTO-07") :: Model
+local map = prototype:Clone()
+local arena = map:WaitForChild("BossArena")
+local gate = arena:WaitForChild("ExpansionBarrier")
+local arenaFloor = arena:WaitForChild("ArenaFloor") :: BasePart
+local spawnLocation = map:WaitForChild("Start"):WaitForChild("PlayerSpawn") :: SpawnLocation
+local function point(v: Vector3): SpatialIndex.Point return { x = v.X, y = v.Y, z = v.Z } end
+local function vector(p: SpatialIndex.Point): Vector3 return Vector3.new(p.x, p.y, p.z) end
+local spawn = point(spawnLocation.Position + Vector3.new(0, 3, 0))
+spawnLocation.CanCollide = false
+map.Parent = workspace
 
 local view = Instance.new("Folder")
 view.Name = "WorldView"
 view:SetAttribute("Phase", "AWAITING_AUTHORITY")
 view.Parent = workspace
-
-local floor = Instance.new("Part")
-floor.Name = "LocalPreviewFloor"
-floor.Anchored = true
-floor.Size = Vector3.new(128, 1, 128)
-floor.Position = Vector3.new(spawn.x, -0.5, spawn.z)
-floor.Parent = workspace
-
-local spawnLocation = Instance.new("SpawnLocation")
-spawnLocation.Name = "LocalWorldSpawn"
-spawnLocation.Anchored = true
-spawnLocation.CanCollide = false
-spawnLocation.Transparency = 1
-spawnLocation.Duration = 0
-spawnLocation.Position = Vector3.new(spawn.x, spawn.y, spawn.z)
-spawnLocation.Parent = workspace
 
 local remotes = Instance.new("Folder")
 remotes.Name = "CoreRemotes"
@@ -67,6 +72,9 @@ commandResult.Parent = remotes
 local stateSync = Instance.new("RemoteEvent")
 stateSync.Name = "StateSync"
 stateSync.Parent = remotes
+local gameplayView = Instance.new("RemoteEvent")
+gameplayView.Name = "GameplayView"
+gameplayView.Parent = remotes
 
 -- The prototype's physical map is anchored BasePart geometry. Moving actors do not rebuild it.
 local navigationRevision = 0
@@ -120,7 +128,7 @@ local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, don
 			for _, waypoint in computed:GetWaypoints() do
 				local position = waypoint.Position
 				table.insert(result, {
-					point = { x = position.X, y = position.Y, z = position.Z },
+					point = { x = position.X, y = if waypoint.Action == Enum.PathWaypointAction.Jump then position.Y else math.max(position.Y, 3), z = position.Z },
 					jump = waypoint.Action == Enum.PathWaypointAction.Jump,
 				})
 			end
@@ -136,9 +144,212 @@ local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, don
 end
 
 
+type Point = SpatialIndex.Point
+local actors = Instance.new("Folder")
+actors.Name = "Entities"
+actors.Parent = view
+local parts: { [string]: Part } = {}
+local targets: { [string]: Instance } = {}
+local sites: { VerticalWorld.Site } = {}
+
+local function markedPosition(instance: Model | BasePart): Vector3
+	if instance:IsA("Model") then
+		local at = instance:GetBoundingBox().Position
+		return Vector3.new(at.X, 3, at.Z)
+	end
+	return instance.Position + Vector3.new(0, 1, 0)
+end
+for _, instance in map:GetDescendants() do
+	if not instance:IsA("BasePart") and not instance:IsA("Model") then continue end
+	local loot, node = instance:GetAttribute("LootSiteId"), instance:GetAttribute("NodeId")
+	local id = loot or node
+	if type(id) == "string" then
+		targets[id] = instance
+		local center = markedPosition(instance)
+		local workPoint: Point? = nil
+		if node and instance:IsA("Model") then
+			local _, size = instance:GetBoundingBox()
+			workPoint = point(center + Vector3.new(0, 0, size.Z / 2 + 1.5))
+		end
+		table.insert(sites, { id = id, point = point(center), loot = loot ~= nil, workPoint = workPoint })
+	end
+end
+table.sort(sites, function(a, b) return a.id < b.id end)
+local gateId = "DEV-P07-BARRIER-A"
+targets[gateId] = gate
+local bulkhead = gate:WaitForChild("Bulkhead") :: BasePart
+local gateCenter = Vector3.new(bulkhead.Position.X, 3, bulkhead.Position.Z)
+local gateParts: { [BasePart]: { collide: boolean, transparency: number } } = {}
+for _, instance in gate:GetDescendants() do
+	if instance:IsA("BasePart") then
+		gateParts[instance] = { collide = instance.CanCollide, transparency = instance.Transparency }
+	end
+end
+local function inside(at: Point): boolean
+	return math.abs(at.x) < 123 and math.abs(at.z) < 123 and math.abs(at.y - 3) < 8
+end
+local function inArena(at: Point): boolean
+	local localAt = arenaFloor.CFrame:PointToObjectSpace(vector(at))
+	return math.abs(localAt.X) <= arenaFloor.Size.X / 2 and math.abs(localAt.Z) <= arenaFloor.Size.Z / 2
+end
+local function ignored(target: string?): { Instance }
+	local list: { Instance } = { spawnLocation }
+	for _, player in Players:GetPlayers() do
+		if player.Character then table.insert(list, player.Character) end
+	end
+	local instance = if target then (targets[target] or parts[target]) else nil
+	if instance then table.insert(list, instance) end
+	return list
+end
+local function parameters(target: string?): RaycastParams
+	local ray = RaycastParams.new()
+	ray.RespectCanCollide = true
+	ray.FilterDescendantsInstances = ignored(target)
+	return ray
+end
+local function ground(at: Vector3): RaycastResult?
+	return workspace:Raycast(at + Vector3.new(0, 2, 0), Vector3.new(0, -11, 0), parameters(nil))
+end
+local function placementFloor(at: Point, width: number, depth: number): number?
+	if not inside(at) then return nil end
+	local center = vector(at)
+	local hit = ground(center)
+	if not hit or hit.Normal.Y < 0.8 or not hit.Instance.Anchored then return nil end
+	local y = hit.Position.Y
+	if math.abs(at.y - y - 3) > 2 then return nil end
+	local overlap = OverlapParams.new()
+	overlap.RespectCanCollide = true
+	overlap.FilterDescendantsInstances = ignored(nil)
+	for _, x in { -width / 2, width / 2 } do
+		for _, z in { -depth / 2, depth / 2 } do
+			local corner = ground(center + Vector3.new(x, 0, z))
+			if not corner or corner.Normal.Y < 0.8 or math.abs(corner.Position.Y - y) > 0.5 then return nil end
+		end
+	end
+	local centerBox = CFrame.new(at.x, y + 2.06, at.z)
+	if #workspace:GetPartBoundsInBox(centerBox, Vector3.new(width, 4, depth), overlap) > 0 then return nil end
+	return y + 3
+end
+local function obstruction(trace: Combat.Trace): number?
+	local origin = Vector3.new(table.unpack(trace.origin))
+	local direction = Vector3.new(table.unpack(trace.direction)) * trace.rangeStuds
+	local hit = workspace:Raycast(origin, direction, parameters(nil))
+	return if hit then hit.Distance else nil
+end
+local function line(from: Point, to: Point, target: string?): RaycastResult?
+	local a, b = vector(from), vector(to)
+	return if (a - b).Magnitude > 0.001 then workspace:Raycast(a, b - a, parameters(target)) else nil
+end
+
+local geometry: VerticalWorld.Geometry = {
+	sites = sites, arenaCenter = point(Vector3.new(arenaFloor.Position.X, 3, arenaFloor.Position.Z)),
+	barrier = { point = point(gateCenter), workPoints = {
+		point(gateCenter + Vector3.new(-3, 0, 5)), point(gateCenter + Vector3.new(3, 0, 5)),
+	} },
+	inside = inside, inArena = inArena, floor = placementFloor, trace = obstruction,
+	clear = function(from, to, target) return line(from, to, target) == nil end,
+	sweep = function(from, to, jump)
+		local a, b = vector(from), vector(to)
+		if not inside(to) or (not jump and math.abs(a.Y - b.Y) > 3) then return false end
+		local travel = b - a
+		if travel.Magnitude <= 0.001 then return true end
+		local hit = workspace:Blockcast(CFrame.new(a), Vector3.new(1.2, 1.5, 1.2), travel, parameters(nil))
+		return hit == nil and ground(b) ~= nil
+	end,
+	terrainVersion = function() return navigationRevision end,
+	barricade = function(from, to)
+		local hit = line(from, to, nil)
+		local id = if hit then hit.Instance:GetAttribute("BarricadeId") else nil
+		return if type(id) == "string" then id else nil
+	end,
+}
+
+local projected: WorldService.World? = nil
+local function projectWorld(world: WorldService.World, live: typeof(VerticalWorld.new(nil :: never, nil :: never, nil :: never))?)
+	if projected ~= world then
+		actors:ClearAllChildren()
+		table.clear(parts)
+		projected = world
+	end
+	local open = world.region("A").status == "OPEN"
+	map:SetAttribute("RegionAOpen", open)
+	for part, source in gateParts do
+		part.CanCollide = source.collide and not open
+		part.Transparency = if open then 1 else source.transparency
+	end
+	local present: { [string]: boolean } = {}
+	local function render(id: string, kind: string, at: Point, size: Vector3, color: Color3, collides: boolean): Part
+		local part = parts[id]
+		if part == nil then
+			part = Instance.new("Part")
+			part.Name = kind
+			part.Anchored = true
+			part.Color = color
+			part.CanCollide = collides
+			part.CanTouch = false
+			part.CanQuery = collides
+			part.Size, part.Position = size, vector(at)
+			part:SetAttribute("EntityId", id)
+			part.Parent = actors
+			parts[id] = part
+		elseif part.Position ~= vector(at) then
+			part.Position = vector(at)
+		end
+		present[id] = true
+		return part
+	end
+	for _, id in Building.ids(world) do
+		local f = assert(Building.read(world, id))
+		local kind = f.definitionId
+		local part = render(id, kind, { x = f.x, y = f.y - 1.5, z = f.z },
+			Vector3.new(f.width * rules.building.gridStuds, 3, f.depth * rules.building.gridStuds), Color3.fromRGB(108, 118, 100), true)
+		part:SetAttribute("FacilityId", id)
+		if kind == "FAC-06" or kind == "FAC-07" or kind == "FAC-08" then part:SetAttribute("BarricadeId", id) end
+		part:SetAttribute("HP", f.hp)
+		if kind == "FAC-21" then
+			local light = part:FindFirstChildOfClass("PointLight")
+			if not light then
+				light = Instance.new("PointLight")
+				light.Range = lightRange
+				light.Brightness = 2
+				light.Parent = part
+			end
+			local power = if live then live.power() else nil
+			local flow = if power then power.consumption[id] else nil
+			light.Enabled = f.lightEnabled == true and flow ~= nil and flow.status == "POWERED"
+		end
+	end
+	for _, id in Enemy.ids(world) do
+		local enemy = assert(Enemy.read(world, id))
+		local boss = enemy.population == "BOSS"
+		local part = render(id, enemy.definitionId, enemy.position, if boss then Vector3.new(4, 5, 4) else Vector3.new(2.5, 4.5, 2),
+			if boss then Color3.fromRGB(193, 80, 49) else Color3.fromRGB(135, 163, 82), false)
+		part:SetAttribute("HP", enemy.hp)
+	end
+	for _, id in Robot.ids(world) do
+		local robot = assert(Robot.readRobot(world, id))
+		if robot.position then
+			local part = render(id, robot.definitionId, robot.position, Vector3.new(2, 2, 2), Color3.fromRGB(67, 168, 167), false)
+			part:SetAttribute("HP", robot.hp)
+			part:SetAttribute("Activity", robot.activity)
+		end
+	end
+	for _, id in Resource.dropIds(world.snapshot().slices.resources) do
+		local drop = assert(Resource.readDrop(world, id))
+		local p = drop.position
+		local part = render(id, "Drop", { x = p[1], y = p[2] - 2, z = p[3] },
+			Vector3.new(1.5, 1.5, 1.5), Color3.fromRGB(227, 188, 69), false)
+		part:SetAttribute("DropId", id)
+	end
+	for id, part in parts do
+		if not present[id] then part:Destroy(); parts[id] = nil end
+	end
+end
+
 type Binding = {
 	player: Player, id: number, controller: ServerSession.Controller, closing: boolean, saving: boolean,
-	characterNonce: string?, deathConnection: RBXScriptConnection?, spawning: boolean, nextPositionSample: number,
+	characterNonce: string?, characterRemoving: RBXScriptConnection?, spawnWorker: thread?, live: typeof(VerticalWorld.new(nil :: never, nil :: never, nil :: never))?, model: Model?, viewSeq: number, nextPublic: number,
+	deathConnection: RBXScriptConnection?, spawning: boolean, nextPositionSample: number,
 }
 local binding: Binding? = nil
 local shuttingDown = false
@@ -163,7 +374,8 @@ local function trackCharacter(entry: Binding)
 	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
 	if root and root:IsA("BasePart") then
 		local p = root.Position
-		entry.controller.trackPosition({ p.X, p.Y, p.Z })
+		local facing = root.CFrame.LookVector
+		entry.controller.trackPosition({ p.X, p.Y, p.Z }, math.atan2(facing.X, -facing.Z))
 	end
 end
 
@@ -174,7 +386,10 @@ local function bindCharacter(entry: Binding, request: ServerSession.CharacterPre
 	local function valid(): boolean
 		return binding == entry and not entry.closing and player.Parent == Players and request.isCurrent()
 	end
-	if world == nil or entry.spawning or not valid() then return false, nil end
+	if world == nil or not valid() then return false, nil end
+	local oldWorker = entry.spawnWorker
+	if oldWorker and coroutine.status(oldWorker) ~= "dead" then pcall(task.cancel, oldWorker) end
+	entry.spawnWorker = coroutine.running()
 	entry.spawning = true
 	setCharacterActive(player, false)
 	local character = player.Character
@@ -186,14 +401,16 @@ local function bindCharacter(entry: Binding, request: ServerSession.CharacterPre
 		character = player.Character
 		humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	end
-	entry.spawning = false
+	entry.spawning, entry.spawnWorker = false, nil
 	local root = if humanoid then humanoid.RootPart else nil
 	if not ok or not valid() or character == nil or humanoid == nil or root == nil
 		or not root:IsDescendantOf(character) then return false, nil end
 
 	-- Applying placement/health and acknowledging readiness are non-yielding.
 	setCharacterActive(player, false)
-	character:PivotTo(CFrame.new(table.unpack(request.position)))
+	local state = world.read("player", "state")
+	local facing = if type(state) == "table" and type(state.facing) == "number" then state.facing else 0
+	character:PivotTo(CFrame.new(table.unpack(request.position)) * CFrame.Angles(0, -facing, 0))
 	humanoid.MaxHealth = rules.world.initialHP
 	humanoid.Health = request.hp
 	local function stillReady(): boolean
@@ -201,7 +418,7 @@ local function bindCharacter(entry: Binding, request: ServerSession.CharacterPre
 			and humanoid.RootPart == root and humanoid.Health == request.hp and root.Anchored
 	end
 	if not stillReady() then return false, nil end
-	entry.characterNonce = context.sessionNonce
+	entry.characterNonce, entry.model = context.sessionNonce, character
 	if entry.deathConnection then entry.deathConnection:Disconnect() end
 	entry.deathConnection = humanoid.Died:Once(function()
 		if binding == entry and not entry.closing and player.Character == character
@@ -228,6 +445,9 @@ local function safeRevivePosition(player: Player, position: { number }): { numbe
 	local offsets = { Vector3.zero, Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4) }
 	for _, offset in offsets do
 		local at = origin + offset
+		if not inside(point(at)) or (inArena(point(at)) and not inArena(point(origin))) then continue end
+		local world = if binding then binding.controller.world() else nil
+		if not world or (inArena(point(at)) and world.region("A").status ~= "OPEN") then continue end
 		local ground = workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -14, 0), cast)
 		if ground and ground.Instance.Anchored and ground.Normal.Y >= 0.65 then
 			local center = ground.Position + Vector3.new(0, 3, 0)
@@ -252,6 +472,7 @@ local function publishView(entry: Binding)
 	local second = math.floor(time.activeTimeMs / 1000)
 	if second ~= lastSecond then
 		lastSecond = second
+		entry.controller.publishSnapshot()
 		view:SetAttribute("ActiveSeconds", second)
 		view:SetAttribute("Day", time.day)
 		view:SetAttribute("Period", time.period)
@@ -264,16 +485,41 @@ local function publishView(entry: Binding)
 		view:SetAttribute("Phase", phase)
 		print("[CORE06][LOCAL_FAKE] phase", phase)
 	end
-	if revision ~= lastRevision then
+	if revision ~= lastRevision or projected ~= world then
 		lastRevision = revision
+		projectWorld(world, entry.live)
 		for _, id in { "S", "A", "B", "C", "D" } do
 			view:SetAttribute("Region" .. id, world.region(id).status)
 		end
+	end
+	local live = entry.live
+	local now = os.clock()
+	if live and (phase == "ACTIVE" or phase == "DEAD_PENDING") and now >= entry.nextPublic
+		and not world.checkAuthority(context) and entry.player.Parent == Players then
+		entry.nextPublic = now + 0.25
+		entry.viewSeq += 1
+		gameplayView:FireClient(entry.player, PublicView.read(world, geometry, live, entry.viewSeq))
+	end
+	local model = entry.model
+	local humanoid = if model then model:FindFirstChildOfClass("Humanoid") else nil
+	local state = if phase == "ACTIVE" then world.read("player", "state") else nil
+	if humanoid and type(state) == "table" and type(state.hp) == "number" then
+		humanoid.Health = state.hp
+		humanoid.WalkSpeed = entry.controller.speed()
 	end
 end
 
 local function close(entry: Binding)
 	entry.closing = true
+	if entry.characterRemoving then entry.characterRemoving:Disconnect(); entry.characterRemoving = nil end
+	if entry.deathConnection then entry.deathConnection:Disconnect(); entry.deathConnection = nil end
+	if entry.spawnWorker then pcall(task.cancel, entry.spawnWorker); entry.spawnWorker = nil end
+	local function releaseBinding()
+		if binding ~= entry then return end
+		actors:ClearAllChildren()
+		table.clear(parts)
+		projected, entry.live, binding = nil, nil, nil
+	end
 	local deadline = os.clock() + 8
 	repeat
 		local saved, failure = entry.controller.close()
@@ -281,13 +527,13 @@ local function close(entry: Binding)
 		if saved or (failure ~= "BUSY" and failure ~= "RETRY_PENDING" and failure ~= "UNAVAILABLE") then
 			if entry.deathConnection then entry.deathConnection:Disconnect() end
 			print("[CORE06][LOCAL_FAKE] close", if saved then "LEASE_RELEASED" else failure or "NOT_READY")
-			if binding == entry then binding = nil end
+			releaseBinding()
 			return
 		end
 		task.wait(0.1)
 	until os.clock() >= deadline
 	warn("[CORE06][LOCAL_FAKE] close SAVE_UNCONFIRMED")
-	if binding == entry then binding = nil end
+	releaseBinding()
 end
 
 local function start(player: Player)
@@ -318,11 +564,26 @@ local function start(player: Player)
 		resolveProduct = if fixture then LocalReviveMock.resolve else function() return nil end,
 		mockPurchase = if fixture then LocalReviveMock.purchase else nil,
 		survival = true,
+		gameplay = function(world)
+			local live = VerticalWorld.new(world, geometry, newId)
+			local entry = assert(pendingEntry)
+			entry.live = live
+			entry.nextPublic = 0
+			projectWorld(world, live)
+			return live
+		end,
 		resolveRevivePosition = function(position) return safeRevivePosition(player, position) end,
 	})
 	local entry: Binding = { player = player, id = userId, controller = controller, closing = false, saving = false,
-		spawning = false, nextPositionSample = 0 }
+		spawning = false, nextPositionSample = 0, viewSeq = 0, nextPublic = 0 }
 	pendingEntry, binding = entry, entry
+	entry.characterRemoving = player.CharacterRemoving:Connect(function(character)
+		if binding == entry and not entry.closing and entry.model == character and not entry.spawning then
+			entry.characterNonce, entry.model = nil, nil
+			entry.controller.suspendCharacter()
+			publishView(entry)
+		end
+	end)
 	lastSecond, lastPhase, lastRevision = nil, nil, nil
 	local deadline = os.clock() + 8
 	local opened, failure = controller.acquire()
@@ -350,6 +611,7 @@ end
 command.OnServerEvent:Connect(function(player, raw)
 	local current = binding
 	if current and current.player == player then
+		trackCharacter(current)
 		local reply, delivery = current.controller.handle(current.id, raw)
 		publishView(current)
 		commandResult:FireClient(player, reply)
@@ -404,22 +666,14 @@ RunService.Heartbeat:Connect(function()
 			if context.phase == "ACTIVE" then
 				if now >= current.nextPositionSample and not current.spawning then
 					current.nextPositionSample = now + 0.25
-					if current.characterNonce == context.sessionNonce then
+					local character = current.player.Character
+					local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+					if current.characterNonce == context.sessionNonce and character == current.model
+						and humanoid and humanoid.RootPart and humanoid.Health > 0 then
 						trackCharacter(current)
 					else
-						-- Replace a native avatar lost during immunity without reopening the Run.
-						local state = PlayerState.read(world)
-						if state and state.hp > 0 then
-							local request: ServerSession.CharacterPreparation = {
-								context = context, position = state.position, hp = state.hp,
-								isCurrent = function()
-									return current.controller.world() == world and world.checkAuthority(context) == nil
-								end,
-							}
-							task.spawn(function()
-								if bindCharacter(current, request) then setCharacterActive(current.player, true) end
-							end)
-						end
+						current.characterNonce = nil
+						current.controller.suspendCharacter()
 					end
 				end
 			end

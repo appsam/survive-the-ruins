@@ -31,6 +31,13 @@ export type CharacterPreparation = {
 }
 export type CompleteCharacter = (boolean, (() -> boolean)?) -> ()
 export type PrepareCharacter = (CharacterPreparation, CompleteCharacter) -> ()
+export type Gameplay = {
+	read planners: { [string]: CommandRouter.Planner },
+	read inventoryAccess: Inventory.Access,
+	read beforeCommand: () -> (),
+	read step: () -> (Player.DeathPlan?, string?),
+	read speed: () -> number,
+}
 export type Options = {
 	read userId: number, read store: Port.Store, read unixMs: () -> number, read activeMs: () -> number,
 	read newId: () -> string, read computePath: PathQueue.Compute, read spawn: SpatialIndex.Point,
@@ -42,6 +49,7 @@ export type Options = {
 	read mockPurchase: Monetization.Purchase?,
 	read resolveRevivePosition: ((SharedState.Position) -> SharedState.Position?)?,
 	read survival: boolean?,
+	read gameplay: ((WorldService.World) -> Gameplay)?,
 	read planners: { [string]: CommandRouter.Planner }?,
 	read inventoryAccess: Inventory.Access?,
 }
@@ -49,7 +57,7 @@ type Session = typeof(WorldSession.attach(nil :: never))
 type Router = typeof(CommandRouter.new(nil :: never, nil :: never, 1))
 type World = WorldService.World
 type Failure = SaveService.Failure
-type Preparation = { world: World, context: WorldService.WorldContext, ready: boolean, stillReady: (() -> boolean)?, retryAt: number? }
+type Preparation = { world: World, context: WorldService.WorldContext, ready: boolean, expiresAt: number, stillReady: (() -> boolean)?, retryAt: number? }
 export type CommitDelivery = "DELIVERED" | "FAILED"
 
 function ServerSession.new(options: Options)
@@ -66,6 +74,8 @@ function ServerSession.new(options: Options)
 	local generation = 0
 	local lastSnapshotRequest: number? = nil
 	local preparation: Preparation? = nil
+	local gameplay: Gameplay? = nil
+	local failedMount: { world: World, retryAt: number }? = nil
 	local expireDrops = DropExpiry.new(newId)
 	local onCommit = options.onCommit
 	local monetization = Monetization.new(writer, newId, options.resolveProduct, options.mockPurchase)
@@ -130,6 +140,12 @@ function ServerSession.new(options: Options)
 			and context.phase == "LOADING" and world.checkAuthority(context) == nil and writer.status() == "READY"
 	end
 
+	local function verifyReady(verify: (() -> boolean)?): boolean
+		if verify == nil then return true end
+		local ok, ready = pcall(verify)
+		return ok and ready == true
+	end
+
 	local function characterReady(world: World, context: WorldService.WorldContext): boolean
 		local previous = preparation
 		if previous and not fenced(previous.world, previous.context) then
@@ -139,18 +155,18 @@ function ServerSession.new(options: Options)
 		if previous then
 			if previous.ready then
 				local verify = previous.stillReady
-				if verify == nil or verify() then return true end
+				if verifyReady(verify) then return true end
 				previous.ready = false
 				previous.retryAt = options.activeMs() + 1000
 			end
-			local retryAt = previous.retryAt
-			if retryAt == nil or options.activeMs() < retryAt then return false end
+			if options.activeMs() < (previous.retryAt or previous.expiresAt) then return false end
 		end
 		local player = assert(Player.read(world))
-		local request: Preparation = { world = world, context = context, ready = false }
+		local request: Preparation = { world = world, context = context, ready = false, expiresAt = options.activeMs() + 15000 }
 		preparation = request
 		local function isCurrent(): boolean
-			return preparation == request and not request.ready and request.retryAt == nil and fenced(world, context)
+			return preparation == request and not request.ready and request.retryAt == nil
+				and options.activeMs() < request.expiresAt and fenced(world, context)
 		end
 		local function complete(ready: boolean, stillReady: (() -> boolean)?)
 			if not isCurrent() then return end
@@ -164,7 +180,7 @@ function ServerSession.new(options: Options)
 			position = player.position, hp = player.hp, context = context, isCurrent = isCurrent,
 		}), complete)
 		if not ok then complete(false) end
-		return request.ready and (request.stillReady == nil or request.stillReady()) and fenced(world, context)
+		return request.ready and verifyReady(request.stillReady) and fenced(world, context)
 	end
 
 	local function bindWorld(): boolean
@@ -173,10 +189,8 @@ function ServerSession.new(options: Options)
 			return false
 		end
 		local world = current.world()
-		if bound == world then
-			return true
-		end
 		local context, snapshot = world.context(), world.snapshot()
+		if bound == world and context.phase ~= "LOADING" then return true end
 		if context.phase ~= "LOADING" or writer.status() ~= "READY" then
 			return false
 		end
@@ -193,7 +207,25 @@ function ServerSession.new(options: Options)
 			world.pollAuthority()
 			return false
 		end
-		local access: Inventory.Access = options.inventoryAccess or { check = function(): Protocol.Code? return "NOT_READY" end }
+		if bound == world then
+			if not world.transition(context, snapshot.status) then return false end
+			preparation = nil
+			return publish(world, true)
+		end
+		local factory = options.gameplay
+		local live: Gameplay? = nil
+		if factory then
+			local prior = failedMount
+			local now = options.activeMs()
+			if prior and prior.world == world and now < prior.retryAt then return false end
+			local ok, mounted = pcall(factory, world)
+			if not ok then
+				failedMount = { world = world, retryAt = now + 1000 }
+				return false
+			end
+			failedMount, live = nil, mounted
+		end
+		local access: Inventory.Access = (if live then live.inventoryAccess else options.inventoryAccess) or { check = function(): Protocol.Code? return "NOT_READY" end }
 		local function inventory(context, command, read): CommandRouter.Decision
 			local batch, failure, outcome = Inventory.planCommand(read, context, command, access, newId)
 			if failure then return { kind = "REJECT", code = failure } end
@@ -213,12 +245,18 @@ function ServerSession.new(options: Options)
 				planners[command] = planner
 			end
 		end
+		if live then
+			for command, planner in live.planners do
+				assert(planners[command] == nil, "gameplay planner already registered")
+				planners[command] = planner
+			end
+		end
 		local nextRouter = CommandRouter.new(world, { planners = planners, durable = durable }, REPLAY_CAPACITY)
 		if not world.transition(context, snapshot.status) then
 			return false
 		end
 		preparation = nil
-		bound, router = world, nextRouter
+		bound, router, gameplay = world, nextRouter, live
 		generation += 1
 		lastSnapshotRequest = nil
 		return publish(world, true)
@@ -318,6 +356,14 @@ function ServerSession.new(options: Options)
 					local stepped = world.step()
 					if stepped then
 						expireDrops(world)
+						local live = gameplay
+						if live and world.context().phase == "ACTIVE" then
+							local death, operation = live.step()
+							if death then
+								Player.dispatchDeath(world, death, operation or newId(), current.beginDeath)
+								bindWorld()
+							end
+						end
 						if options.survival and world.context().phase == "ACTIVE" then
 							local plan = Player.planSurvival(world, world.context())
 							if plan then applyPlayerPlan(current, world, plan) end
@@ -337,12 +383,19 @@ function ServerSession.new(options: Options)
 			return saved, failure
 		end,
 		requestSnapshot = requestSnapshot,
+		publishSnapshot = function(): boolean
+			local world = bound
+			return world ~= nil and not closing and session ~= nil and session.world() == world
+				and world.context().phase == "ACTIVE" and publish(world, false)
+		end,
 		handle = function(actor: number, raw: unknown): (Protocol.CommandResult, CommitDelivery?)
 			local current = router
 			local world = bound
 			if closing or current == nil or world == nil or session == nil or world ~= session.world() then
 				return { v = Protocol.VERSION, ok = false, code = "NOT_READY" }, nil
 			end
+			local live = gameplay
+			if live and actor == userId and world.context().phase == "ACTIVE" then live.beforeCommand() end
 			local reply, receipt = current.handle(actor, raw)
 			local delivery = deliver(receipt)
 			if bindWorld() and bound == world and reply.ok and actor == userId then
@@ -359,7 +412,17 @@ function ServerSession.new(options: Options)
 			if plan then applyPlayerPlan(current, world, plan) end
 			return denied
 		end,
-		trackPosition = function(position: SharedState.Position)
+		suspendCharacter = function(): boolean
+			local current, world = session, bound
+			if closing or current == nil or world == nil or current.world() ~= world then return false end
+			return world.suspendCharacter(world.context())
+		end,
+		speed = function(): number
+			local live = gameplay
+			if live then return live.speed() end
+			return Data.rules.world.initialSpeedStudsPerSec
+		end,
+		trackPosition = function(position: SharedState.Position, facing: number?)
 			local world = bound
 			if world == nil or closing or session == nil or session.world() ~= world
 				or world.context().phase ~= "ACTIVE" then return end
@@ -368,9 +431,11 @@ function ServerSession.new(options: Options)
 			local x, y, z = position[1], position[2], position[3]
 			if not Value.finite(x) or not Value.finite(y) or not Value.finite(z) then return end
 			local old = state.position
-			if (old[1] - x)^2 + (old[2] - y)^2 + (old[3] - z)^2 < 0.25 then return end
+			local direction = if facing ~= nil and Value.finite(facing) then facing else state.facing
+			if (old[1] - x)^2 + (old[2] - y)^2 + (old[3] - z)^2 < 0.25
+				and math.abs(state.facing - direction) < 0.01 then return end
 			local nextState = table.clone(state)
-			nextState.position = position
+			nextState.position, nextState.facing = position, direction
 			world.commit(world.context(), { expectedRevision = world.revision(), plans = {
 				{ owner = "Player", writes = {
 					{ scope = "player", key = "state", expected = world.read("player", "state"), nextValue = (nextState :: unknown) :: Value.Data },
@@ -399,7 +464,7 @@ function ServerSession.new(options: Options)
 		end,
 		close = function(): (Schema.Record?, Failure?)
 			closing = true
-			preparation = nil
+			preparation, failedMount, gameplay = nil, nil, nil
 			local current = session
 			if current then return current.close() end
 			return writer.close()

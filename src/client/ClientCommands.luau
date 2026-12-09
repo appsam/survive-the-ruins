@@ -101,13 +101,13 @@ local function hold(commands: Commands, now: () -> number)
 		end
 	end
 
-	local function begin(intent: Protocol.ActionIntent, targetId: string?)
+	local function begin(intent: Protocol.ActionIntent, targetId: string?, itemId: string?)
 		if current then
 			return
 		end
 		local action: Action = { held = true, token = nil, nextPulse = 0 }
 		current = action
-		local payload: Payload = { intent = intent, targetId = if intent == "ATTACK" then nil else targetId }
+		local payload: Payload = { intent = intent, targetId = if intent == "ATTACK" then nil else targetId, itemId = itemId }
 		local sent = commands.send("Action.Begin", payload, function(result)
 			if current ~= action then
 				return

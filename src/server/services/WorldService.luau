@@ -425,7 +425,14 @@ function WorldService.new(options: Options)
 			return clock.read()
 		end,
 		region = region,
-		transition = transition, beginDeath = beginDeath :: BeginDeath, pollAuthority = pollAuthority,
+		transition = transition,
+		suspendCharacter = function(current: WorldContext): boolean
+			if activeError(current) then return false end
+			setPhase("LOADING")
+			paths.clear()
+			return true
+		end,
+		beginDeath = beginDeath :: BeginDeath, pollAuthority = pollAuthority,
 		step = step,
 		checkAuthority = check,
 		commit = commit,

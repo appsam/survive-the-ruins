@@ -420,6 +420,13 @@ function Combat.planStep(ports: Ports, world: Player.Authority, context: Context
 	return changed(world, state, effects, nil).batch, nil
 end
 
+function Combat.isRepairHeld(read: ReadPort, context: Context): boolean
+	local player = Player.read(read)
+	if not player then return false end
+	local action = heldAction(readState(read), context, selection(read, player))
+	return action ~= nil and action.intent == "REPAIR"
+end
+
 function Combat.movementSpeed(world: Player.Authority, context: Context): number
 	local speed = Player.speed(world, context)
 	local player = Player.read(world)

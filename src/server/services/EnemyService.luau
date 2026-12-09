@@ -26,6 +26,7 @@ type BossPhase = "LOCKED" | "AVAILABLE" | "ENGAGED" | "DEFEATED_WAIT" | "WAIT_AR
 export type Target = {
 	read id: string, read position: Point, read hp: number,
 	read defense: boolean?, read barricade: boolean?, read destructible: boolean?,
+	read halfWidth: number?, read halfDepth: number?,
 }
 export type TargetPort = {
 	read nearby: (Read, Point, number) -> { Target },
@@ -42,7 +43,7 @@ export type Map = {
 	read regionAt: (Read, Point) -> Region?,
 	read spawnClear: (Read, Point) -> boolean,
 	read inPlayerView: (Read, Point) -> boolean,
-	read lineClear: (Read, Point, Point) -> boolean,
+	read lineClear: (Read, Point, Point, string?) -> boolean,
 	read stepClear: (Read, Point, Point, boolean) -> boolean,
 	read blockingBarricade: (Read, Point, Point) -> string?,
 	read inArena: (Read, Point) -> boolean,
@@ -66,7 +67,7 @@ export type Unit = {
 	id: string, definitionId: string, population: Population, regionId: Region, spawnDay: number,
 	position: Point, origin: Point, slot: string?, rally: Point?, hp: number, maxHp: number,
 	damage: number, facilityDamage: number, nextAttackAt: number,
-	attackedByPlayer: boolean?,
+	attackedByPlayer: boolean?, lastPlayerHitAt: number?,
 }
 type UnitIds = { [string]: boolean }
 type Schedule = { serial: number, nightDay: number, waves: { number }, roamSpawned: number }
@@ -120,7 +121,7 @@ local function ids(read: Read): UnitIds
 	return (read.read("enemies", "units") :: unknown) :: UnitIds? or {}
 end
 
-local function orderedIds(read: Read): { string }
+function Enemy.ids(read: Read): { string }
 	local out: { string } = {}
 	for id in ids(read) do table.insert(out, id) end
 	table.sort(out)
@@ -367,14 +368,12 @@ local function bossTargetable(options: Options, read: Read, unit: Unit, actor: P
 		and bossRecord(read).id == unit.id
 end
 
-local function combatDamage(options: Options, read: Read, hits: { Combat.Hit }): (Batch?, Code?)
+local function combatDamage(options: Options, read: Read, context: Context, hits: { Combat.Hit },
+	actor: Point, byPlayer: boolean): (Batch?, Code?)
 	local world = options.world
-	local context = world.context()
 	local denied = Player.check(world, context)
 	if denied then return nil, denied end
 	if world.revision() ~= read.revision() or #hits == 0 then return nil, "CONFLICT" end
-	local actor = Player.read(read)
-	if not actor or actor.hp <= 0 then return nil, "INVALID_STATE" end
 	local roster = table.clone(ids(read))
 	local seen: UnitIds = {}
 	local writes: { ChangeSet.Write } = {}
@@ -386,10 +385,13 @@ local function combatDamage(options: Options, read: Read, hits: { Combat.Hit }):
 		local unit = Enemy.read(read, hit.targetId)
 		if not unit or not roster[unit.id] or not Value.integer(hit.damage, 1, 9007199254740991) then return nil, "INVALID_TARGET" end
 		if not open(read, options.map.regionAt(read, unit.position)) then return nil, "REGION_LOCKED" end
-		if unit.population == "BOSS" and not bossTargetable(options, read, unit, point(actor.position)) then return nil, "BLOCKED" end
+		if unit.population == "BOSS" and not bossTargetable(options, read, unit, actor) then return nil, "BLOCKED" end
 		local nextUnit = table.clone(unit)
 		nextUnit.hp = math.max(0, unit.hp - hit.damage)
-		nextUnit.attackedByPlayer = true
+		if byPlayer then
+			nextUnit.attackedByPlayer = true
+			nextUnit.lastPlayerHitAt = context.activeTimeMs
+		end
 		if nextUnit.hp == 0 then
 			roster[unit.id] = nil
 			table.insert(writes, write(read, "enemies", unitKey(unit.id), nil))
@@ -476,7 +478,7 @@ local function acquire(
 		local previous = get(options, focus.ref, read)
 		if previous and distance(unit.position, previous.position) <= detection
 			and inside(options, unit, previous.position, invasion) then
-			if map.lineClear(read, unit.position, previous.position) then focus.seenAt = now end
+			if map.lineClear(read, unit.position, previous.position, previous.id) then focus.seenAt = now end
 			if now < focus.seenAt + searchMs then return focus.ref, previous end
 		end
 	end
@@ -490,7 +492,7 @@ local function acquire(
 		local gap = distance(unit.position, target.position)
 		if gap > detection then return end
 		if sameTarget(brain.rejectedTarget, ref) and brain.noPathGoal and samePoint(brain.noPathGoal, target.position)
-			and not map.lineClear(read, unit.position, target.position) then return end
+			and not map.lineClear(read, unit.position, target.position, target.id) then return end
 		local priority = rank(role, target, night)
 		if priority < bestRank or (priority == bestRank and (gap < bestDistance
 			or (gap == bestDistance and selected and id < selected.id))) then
@@ -533,13 +535,21 @@ local function attack(
 	return { batch = batch }
 end
 
+local function attackPoint(from: Point, target: Target): Point
+	local at = target.position
+	if not target.halfWidth or not target.halfDepth then return at end
+	return { x = math.clamp(from.x, at.x - target.halfWidth, at.x + target.halfWidth),
+		y = at.y, z = math.clamp(from.z, at.z - target.halfDepth, at.z + target.halfDepth) }
+end
+
 local function considerAttack(
 	options: Options, context: Context, unit: Unit, ref: TargetRef, target: Target
 ): (boolean, Think?)
 	local isBoss = unit.population == "BOSS"
 	local range = if isBoss then boss.basicRangeStuds else walker.rangeStuds
-	if distance(unit.position, target.position) > range
-		or not options.map.lineClear(options.world, unit.position, target.position) then return false, nil end
+	local impact = attackPoint(unit.position, target)
+	if distance(unit.position, impact) > range
+		or not options.map.lineClear(options.world, unit.position, impact, target.id) then return false, nil end
 	local interval = if isBoss then boss.basicIntervalMs else walker.attackIntervalMs
 	if isBoss and unit.hp <= unit.maxHp * data.bossCommon.enrageAtHpRatio then
 		interval = math.round(interval * data.bossCommon.enrageIntervalMultiplier)
@@ -615,6 +625,15 @@ local function planBoss(options: Options, context: Context, unit: Unit, ref: Tar
 	return {}
 end
 
+local function approach(from: Point, target: Target): Point
+	local p = attackPoint(from, target)
+	if not target.halfWidth or not target.halfDepth then return p end
+	local dx, dz = p.x - target.position.x, p.z - target.position.z
+	local length = math.sqrt(dx * dx + dz * dz)
+	if length <= 0 then return p end
+	return { x = p.x + dx * 2.5 / length, y = p.y, z = p.z + dz * 2.5 / length }
+end
+
 local function think(options: Options, context: Context, unit: Unit, brain: Brain): Think
 	local now = context.activeTimeMs
 	local day, elapsed = dayAt(now)
@@ -651,7 +670,11 @@ local function think(options: Options, context: Context, unit: Unit, brain: Brai
 			brain.roamGoal, roam = candidate, candidate
 		end
 	end
-	local goal: Point = if target then target.position else march or unit.origin
+	local currentRoute = brain.route
+	local goal: Point = if target then
+		(if target.halfWidth and currentRoute and sameTarget(currentRoute.target, ref) then currentRoute.goal
+			else approach(unit.position, target))
+		else march or unit.origin
 	if not target and not march and roam then
 		if samePoint(unit.position, roam) or (brain.noPathGoal and samePoint(brain.noPathGoal, roam)) then
 			brain.roamGoal = nil
@@ -738,7 +761,7 @@ function Enemy.new(options: Options)
 				or not open(read, map.regionAt(read, goal)) then return false end
 			if targetRef then
 				local target = get(options, targetRef, read)
-				return target ~= nil and samePoint(target.position, goal)
+				return target ~= nil and samePoint(approach(unit.position, target), goal)
 			end
 			return true
 		end
@@ -786,7 +809,7 @@ function Enemy.new(options: Options)
 		end
 		local actor = playerTarget(world)
 		local needs: { RouteNeed } = {}
-		for _, id in orderedIds(world) do
+		for _, id in Enemy.ids(world) do
 			local unit = assert(Enemy.read(world, id))
 			local brain = brains[id]
 			if not brain then
@@ -819,7 +842,7 @@ function Enemy.new(options: Options)
 		candidates = function(read: Read, trace: Combat.Trace): { Combat.Target }
 			local out: { Combat.Target } = {}
 			local origin = point(trace.origin)
-			for _, id in orderedIds(read) do
+			for _, id in Enemy.ids(read) do
 				local unit = assert(Enemy.read(read, id))
 				local radius = map.hitRadius(read, id)
 				if distance(origin, unit.position) <= trace.rangeStuds + radius
@@ -833,11 +856,16 @@ function Enemy.new(options: Options)
 			return out
 		end,
 		planDamage = function(read: Read, hits: { Combat.Hit }): (Batch?, Code?)
-			return combatDamage(options, read, hits)
+			local actor = Player.read(read)
+			if not actor or actor.hp <= 0 then return nil, "INVALID_STATE" end
+			return combatDamage(options, read, world.context(), hits, point(actor.position), true)
 		end,
 	}
 	return table.freeze({
 		step = step, combat = table.freeze(combat),
+		planRobotHit = function(read: Read, context: Context, actor: Point, targetId: string, amount: number)
+			return combatDamage(options, read, context, { { targetId = targetId, damage = amount } }, actor, false)
+		end,
 		bossPhase = function(): BossPhase return bossPhase(world, map, world.context().activeTimeMs) end,
 	})
 end

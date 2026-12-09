@@ -96,7 +96,7 @@ export type Ports = {
 	read resource: ResourcePlans,
 	read storage: (Read, string) -> Storage?,
 	read enemies: (Read) -> { Enemy },
-	read hitEnemy: (Read, Context, string, number) -> (Batch?, Code?),
+	read hitEnemy: (Read, Context, string, number, string) -> (Batch?, Code?),
 	read stations: (Read, string) -> { Station },
 	read barrier: (Read, Ids.RegionId) -> Barrier?,
 }
@@ -901,7 +901,7 @@ function Robot.new(world: World, ports: Ports)
 			end
 			local energy, energyErr = Power.planConsumeRobot(world, robot.id, robot.definitionId, 0, attack.intervalMs)
 			if energy == nil then return stand(context, robot, writes, "DEPLETED"), energyErr end
-			local damage, err = ports.hitEnemy(world, context, chosen.id, attack.damage)
+			local damage, err = ports.hitEnemy(world, context, chosen.id, attack.damage, robot.id)
 			if damage == nil then return stand(context, robot, writes, "IDLE"), err end
 			robot.actionAt = context.activeTimeMs + attack.intervalMs
 			local result = assert(save(context, robot, writes, energy))
