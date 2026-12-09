@@ -306,6 +306,8 @@ function SaveService.new(options: Options)
 		end
 		if saved == nil then
 			return "NOT_READY"
+		elseif validateCapture(snapshot, "DEATH", saved.meta.lease.leaseId, saved.meta.lease.epoch) then
+			return "INVALID_OPERATION"
 		elseif queued and ((queued.kind == "OPERATION" and not queued.receipt) or queued.kind == "CLOSE") then
 			return "BUSY"
 		end
@@ -375,17 +377,22 @@ function SaveService.new(options: Options)
 		if currentHealth == "PAUSED_STORAGE" then
 			return nil, "UNAVAILABLE"
 		end
-		local base = if staged then Schema.capture(saved, staged) else saved
-		if base == nil then
-			return nil, "CORRUPT"
-		end
+		local base: Schema.Record? = saved
 		if operation.kind == "DEATH" and capturedDeath and previous == nil then
+			if staged and (staged.revision > capturedDeath.revision or staged.activeTimeMs > capturedDeath.activeTimeMs) then
+				return nil, "CONFLICT"
+			end
 			local death = operation.death
 			local expected = Schema.makeDeath(capturedDeath, death.deathId, death.cause, death.requiredReviveTier)
-			if not Value.equal(Value.snapshot(Schema.runtime(base)), Value.snapshot(capturedDeath))
-				or not Value.equal(Value.snapshot(expected), Value.snapshot(death)) then
+			if not Value.equal(Value.snapshot(expected), Value.snapshot(death)) then
 				return nil, "CORRUPT"
 			end
+			base = Schema.capture(saved, capturedDeath)
+		elseif staged then
+			base = Schema.capture(saved, staged)
+		end
+		if base == nil then
+			return nil, "CORRUPT"
 		end
 		local candidate, failure = Durable.plan(base, (request :: unknown) :: Durable.Operation)
 		if failure == "ALREADY_APPLIED" then

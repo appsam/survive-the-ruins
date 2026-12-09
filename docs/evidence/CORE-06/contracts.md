@@ -17,3 +17,33 @@
 | 어댑터·종료 | `ServerSession.Options`는 저장, 벽시계·활성 시계, ID, 경로, 공개 동기화, 상품 매핑, 공통 외 명령 계획과 인벤토리 접근 포트를 받는다. 기본 호스트는 MemoryDataStore와 미매핑 결제 포트를 사용한다. DEV 저장소는 별도의 격리된 어댑터와 승인된 장소가 필요하다. 종료 시 명령을 닫고 시간을 정지한 뒤 저장과 lease 해제를 수행한다. |
 
 후속 시스템은 자기 소유 계획을 반환한다. 저장·경로처럼 외부 처리가 있는 작업은 별도 서버 작업에서 실행하고 완료 콜백에 캡처한 권위와 리비전을 다시 확인한다. 결제 UI, 실제 DEV/PROD 저장소 연결과 도메인 서비스는 후속 담당이 지정된 포트에서 통합한다. 공통 타입을 바꾸는 요청은 통합 담당이 영향 범위와 기존 데이터 호환성을 검토한다.
+
+## PROTO 공통 포트 보완
+
+### R11 사망 부수효과
+
+- 기존 `WorldSession.beginDeath(context, operationId, cause, tier?)`와 `WorldService.beginDeath(context)`는 그대로 사용할 수 있다.
+- 부수효과가 있으면 `WorldSession.beginDeath(context, operationId, cause, tierOrNil, effects)`에 같은 권위와 리비전에서 만든 `ChangeSet.Batch`를 넘긴다. 치명타는 `Inventory.plan`의 마모 계획을, 굶주림 사망은 Player 소유의 `player.state` 포만감과 `player.survival` 타이머 변경을 사용한다. 플레이어 HP는 유지한다. `effects.events`와 `effects.operationId`는 생략한다.
+- `WorldService.beginDeath(context, effects)`는 권위·활성 시간·리비전·소유권·기대값을 검사한 후 같은 서버 턴에 사망을 잠근다. 부수효과는 별도 불변 캡처에 들어간다. 일반 저장 경로는 해당 캡처를 받지 않으며, 영속 사망에서 HP 0과 모든 부수효과가 하나의 월드 리비전으로 공개된다.
+- 저장 재시도는 `WorldSession.tick()`에 맡길 수 있다. 명시 재요청 시 현재 Session의 context와 기존 operationId·사유·tier·원래 배치를 사용한다. 처리 기록에는 배치 지문만 남기며, 기존 배치와 다른 재요청은 `CONFLICT`를 반환한다.
+
+### R12 초기 내구도
+
+- 서버의 `Inventory.Grant.initialDurability`에는 해당 정본 장비의 0 이상 최대 내구도 이하 정수를 전달한다. 생략하면 기존 최대값을 사용한다. 내구도 속성이 없는 품목의 지정값은 거부한다.
+- 파밍 생산자는 정본 `lootDurabilityMinRatio`와 `lootDurabilityMaxRatio`를 적용한 정수 범위에서 내구도를 뽑아 넘긴다. 지급 후 기존 아이템의 내구도와 소유 위치를 이동·저장·복원에서 보존한다.
+
+### R13 빈 드롭 정리
+
+- 마지막 회수나 허용된 만료 소비와 함께 `Inventory.plan(read, { transferOrConsume, { kind = "REMOVE_EMPTY_DROP", containerId = id } }, newId)`를 호출한다. Inventory는 같은 계획의 앞선 연산을 반영한 슬롯을 검사한다. Resource 등의 드롭 메타데이터 삭제 계획도 같은 ChangeSet에 합성할 수 있다.
+- 아직 잔여물이 있으면 제거를 포함한 배치가 실패한다. 부분 회수를 허용할 때는 잔여물이 남는 경우 회수 계획만 커밋한다. 로봇의 만료·소유권 규칙은 기존 정책을 적용한다.
+
+### 검증
+
+```sh
+python3 tools/generate_data.py --check
+rojo build default.project.json -o /tmp/str-proto-ports.rbxlx
+python3 tests/unit/review_fix03/check_review.py /tmp/str-proto-ports.rbxlx
+python3 tests/unit/proto_ports/check_ports.py /tmp/str-proto-ports.rbxlx
+```
+
+R11~13의 저장 경쟁과 응답 유실·Lease 인계, 내구도 지급과 복원, 잔여물·로봇 보존은 Fake DataStore와 실제 서버 모듈을 조합해 검증한다. A의 제출 SHA에 공통 파일을 임시로 겹쳐 기존 테스트 8개가 통과했다. B의 제출 SHA는 자체 기준에서 5개가 통과했다. 공통 파일을 임시로 겹쳐 실행하면 B의 임시 `LootGrant` 교차 타입과 테스트의 `FILTER` 리터럴에서 Luau 타입 오류가 발생한다. 공통 계약 승인 후 B에서 공식 `Inventory.Grant`를 사용하고 해당 테스트 리터럴의 타입을 명시해야 한다.

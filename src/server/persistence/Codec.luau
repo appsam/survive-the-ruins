@@ -130,10 +130,10 @@ local function serialize(value: string | number | boolean | Wire, parts: { strin
 	end
 end
 
-function Codec.fingerprint(input: unknown): string?
+function Codec.fingerprint(input: unknown, purpose: "DEATH_EFFECTS"?): string?
 	local wire = Codec.pack(input)
 	if wire == nil then return nil end
-	local parts = { "STR-NEW-RUN-v1:" }
+	local parts = { if purpose == "DEATH_EFFECTS" then "STR-DEATH-EFFECTS-v1:" else "STR-NEW-RUN-v1:" }
 	serialize(wire, parts)
 	return sha256(table.concat(parts))
 end
