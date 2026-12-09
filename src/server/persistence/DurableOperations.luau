@@ -8,7 +8,7 @@ local Runtime = require("../config/RuntimeData")
 
 local Durable = {}
 local MAX = 9007199254740991
-export type Death = { kind: "DEATH", id: string, runId: string, death: State.DeathRecord }
+export type Death = { kind: "DEATH", id: string, runId: string, death: State.DeathRecord, fingerprint: string? }
 export type RunOperation = Death
 	| { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string }
 	| { kind: "NEW_RUN", id: string, runId: string, deathId: string, nextRun: Schema.RuntimeSnapshot }
@@ -21,7 +21,8 @@ end
 
 local function identity(operation: Operation): Schema.Stamp?
 	if operation.kind == "DEATH" then
-		return { kind = "DEATH", runId = operation.runId, deathId = operation.death.deathId, death = operation.death }
+		return { kind = "DEATH", runId = operation.runId, deathId = operation.death.deathId,
+			death = operation.death, fingerprint = operation.fingerprint }
 	elseif operation.kind == "REVIVE" then
 		return { kind = "REVIVE", runId = operation.runId, deathId = operation.deathId,
 			key = operation.rightId }
