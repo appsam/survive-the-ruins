@@ -1,0 +1,22 @@
+Roblox Studio Play on macOS, local unpublished PROTO07-Asset-QA.rbxlx (PlaceId=0, GameId=0).
+Real engine, pathfinding, avatar and collision. Region A OPEN is a mock commit signal.
+[P07 WALK] Studio fixture controls: B map overview, G checks physical walk
+[P07 ENGINE] S01-BL01 House entry/exit, wall, player + robot routes PASS
+[P07 ENGINE] S01-BL02 House entry/exit, wall, player + robot routes PASS
+[P07 ENGINE] S01-BL03 House entry/exit, wall, player + robot routes PASS
+[P07 ENGINE] S01-BL04 Storefront entry/exit, wall, player + robot routes PASS
+[P07 ENGINE] S01-BL05 Industrial entry/exit, wall, player + robot routes PASS
+[P07 ENGINE] S01-BL06 Industrial entry/exit, wall, player + robot routes PASS
+[P07 ENGINE] 28 reachable loot sites, 4 resource approaches, return loop, locked gate PASS
+[P07 WALK] real avatar from spawn, G tour started
+[P07 WALK] S01-BL01 entered -83.99149322509766, 3.2380244731903076, 62.60251235961914
+[P07 WALK] rear wall stops actual avatar PASS
+[P07 WALK] S01-BL02 entered -40.00766372680664, 3.2380244731903076, 62.57182312011719
+[P07 WALK] S01-BL03 entered 47.98652648925781, 3.2380244731903076, 62.55556106567383
+[P07 WALK] S01-BL04 entered -71.98970031738281, 3.2380244731903076, -34.62308883666992
+[P07 WALK] S01-BL05 entered -66.67806243896484, 3.2380244731903076, -87.9938735961914
+[P07 WALK] S01-BL06 entered 7.991793155670166, 3.2380244731903076, -74.82476806640625
+[P07 WALK] six physical entries and exits, returned to spawn PASS
+[P07 WALK] closed bulkhead stops actual avatar PASS
+[P07 ENGINE] mock committed OPEN, clear bulkhead, player + robot route to arena PASS
+[P07 WALK] avatar reached center of arena after mock OPEN 83.99015045166016, 2.9980251789093018, -70.76660919189453 PASS

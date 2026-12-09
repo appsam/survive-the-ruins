@@ -1,0 +1,55 @@
+{
+  "name": "PROTO07 Local Studio QA",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": false
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "ClockTime": 14,
+        "Brightness": 2.5
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "ServerAssets": {
+        "$className": "Folder",
+        "prototype": {
+          "$path": "../../../src/server_assets/prototype"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "MapProbe": {
+        "$path": "MapProbe.server.luau"
+      },
+      "Layout": {
+        "$path": "../../../assets/source/prototype/Layout.luau"
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "RouteProbe": {
+        "$path": "RouteProbe.luau"
+      },
+      "BarrierFixture": {
+        "$className": "RemoteEvent"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "WalkProbe": {
+          "$path": "WalkProbe.client.luau"
+        }
+      }
+    }
+  }
+}
