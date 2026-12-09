@@ -26,6 +26,7 @@ type Options = {
 	read newNonce: () -> string,
 	read newDeathId: () -> string,
 	read newRunId: () -> string,
+	read deferActivation: boolean?,
 }
 
 function WorldSession.attach(options: Options)
@@ -48,7 +49,11 @@ function WorldSession.attach(options: Options)
 		assert(nextNonce ~= nonce, "restoration requires a fresh session nonce")
 		nonce = nextNonce
 		local restored = WorldService.new(settings(record, record.run.runId, nextNonce, true))
-		assert(restored.transition(restored.context(), if closing then "CLOSING" else record.run.status))
+		if closing then
+			assert(restored.transition(restored.context(), "CLOSING"))
+		elseif not options.deferActivation then
+			assert(restored.transition(restored.context(), record.run.status))
+		end
 		return restored
 	end
 
@@ -122,7 +127,7 @@ function WorldSession.attach(options: Options)
 		return saved, failure
 	end
 
-	local function beginDeath(current: WorldService.WorldContext, id: string, cause: string, tier: number): (Schema.Record?, Failure?)
+	local function beginDeath(current: WorldService.WorldContext, id: string, cause: string, tier: number?): (Schema.Record?, Failure?)
 		pollAuthority()
 		if terminalFailure then
 			return nil, terminalFailure
@@ -130,7 +135,7 @@ function WorldSession.attach(options: Options)
 			return nil, "CLOSED"
 		elseif world.checkAuthority(current) then
 			return nil, "SESSION_LOST"
-		elseif not Value.isId(id) or not Value.isId(cause) or not Schema.reviveTier(tier) then
+		elseif not Value.isId(id) or not Value.isId(cause) or (tier ~= nil and not Schema.reviveTier(tier)) then
 			return nil, "INVALID_OPERATION"
 		end
 		local saved = assert(writer.read())
@@ -138,14 +143,14 @@ function WorldSession.attach(options: Options)
 		if previous then
 			local death = previous.death
 			if previous.kind == "DEATH" and previous.runId == current.runId and death and death.cause == cause
-				and death.requiredReviveTier == tier then
+				and (tier == nil or death.requiredReviveTier == tier) then
 				return saved, nil
 			end
 			return nil, "CONFLICT"
 		elseif operation then
 			local queued = operation
 			if queued.kind == "DEATH" and queued.id == id then
-				if queued.death.cause == cause and queued.death.requiredReviveTier == tier then
+				if queued.death.cause == cause and (tier == nil or queued.death.requiredReviveTier == tier) then
 					return persistOperation()
 				end
 				return nil, "CONFLICT"
@@ -162,7 +167,7 @@ function WorldSession.attach(options: Options)
 		if not generated or not Value.isId(deathId) or saved.meta.deaths[deathId] ~= nil then
 			return stopSession("CORRUPT")
 		end
-		local death = Schema.makeDeath(snapshot, deathId, cause, tier)
+		local death = Schema.makeDeath(snapshot, deathId, cause, tier or Schema.requiredReviveTier(snapshot))
 		if death == nil then
 			return stopSession("CORRUPT")
 		end

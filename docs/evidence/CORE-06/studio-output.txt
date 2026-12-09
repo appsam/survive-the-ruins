@@ -1,0 +1,16 @@
+CORE06-Studio-Final.rbxlx | Roblox Studio Play | Local memory store + mock test ports
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[CORE06][LOCAL_FAKE] phase LOADING
+[CORE06][LOCAL_FAKE] initialized ACTIVE day 1 bag 12 occupied 0
+[CORE06][LOCAL_FAKE] phase ACTIVE
+[CORE06][LOCAL_FAKE] client sync ACTIVE day 1 hp 100
+[CORE06][LOCAL_FAKE] client sync ACTIVE day 1 hp 100
+[CORE06 STUDIO] actual client full sync, owner RemoteEvent and private-module isolation passed
+[CORE06][LOCAL_FAKE] phase DEAD_PENDING
+[CORE06][LOCAL_FAKE] client sync DEAD_PENDING day 1 hp 0
+[CORE06 STUDIO] actual humanoid death, frozen clock and no auto-respawn passed
+[CORE06][LOCAL_FAKE] phase CLOSING
+[CORE06][LOCAL_FAKE] close LEASE_RELEASED

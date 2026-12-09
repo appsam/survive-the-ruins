@@ -9,6 +9,9 @@ export type Scope = "meta" | "accountPlayer" | "accountEntitlements" | "payment"
 	| "player" | "inventory" | "regions" | "resources" | "facilities" | "jobs" | "robots"
 	| "enemies" | "spawns" | "power" | "actions" | "runProgress"
 
+export type Slice = { [string]: Value.Data }
+export type Slices = { [Scope]: Slice }
+
 local owners: { [Scope]: Owner } = {
 	meta = "Save",
 	accountPlayer = "Player",

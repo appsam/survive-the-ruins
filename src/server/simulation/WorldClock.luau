@@ -24,8 +24,7 @@ function WorldClock.new(daylightMs: number, dayDurationMs: number, initialActive
 	local lastSample = nowMs()
 	assert(Value.finite(lastSample) and lastSample >= 0)
 
-	local function sample(stopDelayMs: number?)
-		local now = nowMs()
+	local function sample(now: number, stopDelayMs: number?)
 		if not Value.finite(now) or now < lastSample then
 			return
 		end
@@ -51,9 +50,10 @@ function WorldClock.new(daylightMs: number, dayDurationMs: number, initialActive
 
 	return table.freeze({
 		read = read,
-		step = function() sample() end,
+		step = function() sample(nowMs()) end,
+		stepAt = function(now: number) sample(now) end,
 		setActive = function(nextActive: boolean, stopDelayMs: number?)
-			sample(stopDelayMs)
+			sample(nowMs(), stopDelayMs)
 			active = nextActive
 		end,
 	})

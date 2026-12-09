@@ -114,7 +114,7 @@ function Router.new(store: Authority, ports: Ports, replayCapacity: number)
 		if blocked then
 			return response(header, blocked, revision, nil), nil
 		end
-		-- The durable transition port belongs to the later persistence task.
+		-- Durable transitions run through the session port, outside the non-yielding command planner.
 		if name == "Run.NewGame" or name == "Payment.UseRevive" then
 			return response(header, "STORAGE_UNAVAILABLE", revision, nil), nil
 		end

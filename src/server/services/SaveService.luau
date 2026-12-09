@@ -7,7 +7,7 @@ local Durable = require("../persistence/DurableOperations")
 local Codec = require("../persistence/Codec")
 local DataStorePort = require("../persistence/DataStorePort")
 
-local WorldService = require("./WorldService")
+local SaveCapture = require("../persistence/SaveCapture")
 
 local SaveService = {}
 local rules = Runtime.rules.save
@@ -20,6 +20,7 @@ export type Failure = Schema.Error | Durable.Error | "UNAVAILABLE" | "BUSY" | "R
 	| "SESSION_LOST" | "NOT_READY" | "CLOSED"
 export type Options = {
 	read store: DataStorePort.Store, read userId: number, read leaseId: string, read nowMs: () -> number,
+	read validateCapture: SaveCapture.Validate?,
 }
 type Kind = "ACQUIRE" | "SAVE" | "RENEW" | "OPERATION" | "CLOSE"
 type Pending = {
@@ -39,6 +40,7 @@ end
 function SaveService.new(options: Options)
 	assert(Value.integer(options.userId, 1, MAX) and Value.isId(options.leaseId) and #options.leaseId <= 96)
 	local store, userId, leaseId, nowMs = options.store, options.userId, options.leaseId, options.nowMs
+	local validateCapture = options.validateCapture or SaveCapture.matches
 	local key = "user:" .. string.format("%.0f", userId)
 	local confirmed: Schema.Record? = nil
 	local staged: Schema.RuntimeSnapshot? = nil
@@ -351,11 +353,11 @@ function SaveService.new(options: Options)
 		end
 		local previous = saved.meta.operations[operation.id]
 		if operation.kind == "NEW_RUN" and previous == nil
-			and not WorldService.matchesSaveCapture(operation.nextRun, "NEW_RUN", saved.meta.lease.leaseId, saved.meta.lease.epoch) then
+			and not validateCapture(operation.nextRun, "NEW_RUN", saved.meta.lease.leaseId, saved.meta.lease.epoch) then
 			return nil, "INVALID_OPERATION"
 		elseif operation.kind == "DEATH" and (capturedDeath == nil or capturedDeath.runId ~= operation.runId
 			or capturedDeath.userId ~= saved.account.userId or capturedDeath.worldId ~= saved.account.worldId
-			or not WorldService.matchesSaveCapture(capturedDeath, "DEATH", saved.meta.lease.leaseId, saved.meta.lease.epoch)) then
+			or not validateCapture(capturedDeath, "DEATH", saved.meta.lease.leaseId, saved.meta.lease.epoch)) then
 			return nil, "INVALID_OPERATION"
 		end
 		local request = Value.snapshot(operation)

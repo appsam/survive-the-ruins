@@ -6,8 +6,8 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 local ChangeSet = require("./ChangeSet")
 
 type Scope = ChangeSet.Scope
-export type Slice = { [string]: Value.Data }
-export type Slices = { [Scope]: Slice }
+export type Slice = ChangeSet.Slice
+export type Slices = ChangeSet.Slices
 export type Snapshot = { read revision: number, read slices: Slices }
 export type WorldSnapshot = Snapshot & {
 	read userId: number, read worldId: string, read runId: string,

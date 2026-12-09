@@ -2,6 +2,7 @@
 
 local Ids = require("@game/ReplicatedStorage/Shared/types/Ids")
 local State = require("@game/ReplicatedStorage/Shared/types/State")
+local ChangeSet = require("./ChangeSet")
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 
 export type Phase = "LOADING" | "ACTIVE" | "SAVING_TRANSITION" | "DEAD_PENDING" | "PAUSED_STORAGE" | "CLOSING" | "SESSION_LOST"
@@ -39,22 +40,6 @@ export type ItemRecord = {
 	robotId: Ids.RobotId?,
 }
 
-export type ContainerRecord = {
-	containerId: Ids.ContainerId,
-	kind: string,
-	capacitySlotsOrUnits: number,
-	orderedSlotItemRefs: { [number]: Ids.ItemId },
-	ownerRef: string,
-}
-
-export type Inventory = {
-	itemsById: { [Ids.ItemId]: ItemRecord },
-	containersById: { [Ids.ContainerId]: ContainerRecord },
-	equipmentRefs: { [State.EquipSlot]: Ids.ItemId },
-	quickslotRefs: { [number]: Ids.ItemId },
-	robotLocationsById: { [Ids.RobotId]: State.RobotLocation },
-}
-
 export type DeathRecord = {
 	deathId: Ids.DeathId,
 	day: number,
@@ -86,47 +71,26 @@ export type PlayerState = {
 	reviveImmunityUntilActiveMs: number,
 }
 
--- Domain records that have no committed field contract yet stay behind their owner ports.
+-- Storage and the runtime conversion use this one profile shape.
+export type OperationStamp = {
+	kind: string, runId: string?, deathId: string?, key: string?, reference: string?,
+	amount: number?, fingerprint: string?, death: DeathRecord?,
+}
+export type DeathState = { runId: Ids.RunId, outcome: "PENDING" | "REVIVED" | "NEW_RUN" }
+export type Right = { purchaseId: Ids.PurchaseId, tier: number, status: RightStatus }
+export type StoredReceipt = { productKey: string, rightId: string, tier: number }
+export type ProfileMeta = {
+	schemaVersion: number, definitionVersion: number, mapVersion: number,
+	storageRevision: number, lastSaveAtUnixMs: number, lease: Lease, lastWriteId: string?,
+	lastDurableOperationId: Ids.OperationId?, operations: { [Ids.OperationId]: OperationStamp },
+	deaths: { [Ids.DeathId]: DeathState }, runtime: ChangeSet.Slice?,
+}
+export type ProfileAccount = { userId: Ids.UserId, worldId: Ids.WorldId, player: ChangeSet.Slice?, entitlements: ChangeSet.Slice? }
+export type ProfilePayment = { runtime: ChangeSet.Slice?, receipts: { [Ids.PurchaseId]: StoredReceipt }, rights: { [string]: Right } }
 export type RunState = {
-	runId: Ids.RunId,
-	status: State.RunStatus,
-	activeTimeMs: number,
-	worldRevision: number,
-	day: number,
-	player: PlayerState,
-	inventory: Inventory,
-	world: Value.Dictionary,
-	facilitiesById: { [Ids.FacilityId]: Value.Dictionary },
-	jobsById: { [Ids.JobId]: JobRecord },
-	robotsById: { [Ids.RobotId]: Value.Dictionary },
-	enemiesById: { [Ids.EnemyId]: Value.Dictionary },
-	power: Value.Dictionary,
-	progress: {
-		blueprintFlags: { [string]: boolean },
-		revivalCount: number,
-		death: DeathRecord?,
-		runStats: Value.Dictionary,
-		firstClearFlags: { [string]: boolean },
-	},
+	runId: Ids.RunId, status: State.RunStatus, activeTimeMs: number,
+	worldRevision: number, slices: ChangeSet.Slices,
 }
-
-export type Profile = {
-	meta: {
-		schemaVersion: number, definitionVersion: number, mapVersion: number,
-		storageRevision: number, lastSaveAtUnixMs: number, lease: Lease,
-		lastDurableOperationId: Ids.OperationId?, durableTransitionHistory: Value.Dictionary,
-	},
-	account: {
-		userId: Ids.UserId, worldId: Ids.WorldId, settings: Value.Dictionary,
-		achievements: Value.Dictionary, lifetimeStats: Value.Dictionary, bestSurvival: number,
-		bestNoDeath: number, verifiedEntitlements: Value.Dictionary, entitlementStatus: string,
-		selectedPlayerSkinId: string?,
-	},
-	payment: {
-		receiptLedgerByPurchaseId: { [Ids.PurchaseId]: Value.Dictionary },
-		unusedReviveRights: Value.Dictionary, purchaseIntents: Value.Dictionary, spendStats: Value.Dictionary,
-	},
-	run: RunState,
-}
+export type Profile = { meta: ProfileMeta, account: ProfileAccount, payment: ProfilePayment, run: RunState }
 
 return table.freeze({})

@@ -4,34 +4,66 @@ local HttpService = game:GetService("HttpService")
 local Lighting = game:GetService("Lighting")
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local RuntimeData = require("./config/RuntimeData")
-local WorldService = require("./services/WorldService")
+local Environment = require("./bootstrap/Environment")
+local ServerSession = require("./bootstrap/ServerSession")
+local MemoryDataStore = require("./persistence/MemoryDataStore")
+local Data = require("./config/RuntimeData")
 local Inventory = require("./services/InventoryService")
 local PathQueue = require("./simulation/PathQueue")
 local SpatialIndex = require("./simulation/SpatialIndex")
+
+Players.CharacterAutoLoads = false
+if not Environment.localStudio(RunService:IsStudio(), RunService:IsRunMode(), game.GameId, game.PlaceId) then
+	return
+end
+assert(Environment.validateData(), "invalid common data versions or rules")
+
+local function unixMs(): number
+	return DateTime.now().UnixTimestampMillis
+end
+local function newId(): string
+	return HttpService:GenerateGUID(false)
+end
+local store = MemoryDataStore(unixMs)
+local rules = Data.rules
+local spawnXZ = Data.mapBuildings.spawnXZ
+local spawn = { x = spawnXZ[1], y = 3, z = spawnXZ[2] }
 
 local view = Instance.new("Folder")
 view.Name = "WorldView"
 view:SetAttribute("Phase", "AWAITING_AUTHORITY")
 view.Parent = workspace
-Players.CharacterAutoLoads = false
 
--- The local bootstrap has no authority to open a published player's profile.
-if not RunService:IsStudio() or RunService:IsRunMode() then
-	return
-end
+local floor = Instance.new("Part")
+floor.Name = "LocalPreviewFloor"
+floor.Anchored = true
+floor.Size = Vector3.new(128, 1, 128)
+floor.Position = Vector3.new(spawn.x, -0.5, spawn.z)
+floor.Parent = workspace
 
-local rules = RuntimeData.rules
-local spawnXZ = RuntimeData.mapBuildings.spawnXZ
-local spawn = { x = spawnXZ[1], y = 0, z = spawnXZ[2] }
 local spawnLocation = Instance.new("SpawnLocation")
 spawnLocation.Name = "LocalWorldSpawn"
 spawnLocation.Anchored = true
+spawnLocation.CanCollide = false
+spawnLocation.Transparency = 1
 spawnLocation.Duration = 0
 spawnLocation.Position = Vector3.new(spawn.x, spawn.y, spawn.z)
 spawnLocation.Parent = workspace
+
+local remotes = Instance.new("Folder")
+remotes.Name = "CoreRemotes"
+local command = Instance.new("RemoteEvent")
+command.Name = "Command"
+command.Parent = remotes
+local commandResult = Instance.new("RemoteEvent")
+commandResult.Name = "CommandResult"
+commandResult.Parent = remotes
+local stateSync = Instance.new("RemoteEvent")
+stateSync.Name = "StateSync"
+stateSync.Parent = remotes
 
 local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, done: PathQueue.Complete): PathQueue.Cancel
 	local path: Path? = nil
@@ -70,113 +102,168 @@ local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, don
 	end
 end
 
-type World = typeof(WorldService.new(nil :: never))
-local owner: Player? = nil
-local world: World? = nil
-local closing = false
+
+type Binding = { player: Player, id: number, controller: ServerSession.Controller, closing: boolean, saving: boolean }
+local binding: Binding? = nil
+local shuttingDown = false
 local lastSecond: number? = nil
 local lastPhase: string? = nil
 local lastRevision: number? = nil
+local nextSavePoll = 0
 
-local function publish(current: World)
-	local phase = current.context().phase
-	local time = current.time()
+local function setCharacterActive(player: Player, active: boolean)
+	local character = player.Character
+	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	if humanoid then
+		humanoid.WalkSpeed = if active then rules.world.initialSpeedStudsPerSec else 0
+		local root = humanoid.RootPart
+		if root then root.Anchored = not active end
+	end
+end
+
+local function publishView(entry: Binding)
+	local world = entry.controller.world()
+	if world == nil then return end
+	local phase, time, revision = world.context().phase, world.time(), world.revision()
 	local second = math.floor(time.activeTimeMs / 1000)
-	local revision = current.revision()
 	if second ~= lastSecond then
+		lastSecond = second
 		view:SetAttribute("ActiveSeconds", second)
 		view:SetAttribute("Day", time.day)
 		view:SetAttribute("Period", time.period)
 		Lighting.ClockTime = if time.period == "DAY" then 6 + 12 * time.periodProgress
 			else (18 + 12 * time.periodProgress) % 24
-		lastSecond = second
 	end
 	if phase ~= lastPhase then
-		view:SetAttribute("Phase", phase)
 		lastPhase = phase
+		setCharacterActive(entry.player, phase == "ACTIVE")
+		view:SetAttribute("Phase", phase)
+		print("[CORE06][LOCAL_FAKE] phase", phase)
 	end
 	if revision ~= lastRevision then
-		for _, id in { "S", "A", "B", "C", "D" } do
-			view:SetAttribute("Region" .. id, current.region(id).status)
-		end
 		lastRevision = revision
+		for _, id in { "S", "A", "B", "C", "D" } do
+			view:SetAttribute("Region" .. id, world.region(id).status)
+		end
 	end
 end
 
-local function closeWorld()
-	local current = world
-	if current then
-		current.transition(current.context(), "CLOSING")
-		publish(current)
-	end
+local function close(entry: Binding)
+	entry.closing = true
+	local deadline = os.clock() + 8
+	repeat
+		local saved, failure = entry.controller.close()
+		publishView(entry)
+		if saved or (failure ~= "BUSY" and failure ~= "RETRY_PENDING" and failure ~= "UNAVAILABLE") then
+			print("[CORE06][LOCAL_FAKE] close", if saved then "LEASE_RELEASED" else failure or "NOT_READY")
+			if binding == entry then binding = nil end
+			return
+		end
+		task.wait(0.1)
+	until os.clock() >= deadline
+	warn("[CORE06][LOCAL_FAKE] close SAVE_UNCONFIRMED")
+	if binding == entry then binding = nil end
 end
 
 local function start(player: Player)
-	if closing or owner ~= nil then
-		return
+	while binding and binding.closing and not shuttingDown and player.Parent == Players do
+		task.wait(0.1)
 	end
-	owner = player
-	local session = WorldService.new({
-		binding = {
-			worldId = HttpService:GenerateGUID(false), runId = HttpService:GenerateGUID(false),
-			worldOwnerUserId = player.UserId, sessionNonce = HttpService:GenerateGUID(false),
-			leaseId = HttpService:GenerateGUID(false), leaseEpoch = 1,
-		},
-		rules = rules.world, expansion = rules.expansion, spawn = spawn,
-		nowMs = function() return os.clock() * 1000 end,
-		computePath = computePath,
+	if shuttingDown or binding or player.Parent ~= Players then return end
+
+	-- Local multi-client Studio may use negative synthetic Player.UserId values.
+	local userId = if player.UserId > 0 then player.UserId else 9000000000000 - player.UserId
+	local controller = ServerSession.new({
+		userId = userId, store = store, unixMs = unixMs, activeMs = function() return os.clock() * 1000 end,
+		newId = newId, computePath = computePath, spawn = spawn,
+		publish = function(sync) if player.Parent == Players then stateSync:FireClient(player, sync) end end,
+		resolveProduct = function() return nil end,
 	})
-	world = session
-	publish(session)
-	player.RespawnLocation = spawnLocation
-	local ok = pcall(function()
-		player:LoadCharacterAsync()
-	end)
-	if closing or player.Parent ~= Players or session.context().phase ~= "LOADING" then
+	local entry: Binding = { player = player, id = userId, controller = controller, closing = false, saving = false }
+	binding = entry
+	lastSecond, lastPhase, lastRevision = nil, nil, nil
+	local deadline = os.clock() + 8
+	local opened, failure = controller.acquire()
+	while not opened and (failure == "BUSY" or failure == "UNAVAILABLE" or failure == "RETRY_PENDING" or failure == "LOCKED")
+		and os.clock() < deadline and player.Parent == Players and not entry.closing do
+		task.wait(0.1)
+		opened, failure = controller.acquire()
+	end
+	if entry.closing or player.Parent ~= Players then return end
+	if not opened then
+		view:SetAttribute("Phase", "LOAD_FAILED")
+		warn("[CORE06][LOCAL_FAKE] load", failure)
+		close(entry)
 		return
 	end
-	local character = player.Character
-	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
-	if not ok or humanoid == nil or humanoid.Health <= 0 then
-		closeWorld()
-		return
+	local world = assert(controller.world())
+	publishView(entry)
+	if world.snapshot().status == "ACTIVE" then
+		player.RespawnLocation = spawnLocation
+		local ok = pcall(function() player:LoadCharacterAsync() end)
+		if entry.closing or player.Parent ~= Players then return end
+		local character = player.Character
+		local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		if not ok or character == nil or humanoid == nil then close(entry); return end
+		local state = world.read("player", "state")
+		assert(type(state) == "table" and type(state.hp) == "number" and type(state.position) == "table")
+		local p = state.position
+		character:PivotTo(CFrame.new(p[1] :: number, p[2] :: number, p[3] :: number))
+		humanoid.MaxHealth = rules.world.initialHP
+		humanoid.Health = state.hp
+		setCharacterActive(player, false)
+		humanoid.Died:Connect(function()
+			if binding == entry and not entry.closing and controller.world() == world then
+				controller.beginDeath("HumanoidDied")
+				publishView(entry)
+			end
+		end)
 	end
-	humanoid.MaxHealth = rules.world.initialHP
-	humanoid.Health = rules.world.initialHP
-	humanoid.WalkSpeed = rules.world.initialSpeedStudsPerSec
-	humanoid.Died:Connect(function()
-		-- This Studio preview has no writer for a durable death.
-		closeWorld()
-	end)
-	session.transition(session.context(), "ACTIVE")
-	local inventory = Inventory.plan(session, { Inventory.openBag(player.UserId) }, function()
-		return HttpService:GenerateGUID(false)
-	end)
-	if inventory == nil or session.commit(session.context(), inventory) == nil then
-		closeWorld()
-		return
-	end
-	publish(session)
+	if not controller.activate() then close(entry); return end
+	local _, capacity, occupancy = Inventory.readContainer(world, "bag")
+	print("[CORE06][LOCAL_FAKE] initialized", world.snapshot().status, "day", world.time().day,
+		"bag", capacity or 0, "occupied", occupancy or 0)
+	publishView(entry)
 end
+
+command.OnServerEvent:Connect(function(player, raw)
+	local current = binding
+	if current and current.player == player then
+		commandResult:FireClient(player, current.controller.handle(current.id, raw))
+	else
+		commandResult:FireClient(player, { v = 1, ok = false, code = "NOT_READY" })
+	end
+end)
+remotes.Parent = ReplicatedStorage
 
 Players.PlayerAdded:Connect(start)
 Players.PlayerRemoving:Connect(function(player)
-	if player == owner then
-		closeWorld()
+	local current = binding
+	if current and current.player == player and not current.closing then
+		close(current)
 	end
 end)
 game:BindToClose(function()
-	closing = true
-	closeWorld()
+	shuttingDown = true
+	local current = binding
+	if current then close(current) end
 end)
+
 RunService.Heartbeat:Connect(function()
-	local current = world
-	if current and current.context().phase == "ACTIVE" then
-		local ok = current.step()
-		if not ok then
-			current.transition(current.context(), "CLOSING")
+	local current = binding
+	if current and not current.closing then
+		current.controller.watchdog()
+		publishView(current)
+		local now = os.clock()
+		if not current.saving and now >= nextSavePoll then
+			nextSavePoll = now + 1
+			current.saving = true
+			task.defer(function()
+				local ok, failure = pcall(current.controller.save)
+				current.saving = false
+				if not ok then warn("[CORE06][LOCAL_FAKE] save exception", failure) end
+			end)
 		end
-		publish(current)
 	end
 end)
 for _, player in Players:GetPlayers() do

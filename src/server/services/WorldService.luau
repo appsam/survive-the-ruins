@@ -6,6 +6,7 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 local RuntimeData = require("../config/RuntimeData")
 local ChangeSet = require("../state/ChangeSet")
 local Coordinator = require("../state/Coordinator")
+local SaveCapture = require("../persistence/SaveCapture")
 local State = require("../state/ServerState")
 local Clock = require("../simulation/WorldClock")
 local PathQueue = require("../simulation/PathQueue")
@@ -28,17 +29,6 @@ export type Options = {
 	read restore: Coordinator.WorldSnapshot?,
 	read authority: (() -> ("READY" | "PAUSED_STORAGE" | "SESSION_LOST", number?))?,
 }
-
-local deathCaptures: { [Coordinator.WorldSnapshot]: Binding } = setmetatable({}, { __mode = "k" })
-
-local newRunCaptures: { [Coordinator.WorldSnapshot]: Binding } = setmetatable({}, { __mode = "k" })
-
-function WorldService.matchesSaveCapture(
-	snapshot: Coordinator.WorldSnapshot, kind: "DEATH" | "NEW_RUN", leaseId: string, leaseEpoch: number
-): boolean
-	local binding = if kind == "DEATH" then deathCaptures[snapshot] else newRunCaptures[snapshot]
-	return binding ~= nil and binding.leaseId == leaseId and binding.leaseEpoch == leaseEpoch
-end
 
 type BarrierPermit = { revision: number, phaseRevision: number, update: Regions.Region }
 local PATH_REQUEST_TIMEOUT_MS = 5000
@@ -234,7 +224,7 @@ function WorldService.new(options: Options)
 		deathLatched = true
 		setPhase("SAVING_TRANSITION")
 		local captured = snapshot()
-		deathCaptures[captured] = binding
+		SaveCapture.remember(captured, "DEATH", binding.leaseId, binding.leaseEpoch)
 		return captured, nil
 	end
 
@@ -255,7 +245,11 @@ function WorldService.new(options: Options)
 		return plan
 	end
 
-	local function commitRegions(current: WorldContext, batch: ChangeSet.Batch, updates: { Regions.Region })
+	local function commitRegions(current: WorldContext, batch: ChangeSet.Batch, updates: { Regions.Region }): (ChangeSet.Receipt?, Code?)
+		local denied = activeError(current)
+		if denied then
+			return nil, denied
+		end
 		local receipt, failure = state.commit(current, batch)
 		if receipt then
 			for _, nextRegion in updates do
@@ -323,13 +317,17 @@ function WorldService.new(options: Options)
 	end
 
 	local function step(): (boolean, Code?)
-		pollAuthority()
 		paths.expire()
+		local sampledAt = options.nowMs()
+		pollAuthority()
 		if phase ~= "ACTIVE" then
 			return true, nil
 		end
-		clock.step()
+		clock.stepAt(sampledAt)
 		local current = context()
+		if current.phase ~= "ACTIVE" then
+			return true, nil
+		end
 		local updates: { Regions.Region } = {}
 		for _, due in scheduler.due(current.activeTimeMs) do
 			local nextRegion = Regions.advance(region(due.id :: Ids.RegionId), current.activeTimeMs, expansion)
@@ -345,8 +343,21 @@ function WorldService.new(options: Options)
 		return receipt ~= nil, failure
 	end
 
+	local function initializeBag(current: WorldContext, bag: ChangeSet.Batch): boolean
+		if authority == nil or check(current) or phase ~= "LOADING" or status ~= "ACTIVE" or #bag.plans ~= 1
+			or bag.plans[1].owner ~= "Inventory" or #bag.plans[1].writes ~= 1 or bag.events ~= nil then
+			return false
+		end
+		local write = bag.plans[1].writes[1]
+		if write.scope ~= "inventory" or write.key ~= "container:bag" or write.expected ~= nil
+			or write.nextValue == nil or state.read(write.scope, write.key) ~= nil then
+			return false
+		end
+		return state.commit(current, bag) ~= nil
+	end
+
 	return table.freeze({
-		context = context,
+		context = context, initializeBag = initializeBag,
 		read = state.read,
 		revision = state.revision,
 		snapshot = snapshot,
@@ -410,7 +421,7 @@ end
 function WorldService.captureNewRun(options: Options): Coordinator.WorldSnapshot
 	assert(options.restore == nil and options.authority == nil, "new Run must start from canonical defaults")
 	local snapshot = WorldService.new(options).snapshot()
-	newRunCaptures[snapshot] = table.freeze(table.clone(options.binding))
+	SaveCapture.remember(snapshot, "NEW_RUN", options.binding.leaseId, options.binding.leaseEpoch)
 	return snapshot
 end
 

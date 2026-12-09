@@ -11,24 +11,16 @@ local InventorySnapshot = require("./InventorySnapshot")
 
 local Schema = {}
 export type RuntimeSnapshot = Coordinator.WorldSnapshot
-export type Lease = { leaseId: string, epoch: number, expiresAtUnixMs: number }
-export type Stamp = { kind: string, runId: string?, deathId: string?, key: string?, reference: string?, amount: number?, fingerprint: string?, death: State.DeathRecord? }
-export type DeathState = { runId: string, outcome: "PENDING" | "REVIVED" | "NEW_RUN" }
-export type Right = { purchaseId: string, tier: number, status: "UNUSED" | "USED" }
-export type Receipt = { productKey: string, rightId: string, tier: number }
-export type Meta = {
-	schemaVersion: number, definitionVersion: number, mapVersion: number,
-	storageRevision: number, lastSaveAtUnixMs: number, lease: Lease, lastWriteId: string?,
-	lastDurableOperationId: string?, operations: { [string]: Stamp }, deaths: { [string]: DeathState },
-	runtime: Coordinator.Slice?,
-}
-export type Account = { userId: number, worldId: string, player: Coordinator.Slice?, entitlements: Coordinator.Slice? }
-export type Payment = { runtime: Coordinator.Slice?, receipts: { [string]: Receipt }, rights: { [string]: Right } }
-export type Run = {
-	runId: string, status: "ACTIVE" | "DEAD_PENDING", activeTimeMs: number,
-	worldRevision: number, slices: Coordinator.Slices,
-}
-export type Record = { meta: Meta, account: Account, payment: Payment, run: Run }
+export type Lease = State.Lease
+export type Stamp = State.OperationStamp
+export type DeathState = State.DeathState
+export type Right = State.Right
+export type Receipt = State.StoredReceipt
+export type Meta = State.ProfileMeta
+export type Account = State.ProfileAccount
+export type Payment = State.ProfilePayment
+export type Run = State.RunState
+export type Record = State.Profile
 export type Error = "CORRUPT" | "UNSUPPORTED_VERSION"
 
 local MAX = 9007199254740991
@@ -86,6 +78,20 @@ local function validDeath(value: Value.Data?): boolean
 	return type(value) == "table" and Value.isId(value.deathId) and integer(value.day, 1)
 		and type(value.requiredReviveTier) == "number" and validTiers[value.requiredReviveTier] == true
 		and position(value.position) and Value.isId(value.cause)
+end
+
+function Schema.requiredReviveTier(snapshot: RuntimeSnapshot): number
+	local day = math.floor(snapshot.activeTimeMs / Runtime.rules.world.dayDurationMs) + 1
+	local progress = snapshot.slices.runProgress
+	local count = if progress then progress.revivalCount else nil
+	local column = math.min(if type(count) == "number" then count else 0, Runtime.products.successfulReviveCountMaxPriceIndex) + 1
+	for index, band in Runtime.products.dayBands do
+		local first, last = band[1], band[2]
+		if type(first) == "number" and day >= first and (type(last) ~= "number" or day <= last) then
+			return Runtime.products.priceMatrix[index][column]
+		end
+	end
+	error("canonical revive day bands do not cover the active day")
 end
 
 function Schema.makeDeath(snapshot: RuntimeSnapshot, deathId: string, cause: string, tier: number): State.DeathRecord?
