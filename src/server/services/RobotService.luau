@@ -544,7 +544,12 @@ function Robot.new(world: World, ports: Ports)
 	local function stand(
 		context: Context, robot: Record, writes: { ChangeSet.Write }, activity: State.RobotActivity, energy: ChangeSet.Plan?
 	): Batch?
+		local route = robot.route
 		robot.activity, robot.actionAt, robot.route = activity, nil, nil
+		if route and route.kind == "UNDOCK" and (activity == "NO_PATH" or activity == "DEPLETED") then
+			-- Keep the exit destination in the saved record and discard the failed waypoints.
+			robot.route = { kind = route.kind, target = route.target, destination = route.destination, index = 1, waypoints = {} }
+		end
 		releaseNode(world, writes, robot)
 		robot.barrierSlot = nil
 		if activity == "DEPLETED" then
@@ -1048,7 +1053,7 @@ function Robot.new(world: World, ports: Ports)
 		local inventory, err = Inventory.plan(world, { operation }, ports.newId)
 		robot.recall = nil
 		if inventory == nil then return save(context, robot, writes, nil), err end
-		robot.position, robot.anchor = nil, nil
+		robot.position, robot.anchor, robot.route = nil, nil, nil
 		local result = assert(save(context, robot, writes, nil))
 		local mismatch = compose(result, inventory)
 		return if mismatch then nil else result, mismatch
@@ -1065,14 +1070,16 @@ function Robot.new(world: World, ports: Ports)
 			return result, chargeErr
 		end
 		if not robot.enabled then return nil, nil end
+		local route = robot.route
+		local exit = if route and route.kind == "UNDOCK" then route else nil
+		local station = if exit then findStation(world, id, exit.target) else nil
+		if exit and station == nil then return stand(context, robot, writes, "IDLE"), nil end
 		if Power.readRobotEnergy(world, id, robot.definitionId) < definitions[robot.definitionId].moveEPerMin then
 			return stand(context, robot, writes, "DEPLETED"), nil
 		end
-		local route = robot.route
-		if route and route.kind == "UNDOCK" then
-			local stationId = route.target
-			local station = findStation(world, id, stationId)
-			if station and not samePoint(assert(robot.position), station.waitPoint) then
+		if station then
+			local stationId = station.id
+			if not samePoint(assert(robot.position), station.waitPoint) then
 				return move(context, robot, writes, "UNDOCK", stationId, station.waitPoint,
 					definitions[robot.definitionId].moveStudsPerSec, 0, function(read, goal)
 						local current = findStation(read, id, stationId)
@@ -1219,6 +1226,9 @@ function Robot.new(world: World, ports: Ports)
 			local current = Power.readRobotEnergy(world, id, robot.definitionId)
 			if robot.recall or current == spec.maxEnergyE * Power.unitsPerE then return nil, "INVALID_STATE", nil end
 			if robot.charge then return nil, nil, nil end
+			local route = robot.route
+			local station = if route and route.kind == "UNDOCK" then findStation(world, id, route.target) else nil
+			if station and not samePoint(point, station.waitPoint) then return nil, "INVALID_STATE", nil end
 			clearWork(world, writes, robot)
 			robot.charge, robot.activity = { requested = true }, "RETURN_CHARGE"
 		elseif command.command == "Robot.BeginRecall" then

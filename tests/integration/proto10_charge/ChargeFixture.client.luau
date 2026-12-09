@@ -25,9 +25,13 @@ status.TextWrapped = true
 status.Parent = ui
 local button = Instance.new("TextButton")
 button.Size = UDim2.fromOffset(220, 36)
-button.Position = UDim2.new(0.5, -110, 0, 96)
+button.Position = UDim2.new(0.5, -225, 0, 96)
 button.Text = "Run local charge fixture"
 button.Parent = ui
+local blocked = button:Clone()
+blocked.Text = "Run blocked exit fixture"
+blocked.Position = UDim2.new(0.5, 5, 0, 96)
+blocked.Parent = ui
 local function read()
 	status.Text = tostring(workspace:GetAttribute("ChargeStatus") or "Preparing charge fixture")
 end
@@ -35,6 +39,8 @@ workspace:GetAttributeChangedSignal("ChargeStatus"):Connect(read)
 read()
 local event = ReplicatedStorage:WaitForChild("ChargeFixtureStart") :: RemoteEvent
 button.Activated:Connect(function() event:FireServer() end)
+blocked.Activated:Connect(function() event:FireServer("blocked-exit") end)
 workspace:GetAttributeChangedSignal("ChargeStatus"):Connect(function()
-	button.Visible = workspace:GetAttribute("ChargeStatus") == "READY · charging only"
+	local ready = workspace:GetAttribute("ChargeStatus") == "READY · charging only"
+	button.Visible, blocked.Visible = ready, ready
 end)

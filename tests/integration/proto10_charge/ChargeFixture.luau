@@ -37,7 +37,7 @@ local function mark(name: string, point: Point, color: Color3)
 	p.Parent = workspace
 end
 
-local function run(ports: FixturePorts)
+local function run(ports: FixturePorts, blockExit: boolean)
 	local clockStart, serial = os.clock(), 0
 	local function newId(): string serial += 1; return string.format("charge-%04d", serial) end
 	local tracePaths = false
@@ -216,6 +216,9 @@ local function run(ports: FixturePorts)
 	local charged, exited, restored = {}, {}, {}
 	local observedStates: { [string]: boolean } = {}
 	local queuedTogether = false
+	local blocker: Part? = nil
+	local failedExitAt: number? = nil
+	local reopened = false
 	local storage = assert(box.storageContainerId)
 	local totalSupplied = 0
 	local startedAt = os.clock()
@@ -260,6 +263,15 @@ local function run(ports: FixturePorts)
 				assert(bot(id).enabled)
 				table.insert(completions, id)
 				log("full-and-released", { robot = id, energy = energy(id) / E, at = supply.throughActiveMs })
+				if blockExit and id == "worker" then
+					local gate = Instance.new("Part")
+					gate.Name, gate.Anchored = "R20 exit obstacle", true
+					gate.Size, gate.Position = Vector3.new(4, 8, 3), vec(waiting) + Vector3.new(0, 1, 0)
+					gate.Color = Color3.fromRGB(228, 85, 64)
+					gate.Parent = workspace
+					blocker = gate
+					log("exit-obstacle", { at = supply.throughActiveMs, position = waiting })
+				end
 			end
 		end)
 		for _, id in ids do
@@ -268,6 +280,19 @@ local function run(ports: FixturePorts)
 			if plan then commit(plan) end
 			local row = bot(id)
 			local status = row.activity
+			if id == "worker" and blocker and status == "NO_PATH" then
+				assert(row.route and row.route.kind == "UNDOCK" and #row.route.waypoints == 0, "R20: lost blocked exit intent")
+				assert(vec(assert(row.position)) == vec(dock) and energy(id) == 100 * E and row.charge == nil
+					and Power.readDock(world, charger.id) == nil, "R20: blocked exit changed energy, position or slot")
+				if not failedExitAt then
+					failedExitAt = os.clock()
+					log("exit-blocked", { at = context.activeTimeMs, position = row.position, energy = energy(id) / E })
+				elseif os.clock() - failedExitAt >= 0.8 then
+					blocker:Destroy()
+					blocker, reopened = nil, true
+					log("exit-reopened", { at = context.activeTimeMs })
+				end
+			end
 			if not observedStates[id .. status] then
 				observedStates[id .. status] = true
 				log("robot", { robot = id, activity = status, mode = row.mode, position = row.position, charge = row.charge,
@@ -308,12 +333,14 @@ local function run(ports: FixturePorts)
 	workspace:SetAttribute("ChargeFull", table.concat(completions, ","))
 	assert(#order == 2 and order[1] ~= order[2] and #completions == 2 and completions[1] == order[1] and completions[2] == order[2],
 		"sequential charge failed")
+	assert(not blockExit or reopened, "R20: no blocked exit was observed and reopened")
 	assert(queuedTogether, "the second robot never queued while the first was docked")
 	assert(charged.worker and charged.guard and restored.worker and restored.guard and totalSupplied > 0, "energy or task resume failed")
 	local _, _, used = Inventory.readContainer(world, storage)
 	assert(used and used > 0 and not Power.readDock(world, charger.id), "harvest return or dock release failed")
-	log("PASS", { order = order, completions = completions, supplied = totalSupplied / E, occupiedStorageSlots = used, queuedTogether = queuedTogether })
-	state("PASS · sequential charge, full release, harvest + follow resumed")
+	log("PASS", { order = order, completions = completions, supplied = totalSupplied / E, occupiedStorageSlots = used,
+		queuedTogether = queuedTogether, recoveredExit = reopened })
+	state(if blockExit then "PASS · blocked exit recovered, harvest resumed" else "PASS · sequential charge, full release, harvest + follow resumed")
 end
 
 type ReturnTypeRobot = typeof(Robot.new(nil :: never, nil :: never))
@@ -322,12 +349,12 @@ local Fixture = {}
 function Fixture.attach(ports: FixturePorts)
 	assert(RunService:IsStudio() and game.GameId == 0 and game.PlaceId == 0)
 	local running = false
-	local function start()
+	local function start(blockExit: boolean)
 		if running then return end
 		running = true
 		state("RUNNING · charger geometry and native paths")
 		task.defer(function()
-			local ok, err = pcall(run, ports)
+			local ok, err = pcall(run, ports, blockExit)
 			if not ok then
 				log("FAIL", { error = tostring(err) })
 				state("FAIL · " .. tostring(err))
@@ -336,9 +363,13 @@ function Fixture.attach(ports: FixturePorts)
 	end
 	local trigger = Instance.new("RemoteEvent")
 	trigger.Name = "ChargeFixtureStart"
-	trigger.OnServerEvent:Connect(start)
+	trigger.OnServerEvent:Connect(function(_, scenario)
+		start(scenario == "blocked-exit")
+	end)
 	trigger.Parent = ReplicatedStorage
-	workspace:GetAttributeChangedSignal("ChargeFixtureRun"):Connect(start)
+	workspace:GetAttributeChangedSignal("ChargeFixtureRun"):Connect(function()
+		start(workspace:GetAttribute("ChargeFixtureRun") == "blocked-exit")
+	end)
 	state("READY · charging only")
 end
 return Fixture
