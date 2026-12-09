@@ -1,0 +1,324 @@
+{
+  "fixture": {
+    "8": {
+      "survival-early-repair": {
+        "before": 192,
+        "attackerAlive": true,
+        "after": 200,
+        "wrenchWear": 1,
+        "elapsedMs": 1083,
+        "wood": 1
+      },
+      "defense-cadence": {
+        "damage": 8,
+        "remaining": 176,
+        "playerHP": 100,
+        "hitsAtMs": [
+          542250,
+          543666,
+          545083
+        ]
+      },
+      "survival-player-hit": {
+        "before": 100,
+        "after": 90,
+        "damage": 10
+      },
+      "defense-strikes": {
+        "spearWear": 3,
+        "playerHp": 80,
+        "enemyHp": [
+          38,
+          16,
+          0
+        ]
+      },
+      "defense-repair": {
+        "before": 176,
+        "attackerAlive": false,
+        "after": 200,
+        "wrenchWear": 1,
+        "elapsedMs": 2083,
+        "wood": 1
+      },
+      "survival-medicine": {
+        "before": 80,
+        "elapsedMs": 783,
+        "after": 100,
+        "units": 1
+      }
+    },
+    "6": {
+      "survival-early-repair": {
+        "before": 194,
+        "attackerAlive": true,
+        "after": 200,
+        "wrenchWear": 1,
+        "elapsedMs": 1083,
+        "wood": 1
+      },
+      "defense-cadence": {
+        "damage": 6,
+        "remaining": 182,
+        "playerHP": 100,
+        "hitsAtMs": [
+          542300,
+          543716,
+          545116
+        ]
+      },
+      "survival-player-hit": {
+        "before": 100,
+        "after": 90,
+        "damage": 10
+      },
+      "defense-strikes": {
+        "spearWear": 3,
+        "playerHp": 80,
+        "enemyHp": [
+          38,
+          16,
+          0
+        ]
+      },
+      "defense-repair": {
+        "before": 182,
+        "attackerAlive": false,
+        "after": 200,
+        "wrenchWear": 1,
+        "elapsedMs": 1083,
+        "wood": 1
+      },
+      "survival-medicine": {
+        "before": 80,
+        "elapsedMs": 816,
+        "after": 100,
+        "units": 1
+      }
+    }
+  },
+  "restoredWalkingRoute": {
+    "oldWaypointCount": 0,
+    "newSession": true,
+    "preservedItem": true,
+    "waypointCount": 1,
+    "sameRun": true,
+    "energySpent": 200,
+    "moved": 0.5999984741210938
+  },
+  "normal": {
+    "profile": "WRENCH_6",
+    "runs": 1,
+    "dawn": true,
+    "dayTwoAtLeastSixtySeconds": true,
+    "finalActiveMs": 786461,
+    "finishedPhase": "DEAD_PENDING",
+    "aliveReconnect": false,
+    "paidRepairs": 0,
+    "attacks": [
+      {
+        "at": 748996,
+        "weapon": "MELEE-08",
+        "code": "OK",
+        "serverFacing": 2.6731423065300315,
+        "characterFacing": 2.6731423065300315,
+        "beforeWear": 130
+      }
+    ],
+    "repairs": [
+      "[NIGHT LIVE] 549 REPAIR INVALID_TARGET 194 188 0 0 90 -34.06929016113281, 2.9804205894470215, 46.81795883178711",
+      "[NIGHT LIVE] 552 REPAIR INVALID_TARGET 182 176 0 0 90 -34.013057708740234, 2.997504472732544, 46.94212341308594"
+    ],
+    "walls": [
+      {
+        "x": -46,
+        "builtMs": 521655,
+        "lostMs": 600035
+      },
+      {
+        "x": -42,
+        "builtMs": 521788,
+        "lostMs": 604301
+      },
+      {
+        "x": -38,
+        "builtMs": 521788,
+        "lostMs": 620018
+      },
+      {
+        "x": -34,
+        "builtMs": 521921,
+        "lostMs": 570169
+      }
+    ],
+    "timeline": [
+      {
+        "activeMs": 540154,
+        "day": 1,
+        "hp": 90,
+        "phase": "ACTIVE",
+        "spawned": [
+          6,
+          0,
+          0
+        ],
+        "uniqueInvaders": 6
+      },
+      {
+        "activeMs": 600168,
+        "day": 1,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          6,
+          6,
+          0
+        ],
+        "uniqueInvaders": 12
+      },
+      {
+        "activeMs": 660167,
+        "day": 1,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          6,
+          6,
+          6
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 720163,
+        "day": 2,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 730163,
+        "day": 2,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 740163,
+        "day": 2,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 750162,
+        "day": 2,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 760162,
+        "day": 2,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 770162,
+        "day": 2,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 780161,
+        "day": 2,
+        "hp": 60,
+        "phase": "ACTIVE",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      },
+      {
+        "activeMs": 786461,
+        "day": 2,
+        "hp": 0,
+        "phase": "DEAD_PENDING",
+        "spawned": [
+          0,
+          0,
+          0
+        ],
+        "uniqueInvaders": 18
+      }
+    ],
+    "finalBase": [
+      {
+        "definition": "FAC-01",
+        "hp": 68,
+        "x": -48
+      },
+      {
+        "definition": "FAC-14",
+        "hp": 18,
+        "x": -30
+      }
+    ],
+    "finalSupplies": [
+      {
+        "id": "MAT-01",
+        "n": 16
+      },
+      {
+        "wear": 129,
+        "id": "MELEE-08",
+        "n": 1
+      },
+      {
+        "wear": 91,
+        "id": "TOOL-07",
+        "n": 1
+      }
+    ]
+  },
+  "status": {
+    "t1": true,
+    "t2A": false,
+    "t2B": true,
+    "t2C": true,
+    "t2": false
+  }
+}

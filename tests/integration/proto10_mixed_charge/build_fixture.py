@@ -66,7 +66,8 @@ type RobotPoint = { read x: number, read y: number, read z: number }
     end = engine.text.index("\tlocal function expansion()", start)
     engine.text = engine.text[:start] + (HERE / "Economy.luau").read_text() + "\n" + engine.text[end:]
     replace(engine, "economy = economy,", """["r21-economy-1x"] = function() economy(1) end,
-		["r21-economy-5x"] = function() economy(5) end,""")
+		["r21-economy-5x"] = function() economy(5) end,
+		["r21-saved-exit"] = function() economy(1, true) end,""")
     replace(engine, "if operation == \"read\" then return snapshot() end", """if operation == "read" then return snapshot() end
 		if operation == "trace" then return lastTrace end""")
     tree.write(output, encoding="utf-8")

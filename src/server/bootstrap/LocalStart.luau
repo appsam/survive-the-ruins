@@ -16,10 +16,10 @@ function LocalStart.dayOneRoamers(value: unknown): number
 	return value :: number
 end
 
-function LocalStart.initialDefenseLoot(value: unknown): { [string]: string }?
-	if value == nil then return nil end
-	assert(value == "WRENCH", "Proto10DefenseProfile must be WRENCH")
-	return { ["S01-BL05-CONTAINER-03"] = "TOOL-07" }
+function LocalStart.defenseProfile(value: unknown): ({ [string]: string }?, number?)
+	if value == nil then return nil, nil end
+	assert(value == "WRENCH" or value == "WRENCH_6", "Proto10DefenseProfile must be WRENCH or WRENCH_6")
+	return { ["S01-BL05-CONTAINER-03"] = "TOOL-07" }, if value == "WRENCH_6" then 6 else nil
 end
 
 LocalStart.supplies = supplies

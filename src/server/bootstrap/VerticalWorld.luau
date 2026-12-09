@@ -35,7 +35,7 @@ export type Site = { id: string, point: Point, loot: boolean, workPoint: Point? 
 export type Geometry = {
 	read sites: { Site }, read arenaCenter: Point, read barrier: Robot.Barrier,
 	read recoverySupply: Resource.RecoverySupply?, read dayOneRoamers: number?,
-	read initialLoot: Resource.InitialLoot?,
+	read initialLoot: Resource.InitialLoot?, read dayOneWalkerFacilityDamage: number?,
 	read inside: (Point) -> boolean, read inArena: (Point) -> boolean,
 	read clear: (Point, Point, string?) -> boolean,
 	read sweep: (Point, Point, boolean) -> boolean,
@@ -222,6 +222,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 		-- Prototype-only stress case. The release cap stays unset.
 		activeLimit = Data.rules.limits.loadTestCases[2].enemies,
 		dayOneRoamers = map.dayOneRoamers,
+		dayOneWalkerFacilityDamage = map.dayOneWalkerFacilityDamage,
 		robots = {
 			get = robotTarget,
 			nearby = function(read, at, range) return nearby(read, at, range, Robot.ids(read), robotTarget) end,

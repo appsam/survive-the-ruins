@@ -23,7 +23,7 @@ type Read = Coordinator.ReadPort
 type Owner = ChangeSet.Owner
 type Scope = ChangeSet.Scope
 type SessionPort = typeof(Session.attach(nil :: never))
-type Settings = { persisted: boolean?, roaming: number?, invasion: boolean?, limit: number? }
+type Settings = { persisted: boolean?, roaming: number?, invasion: boolean?, limit: number?, dayOneWalkerFacilityDamage: number? }
 type Request = { from: Vec, goal: Vec, finish: PathQueue.Complete, cancelled: boolean }
 
 local USER = 11
@@ -128,6 +128,7 @@ local function fixture(settings: Settings)
 	local function createEnemy(current: World.World)
 		return Enemy.new({
 			world = current, map = map, activeLimit = settings.limit or 80,
+			dayOneWalkerFacilityDamage = settings.dayOneWalkerFacilityDamage,
 			robots = targetPort("Robot", "robots", robotIds), buildings = targetPort("Building", "facilities", facilityIds),
 			roll = function() return 0 end,
 			planRewards = function(read, _, rewards)
@@ -275,8 +276,9 @@ local function attackClockAndWalls()
 	assert(assert(Player.read(f.world)).hp == 80)
 end
 
-local function offscreenDamageAndCadence()
-	local f = fixture({ roaming = 1 })
+local function offscreenDamageAndCadence(trialDamage: number?)
+	local f = fixture({ roaming = 1, dayOneWalkerFacilityDamage = trialDamage })
+	local expected = trialDamage or 8
 	f.step()
 	f.pose(-80)
 	f.target("ROBOT", "robot", at(37), 10)
@@ -289,16 +291,24 @@ local function offscreenDamageAndCadence()
 	assert((f.world.read("facilities", "storage") :: Value.Dictionary).hp == 25)
 	f.advance(1)
 	f.step()
-	assert((f.world.read("facilities", "storage") :: Value.Dictionary).hp == 17)
+	assert((f.world.read("facilities", "storage") :: Value.Dictionary).hp == 25 - expected)
 	local running = f.world.context()
 	assert(f.world.transition(running, "PAUSED_STORAGE"))
 	f.advance(60000)
 	local _, _, stopped = f.service.step(f.world.context())
-	assert(stopped == "STORAGE_UNAVAILABLE" and (f.world.read("facilities", "storage") :: Value.Dictionary).hp == 17)
+	assert(stopped == "STORAGE_UNAVAILABLE" and (f.world.read("facilities", "storage") :: Value.Dictionary).hp == 25 - expected)
 	assert(f.world.transition(f.world.context(), "ACTIVE"))
 	f.advance(1400)
 	f.step()
-	assert((f.world.read("facilities", "storage") :: Value.Dictionary).hp == 9)
+	assert((f.world.read("facilities", "storage") :: Value.Dictionary).hp == 25 - 2 * expected)
+	if trialDamage then
+		local spawnDay = unit(f.world, 1).spawnDay
+		f.advance(720000)
+		f.step()
+		assert(unit(f.world, 1).spawnDay == spawnDay and unit(f.world, 1).facilityDamage == 8)
+		assert((f.world.read("facilities", "storage") :: Value.Dictionary).hp == 25 - 2 * expected - 8)
+		print("[LAST-SURVIVAL] DAY 1 walker facility override, robot damage, cadence and DAY 2 reset passed")
+	end
 end
 
 local function pathProgressAndInvalidation()
@@ -578,7 +588,8 @@ local function bossFightAndRestoration()
 end
 
 attackClockAndWalls()
-offscreenDamageAndCadence()
+offscreenDamageAndCadence(nil)
+offscreenDamageAndCadence(6)
 pathProgressAndInvalidation()
 spawnBudgetAndDawn()
 invasionReconnect()

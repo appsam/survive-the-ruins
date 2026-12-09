@@ -401,7 +401,7 @@ function Field.attach(main: Script, opts: Options)
 		end
 	end
 
-	local function defense()
+	local function defense(trialDamage: number?)
 		local _, world = get()
 		local function wood(): number
 			local item = findItem(world, "MAT-01")
@@ -488,49 +488,87 @@ function Field.attach(main: Script, opts: Options)
 			{ scope = "enemies", key = "units", expected = world.read("enemies", "units"), nextValue = Value.snapshot(roster) },
 		} } } }))
 		attacker = nextWalker.id
+		local expectedDamage = trialDamage or 8
+		local function repair(label: string, plannedMs: number?)
+			at(-42, 49.2)
+			input("Inventory.SetQuickslot", { index = 1, itemId = wrench.itemId })
+			local beforeHP, beforeWood = hp(barricade), wood()
+			local beforeWear = assert(Inventory.readItem(world, wrench.itemId)).durability
+			assert(beforeHP > 0 and beforeHP < 200)
+			local started = world.context().activeTimeMs
+			local response = input("Action.Begin", { intent = "REPAIR", targetId = barricade })
+			local token = assert(assert(response.result).actionToken)
+			while hp(barricade) < 200 do
+				task.wait(0.08)
+				if hp(barricade) == 200 then break end
+				assert(world.context().activeTimeMs < started + 4000, "repair did not finish")
+				input("Action.KeepAlive", { actionToken = token })
+			end
+			local elapsed = world.context().activeTimeMs - started
+			if plannedMs then assert(elapsed >= plannedMs and elapsed < plannedMs + 300) end
+			local spent = math.ceil(4 * (200 - beforeHP) / 200)
+			assert(wood() == beforeWood - spent and assert(Inventory.readItem(world, wrench.itemId)).durability == assert(beforeWear) - 1)
+			report(label, { before = beforeHP, after = hp(barricade), wood = spent, wrenchWear = 1, elapsedMs = elapsed,
+				attackerAlive = Enemy.read(world, attacker) ~= nil })
+		end
+		if trialDamage then
+			waitFor(function() return hp(barricade) == 200 - expectedDamage end, "first facility attack missing")
+			repair("survival-early-repair", 1000)
+			assert(Enemy.read(world, attacker) ~= nil)
+			at(38, 110)
+		end
 		local times: { number } = {}
 		local previous = hp(barricade)
 		while #times < 3 do
 			waitFor(function() return hp(barricade) < previous end, "walker did not damage in-range barricade", 5)
-			assert(previous - hp(barricade) == 8)
+			assert(previous - hp(barricade) == expectedDamage)
 			previous = hp(barricade)
 			table.insert(times, assert(Enemy.read(world, attacker)).nextAttackAt - 1400)
 		end
 		assert(times[2] - times[1] >= 1400 and times[3] - times[2] >= 1400)
 		assert(hp(storage) == 150 and assert(Player.read(world)).hp == 100)
-		report("defense-cadence", { hitsAtMs = times, damage = 8, remaining = previous, playerHP = 100 })
+		report("defense-cadence", { hitsAtMs = times, damage = expectedDamage, remaining = previous, playerHP = 100 })
 
-		at(-42, 38, math.pi)
+		local attackerPosition = assert(Enemy.read(world, attacker)).position
+		at(-42, if trialDamage then attackerPosition.z - 2.25 else 38, math.pi)
 		input("Inventory.SetQuickslot", { index = 1, itemId = spear.itemId })
 		local damage: { number } = {}
-		for _ = 1, 3 do
+		for strike = 1, 3 do
 			local command = input("Action.Begin", { intent = "ATTACK" })
 			local result = command.result and command.result.actionToken
 			if result then input("Action.End", { actionToken = result }) end
 			local unit = Enemy.read(world, attacker)
 			table.insert(damage, if unit then unit.hp else 0)
+			if strike == 1 and trialDamage then
+				waitFor(function() return assert(Player.read(world)).hp < 100 end, "walker did not counterattack")
+				local after = assert(Player.read(world)).hp
+				assert(after == 90, "LOCAL profile altered player damage")
+				report("survival-player-hit", { before = 100, after = after, damage = 100 - after })
+			end
 			task.wait(1.06)
 		end
 		assert(damage[1] == 38 and damage[2] == 16 and damage[3] == 0)
 		assert(assert(Inventory.readItem(world, spear.itemId)).durability == 127)
 		report("defense-strikes", { enemyHp = damage, spearWear = 3, playerHp = assert(Player.read(world)).hp })
 
-		at(-42, 49.2)
-		input("Inventory.SetQuickslot", { index = 1, itemId = wrench.itemId })
-		local beforeHP, beforeWood = hp(barricade), wood()
-		assert(beforeHP > 0 and beforeHP < 200)
-		local repair = input("Action.Begin", { intent = "REPAIR", targetId = barricade })
-		local token = assert(assert(repair.result).actionToken)
-		for _ = 1, 10 do
-			if hp(barricade) == 200 then break end
-			task.wait(0.35)
-			if hp(barricade) == 200 then break end
-			input("Action.KeepAlive", { actionToken = token })
+		repair("defense-repair", if trialDamage then (if expectedDamage == 8 then 2000 else 1000) else nil)
+		if trialDamage then
+			local med = grant("MED-04", 1)
+			local before = assert(Player.read(world)).hp
+			local use = input("Action.Begin", { intent = "USE", itemId = med.itemId })
+			local token = assert(assert(use.result).actionToken)
+			local started = world.context().activeTimeMs
+			while findItem(world, "MED-04") do
+				task.wait(0.10)
+				if not findItem(world, "MED-04") then break end
+				assert(world.context().activeTimeMs < started + 6000, "medicine did not finish")
+				input("Action.KeepAlive", { actionToken = token })
+			end
+			local after = assert(Player.read(world)).hp
+			assert(before < 100 and after == math.min(100, before + 20))
+			report("survival-medicine", { before = before, after = after, units = 1,
+				elapsedMs = world.context().activeTimeMs - started })
 		end
-		assert(hp(barricade) == 200)
-		local spent = math.ceil(4 * (200 - beforeHP) / 200)
-		assert(wood() == beforeWood - spent and assert(Inventory.readItem(world, wrench.itemId)).durability == 119)
-		report("defense-repair", { before = beforeHP, after = hp(barricade), wood = spent, wrenchWear = 1 })
 	end
 
 	local function doorway()
@@ -576,7 +614,9 @@ function Field.attach(main: Script, opts: Options)
 		report("doorway", { blockedLanes = lanesBlocked(), walk = status.Name, barricades = 4, woodSpent = 32 })
 	end
 
-	local cases = { doorway = doorway, defense = defense, economy = economy, expansion = expansion, waves = waves, boss = boss, destruction = destruction }
+	local cases = { doorway = doorway, defense = function() defense(nil) end, economy = economy,
+		expansion = expansion, waves = waves, boss = boss, destruction = destruction,
+		["survival-8"] = function() defense(8) end, ["survival-6"] = function() defense(6) end }
 	local command = Instance.new("BindableFunction")
 	command.Name = "Proto10EngineFixture"
 	command.OnInvoke = function(operation)

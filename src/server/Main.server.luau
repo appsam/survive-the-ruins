@@ -48,7 +48,7 @@ local fixture = script:GetAttribute("Proto09StudioFixture") == true
 local prototype = ServerStorage:WaitForChild("ServerAssets"):WaitForChild("prototype"):WaitForChild("DEV-PROTO-07") :: Model
 local map = prototype:Clone()
 local dayOneRoamers = LocalStart.dayOneRoamers(script:GetAttribute("Proto10DayOneRoamers"))
-local initialLoot = LocalStart.initialDefenseLoot(script:GetAttribute("Proto10DefenseProfile"))
+local initialLoot, dayOneWalkerFacilityDamage = LocalStart.defenseProfile(script:GetAttribute("Proto10DefenseProfile"))
 local startArea = map:WaitForChild("Start")
 local recoveryMarker = startArea:WaitForChild("RecoverySupply") :: BasePart
 local recoveryId = recoveryMarker:GetAttribute("RecoverySiteId")
@@ -286,6 +286,7 @@ end
 
 local geometry: VerticalWorld.Geometry = {
 	sites = sites, recoverySupply = LocalStart.supplies, dayOneRoamers = dayOneRoamers, initialLoot = initialLoot,
+	dayOneWalkerFacilityDamage = dayOneWalkerFacilityDamage,
 	arenaCenter = point(Vector3.new(arenaFloor.Position.X, 3, arenaFloor.Position.Z)),
 	barrier = { point = point(gateCenter), workPoints = {
 		point(gateCenter + Vector3.new(-3, 0, 5)), point(gateCenter + Vector3.new(3, 0, 5)),

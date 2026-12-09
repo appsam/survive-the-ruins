@@ -1,4 +1,4 @@
-	local function economy(rate: number)
+	local function economy(rate: number, verifySavedExit: boolean?)
 		immunity()
 		opts.clock.rate(rate)
 		local _, world = get()
@@ -198,4 +198,48 @@
 			node = Resource.readSite(world, "S01-WOOD-01"), energy = energy(worker), position = position(worker) })
 		report("R21-pass", { rate = rate, wallSeconds = os.clock() - startedWall,
 			activeMs = world.context().activeTimeMs - startedActive, liveEnemies = #Enemy.ids(world) })
+		if not verifySavedExit then return end
+
+		-- Restore the pre-profile failed-exit representation through the same local store.
+		local obstruction = Instance.new("Part")
+		obstruction.Name, obstruction.Anchored, obstruction.CanCollide = "R21SavedExitBlocker", true, true
+		obstruction.Size, obstruction.Position = Vector3.new(6, 20, 6), waitPoint + Vector3.new(0, 7, 0)
+		obstruction.Parent = workspace
+		local saved = table.clone(current(worker))
+		saved.position = { x = dockPoint.X, y = dockPoint.Y, z = dockPoint.Z }
+		saved.route = { kind = "UNDOCK", target = charger.id, index = 1, waypoints = {},
+			destination = { x = waitPoint.X, y = waitPoint.Y, z = waitPoint.Z } }
+		saved.charge, saved.activity = nil, "NO_PATH"
+		assert(world.commit(world.context(), { expectedRevision = world.revision(), plans = {
+			{ owner = "Robot", writes = { { scope = "robots", key = "robot:" .. worker,
+				expected = world.read("robots", "robot:" .. worker), nextValue = Value.snapshot(saved) } } },
+		} }))
+		local beforeContext, beforeEnergy = world.context(), energy(worker)
+		local _, itemBefore = Inventory.readRobotLocation(world, worker)
+		opts.reconnect()
+		waitFor(function()
+			local _, restored = get()
+			return restored.context().phase == "ACTIVE"
+		end, "saved exit reconnect did not activate")
+		local _, restored = get()
+		world = restored
+		local restoredContext = world.context()
+		local where, itemAfter = Inventory.readRobotLocation(world, worker)
+		assert(restoredContext.runId == beforeContext.runId and restoredContext.sessionNonce ~= beforeContext.sessionNonce)
+		assert(where == "DEPLOYED" and itemBefore == itemAfter and current(worker).hp == saved.hp and energy(worker) == beforeEnergy)
+		local oldRoute = assert(current(worker).route)
+		assert(oldRoute.kind == "UNDOCK" and #oldRoute.waypoints == 0 and (vector(position(worker)) - dockPoint).Magnitude < 0.01)
+		assert(Power.readDock(world, charger.id) == nil)
+		obstruction:Destroy()
+		waitFor(function()
+			local row = current(worker)
+			return row.route ~= nil and row.route.kind == "UNDOCK" and #row.route.waypoints > 0
+				and (vector(position(worker)) - dockPoint).Magnitude > 0.3
+		end, "restored exit did not obtain a native walking route")
+		local walking = assert(current(worker).route)
+		for _, waypoint in walking.waypoints do assert(not waypoint.jump) end
+		assert(energy(worker) < beforeEnergy)
+		report("R21-saved-walk", { sameRun = true, newSession = true, preservedItem = true, oldWaypointCount = #oldRoute.waypoints,
+			waypointCount = #walking.waypoints, moved = (vector(position(worker)) - dockPoint).Magnitude,
+			energySpent = beforeEnergy - energy(worker) })
 	end

@@ -232,9 +232,12 @@ local function saveAndReload(base: Schema.Record, world: WorldService.World): Co
 end
 
 local function localDefenseLoot()
-	assert(LocalStart.initialDefenseLoot(nil) == nil)
-	assert(not pcall(LocalStart.initialDefenseLoot, "unknown"))
-	local profile = assert(LocalStart.initialDefenseLoot("WRENCH"))
+	assert(LocalStart.defenseProfile(nil) == nil)
+	assert(not pcall(LocalStart.defenseProfile, "unknown"))
+	local loot, defaultDamage = LocalStart.defenseProfile("WRENCH")
+	local profile = assert(loot)
+	local alternate, reduced = LocalStart.defenseProfile("WRENCH_6")
+	assert(defaultDamage == nil and reduced == 6 and assert(alternate)[REPAIR_BOX] == profile[REPAIR_BOX])
 	local normal = fixture()
 	assert(normal.command("Loot.Open", { lootSiteId = REPAIR_BOX }).ok)
 	local _, normalContainer = normal.resource.readLootSource(normal.world, REPAIR_BOX)

@@ -61,6 +61,7 @@ export type Options = {
 	read planRewards: (Read, Context, { Reward }) -> (Batch?, Code?),
 	read roll: (string, number) -> number,
 	read activeLimit: number, read dayOneRoamers: number?,
+	read dayOneWalkerFacilityDamage: number?,
 }
 
 export type Unit = {
@@ -515,6 +516,11 @@ local function attack(
 	if context.activeTimeMs < unit.nextAttackAt then return nil end
 	local id = "attack:" .. unit.id .. ":" .. context.activeTimeMs
 	local damage = if ref.role == "FACILITY" then unit.facilityDamage else unit.damage
+	local trialDamage = options.dayOneWalkerFacilityDamage
+	-- Apply at hit time so a walker saved on DAY 1 keeps its canonical damage on later days.
+	if trialDamage and ref.role == "FACILITY" and unit.definitionId == "ENEMY-WALKER" and dayAt(context.activeTimeMs) == 1 then
+		damage = trialDamage
+	end
 	local effect: Batch?
 	if ref.role == "PLAYER" then
 		local result, denied = Player.planDamage(read, context, {

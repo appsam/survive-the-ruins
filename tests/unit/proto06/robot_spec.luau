@@ -1054,16 +1054,17 @@ local function undockRetry()
 	record.meta.storageRevision, record.meta.lease.epoch, record.meta.lastWriteId = 1, 1, "saved-undock"
 	local wire = assert(Codec.pack(assert((Schema.seal(record, 21)))))
 	local snapshot = Schema.runtime(assert((Schema.decode(wire, 21))))
-	local function reconnect(): Fixture
-		local restored = fixture(snapshot)
+	local function reconnect(walking: boolean?): Fixture
+		local restored = fixture(snapshot, walking)
 		attach(restored)
 		waitingForExit(restored, 8, 100 * E)
 		return restored
 	end
 
-	local resumed = reconnect()
+	local resumed = reconnect(true)
 	resumed.tick("worker") -- Install a fresh route from the saved position.
 	resumed.tick("worker")
+	assert(resumed.profiles[1] == "ROBOT_WALK")
 	local progress = assert(resumed.read("worker").position).x
 	assert(progress > 5 and progress < 8)
 	local energy = resumed.energy("worker")
@@ -1107,7 +1108,7 @@ local function undockRetry()
 		assert(where == "CARRIED" and carried == item and stopped.read("worker").position == nil)
 		assert(stopped.read("worker").route == nil and stopped.energy("worker") == 100 * E)
 	end
-	print("[R20] Native failure, live collision, saved exit, exact movement energy, station removal and manual cancellation passed")
+	print("[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed")
 end
 
 undockRetry()
