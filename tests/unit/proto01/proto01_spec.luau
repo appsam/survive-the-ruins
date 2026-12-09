@@ -6,6 +6,7 @@ local Inventory = require("@game/ServerScriptService/Server/services/InventorySe
 local World = require("@game/ServerScriptService/Server/services/WorldService")
 local SaveService = require("@game/ServerScriptService/Server/services/SaveService")
 local WorldSession = require("@game/ServerScriptService/Server/persistence/WorldSession")
+local SaveSchema = require("@game/ServerScriptService/Server/persistence/SaveSchema")
 local Router = require("@game/ServerScriptService/Server/network/CommandRouter")
 local ChangeSet = require("@game/ServerScriptService/Server/state/ChangeSet")
 local Runtime = require("@game/ServerScriptService/Server/config/RuntimeData")
@@ -42,7 +43,7 @@ local function fixture()
 			writer = writer, rules = Runtime.rules.world, expansion = Runtime.rules.expansion,
 			spawn = { x = 0, y = 0, z = 0 }, activeClockMs = clock, computePath = function() return nil end,
 			newDeathId = newId, newRunId = newId, newNonce = function() nonce += 1; return "nonce:" .. nonce end,
-		})
+		}), writer
 	end
 	local session = connect()
 	local world = session.world()
@@ -399,44 +400,83 @@ end
 
 local function storageDeathAndAuthority()
 	local f = fixture()
-	local blade, medical = f.grant("MELEE-01"), f.grant("MED-01")
+	local blade, medical, armor = f.grant("MELEE-01"), f.grant("MED-01"), f.grant("ARMOR-07")
+	local equip: Inventory.Operation = { kind = ("EQUIP" :: "EQUIP"), slot = "ARMOR", itemId = armor }
+	f.inventory({ equip })
 	f.hold(blade)
 	f.setPlayer(function(player) player.hp = 5 end)
 	token(f.send("Action.Begin", { intent = "USE", itemId = medical }))
 	f.advance(1000)
 	local context = f.world.context()
 	local queued = assert((Combat.planStep(f.ports, f.world, context)))
-	local death = assert((Player.planDamage(f.world, context, f.hit(10))))
-	assert(death.kind == "DEATH" and f.player().hp == 5)
+	local hit = f.hit(10)
+	local death = assert((Player.planDamage(f.world, context, hit)))
+	assert(death.kind == "DEATH" and f.player().hp == 5 and f.item(armor).durability == 300)
+	assert(death.death.context == context and death.death.revision == hit.revision)
+	local effects = assert(death.death.effects)
+	assert(effects.expectedRevision == hit.revision and #effects.plans == 1 and effects.plans[1].owner == "Inventory")
+	assert(effects.events == nil and effects.operationId == nil)
+
 	f.store.controls.pauseBeforeUpdate = true
 	local deferred = coroutine.create(function()
 		local persisted, failure, denial = Player.dispatchDeath(f.world, death.death, "death-operation", f.session.beginDeath)
-		assert(persisted and not failure and not denial)
+		assert(not persisted and failure == "UNAVAILABLE" and not denial, tostring(failure))
 	end)
 	assert(coroutine.resume(deferred))
 	assert(coroutine.status(deferred) == "suspended")
-	assert(f.world.context().phase == "SAVING_TRANSITION")
+	assert(f.world.context().phase == "SAVING_TRANSITION" and f.session.world() == f.world)
+	assert(f.world.revision() == hit.revision and f.player().hp == 5 and f.item(armor).durability == 300)
 	assert(not f.world.commit(context, queued) and f.item(medical).quantity == 1)
 	assert(f.send("Action.Begin", f.attack()).code ~= "OK")
 	f.advance(2000)
 	assert(f.world.context().activeTimeMs == 1000)
-	f.store.controls.pauseBeforeUpdate = false
+	f.store.controls.loseResponses = 1
+	f.store.controls.failReads = 1
+	f.store.controls.retryTransform = true
 	local ok, err = coroutine.resume(deferred)
 	assert(ok, tostring(err))
+	assert(coroutine.status(deferred) == "dead")
+	assert(f.session.world() == f.world and f.world.context().phase == "SAVING_TRANSITION")
+	assert(f.player().hp == 5 and f.item(armor).durability == 300 and f.world.revision() == hit.revision)
+
+	local stored = assert((SaveSchema.decode(f.store.raw("user:" .. USER), USER)))
+	local stamp = assert(stored.meta.operations["death-operation"])
+	local record = assert(stamp.death)
+	assert(stamp.fingerprint and #stamp.fingerprint == 64)
+	assert(stored.run.worldRevision == hit.revision + 1 and stored.run.status == "DEAD_PENDING")
+	assert((stored.run.slices.inventory["item:" .. armor] :: Value.Dictionary).durability == 299)
+	assert((stored.run.slices.player.state :: Value.Dictionary).hp == 0)
+
+	f.delay(2000)
+	local recovered = assert((f.session.tick()))
+	assert(recovered.meta.storageRevision == stored.meta.storageRevision)
 	local dead = f.session.world()
 	assert(dead.context().phase == "DEAD_PENDING" and assert(Player.read(dead)).hp == 0)
+	assert(assert(Inventory.readItem(dead, armor)).durability == 299 and f.item(medical).quantity == 1)
 	assert(not (Player.dispatchDeath(f.world, death.death, "death-operation", f.session.beginDeath)))
-	assert(f.item(medical).quantity == 1)
 
-	local starvation = fixture()
-	starvation.setPlayer(function(player) player.hp, player.hunger = 1, 0 end)
-	local initial = assert((Player.planSurvival(starvation.world, starvation.world.context())))
-	assert(initial.kind == "CHANGE" and starvation.commit(initial.batch))
-	starvation.advance(5000)
-	local fatal = assert((Player.planSurvival(starvation.world, starvation.world.context())))
-	assert(fatal.kind == "DEATH" and fatal.death.cause == "STARVATION" and starvation.player().hp == 1)
-	assert((Player.dispatchDeath(starvation.world, fatal.death, "starvation", starvation.session.beginDeath)))
-	assert(starvation.session.world().context().phase == "DEAD_PENDING")
+	assert(f.session.close())
+	f.delay(120000)
+	local reconnect, writer = f.connect()
+	local restored = reconnect.world()
+	assert(restored.context().phase == "DEAD_PENDING" and restored.context().activeTimeMs == 1000)
+	assert(assert(Inventory.readItem(restored, armor)).durability == 299)
+	local replay = assert((reconnect.beginDeath(restored.context(), "death-operation", hit.cause, nil, effects)))
+	assert(replay.run.worldRevision == hit.revision + 1 and reconnect.world() == restored)
+	local _, missing = reconnect.beginDeath(restored.context(), "death-operation", hit.cause)
+	assert(missing == "CONFLICT" and assert(Inventory.readItem(restored, armor)).durability == 299)
+
+	-- Seed a revive right through the writer backed by FakeDataStore.
+	local tier = record.requiredReviveTier
+	assert(writer.submit({ kind = "RECEIPT", id = "fake-right", userId = USER,
+		purchaseId = "test-right", productKey = "REVIVE_" .. tier, tier = tier }))
+	assert(reconnect.transition({ kind = "REVIVE", id = "revive-operation", runId = context.runId,
+		deathId = record.deathId, rightId = "right:test-right" }))
+	local revived = reconnect.world()
+	assert(revived.context().phase == "ACTIVE" and assert(Player.read(revived)).hp == 100)
+	assert(Inventory.readEquipment(revived, "ARMOR") == armor and assert(Inventory.readItem(revived, armor)).durability == 299)
+	assert(reconnect.beginDeath(revived.context(), "death-operation", hit.cause, nil, effects))
+	assert(reconnect.world() == revived and assert(Inventory.readItem(revived, armor)).durability == 299)
 
 	local other = fixture()
 	local oldContext = other.world.context()
@@ -453,6 +493,62 @@ local function storageDeathAndAuthority()
 	assert(blocked == "STALE_SESSION")
 end
 
+local function starvationDeathEffects()
+	local f = fixture()
+	local armor = f.grant("ARMOR-07")
+	local equip: Inventory.Operation = { kind = ("EQUIP" :: "EQUIP"), slot = "ARMOR", itemId = armor }
+	f.inventory({ equip })
+	f.setPlayer(function(player) player.hp, player.hunger = 1, 1 end)
+	f.advance(11000)
+	local context = f.world.context()
+	local lethal = assert((Player.planSurvival(f.world, context)))
+	assert(lethal.kind == "DEATH" and lethal.death.cause == "STARVATION" and lethal.death.context == context)
+	local effects = assert(lethal.death.effects)
+	assert(effects.expectedRevision == f.world.revision() and effects.events == nil and effects.operationId == nil)
+	assert(#effects.plans == 1 and effects.plans[1].owner == "Player" and #effects.plans[1].writes == 2)
+	local state = effects.plans[1].writes[1].nextValue :: Value.Dictionary
+	assert(state.hp == 1 and state.hunger == 0)
+	local timer = effects.plans[1].writes[2].nextValue :: Value.Dictionary
+	assert(timer.nextHungerAt == 12000 and timer.nextStarvationAt == 16000)
+
+	-- A plan made at the same active time still becomes stale when gameplay commits first.
+	f.setPlayer(function(player) player.facing += 1 end)
+	local stale, _, denial = Player.dispatchDeath(f.world, lethal.death, "starvation", f.session.beginDeath)
+	assert(stale == nil and denial == "CONFLICT" and f.world.context().phase == "ACTIVE")
+	assert(f.player().hunger == 1 and f.world.read("player", "survival") == nil)
+	local current = assert((Player.planSurvival(f.world, f.world.context())))
+	assert(current.kind == "DEATH")
+	local revision = f.world.revision()
+	local before = f.player()
+	local invalid = table.clone(before)
+	invalid.hp = 0
+	local invalidPlan: ChangeSet.Plan = { owner = "Player", writes = {
+		{ scope = "player", key = "state", expected = f.world.read("player", "state"), nextValue = (invalid :: unknown) :: Value.Data },
+	} }
+	local rejected, code = f.world.commit(f.world.context(), { expectedRevision = revision, plans = { invalidPlan } })
+	assert(rejected == nil and code == "INVALID_STATE" and f.world.revision() == revision)
+
+	f.store.controls.pauseBeforeUpdate = true
+	local saving = coroutine.create(function()
+		assert((Player.dispatchDeath(f.world, current.death, "starvation", f.session.beginDeath)))
+	end)
+	assert(coroutine.resume(saving) and coroutine.status(saving) == "suspended")
+	assert(f.session.world() == f.world and f.world.context().phase == "SAVING_TRANSITION")
+	assert(f.player() == before and f.world.revision() == revision and f.world.read("player", "survival") == nil)
+	local resumed, failure = coroutine.resume(saving)
+	assert(resumed and coroutine.status(saving) == "dead", tostring(failure))
+	local dead = f.session.world()
+	assert(dead.context().phase == "DEAD_PENDING" and dead.revision() == revision + 1)
+	local player = assert(Player.read(dead))
+	assert(player.hunger == 0 and player.hp == 0)
+	assert(Value.equal(dead.read("player", "survival"), timer) and assert(Inventory.readItem(dead, armor)).durability == 300)
+	assert(f.session.close())
+	f.delay(240000)
+	local reconnect = f.connect().world()
+	assert(reconnect.context().phase == "DEAD_PENDING" and reconnect.context().activeTimeMs == 11000)
+	assert(assert(Player.read(reconnect)).hunger == 0 and Value.equal(reconnect.read("player", "survival"), timer))
+end
+
 local function mockInteractionOwnership()
 	local f = fixture()
 	assert(f.send("Action.Begin", { intent = "HARVEST", targetId = "wrong" }).code == "INVALID_TARGET")
@@ -467,6 +563,41 @@ local function mockInteractionOwnership()
 	assert(f.item(drill).durability == 399)
 end
 
+local function lastValidRangedShot()
+	local f = fixture()
+	local gun = f.grant("RANGED-03")
+	f.grant("AMMO-03", 3)
+	f.hold(gun)
+	f.enemy("front", 0, 0, -10)
+	assert(f.send("Combat.Reload", { weaponItemId = gun }).code == "OK")
+	f.advance(1600)
+	assert(f.tick())
+	local wear: Inventory.Operation = { kind = "WEAR", itemId = gun, by = 139 }
+	f.inventory({ wear })
+	local revision = f.world.revision()
+	local function untouched()
+		assert(f.world.revision() == revision and f.world.read("enemies", "front") == 100)
+		assert(f.item(gun).loadedAmmo == 3 and f.item(gun).durability == 1)
+	end
+
+	for _, scenario in { { "REJECT", "INVALID_TARGET" }, { "CONFLICT", "CONFLICT" } } do
+		f.damageMode(scenario[1])
+		local failed, receipt = f.send("Action.Begin", f.attack())
+		assert(failed.code == scenario[2] and receipt == nil, "R10 at durability 1: expected " .. scenario[2] .. ", got " .. failed.code)
+		untouched()
+	end
+	f.damageMode("NORMAL")
+	local fired, receipt = f.send("Action.Begin", f.attack())
+	local action = token(fired)
+	assert(receipt and receipt.revision == revision + 1 and #receipt.events == 1 and receipt.events[1].kind == "PLAYER_ATTACK")
+	assert(f.item(gun).loadedAmmo == 2 and f.item(gun).durability == 0 and f.world.read("enemies", "front") == 78)
+	assert(f.send("Action.End", { actionToken = action }).code == "OK")
+	f.advance(600)
+	assert(f.send("Action.Begin", f.attack()).code == "DURABILITY_ZERO")
+	assert(f.item(gun).loadedAmmo == 2 and f.item(gun).durability == 0 and f.world.read("enemies", "front") == 78)
+end
+
+lastValidRangedShot()
 meleeAndReplay()
 areaAndAtomicConflict()
 rangedCostsAndInterrupts()
@@ -474,5 +605,8 @@ consumptionAndArmor()
 hungerTimeAndRestore()
 reloadReconnect()
 storageDeathAndAuthority()
+starvationDeathEffects()
 mockInteractionOwnership()
-print("PROTO-01 passed: 8 scenario groups (CT-04/07, command replay, ownership and durable death).")
+print("R10 passed: final valid ranged shot, planner failure, commit conflict and broken weapon rejection.")
+print("R11 passed: real lethal damage and starvation plans, hidden previews, lost response, replay, reconnect and revival.")
+print("PROTO-01 passed: 10 scenario groups (CT-04/07, command replay, ownership and durable death).")

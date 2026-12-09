@@ -19,7 +19,9 @@ export type Authority = ReadPort & {
 	read checkAuthority: (Context) -> Code?,
 }
 
-export type DeathPlan = { read context: Context, read revision: number, read cause: string }
+export type DeathPlan = {
+	read context: Context, read revision: number, read cause: string, read effects: ChangeSet.Batch?,
+}
 export type Damage = { read id: string, read cause: string, read amount: number, read revision: number }
 export type Plan = { kind: "CHANGE", batch: ChangeSet.Batch } | { kind: "DEATH", death: DeathPlan }
 
@@ -69,22 +71,29 @@ local function playerWrite(read: ReadPort, state: ServerState.PlayerState): Chan
 		nextValue = (state :: unknown) :: Value.Data }
 end
 
-local function death(context: Context, revision: number, cause: string): Plan
-	return { kind = "DEATH", death = table.freeze({ context = context, revision = revision, cause = cause }) }
+local function death(context: Context, revision: number, cause: string, effects: ChangeSet.Batch?): Plan
+	local planned: DeathPlan = { context = context, revision = revision, cause = cause, effects = effects }
+	table.freeze(planned)
+	return { kind = "DEATH", death = planned }
 end
 
--- This call may yield once the existing persistence entry point has latched death.
--- The port must accept the captured context and call WorldSession.beginDeath directly.
+-- WorldSession retains the operation and its captured effects across storage retries.
 function Player.dispatchDeath<T, E>(
 	world: Authority,
 	plan: DeathPlan,
 	operationId: string,
-	beginDeath: (Context, string, string, number?) -> (T?, E?)
+	beginDeath: ((Context, string, string, number?) -> (T?, E?))
+		& ((Context, string, string, number?, ChangeSet.Batch) -> (T?, E?))
 ): (T?, E?, Code?)
 	local denied = Player.check(world, plan.context)
 	if denied then return nil, nil, denied end
 	if plan.revision ~= world.revision() then return nil, nil, "CONFLICT" end
 	if not Value.isId(operationId) then return nil, nil, "BAD_REQUEST" end
+	local effects = plan.effects
+	if effects then
+		local result, failure = beginDeath(plan.context, operationId, plan.cause, nil, effects)
+		return result, failure, nil
+	end
 	local result, failure = beginDeath(plan.context, operationId, plan.cause, nil)
 	return result, failure, nil
 end
@@ -107,20 +116,22 @@ function Player.planDamage(world: Authority, context: Context, hit: Damage): (Pl
 	local stats = if usableArmor then equipmentStats[usableArmor.contentId] else nil
 	local reduction = math.min(rules.combat.armorReductionCap, if stats then stats.damageReduction or 0 else 0)
 	local damage = math.max(rules.combat.minDamage, math.round(hit.amount * (1 - reduction)))
-	if damage >= current.hp then return death(context, revision, hit.cause), nil end
+	local wear: ChangeSet.Batch? = nil
+	if usableArmor then
+		local batch, failure = Inventory.plan(world, {
+			{ kind = "WEAR", itemId = usableArmor.itemId, by = rules.combat.armorDurabilityPerDamageEvent },
+		}, function() error("wear does not allocate items") end)
+		if batch == nil then return nil, failure or "INTERNAL_ERROR" end
+		wear = batch
+	end
+	if damage >= current.hp then return death(context, revision, hit.cause, wear), nil end
 
 	local nextState = table.clone(current)
 	nextState.hp -= damage
 	local writes: { ChangeSet.Write } = { playerWrite(world, nextState),
 		{ scope = "player", key = "lastHit", expected = world.read("player", "lastHit"), nextValue = revision + 1 } }
 	local plans: { ChangeSet.Plan } = { { owner = "Player", writes = writes } }
-	if usableArmor then
-		local wear, failure = Inventory.plan(world, {
-			{ kind = "WEAR", itemId = usableArmor.itemId, by = rules.combat.armorDurabilityPerDamageEvent },
-		}, function() error("wear does not allocate items") end)
-		if wear == nil then return nil, failure or "INTERNAL_ERROR" end
-		table.move(wear.plans, 1, #wear.plans, #plans + 1, plans)
-	end
+	if wear then table.move(wear.plans, 1, #wear.plans, #plans + 1, plans) end
 	local batch: ChangeSet.Batch = { expectedRevision = revision, plans = plans,
 		events = { { id = hit.id, kind = "PLAYER_HIT" } } }
 	return { kind = "CHANGE", batch = batch }, nil
@@ -145,8 +156,9 @@ function Player.planSurvival(world: Authority, context: Context): (Plan?, Code?)
 	if denied then return nil, denied end
 	local current = Player.read(world)
 	if not current or current.hp <= 0 then return nil, "INVALID_STATE" end
-	local now = context.activeTimeMs
+	local now, revision = context.activeTimeMs, world.revision()
 	local nextState, timer = table.clone(current), survival(world, current)
+	local starved = false
 	local hunger = rules.hunger
 	if current.hunger > 0 and now >= timer.nextHungerAt then
 		local ticks = math.floor((now - timer.nextHungerAt) / hunger.tickMs) + 1
@@ -164,8 +176,8 @@ function Player.planSurvival(world: Authority, context: Context): (Plan?, Code?)
 		elseif now >= nextAt then
 			local ticks = math.floor((now - nextAt) / hunger.starvationTickMs) + 1
 			local damage = ticks * hunger.starvationDamage
-			if damage >= current.hp then return death(context, world.revision(), "STARVATION"), nil end
-			nextState.hp -= damage
+			starved = damage >= current.hp
+			if not starved then nextState.hp -= damage end
 			timer.nextStarvationAt = nextAt + ticks * hunger.starvationTickMs
 		end
 	end
@@ -177,7 +189,8 @@ function Player.planSurvival(world: Authority, context: Context): (Plan?, Code?)
 		table.insert(writes, survivalWrite(world, timer))
 	end
 	if #writes == 0 then return nil, nil end
-	local batch: ChangeSet.Batch = { expectedRevision = world.revision(), plans = { { owner = "Player", writes = writes } } }
+	local batch: ChangeSet.Batch = { expectedRevision = revision, plans = { { owner = "Player", writes = writes } } }
+	if starved then return death(context, revision, "STARVATION", batch), nil end
 	return { kind = "CHANGE", batch = batch }, nil
 end
 

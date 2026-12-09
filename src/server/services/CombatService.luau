@@ -231,12 +231,15 @@ local function attack(
 		state.reload = reload
 		return {}, nil
 	end
-	local operations: { Inventory.Operation } = { { kind = "WEAR", itemId = item.itemId,
-		by = if ranged then combatRules.rangedDurabilityPerShot else combatRules.meleeDurabilityPerAttackWithAnyValidHit } }
+	local operations: { Inventory.Operation } = {}
 	if ranged then
+		-- FIRE checks the durability the weapon had at the start of the shot.
 		local shot: Inventory.Operation = { kind = "FIRE", itemId = item.itemId, rounds = 1 }
 		table.insert(operations, shot)
 	end
+	local wear: Inventory.Operation = { kind = "WEAR", itemId = item.itemId,
+		by = if ranged then combatRules.rangedDurabilityPerShot else combatRules.meleeDurabilityPerAttackWithAnyValidHit }
+	table.insert(operations, wear)
 	local cost, failure = inventory(read, operations)
 	if not cost then return nil, failure or "INTERNAL_ERROR" end
 	local effects: { Batch } = { cost }
