@@ -39,8 +39,6 @@ export type Producer = { position: Position, definitionId: string, contentId: st
 export type DropKind = "DISCARDED" | "ENEMY" | "DESTROYED" | "BOSS"
 export type Pickup = { itemId: string, quantity: number }
 export type DropItem = Pickup & { from: string }
-export type LootGrant = Inventory.Grant & { read initialDurability: number? }
-export type LootPlanner = (ReadPort, Inventory.Open, { LootGrant }, () -> string) -> (Batch?, Code?)
 
 export type Options = {
 	newId: () -> string,
@@ -57,7 +55,6 @@ export type Options = {
 	storagePosition: (ReadPort, string) -> Position?,
 	-- RobotService owns path, reservation, work/energy admission and assigned storage.
 	robotAccess: (ReadPort, string, Target) -> Code?,
-	planLootInventory: LootPlanner?,
 }
 
 type LootEntry = { contentId: string, weight: number, min: number, max: number }
@@ -192,10 +189,10 @@ local function weighted<T>(entries: { T }, weight: (T, number) -> number, pick: 
 	error("invalid loot weights")
 end
 
-local function rollLoot(site: LootSite, container: string, pick: Pick): { LootGrant }
+local function rollLoot(site: LootSite, container: string, pick: Pick): { Inventory.Grant }
 	local count = if site.kind == "FLOOR" then loot.floorStackCount
 		else weighted(loot.containerStackCountWeights, function(row) return row[2] end, pick)[1]
-	local grants: { LootGrant } = {}
+	local grants: { Inventory.Grant } = {}
 	for _ = 1, count do
 		local group = weighted(loot.groupOrder, function(_, i) return weights[site.buildingType][i] end, pick)
 		local entry = weighted(groups[group], function(row) return row.weight end, pick)
@@ -209,45 +206,11 @@ local function rollLoot(site: LootSite, container: string, pick: Pick): { LootGr
 			durability = pick(minimum, upper)
 			assert(Value.integer(durability, minimum, upper))
 		end
-		local grant: LootGrant = { kind = "GRANT", to = container, contentId = entry.contentId,
+		local grant: Inventory.Grant = { kind = "GRANT", to = container, contentId = entry.contentId,
 			quantity = quantity, initialDurability = durability }
 		table.insert(grants, grant)
 	end
 	return grants
-end
-
-local function defaultLootPlanner(read: ReadPort, open: Inventory.Open, grants: { LootGrant }, newId: () -> string): (Batch?, Code?)
-	local operations: { Inventory.Operation } = {}
-	if Inventory.readContainer(read, open.containerId) == nil then table.insert(operations, open) end
-	for _, grant in grants do
-		if grant.initialDurability ~= definitions[grant.contentId].maxDurability then
-			return nil, "NOT_READY"
-		end
-		table.insert(operations, grant)
-	end
-	local batch, err = Inventory.plan(read, operations, newId)
-	return batch, err
-end
-
-local function lootDurabilityMatches(read: ReadPort, batch: Batch, containerId: string, grants: { LootGrant }): boolean
-	local after = projected(read, batch)
-	local container = Inventory.readContainer(after, containerId)
-	if container == nil then return false end
-	local matched: { [string]: boolean } = {}
-	for _, grant in grants do
-		if grant.initialDurability then
-			local found = false
-			for _, id in container.orderedSlotItemRefs do
-				local item = Inventory.readItem(after, id)
-				if item and not matched[id] and item.contentId == grant.contentId and item.durability == grant.initialDurability then
-					matched[id], found = true, true
-					break
-				end
-			end
-			if not found then return false end
-		end
-	end
-	return true
 end
 
 local function emptied(site: Site, now: number, refill: number): Site
@@ -256,7 +219,6 @@ end
 
 function Resource.new(options: Options)
 	local newId = options.newId
-	local inventoryLoot: LootPlanner = options.planLootInventory or defaultLootPlanner
 	assert(Value.finite(options.interactionRangeStuds) and options.interactionRangeStuds > 0)
 
 	local function siteTarget(read: ReadPort, id: string): Target?
@@ -295,14 +257,17 @@ function Resource.new(options: Options)
 		local destination = sourceId(id)
 		local old, _, used = Inventory.readContainer(read, destination)
 		if old and used ~= 0 then return nil, "CONFLICT" end
-		local grants = rollLoot(lootSites[id], destination, options.randomForGeneration(context.runId, id, generation))
-		local batch, err = inventoryLoot(read, {
-			kind = "OPEN", containerKind = "LOOT", containerId = destination, ownerRef = id,
-			slots = MAX_LOOT_SLOTS,
-		}, grants, newId)
-		if batch == nil then return nil, err or "INTERNAL_ERROR" end
-		if not lootDurabilityMatches(read, batch, destination, grants) then return nil, "NOT_READY" end
-		return batch, nil
+		local operations: { Inventory.Operation } = {}
+		if old == nil then
+			local open: Inventory.Open = { kind = "OPEN", containerKind = "LOOT", containerId = destination,
+				ownerRef = id, slots = MAX_LOOT_SLOTS }
+			table.insert(operations, open)
+		end
+		for _, grant in rollLoot(lootSites[id], destination, options.randomForGeneration(context.runId, id, generation)) do
+			table.insert(operations, grant)
+		end
+		local batch, err = Inventory.plan(read, operations, newId)
+		return batch, if batch then nil else err or "INTERNAL_ERROR"
 	end
 
 	local function planOpen(read: ReadPort, context: Context, id: string): (Batch?, Code?)

@@ -7,6 +7,8 @@ local Resource = require("@game/ServerScriptService/Server/services/ResourceServ
 local Router = require("@game/ServerScriptService/Server/network/CommandRouter")
 local Coordinator = require("@game/ServerScriptService/Server/state/Coordinator")
 local ChangeSet = require("@game/ServerScriptService/Server/state/ChangeSet")
+local Schema = require("@game/ServerScriptService/Server/persistence/SaveSchema")
+local Codec = require("@game/ServerScriptService/Server/persistence/Codec")
 local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
 
 local USER = 83
@@ -25,7 +27,7 @@ type Batch = ChangeSet.Batch
 type Operation = Inventory.Operation
 type Code = Protocol.Code
 
-local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?, lootPlanner: Resource.LootPlanner?)
+local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?)
 	local elapsed, serial, draws = 0, serialStart or 0, 0
 	local rolls: { number } = {}
 	local controls = {
@@ -77,7 +79,6 @@ local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?
 		robotAccess = function(_, id, _): Code?
 			return if id == ROBOT and controls.path then nil else "BLOCKED"
 		end,
-		planLootInventory = lootPlanner,
 	}
 	local resource = Resource.new(opts)
 	local world = WorldService.new({
@@ -215,59 +216,57 @@ local function buildingLoot()
 	ownership(f.world)
 end
 
+local function saveAndReload(base: Schema.Record, world: WorldService.World): Coordinator.WorldSnapshot
+	local captured = table.clone(assert((Schema.capture(base, world.snapshot()))))
+	captured.meta = table.clone(captured.meta)
+	captured.meta.lease = table.clone(captured.meta.lease)
+	captured.meta.storageRevision = 1
+	captured.meta.lease.epoch = 1
+	captured.meta.lastWriteId = "proto03-save"
+	local wire = assert(Codec.pack(assert((Schema.seal(captured, USER)))))
+	return Schema.runtime(assert((Schema.decode(wire, USER))))
+end
+
 local function equipmentLoot()
 	local f = fixture()
-	-- Roll 81 selects three stacks, HOUSE roll 41 selects TOOL, and each first TOOL entry is TOOL-01.
-	f.setRolls({ 81, 41, 1, 1, 80, 41, 1, 1, 80, 41, 1, 1, 80 })
+	local base = assert((Schema.initial(f.world.snapshot())))
+	-- The container has three non-stackable TOOL-01 grants (max durability 80).
+	f.setRolls({ 81, 41, 1, 1, 48, 41, 1, 1, 64, 41, 1, 1, 80 })
 	assert(f.command("Loot.Open", { lootSiteId = HOUSE_BOX }).ok)
 	local source, container = f.resource.readLootSource(f.world, HOUSE_BOX)
-	local count = 0
+	local liveSource = assert(source)
+	local slotIds: { [number]: string } = {}
 	for _, id in assert(container).orderedSlotItemRefs do
 		local item = assert(Inventory.readItem(f.world, id))
-		assert(item.contentId == "TOOL-01" and item.durability == 80 and item.quantity == 1)
-		count += 1
+		assert(item.contentId == "TOOL-01" and item.quantity == 1 and item.durability ~= nil)
+		assert(slotIds[item.durability] == nil)
+		slotIds[item.durability] = id
 	end
-	assert(count == 3 and f.drawCount() == 13)
-	assert(f.command("Loot.TakeAll", { sourceContainerId = source }).ok)
-	assert(f.item("bag", "TOOL-01").durability == 80)
-	ownership(f.world)
+	assert(slotIds[48] and slotIds[64] and slotIds[80] and f.drawCount() == 13)
+	local revision = f.world.revision()
+	assert(f.command("Loot.Open", { lootSiteId = HOUSE_BOX }).ok)
+	assert(f.world.revision() == revision and f.drawCount() == 13)
 
-	local lacking = fixture()
-	lacking.setRolls({ 1, 41, 1, 1, 48 })
-	local revision = lacking.world.revision()
-	assert(lacking.command("Loot.Open", { lootSiteId = HOUSE_BOX }).code == "NOT_READY")
-	assert(lacking.world.revision() == revision and lacking.resource.readLootSource(lacking.world, HOUSE_BOX) == nil)
-
-	local calls = 0
-	local mockInitialDurability: Resource.LootPlanner = function(read, open, grants, newId)
-		calls += 1
-		assert(#grants == 1 and grants[1].initialDurability == 48)
-		local batch = assert((Inventory.plan(read, { open, grants[1] }, newId)))
-		-- The injected Inventory port represents the proposed initialization of the new item in its own plan.
-		local oldPlan = batch.plans[1]
-		local writes: { ChangeSet.Write } = {}
-		for _, write in oldPlan.writes do
-			local nextValue = write.nextValue
-			if type(nextValue) == "table" and nextValue.itemId ~= nil then
-				local item = table.clone(nextValue)
-				item.durability = 48
-				nextValue = item
-			end
-			local updated: ChangeSet.Write = { scope = write.scope, key = write.key,
-				expected = write.expected, nextValue = nextValue }
-			table.insert(writes, updated)
-		end
-		return { expectedRevision = batch.expectedRevision, plans = { { owner = "Inventory", writes = writes } } }, nil
+	local restored = fixture(saveAndReload(base, f.world), 500)
+	assert(restored.resource.readLootSource(restored.world, HOUSE_BOX) == liveSource)
+	assert(restored.command("Loot.TakeAll", { sourceContainerId = liveSource }).ok)
+	assert(restored.command("Loot.TakeAll", { sourceContainerId = liveSource }).code == "INVALID_TARGET")
+	local move: Inventory.Transfer = { kind = "TRANSFER", from = "bag", to = "bag",
+		itemId = slotIds[48], quantity = 1, toSlot = 12 }
+	restored.inventory({ move })
+	-- Regular crafting grants omit initialDurability and keep the approved full default.
+	restored.inventory({ grant("bag", "TOOL-02", 1) })
+	assert(restored.item("bag", "TOOL-02").durability == 150)
+	local rejoined = fixture(saveAndReload(base, restored.world), 700)
+	for durability, id in slotIds do
+		local item = assert(Inventory.readItem(rejoined.world, id))
+		assert(item.durability == durability and item.location.kind == "CONTAINER" and item.location.containerId == "bag")
 	end
-	local low = fixture(nil, nil, mockInitialDurability)
-	low.setRolls({ 1, 41, 1, 1, 48 })
-	assert(low.command("Loot.Open", { lootSiteId = HOUSE_BOX }).ok and calls == 1)
-	local h, c = low.resource.readLootSource(low.world, HOUSE_BOX)
-	local original = low.item(assert(c).containerId, "TOOL-01")
-	assert(original.durability == 48)
-	assert(low.command("Loot.TakeAll", { sourceContainerId = h }).ok)
-	assert(low.item("bag", "TOOL-01").durability == 48 and low.item("bag", "TOOL-01").itemId == original.itemId)
-	ownership(low.world)
+	assert(assert((Inventory.readContainer(rejoined.world, "bag"))).orderedSlotItemRefs[12] == slotIds[48])
+	assert(assert((Inventory.readContainer(rejoined.world, assert(container).containerId))).kind == "LOOT")
+	assert(rejoined.resource.readLootSource(rejoined.world, HOUSE_BOX) == nil)
+	assert(rejoined.command("Loot.TakeAll", { sourceContainerId = liveSource }).code == "INVALID_TARGET")
+	ownership(rejoined.world)
 end
 
 local function equipAxe(f: typeof(fixture()), wear: number?)
@@ -398,12 +397,12 @@ local function workerAndBuffer()
 	assert(cargoWood.itemId ~= wood.itemId)
 	local noSpace, fullCargo = f.resource.planRobotHarvest(f.world, f.world.context(), ROBOT, WOOD, 1)
 	assert(noSpace == nil and fullCargo == "INVENTORY_FULL" and site(f, WOOD).hp == 80)
-	local filter: Operation = { kind = "FILTER", containerId = STORE, allowed = { "MAT-02" } }
+	local filter: Operation = { kind = ("FILTER" :: "FILTER"), containerId = STORE, allowed = { "MAT-02" } }
 	f.inventory({ filter })
 	local delivery: Resource.Pickup = { itemId = cargoWood.itemId, quantity = 1 }
 	local blocked, filtered = f.resource.planRobotDeliver(f.world, f.world.context(), ROBOT, STORE, delivery)
 	assert(blocked == nil and filtered == "BLOCKED" and f.item(CARGO, "MAT-01").itemId == cargoWood.itemId)
-	local allow: Operation = { kind = "FILTER", containerId = STORE, allowed = nil }
+	local allow: Operation = { kind = ("FILTER" :: "FILTER"), containerId = STORE, allowed = nil }
 	f.inventory({ allow })
 	f.commit(f.resource.planRobotDeliver(f.world, f.world.context(), ROBOT, STORE, delivery))
 	assert(f.item(STORE, "MAT-01").itemId == cargoWood.itemId)
@@ -476,4 +475,4 @@ equipmentLoot()
 harvestAndRestore()
 workerAndBuffer()
 dropExpiry()
-print("PROTO-03 passed: 5 scenario groups (CT-02/05/06, initial durability port simulated below maximum).")
+print("PROTO-03 passed: 5 scenario groups (CT-02/05/06, real initial loot durability).")
