@@ -247,17 +247,19 @@ local function placementFloor(at: Point, width: number, depth: number): number?
 	if not hit or hit.Normal.Y < 0.8 or not hit.Instance.Anchored then return nil end
 	local y = hit.Position.Y
 	if math.abs(at.y - y - 3) > 2 then return nil end
+	-- Test the footprint interior so a shared grid edge does not count as overlap or sample the next floor.
+	local halfWidth, halfDepth = width / 2 - 0.01, depth / 2 - 0.01
 	local overlap = OverlapParams.new()
 	overlap.RespectCanCollide = true
 	overlap.FilterDescendantsInstances = ignored(nil)
-	for _, x in { -width / 2, width / 2 } do
-		for _, z in { -depth / 2, depth / 2 } do
+	for _, x in { -halfWidth, halfWidth } do
+		for _, z in { -halfDepth, halfDepth } do
 			local corner = ground(center + Vector3.new(x, 0, z))
 			if not corner or corner.Normal.Y < 0.8 or math.abs(corner.Position.Y - y) > 0.5 then return nil end
 		end
 	end
 	local centerBox = CFrame.new(at.x, y + 2.06, at.z)
-	if #workspace:GetPartBoundsInBox(centerBox, Vector3.new(width, 4, depth), overlap) > 0 then return nil end
+	if #workspace:GetPartBoundsInBox(centerBox, Vector3.new(halfWidth * 2, 4, halfDepth * 2), overlap) > 0 then return nil end
 	return y + 3
 end
 local function obstruction(trace: Combat.Trace): number?

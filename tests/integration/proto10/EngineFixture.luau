@@ -533,7 +533,50 @@ function Field.attach(main: Script, opts: Options)
 		report("defense-repair", { before = beforeHP, after = hp(barricade), wood = spent, wrenchWear = 1 })
 	end
 
-	local cases = { defense = defense, economy = economy, expansion = expansion, waves = waves, boss = boss, destruction = destruction }
+	local function doorway()
+		local entry, world = get()
+		local ray = RaycastParams.new()
+		ray.RespectCanCollide = true
+		ray.FilterDescendantsInstances = { assert(entry.player.Character) }
+		local function lanesBlocked(): number
+			local blocked = 0
+			for x = -45.25, -34.75, 0.25 do
+				if workspace:Blockcast(CFrame.new(x, 2.9, 41), Vector3.new(1.2, 1.5, 1.2), Vector3.new(0, 0, 15), ray) then
+					blocked += 1
+				end
+			end
+			return blocked
+		end
+
+		at(-40, 43, math.pi)
+		grant("MAT-01", 40)
+		assert(lanesBlocked() == 0, "test doorway must start open")
+		for _, x in { -12, -11, -10, -9 } do
+			input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-06", gridX = x, gridZ = 12, rotation = 0 })
+			waitFor(function()
+				local entities = workspace:WaitForChild("WorldView"):WaitForChild("Entities")
+				for _, entity in entities:GetChildren() do
+					if entity:IsA("BasePart") and entity:GetAttribute("BarricadeId") and entity.Position.X == x * 4 + 2 then
+						return true
+					end
+				end
+				return false
+			end, "barrier projection missing")
+			if x == -10 then
+				assert(lanesBlocked() > 0 and lanesBlocked() < 43, "three cells should leave an edge lane")
+			end
+		end
+		assert(lanesBlocked() == 43, "four threshold cells must block the full doorway")
+		assert(assert(findItem(world, "MAT-01")).quantity == 8, "wrong cost for four barricades")
+		local path = game:GetService("PathfindingService"):CreatePath({ AgentCanJump = false })
+		path:ComputeAsync(Vector3.new(-40, 2.9, 42), Vector3.new(-40, 3.24, 60))
+		local status = path.Status
+		path:Destroy()
+		assert(status == Enum.PathStatus.NoPath, "walking path bypasses the sealed doorway")
+		report("doorway", { blockedLanes = lanesBlocked(), walk = status.Name, barricades = 4, woodSpent = 32 })
+	end
+
+	local cases = { doorway = doorway, defense = defense, economy = economy, expansion = expansion, waves = waves, boss = boss, destruction = destruction }
 	local command = Instance.new("BindableFunction")
 	command.Name = "Proto10EngineFixture"
 	command.OnInvoke = function(operation)
