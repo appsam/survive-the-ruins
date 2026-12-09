@@ -27,12 +27,12 @@ local function append(left: Batch, right: Batch)
 	for _, plan in right.plans do table.insert(left.plans, plan) end
 end
 
-local function fixture(restore: Coordinator.WorldSnapshot?)
+local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 	local time, serial = if restore then 900000 else 0, 0
 	local controls = {
 		player = point(0), storage = true, nodeVisible = true, barrierVisible = true,
 		enemy = (nil :: Point?), wall = false, terrainVersion = 0, failPaths = false, deferPaths = false, longDelivery = false,
-		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?),
+		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?), jumpPaths = false, walkRequests = 0,
 	}
 	local held: { () -> () } = {}
 	local paths, cancellations = 0, 0
@@ -54,7 +54,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 			if controls.longDelivery and from.x == 10 and to.x == 0 then
 				table.insert(route, { point = point(0, 130), jump = false })
 			end
-			table.insert(route, { point = to, jump = false })
+			table.insert(route, { point = to, jump = controls.jumpPaths })
 			if controls.deferPaths then
 				table.insert(held, function() done(if controls.failPaths then nil else route) end)
 				return function() cancellations += 1 end
@@ -170,6 +170,10 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 		newId = newId, player = function() return controls.player end, placeable = function() return true end,
 		traversable = function(_, from, to) return not wallBetween(from, to) end,
 		pathTerrainVersion = function() return controls.terrainVersion end,
+		requestWalkPath = if walking then function(context, id, from, to, validate)
+			controls.walkRequests += 1
+			return world.requestScopedPath(context, id, from, to, validate)
+		end else nil,
 		visible = function(_, from, to) return not wallBetween(from, to) end,
 		nodes = function(read, content)
 			if not controls.nodeVisible or content ~= "MAT-01" then return {} end
@@ -1104,3 +1108,43 @@ local function undockRetry()
 end
 
 undockRetry()
+
+local function walkingChargeRetry()
+	local f = fixture(nil, true)
+	f.create("BOT-01", "worker", point(0))
+	table.insert(f.stations, { id = "charger", waitPoint = point(6), dockPoint = point(8), powered = true })
+	f.useEnergy("worker", 1000, 0)
+	f.send("RequestCharge", { robotId = "worker" })
+	local energy = f.energy("worker")
+	local function blocked()
+		local bot = f.read("worker")
+		assert(bot.activity == "NO_PATH", "R21: unreachable station reported an energy shortage")
+		assert(bot.charge and bot.charge.requested and not bot.charge.stationId and not bot.route)
+		assert(assert(bot.position).x == 0 and f.energy("worker") == energy and not Power.readDock(f.world, "charger"))
+	end
+
+	f.controls.failPaths = true
+	f.tick("worker")
+	blocked()
+	f.controls.failPaths, f.controls.jumpPaths = false, true
+	f.tick("worker")
+	blocked()
+	f.controls.jumpPaths = false
+	f.tick("worker")
+	assert(f.controls.walkRequests >= 6 and f.read("worker").activity == "RETURN_CHARGE")
+	assert(f.energy("worker") == energy)
+	f.tick("worker")
+	assert(assert(f.read("worker").position).x > 0 and f.energy("worker") < energy)
+
+	local drained = fixture()
+	drained.create("BOT-01", "drained", point(0))
+	table.insert(drained.stations, { id = "charger", waitPoint = point(6), dockPoint = point(8), powered = true })
+	drained.useEnergy("drained", math.floor((100 * E - 400) / 4), 0)
+	drained.send("RequestCharge", { robotId = "drained" })
+	drained.tick("drained")
+	assert(drained.read("drained").activity == "LOW_ENERGY" and drained.energy("drained") == 400)
+	assert(not Power.readDock(drained.world, "charger"))
+	print("[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed")
+end
+
+walkingChargeRetry()
