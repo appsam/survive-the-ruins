@@ -1,0 +1,55 @@
+STR-PROTO-10-T2 | 2026-12-09 KST
+Extracted Studio console, server snapshots and observed HUD state.
+User and session identifiers are omitted. All places are unpublished.
+LOCAL uses the in-process Fake DataStore.
+
+A / Ordinary PC / exact review baseline
+ACTIVE, DAY 1, HP 100, bag 0/12, walkSpeed 16, active roaming enemy count 30.
+active 5 s: min enemy distance 60.2, 0 within 40 studs.
+active 8 s: character (15.2, 76.8), min enemy distance 33.1.
+active 11 s: character (43.2, 50.7), min enemy distance 5.3, 3 within 40 studs.
+active 14 s: floor loot point; attacker within range; HP 90.
+active 15 s: two attackers within 3.5 studs; HP 70.
+HUD at S01-BL03-FLOOR-01: 샌드위치 ×1 recovered with HP 50.
+active 20 s: HP 10. active 21 s: DEAD_PENDING.
+Recovery marker DEV-P07-RECOVERY-01: LootSiteId=nil; no node marker.
+Candidate PC repeat: LOADING, ACTIVE, DEAD_PENDING at about 20 s.
+[CORE06][LOCAL_FAKE] phase CLOSING
+[CORE06][LOCAL_FAKE] close LEASE_RELEASED
+
+B / Native engine fixture / isolated setup and clock
+BOT-01: wood 8 in designated storage; node EMPTY_WAIT_TIMER, generation 1.
+At delivery: worker energy 5963252 and battery 874380 internal units.
+BOT-03: FOLLOW, MOVING; guard x from -14 to about -8.93, player x about -3.15.
+BOT-03 DEFEND: actual monster HP 60 -> 40.
+First two charger runs added no reservation through the configured timeout.
+Last sampled phases were BOT-01 NO_PATH and BOT-03 RETURN_CHARGE.
+Relocated charger repeat: harvest and follow observed; stopped at BOT-03 defense timeout before charge.
+Pick: 40 -> 30 barrier HP, item durability 240 -> 239.
+BOT-02: A OPEN, HP 0; gate CanCollide=false, native path Success.
+Revive attempts: origins z=-27.3 and z=-23.0 denied; respective cross-boundary points z=-23.3 and z=-27 valid separately.
+Boss: actual position=(84,3,-70), shot origin=(84,3,-62), remaining HP 0.
+Boss: 4 rounds after shot, replay revision 5172, reward count 1, no expiry.
+Destruction: actual enemy removes storage; saved drop deadline 951715 active ms; gone at 952222 active ms after reconnect.
+A locked wave budget: 6 per wave; snapshots [6,0,0], [6,6,0], [6,6,6]; 6 new disjoint IDs each.
+A open under load: 45 roam + 1 boss; snapshots [6,0,0], [6,6,0], [6,6,2]; 6/6/2 new disjoint IDs.
+Same-store fixture reconnect: same Run ID, phase ACTIVE, A OPEN, bag use 2, 4 facilities, 2 robots.
+C / Ordinary native Device Simulator iPhone 13
+TouchEnabled=true, viewport=749x388, LookVector.Y=-0.8191521167755127.
+Real thumbstick drag: starting Z 100.00 -> 69.40.
+Touch slot 1 at x275, server seq 5 OK; slot 2 x324, seq 6 OK; slot 3 x373, seq 7 OK.
+Touch slot 4 x422, seq 8 OK; slot 5 x471, seq 9 OK.
+Touch Bag x53 and Facilities x137; actual panel heading 제작 · 시설 · 로봇.
+Near building loot at (51.73,3.238,63.08): attack=true, interact=true, text=파밍 열기.
+[T2 MOBILE] Touch 683 193 true
+[T2 MOBILE result] 10 INVALID_TARGET false
+[T2 MOBILE] Touch 684 136 true
+[T2 MOBILE result] 11 OK true
+[CORE06][LOCAL_FAKE] phase DEAD_PENDING
+[T2 MOBILE] Touch 370 236 true
+[T2 MOBILE] Touch 370 194 true
+[CORE06][LOCAL_FAKE] phase LOADING
+[CORE06][LOCAL_FAKE] phase ACTIVE
+[T2 MOBILE result] 1 OK true
+[CORE06][LOCAL_FAKE] phase CLOSING
+[CORE06][LOCAL_FAKE] close LEASE_RELEASED

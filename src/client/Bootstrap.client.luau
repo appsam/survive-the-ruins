@@ -115,6 +115,8 @@ local action = button(gui, "Action", "공격", UDim2.fromOffset(103, 54), UDim2.
 action.AnchorPoint = Vector2.new(1, 1)
 action.BackgroundColor3 = palette.amber
 action.TextColor3 = palette.ink
+local interact = button(gui, "Interact", "", UDim2.fromOffset(103, 48), UDim2.new(1, -14, 1, -170))
+interact.AnchorPoint, interact.Visible = Vector2.new(1, 1), false
 local notice = label(gui, "Notice", "", UDim2.new(0.8, 0, 0, 34), UDim2.new(0.5, 0, 1, -71))
 notice.AnchorPoint = Vector2.new(0.5, 1)
 notice.TextWrapped, notice.BackgroundColor3 = true, palette.ink
@@ -666,7 +668,7 @@ local function press(input: InputObject, contextual: boolean)
 		end
 		return
 	end
-	if useItem then
+	if useItem and (contextual or preview) then
 		hold.begin("USE", nil, useItem)
 		useItem = nil
 		return
@@ -691,6 +693,11 @@ local function press(input: InputObject, contextual: boolean)
 	end
 end
 action.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		press(input, preview ~= nil)
+	end
+end)
+interact.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 		press(input, true)
 	end
@@ -836,8 +843,7 @@ RunService.Heartbeat:Connect(function()
 	nextInteraction = if root and canAct() then nearby(root) else nil
 	local build = placement
 	rotate.Visible, cancel.Visible = build ~= nil, build ~= nil
-	action.Visible = page == nil
-	action.Text = if build
+	local contextual = if build
 		then "배치"
 		elseif useItem then "길게 눌러 사용"
 		elseif not nextInteraction then "공격"
@@ -846,6 +852,15 @@ RunService.Heartbeat:Connect(function()
 		elseif nextInteraction.kind == "HARVEST" then "채집"
 		elseif nextInteraction.kind == "REPAIR" then "시설 수리"
 		else "개척"
+	if preview then
+		action.Visible = page == nil
+		action.Text = contextual
+	else
+		action.Visible = page == nil and build == nil
+		interact.Visible = page == nil and (build ~= nil or useItem ~= nil or nextInteraction ~= nil)
+		interact.Position = UDim2.new(1, -14, 1, if build then -110 else -170)
+		interact.Text = contextual
+	end
 	if build and root then
 		if not ghost then
 			ghost = Instance.new("Part")

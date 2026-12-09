@@ -442,16 +442,23 @@ local function safeRevivePosition(player: Player, position: { number }): { numbe
 	cast.FilterDescendantsInstances, overlap.FilterDescendantsInstances = ignore, ignore
 	cast.RespectCanCollide, overlap.RespectCanCollide = true, true
 	local origin = Vector3.new(table.unpack(position))
+	local originPoint = point(origin)
+	local world = if binding then binding.controller.world() else nil
+	if not world or not inside(originPoint) then return nil end
+	local arenaDeath = inArena(originPoint)
+	if world.region(if arenaDeath then "A" else "S").status ~= "OPEN" then return nil end
+	local function sameArea(candidate: Vector3): boolean
+		local target = point(candidate)
+		return inside(target) and inArena(target) == arenaDeath
+	end
 	local offsets = { Vector3.zero, Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4) }
 	for _, offset in offsets do
 		local at = origin + offset
-		if not inside(point(at)) or (inArena(point(at)) and not inArena(point(origin))) then continue end
-		local world = if binding then binding.controller.world() else nil
-		if not world or (inArena(point(at)) and world.region("A").status ~= "OPEN") then continue end
+		if not sameArea(at) then continue end
 		local ground = workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -14, 0), cast)
 		if ground and ground.Instance.Anchored and ground.Normal.Y >= 0.65 then
 			local center = ground.Position + Vector3.new(0, 3, 0)
-			if math.abs(center.Y - at.Y) <= 5 and #workspace:GetPartBoundsInBox(CFrame.new(center), Vector3.new(3, 5, 3), overlap) == 0
+			if sameArea(center) and math.abs(center.Y - at.Y) <= 5 and #workspace:GetPartBoundsInBox(CFrame.new(center), Vector3.new(3, 5, 3), overlap) == 0
 				and (offset == Vector3.zero or workspace:Raycast(origin, center - origin, cast) == nil) then
 				return { center.X, center.Y, center.Z }
 			end
