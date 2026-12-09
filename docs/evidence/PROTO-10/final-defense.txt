@@ -1,0 +1,6 @@
+[T2 ENGINE FIXTURE] defense-geometry {"openDoorBefore":true,"barricadeWood":8,"wall":"SideWall","blockedLaneAfter":true,"storageWood":12}
+[T2 ENGINE FIXTURE] defense-wall {"storageAfter":150,"storageBefore":150,"playerHP":100}
+[T2 ENGINE FIXTURE] defense-cadence {"damage":8,"remaining":176,"playerHP":100,"hitsAtMs":[540866,542266,543666]}
+[T2 ENGINE FIXTURE] defense-strikes {"spearWear":3,"playerHp":90,"enemyHp":[38,16,0]}
+[T2 ENGINE FIXTURE] defense-repair {"before":176,"wood":1,"after":200,"wrenchWear":1}
+[T2 ENGINE FIXTURE] defense {"ok":true}

@@ -1,0 +1,8 @@
+[CHARGE] power {"at":27998,"daylight":true,"dock":"-","supplied":16.367866666666669,"cancellations":0,"battery":11.626133333333334,"paths":51}
+[CHARGE] exit-reopened {"at":31748}
+[CHARGE] exit {"robot":"worker","at":32749,"position":{"y":3,"x":-8,"z":118}}
+[CHARGE] power {"at":33249,"daylight":true,"dock":"-","supplied":16.367866666666669,"cancellations":0,"battery":16.877133333333334,"paths":86}
+[CHARGE] power {"at":38498,"daylight":true,"dock":"-","supplied":16.367866666666669,"cancellations":0,"battery":22.126133333333333,"paths":128}
+[CHARGE] power {"at":43500,"daylight":true,"dock":"-","supplied":16.367866666666669,"cancellations":0,"battery":27.128133333333336,"paths":168}
+[CHARGE] power {"at":48750,"daylight":true,"dock":"-","supplied":16.367866666666669,"cancellations":0,"battery":32.37813333333333,"paths":209}
+[CHARGE] PASS {"completions":["guard","worker"],"occupiedStorageSlots":1,"order":["guard","worker"],"recoveredExit":true,"supplied":16.367866666666669,"queuedTogether":true}

@@ -1,0 +1,956 @@
+{
+  "device": "Studio iPhone 13 landscape",
+  "cameraTiltDegrees": 55.00000724083458,
+  "input": [
+    "[FINAL MOBILE TOUCH] 276, 290, 0",
+    "[FINAL MOBILE TOUCH] 325, 290, 0",
+    "[FINAL MOBILE TOUCH] 374, 290, 0",
+    "[FINAL MOBILE TOUCH] 423, 290, 0",
+    "[FINAL MOBILE TOUCH] 472, 290, 0",
+    "[FINAL MOBILE TOUCH] 276, 290, 0",
+    "[FINAL MOBILE TOUCH] 54, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 578, 105, 0",
+    "[FINAL MOBILE TOUCH] 684, 193, 0",
+    "[FINAL MOBILE TOUCH] 684, 193, 0",
+    "[FINAL MOBILE TOUCH] 684, 136, 0",
+    "[FINAL MOBILE TOUCH] 578, 105, 0",
+    "[FINAL MOBILE TOUCH] 54, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 684, 136, 0",
+    "[FINAL MOBILE TOUCH] 54, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 684, 136, 0",
+    "[FINAL MOBILE TOUCH] 106, 346, 0",
+    "[FINAL MOBILE TOUCH] 138, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 692, 136, 0",
+    "[FINAL MOBILE TOUCH] 684, 196, 0",
+    "[FINAL MOBILE TOUCH] 138, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 578, 105, 0",
+    "[FINAL MOBILE TOUCH] 54, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 578, 105, 0",
+    "[FINAL MOBILE TOUCH] 138, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 371, 196, 0",
+    "[FINAL MOBILE TOUCH] 578, 105, 0",
+    "[FINAL MOBILE TOUCH] 371, 219, 0",
+    "[FINAL MOBILE TOUCH] 371, 194, 0",
+    "[FINAL MOBILE TOUCH] 374, 290, 0"
+  ],
+  "checks": [
+    {
+      "label": "slot 1",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "slot 2",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 2,
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "slot 3",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 3,
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "slot 4",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 4,
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "slot 5",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 5,
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "slot 1",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "assigned pipe",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "back-facing attack",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 60,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 100,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "front-facing attack",
+      "hp": 55,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 8,
+      "positions": {
+        "1": 48,
+        "2": 3,
+        "3": 64
+      },
+      "pipeDurability": 99,
+      "candy": 1,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "candy consumed",
+      "hp": 55,
+      "hunger": 69,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 7,
+      "positions": {
+        "1": -12,
+        "2": 3,
+        "3": 86
+      },
+      "pipeDurability": 99,
+      "med": 1,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "med spray consumed",
+      "hp": 75,
+      "hunger": 65,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 6,
+      "positions": {
+        "1": -12,
+        "2": 3,
+        "3": 86
+      },
+      "pipeDurability": 99,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "before joystick",
+      "hp": 75,
+      "hunger": 61,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 6,
+      "positions": {
+        "1": -12,
+        "2": 3,
+        "3": 86
+      },
+      "pipeDurability": 99,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "after joystick",
+      "hp": 75,
+      "hunger": 59,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 6,
+      "positions": {
+        "1": -4.843258380889893,
+        "2": 2.998046875,
+        "3": 70.71044921875
+      },
+      "pipeDurability": 99,
+      "facility": [],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "preview rotate and place",
+      "hp": 75,
+      "hunger": 52,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 5,
+      "positions": {
+        "1": -12,
+        "2": 3,
+        "3": 86
+      },
+      "pipeDurability": 99,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "craft start",
+      "hp": 75,
+      "hunger": 49,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 3,
+      "positions": {
+        "1": -14,
+        "2": 3,
+        "3": 86.5
+      },
+      "pipeDurability": 99,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [
+        "RUNNING"
+      ],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "craft claim",
+      "hp": 75,
+      "hunger": 46,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 4,
+      "positions": {
+        "1": -14,
+        "2": 3,
+        "3": 86.5
+      },
+      "pipeDurability": 99,
+      "baseballBat": 1,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "CARRIED",
+      "robotMode": "DEFEND",
+      "robotEnabled": false
+    },
+    {
+      "label": "deploy guard",
+      "hp": 75,
+      "hunger": 38,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 3,
+      "positions": {
+        "1": 10,
+        "2": 3,
+        "3": 91
+      },
+      "pipeDurability": 99,
+      "baseballBat": 1,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "DEPLOYED",
+      "robotMode": "DEFEND",
+      "robotEnabled": true
+    },
+    {
+      "label": "configure follow",
+      "hp": 75,
+      "hunger": 34,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 3,
+      "positions": {
+        "1": 10,
+        "2": 3,
+        "3": 91
+      },
+      "pipeDurability": 99,
+      "baseballBat": 1,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "DEPLOYED",
+      "robotMode": "FOLLOW",
+      "robotEnabled": false
+    },
+    {
+      "label": "start",
+      "hp": 75,
+      "hunger": 32,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 3,
+      "positions": {
+        "1": 10,
+        "2": 3,
+        "3": 91
+      },
+      "pipeDurability": 99,
+      "baseballBat": 1,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "DEPLOYED",
+      "robotMode": "FOLLOW",
+      "robotEnabled": true
+    },
+    {
+      "label": "stop",
+      "hp": 75,
+      "hunger": 30,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 3,
+      "positions": {
+        "1": 10,
+        "2": 3,
+        "3": 91
+      },
+      "pipeDurability": 99,
+      "baseballBat": 1,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "DEPLOYED",
+      "robotMode": "FOLLOW",
+      "robotEnabled": false
+    },
+    {
+      "label": "request charge",
+      "hp": 75,
+      "hunger": 27,
+      "phase": "ACTIVE",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 3,
+      "positions": {
+        "1": 10,
+        "2": 3,
+        "3": 91
+      },
+      "pipeDurability": 99,
+      "baseballBat": 1,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "DEPLOYED",
+      "robotMode": "FOLLOW",
+      "robotEnabled": false,
+      "chargeRequested": true
+    },
+    {
+      "label": "death committed",
+      "hp": 0,
+      "hunger": 65,
+      "phase": "DEAD_PENDING",
+      "run": "50bbf811-6715-4400-8f1b-033b87724355",
+      "selected": 1,
+      "hand": "MELEE-02",
+      "targetHp": 46,
+      "itemCount": 3,
+      "positions": {
+        "1": 20,
+        "2": 3,
+        "3": 91
+      },
+      "pipeDurability": 99,
+      "baseballBat": 1,
+      "facility": [
+        {
+          "kind": "FAC-01",
+          "x": -4,
+          "z": 19,
+          "rotation": 90
+        }
+      ],
+      "jobs": [],
+      "robotLocation": "DEPLOYED",
+      "robotMode": "FOLLOW",
+      "robotEnabled": false,
+      "chargeRequested": true
+    },
+    {
+      "label": "reset complete",
+      "hp": 100,
+      "hunger": 99,
+      "phase": "ACTIVE",
+      "run": "3343e19d-df08-40eb-aabb-241ffd7dea52",
+      "selected": 1,
+      "targetHp": 60,
+      "itemCount": 0,
+      "positions": {
+        "1": 0,
+        "2": 3.140000104904175,
+        "3": 100
+      },
+      "facility": [],
+      "jobs": []
+    },
+    {
+      "label": "new run selected slot 3",
+      "hp": 100,
+      "hunger": 98,
+      "phase": "ACTIVE",
+      "run": "3343e19d-df08-40eb-aabb-241ffd7dea52",
+      "selected": 3,
+      "targetHp": 60,
+      "itemCount": 0,
+      "positions": {
+        "1": 0,
+        "2": 3.140000104904175,
+        "3": 100
+      },
+      "facility": [],
+      "jobs": []
+    }
+  ],
+  "responses": [
+    {
+      "ok": true,
+      "revision": 239,
+      "payload": {
+        "index": 1
+      },
+      "command": "Inventory.SelectQuickslot",
+      "seq": 1,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 240,
+      "payload": {
+        "index": 2
+      },
+      "command": "Inventory.SelectQuickslot",
+      "seq": 2,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 241,
+      "payload": {
+        "index": 3
+      },
+      "command": "Inventory.SelectQuickslot",
+      "seq": 3,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 242,
+      "payload": {
+        "index": 4
+      },
+      "command": "Inventory.SelectQuickslot",
+      "seq": 4,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 243,
+      "payload": {
+        "index": 5
+      },
+      "command": "Inventory.SelectQuickslot",
+      "seq": 5,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 244,
+      "payload": {
+        "index": 1
+      },
+      "command": "Inventory.SelectQuickslot",
+      "seq": 6,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 245,
+      "payload": {
+        "index": 1,
+        "itemId": "3045a040-4a6e-4e3e-be1d-90d8d26a4561"
+      },
+      "command": "Inventory.SetQuickslot",
+      "seq": 7,
+      "code": "OK"
+    },
+    {
+      "ok": false,
+      "revision": 245,
+      "payload": {
+        "intent": "ATTACK"
+      },
+      "command": "Action.Begin",
+      "seq": 8,
+      "code": "INVALID_TARGET"
+    },
+    {
+      "ok": true,
+      "revision": 247,
+      "payload": {
+        "intent": "ATTACK"
+      },
+      "command": "Action.Begin",
+      "result": {
+        "actionToken": "action:1:247"
+      },
+      "seq": 9,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 248,
+      "payload": {
+        "actionToken": "action:1:247"
+      },
+      "command": "Action.End",
+      "seq": 10,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 249,
+      "payload": {
+        "lootSiteId": "S01-BL03-FLOOR-01"
+      },
+      "command": "Loot.Open",
+      "seq": 11,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 732,
+      "payload": {
+        "intent": "USE",
+        "itemId": "56a4e097-a614-41de-8b5c-46a582c1a3df"
+      },
+      "command": "Action.Begin",
+      "result": {
+        "actionToken": "action:1:732"
+      },
+      "seq": 12,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 744,
+      "payload": {
+        "actionToken": "action:1:732"
+      },
+      "command": "Action.KeepAlive",
+      "seq": 13,
+      "code": "OK"
+    },
+    {
+      "ok": false,
+      "revision": 755,
+      "payload": {
+        "actionToken": "action:1:732"
+      },
+      "command": "Action.KeepAlive",
+      "seq": 14,
+      "code": "INVALID_TARGET"
+    },
+    {
+      "ok": true,
+      "revision": 1152,
+      "payload": {
+        "intent": "USE",
+        "itemId": "b0c2b8dc-5989-483f-b643-a7da124306c1"
+      },
+      "command": "Action.Begin",
+      "result": {
+        "actionToken": "action:1:1152"
+      },
+      "seq": 15,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 1165,
+      "payload": {
+        "actionToken": "action:1:1152"
+      },
+      "command": "Action.KeepAlive",
+      "seq": 16,
+      "code": "OK"
+    },
+    {
+      "ok": false,
+      "revision": 1175,
+      "payload": {
+        "actionToken": "action:1:1152"
+      },
+      "command": "Action.KeepAlive",
+      "seq": 17,
+      "code": "INVALID_TARGET"
+    },
+    {
+      "ok": true,
+      "revision": 2646,
+      "payload": {
+        "rotation": 90,
+        "recipeId": "RECIPE-FAC-01",
+        "gridX": -4,
+        "gridZ": 19
+      },
+      "command": "Build.PlaceDirect",
+      "seq": 18,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 3025,
+      "payload": {
+        "stationId": "ca8b2dbb-a6fa-4d6d-832d-66609e0cb959",
+        "recipeId": "RECIPE-MELEE-03"
+      },
+      "command": "Craft.Start",
+      "result": {
+        "jobId": "job:3025"
+      },
+      "seq": 19,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 3444,
+      "payload": {
+        "stationId": "ca8b2dbb-a6fa-4d6d-832d-66609e0cb959",
+        "jobId": "job:3025"
+      },
+      "command": "Craft.Claim",
+      "result": {
+        "acceptedQuantity": 1,
+        "remainingQuantity": 0
+      },
+      "seq": 20,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 4384,
+      "payload": {
+        "robotItemId": "1ccdeeed-2ed0-4bd7-bfc1-8fe3e39b24e1",
+        "position": [
+          10,
+          2.9980249404907227,
+          85
+        ]
+      },
+      "command": "Robot.Place",
+      "seq": 21,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 4847,
+      "payload": {
+        "robotId": "mobile-guard",
+        "mode": "FOLLOW"
+      },
+      "command": "Robot.Configure",
+      "seq": 22,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 5061,
+      "payload": {
+        "robotId": "mobile-guard"
+      },
+      "command": "Robot.Start",
+      "seq": 23,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 5295,
+      "payload": {
+        "robotId": "mobile-guard"
+      },
+      "command": "Robot.Stop",
+      "seq": 24,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 5612,
+      "payload": {
+        "robotId": "mobile-guard"
+      },
+      "command": "Robot.RequestCharge",
+      "seq": 25,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 6014,
+      "payload": {
+        "deathId": "41ee01ec-e9f0-4b40-b8c2-b3bd5062d173",
+        "confirmed": true
+      },
+      "command": "Run.NewGame",
+      "seq": 1,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 275,
+      "payload": {
+        "index": 3
+      },
+      "command": "Inventory.SelectQuickslot",
+      "seq": 1,
+      "code": "OK"
+    }
+  ]
+}

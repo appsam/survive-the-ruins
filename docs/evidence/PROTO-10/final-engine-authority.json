@@ -1,0 +1,170 @@
+{
+  "engine": {
+    "defenseFailure": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "defenseFailure {\"ok\":false,\"error\":\"ServerScriptService.Server.EngineFixture:57: unattended barricade survived the staged wave\"}"
+        }
+      }
+    },
+    "waves": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "wave {\"budgetPerWave\":6,\"sampleMs\":540800,\"newIds\":6,\"spawned\":[6,0,0]}",
+          "2": "wave {\"budgetPerWave\":6,\"sampleMs\":600816,\"newIds\":6,\"spawned\":[6,6,0]}",
+          "3": "wave {\"budgetPerWave\":6,\"sampleMs\":660817,\"newIds\":6,\"spawned\":[6,6,6]}",
+          "4": "waves {\"ok\":true}"
+        }
+      }
+    },
+    "expansion": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "pick {\"durability\":239,\"remainingHP\":30}",
+          "2": "expansion {\"record\":{\"requiredGrade\":2,\"maxHp\":18000,\"id\":\"A\",\"hp\":0,\"status\":\"OPEN\"},\"gateCollides\":false,\"robot\":{\"enabled\":false,\"activity\":\"IDLE\",\"definitionId\":\"BOT-02\",\"id\":\"7d93a4be-459f-4ee1-ae96-386f1dcdcb1d\",\"hp\":180,\"barrierId\":\"A\",\"position\":{\"y\":3,\"x\":81,\"z\":-19},\"anchor\":{\"y\":3,\"x\":88,\"z\":-18},\"mode\":\"EXPLORE\",\"lastStepAt\":7400},\"path\":\"Success\"}",
+          "3": "revive-edge {\"denied\":true,\"separatelyValidZ\":-23.3,\"originZ\":-27.3}",
+          "4": "revive-edge {\"denied\":true,\"separatelyValidZ\":-27,\"originZ\":-23}",
+          "5": "expansion {\"ok\":true}"
+        }
+      }
+    },
+    "boss": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "pick {\"durability\":239,\"remainingHP\":30}",
+          "2": "expansion {\"record\":{\"requiredGrade\":2,\"maxHp\":18000,\"id\":\"A\",\"hp\":0,\"status\":\"OPEN\"},\"gateCollides\":false,\"robot\":{\"enabled\":false,\"activity\":\"IDLE\",\"definitionId\":\"BOT-02\",\"id\":\"af417799-376e-41f9-8ffa-e94f5cf6caba\",\"hp\":180,\"barrierId\":\"A\",\"position\":{\"y\":3,\"x\":81,\"z\":-19},\"anchor\":{\"y\":3,\"x\":88,\"z\":-18},\"mode\":\"EXPLORE\",\"lastStepAt\":10394},\"path\":\"Success\"}",
+          "3": "revive-edge {\"denied\":true,\"separatelyValidZ\":-23.3,\"originZ\":-27.3}",
+          "4": "revive-edge {\"denied\":true,\"separatelyValidZ\":-27,\"originZ\":-23}",
+          "5": "boss-shot {\"target\":{\"y\":3,\"x\":84,\"z\":-70},\"remainingHP\":0,\"station\":[84,3,-62]}",
+          "6": "boss {\"roundsAfter\":4,\"replayRevision\":327,\"count\":1,\"reward\":\"defeat:enemy:9\"}",
+          "7": "boss {\"ok\":true}"
+        }
+      }
+    },
+    "destruction": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "destruction {\"id\":\"e056473c-d32b-4153-b530-4a3b18990aab\",\"endedAt\":606392,\"restoredDeadline\":606086,\"drop\":\"drop:23fbc345-f0bd-4513-acb0-a113430d590a\"}",
+          "2": "destruction {\"ok\":true}"
+        }
+      }
+    },
+    "economy": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "economy-setup {\"storage\":\"storage:69071e54-04d3-4a61-abda-38ff52638cb8\",\"charger\":\"0054049f-d0b6-4800-ad67-09b75c3e8443\",\"solar\":\"a19f4b2b-527e-46fd-964b-85140f82aed6\",\"battery\":\"616ec717-2b93-4f1d-834c-883c98a883c2\",\"worker\":\"f40f37f6-870a-4a96-8894-0dd75922731d\"}",
+          "2": "haul {\"wood\":8,\"robot\":{\"enabled\":true,\"lastStepAt\":18698,\"definitionId\":\"BOT-01\",\"id\":\"f40f37f6-870a-4a96-8894-0dd75922731d\",\"hp\":100,\"resourceId\":\"MAT-01\",\"storageId\":\"storage:69071e54-04d3-4a61-abda-38ff52638cb8\",\"position\":{\"y\":3,\"x\":-23.259096159065967,\"z\":99.52865302503152},\"anchor\":{\"y\":3,\"x\":-20,\"z\":101},\"mode\":\"HARVEST\",\"activity\":\"DELIVERING\"},\"battery\":854640,\"node\":{\"status\":\"EMPTY_WAIT_TIMER\",\"readyAtMs\":376200,\"hp\":0,\"generation\":1},\"energy\":5964884}",
+          "3": "follow {\"phase\":\"ACTIVE\",\"bagUse\":0,\"activeMs\":71112,\"population\":{\"nightBudget\":18,\"active\":8,\"byPopulation\":{\"INVASION\":0,\"BOSS\":0,\"ROAM\":8},\"roamingSpawned\":8,\"roamingTarget\":30,\"waves\":[0,0,0]},\"player\":{\"facing\":0.006885183618538377,\"hunger\":100,\"hp\":100,\"position\":[-3.15576171875,3.906005859375,97.001708984375]},\"regionA\":\"LOCKED\",\"facilities\":4,\"robots\":[{\"activity\":\"MOVING\",\"position\":{\"y\":3,\"x\":-9.018850531019634,\"z\":95.52233278563772},\"id\":\"b0774eea-6d66-4fad-9a3b-afec752021f1\",\"mode\":\"FOLLOW\",\"hp\":200,\"energy\":149.98146666666669},{\"activity\":\"MOVING\",\"position\":{\"y\":3,\"x\":-23.259096159065967,\"z\":99.52865302503152},\"id\":\"f40f37f6-870a-4a96-8894-0dd75922731d\",\"mode\":\"HARVEST\",\"hp\":100,\"energy\":99.41473333333333}],\"runId\":\"9554f74f-0f8e-48e8-bd76-c22d97fee72e\",\"bagSlots\":12}",
+          "4": "defend {\"afterHP\":40,\"startHP\":60}",
+          "5": "dock {\"robot\":\"f40f37f6-870a-4a96-8894-0dd75922731d\",\"activeMs\":76029}",
+          "6": "charge {\"completed\":false,\"battery\":15362992,\"guard\":{\"enabled\":true,\"charge\":{\"requested\":true},\"activity\":\"LOW_ENERGY\",\"definitionId\":\"BOT-03\",\"id\":\"b0774eea-6d66-4fad-9a3b-afec752021f1\",\"hp\":200,\"position\":{\"y\":3,\"x\":-9.018850531019634,\"z\":95.52233278563772},\"anchor\":{\"y\":3,\"x\":-9.018850531019634,\"z\":95.52233278563772},\"mode\":\"DEFEND\",\"lastStepAt\":73785},\"worker\":{\"enabled\":true,\"activity\":\"NO_PATH\",\"definitionId\":\"BOT-01\",\"id\":\"f40f37f6-870a-4a96-8894-0dd75922731d\",\"hp\":100,\"resourceId\":\"MAT-01\",\"storageId\":\"storage:69071e54-04d3-4a61-abda-38ff52638cb8\",\"position\":{\"y\":3,\"x\":-29.052743152941379,\"z\":102.67575742653112},\"anchor\":{\"y\":3,\"x\":-20,\"z\":101},\"mode\":\"HARVEST\",\"lastStepAt\":263273}}",
+          "7": "economy {\"ok\":false,\"error\":\"ServerScriptService.Server.EngineFixture:217: ServerScriptService.Server.EngineFixture:57: both robots did not take turns charging and return to work\"}"
+        }
+      }
+    }
+  },
+  "diagnostic": {
+    "defenseFailure": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "defenseFailure {\"ok\":false,\"error\":\"ServerScriptService.Server.EngineFixture:57: unattended barricade survived the staged attacker\"}"
+        }
+      }
+    },
+    "economy": {
+      "request": {
+        "content": [
+          {
+            "type": "text",
+            "text": "true"
+          }
+        ],
+        "isError": false
+      },
+      "run": {
+        "busy": false,
+        "rows": {
+          "1": "economy-setup {\"storage\":\"storage:bcbea041-1513-4e83-89ff-5546d10e835b\",\"charger\":\"1fc4a947-cd1a-4826-bb2e-65e9678ccc12\",\"solar\":\"06f6b46e-68a6-4ece-80e9-a03786794f96\",\"battery\":\"91551773-bf66-45a0-8615-2f6529e83b7c\",\"worker\":\"0a46f05b-959b-47ec-8834-4196ea71897c\"}",
+          "2": "haul {\"wood\":8,\"robot\":{\"enabled\":true,\"lastStepAt\":18494,\"definitionId\":\"BOT-01\",\"id\":\"0a46f05b-959b-47ec-8834-4196ea71897c\",\"hp\":100,\"resourceId\":\"MAT-01\",\"storageId\":\"storage:bcbea041-1513-4e83-89ff-5546d10e835b\",\"position\":{\"y\":3,\"x\":-23.25820434803792,\"z\":99.52671563923599},\"anchor\":{\"y\":3,\"x\":-20,\"z\":101},\"mode\":\"HARVEST\",\"activity\":\"DELIVERING\"},\"battery\":824760,\"node\":{\"status\":\"EMPTY_WAIT_TIMER\",\"readyAtMs\":376079,\"hp\":0,\"generation\":1},\"energy\":5964876}",
+          "3": "follow {\"phase\":\"ACTIVE\",\"bagUse\":0,\"activeMs\":70076,\"population\":{\"nightBudget\":18,\"active\":8,\"byPopulation\":{\"INVASION\":0,\"BOSS\":0,\"ROAM\":8},\"roamingSpawned\":8,\"roamingTarget\":30,\"waves\":[0,0,0]},\"player\":{\"facing\":0.018926350889385159,\"hunger\":100,\"hp\":100,\"position\":[-3.14990234375,3.90576171875,97.0087890625]},\"regionA\":\"LOCKED\",\"facilities\":4,\"robots\":[{\"activity\":\"MOVING\",\"position\":{\"y\":3,\"x\":-23.25820434803792,\"z\":99.52671563923599},\"id\":\"0a46f05b-959b-47ec-8834-4196ea71897c\",\"mode\":\"HARVEST\",\"hp\":100,\"energy\":99.4146},{\"activity\":\"MOVING\",\"position\":{\"y\":3,\"x\":-8.965097119530764,\"z\":95.51717810297937},\"id\":\"e40cac90-0760-4d36-813d-4b17e0b75e1f\",\"mode\":\"FOLLOW\",\"hp\":200,\"energy\":149.98126666666668}],\"runId\":\"6f448104-19de-429d-abe8-23c187f75ec3\",\"bagSlots\":12}",
+          "4": "defend {\"afterHP\":40,\"startHP\":60}",
+          "5": "dock {\"robot\":\"0a46f05b-959b-47ec-8834-4196ea71897c\",\"activeMs\":74045}",
+          "6": "charge {\"completed\":false,\"battery\":8374352,\"guard\":{\"enabled\":true,\"charge\":{\"requested\":true},\"activity\":\"LOW_ENERGY\",\"definitionId\":\"BOT-03\",\"id\":\"e40cac90-0760-4d36-813d-4b17e0b75e1f\",\"hp\":200,\"position\":{\"y\":3,\"x\":-8.965097119530764,\"z\":95.51717810297937},\"anchor\":{\"y\":3,\"x\":-8.965097119530764,\"z\":95.51717810297937},\"mode\":\"DEFEND\",\"lastStepAt\":72061},\"worker\":{\"enabled\":true,\"activity\":\"NO_PATH\",\"definitionId\":\"BOT-01\",\"id\":\"0a46f05b-959b-47ec-8834-4196ea71897c\",\"hp\":100,\"resourceId\":\"MAT-01\",\"storageId\":\"storage:bcbea041-1513-4e83-89ff-5546d10e835b\",\"position\":{\"y\":3,\"x\":-28.500104018964227,\"z\":102.08331900558189},\"anchor\":{\"y\":3,\"x\":-20,\"z\":101},\"mode\":\"HARVEST\",\"lastStepAt\":146975}}",
+          "7": "economy-native-path {\"robot\":\"BOT-01\",\"status\":\"Success\",\"waypoints\":[{\"action\":\"Walk\",\"position\":[-28.500104904174806,0,102.08332061767578]},{\"action\":\"Walk\",\"position\":[-25.340618133544923,0,104.53640747070313]},{\"action\":\"Walk\",\"position\":[-22.18113136291504,0,106.98949432373047]},{\"action\":\"Walk\",\"position\":[-19.021644592285158,0,109.44258117675781]},{\"action\":\"Walk\",\"position\":[-15.862156867980957,0,111.89566802978516]},{\"action\":\"Walk\",\"position\":[-12.702669143676758,0,114.3487548828125]},{\"action\":\"Walk\",\"position\":[-9.543182373046875,0,116.80184173583985]},{\"action\":\"Walk\",\"position\":[-8,0,118]}]}",
+          "8": "economy-native-path {\"robot\":\"BOT-03\",\"status\":\"Success\",\"waypoints\":[{\"action\":\"Walk\",\"position\":[-8.965097427368164,0,95.51718139648438]},{\"action\":\"Walk\",\"position\":[-6.5,0,94]},{\"action\":\"Jump\",\"position\":[-6.5,0,101]},{\"action\":\"Walk\",\"position\":[-3.2218804359436037,0,103.29214477539063]},{\"action\":\"Walk\",\"position\":[-2.5153160095214845,0,103.78619384765625]},{\"action\":\"Walk\",\"position\":[-2.5379998683929445,0,107.7861328125]},{\"action\":\"Walk\",\"position\":[-2.5606837272644045,0,111.78607177734375]},{\"action\":\"Walk\",\"position\":[-2.564362049102783,0,112.43467712402344]},{\"action\":\"Walk\",\"position\":[-5.359251976013184,0,115.29624938964844]},{\"action\":\"Walk\",\"position\":[-8,0,118]}]}",
+          "9": "economy {\"ok\":false,\"error\":\"ServerScriptService.Server.EngineFixture:234: ServerScriptService.Server.EngineFixture:57: both robots did not take turns charging and return to work\"}"
+        }
+      }
+    }
+  }
+}

@@ -401,7 +401,139 @@ function Field.attach(main: Script, opts: Options)
 		end
 	end
 
-	local cases = { economy = economy, expansion = expansion, waves = waves, boss = boss, destruction = destruction }
+	local function defense()
+		local _, world = get()
+		local function wood(): number
+			local item = findItem(world, "MAT-01")
+			return if item then item.quantity else 0
+		end
+		local function hp(id: string): number
+			local facility = Building.read(world, id)
+			return if facility then facility.hp else 0
+		end
+		local function hit(pointA: Vector3, pointB: Vector3, block: boolean): RaycastResult?
+			local ray = RaycastParams.new()
+			ray.RespectCanCollide = true
+			ray.FilterDescendantsInstances = { assert(get().player.Character) }
+			local direction = pointB - pointA
+			return if block then workspace:Blockcast(CFrame.new(pointA), Vector3.new(1.2, 1.5, 1.2), direction, ray)
+				else workspace:Raycast(pointA, direction, ray)
+		end
+		grant("MAT-01", 24)
+		local wrench = grant("TOOL-07", 1)
+		local spear = grant("MELEE-08", 1)
+		at(-46, 66)
+		input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-14", gridX = -13, gridZ = 16, rotation = 0 })
+		local storage = assert(Building.ids(world)[1])
+		assert(hp(storage) == 150 and wood() == 12)
+		local wall = assert(hit(Vector3.new(-55, 3, 66), Vector3.new(-52, 3, 66), false))
+		assert(wall.Instance.Name == "SideWall")
+		local outside, inside = Vector3.new(-42, 2.8, 43), Vector3.new(-42, 2.8, 51)
+		assert(hit(outside, inside, true) == nil, "doorway closed before placement")
+		at(-42, 43)
+		input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-06", gridX = -11, gridZ = 11, rotation = 0 })
+		local gate: string? = nil
+		for _, id in Building.ids(world) do if id ~= storage then gate = id end end
+		local barricade = assert(gate)
+		assert(hp(barricade) == 200 and wood() == 4)
+		waitFor(function()
+			local collision = hit(outside, inside, true)
+			return collision ~= nil and collision.Instance:GetAttribute("BarricadeId") == barricade
+		end, "barricade failed to block the doorway lane")
+		report("defense-geometry", { wall = wall.Instance.Name, openDoorBefore = true,
+			blockedLaneAfter = true, storageWood = 12, barricadeWood = 8 })
+
+		opts.clock.step(540000 - world.context().activeTimeMs)
+		waitFor(function() return Enemy.population(world, world.context().activeTimeMs).waves[1] == 6 end, "wave did not spawn")
+		at(38, 110)
+		local walker: string? = nil
+		for _, id in Enemy.ids(world) do
+			if assert(Enemy.read(world, id)).population == "INVASION" then walker = id; break end
+		end
+		local attacker = assert(walker)
+		local function stage(x: number, z: number, isolate: boolean?)
+			local unit = table.clone(assert(Enemy.read(world, attacker)))
+			unit.position = { x = x, y = 3, z = z }
+			unit.origin, unit.nextAttackAt, unit.attackedByPlayer = unit.position, 0, false
+			local writes: { ChangeSet.Write } = {
+				{ scope = "enemies", key = "unit:" .. attacker,
+					expected = world.read("enemies", "unit:" .. attacker), nextValue = Value.snapshot(unit) },
+			}
+			if isolate then
+				table.insert(writes, { scope = "enemies", key = "units", expected = world.read("enemies", "units"),
+					nextValue = { [attacker] = true } })
+				for _, id in Enemy.ids(world) do
+					if id ~= attacker then
+						table.insert(writes, { scope = "enemies", key = "unit:" .. id, expected = world.read("enemies", "unit:" .. id) })
+					end
+				end
+			end
+			assert(world.commit(world.context(), { expectedRevision = world.revision(), plans = { { owner = "Enemy", writes = writes } } }))
+		end
+		stage(-55, 66, true)
+		task.wait(0.7)
+		assert(hp(storage) == 150 and hp(barricade) == 200, "walker damaged a facility through exterior wall")
+		report("defense-wall", { storageBefore = 150, storageAfter = hp(storage), playerHP = assert(Player.read(world)).hp })
+
+		local nextWalker = table.clone(assert(Enemy.read(world, attacker)))
+		nextWalker.id = "enemy:fixture:" .. id()
+		nextWalker.position = { x = -42, y = 3, z = 41.5 }
+		nextWalker.origin, nextWalker.nextAttackAt = nextWalker.position, 0
+		local roster: { [string]: boolean } = {}
+		for _, enemyId in Enemy.ids(world) do if enemyId ~= attacker then roster[enemyId] = true end end
+		roster[nextWalker.id] = true
+		assert(world.commit(world.context(), { expectedRevision = world.revision(), plans = { { owner = "Enemy", writes = {
+			{ scope = "enemies", key = "unit:" .. attacker, expected = world.read("enemies", "unit:" .. attacker) },
+			{ scope = "enemies", key = "unit:" .. nextWalker.id, nextValue = Value.snapshot(nextWalker) },
+			{ scope = "enemies", key = "units", expected = world.read("enemies", "units"), nextValue = Value.snapshot(roster) },
+		} } } }))
+		attacker = nextWalker.id
+		local times: { number } = {}
+		local previous = hp(barricade)
+		while #times < 3 do
+			waitFor(function() return hp(barricade) < previous end, "walker did not damage in-range barricade", 5)
+			assert(previous - hp(barricade) == 8)
+			previous = hp(barricade)
+			table.insert(times, assert(Enemy.read(world, attacker)).nextAttackAt - 1400)
+		end
+		assert(times[2] - times[1] >= 1400 and times[3] - times[2] >= 1400)
+		assert(hp(storage) == 150 and assert(Player.read(world)).hp == 100)
+		report("defense-cadence", { hitsAtMs = times, damage = 8, remaining = previous, playerHP = 100 })
+
+		at(-42, 38, math.pi)
+		input("Inventory.SetQuickslot", { index = 1, itemId = spear.itemId })
+		local damage: { number } = {}
+		for _ = 1, 3 do
+			local command = input("Action.Begin", { intent = "ATTACK" })
+			local result = command.result and command.result.actionToken
+			if result then input("Action.End", { actionToken = result }) end
+			local unit = Enemy.read(world, attacker)
+			table.insert(damage, if unit then unit.hp else 0)
+			task.wait(1.06)
+		end
+		assert(damage[1] == 38 and damage[2] == 16 and damage[3] == 0)
+		assert(assert(Inventory.readItem(world, spear.itemId)).durability == 127)
+		report("defense-strikes", { enemyHp = damage, spearWear = 3, playerHp = assert(Player.read(world)).hp })
+
+		at(-42, 49.2)
+		input("Inventory.SetQuickslot", { index = 1, itemId = wrench.itemId })
+		local beforeHP, beforeWood = hp(barricade), wood()
+		assert(beforeHP > 0 and beforeHP < 200)
+		local repair = input("Action.Begin", { intent = "REPAIR", targetId = barricade })
+		local token = assert(assert(repair.result).actionToken)
+		for _ = 1, 10 do
+			if hp(barricade) == 200 then break end
+			task.wait(0.35)
+			if hp(barricade) == 200 then break end
+			input("Action.KeepAlive", { actionToken = token })
+		end
+		assert(hp(barricade) == 200)
+		local spent = math.ceil(4 * (200 - beforeHP) / 200)
+		assert(wood() == beforeWood - spent and assert(Inventory.readItem(world, wrench.itemId)).durability == 119)
+		report("defense-repair", { before = beforeHP, after = hp(barricade), wood = spent, wrenchWear = 1 })
+	end
+
+	local cases = { defense = defense, economy = economy, expansion = expansion, waves = waves, boss = boss, destruction = destruction }
 	local command = Instance.new("BindableFunction")
 	command.Name = "Proto10EngineFixture"
 	command.OnInvoke = function(operation)
