@@ -28,13 +28,16 @@ def check_client(place: Path) -> None:
         subprocess.run(["luau-compile", str(path)], stdout=subprocess.DEVNULL, check=True)
 
 
-if __name__ == "__main__":
-    assert len(sys.argv) == 2, "usage: check_base.py build/core06.rbxlx"
-    place = Path(sys.argv[1])
+def run(place: Path, *extra_tests: Path) -> None:
     check_client(place)
     sys.path.insert(0, str(unit / "core02"))
     from check_place import read_modules
     modules = read_modules(ElementTree.parse(place).getroot())
     assert 'require("./WorldService")' not in modules["ServerScriptService/Server/services/SaveService"]
     check = runpy.run_path(str(unit / "core05" / "check_save.py"))["check"]
-    check(place, unit / "review_fix02" / "review02_spec.luau", here / "integration_spec.luau")
+    check(place, unit / "review_fix02" / "review02_spec.luau", here / "integration_spec.luau", *extra_tests)
+
+
+if __name__ == "__main__":
+    assert len(sys.argv) == 2, "usage: check_base.py build/core06.rbxlx"
+    run(Path(sys.argv[1]))

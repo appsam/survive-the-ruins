@@ -1,0 +1,26 @@
+CORE06-Review03-Final.rbxlx | Roblox Studio Play | Local memory store and isolated fault probes
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[R08 PROBE] owner snapshot recovery, rate limit, rejoin, explicit session replacement and stale messages passed
+[R09 PROBE] new commit receipt once, duplicate/failure/conflict/stale suppression and consumer failure isolation passed
+[CORE06][LOCAL_FAKE] phase LOADING
+[R08 STUDIO] injected first SESSION drop
+[CORE06][LOCAL_FAKE] initialized ACTIVE day 1 bag 12 occupied 0
+[CORE06][LOCAL_FAKE] phase ACTIVE
+[CORE06][LOCAL_FAKE] client sync ACTIVE day 1 hp 100
+[R09 STUDIO] live receipt 1 revision 2
+[CORE06][LOCAL_FAKE] client sync ACTIVE day 1 hp 100
+[CORE06 STUDIO] actual client full sync, owner RemoteEvent and private-module isolation passed
+[R08 STUDIO] missed initial SESSION recovered; live clock advanced at the same revision
+[R09 STUDIO] live receipt 2 revision 3
+[CORE06][LOCAL_FAKE] commit receipt consumer failed at revision 3
+[CORE06][LOCAL_FAKE] client sync ACTIVE day 1 hp 100
+[R09 STUDIO] live new command and replay both returned the same successful revision
+[R08 STUDIO] injected delayed old SESSION and FULL
+[CORE06][LOCAL_FAKE] phase DEAD_PENDING
+[CORE06][LOCAL_FAKE] client sync DEAD_PENDING day 1 hp 0
+[R08 STUDIO] replaced live authority; delayed old SESSION and FULL were discarded
+[CORE06][LOCAL_FAKE] phase CLOSING
+[CORE06][LOCAL_FAKE] close LEASE_RELEASED

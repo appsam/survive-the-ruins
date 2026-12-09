@@ -1,6 +1,6 @@
 # CORE-06 후보 검증
 
-시작 커밋은 `425c99af609eb7172776089393528af4cc82e16a`다. 승인된 선행 커밋을 로컬 `develop`에 fast-forward한 뒤 `feature/core-06-frozen-base`에서 검증했다. 프로토콜·저장 스키마·정의·맵 버전은 모두 1이다. 공통 권위와 서비스 계약은 [공통 포트](contracts.md), 후속 작업의 파일 소유권과 검증 지점은 [병렬 개발 기준](parallel-sessions.md)에 기록했다.
+시작 커밋은 `425c99af609eb7172776089393528af4cc82e16a`다. 승인된 선행 커밋을 로컬 `develop`에 fast-forward한 뒤 `feature/core-06-frozen-base`에서 검증했다. 프로토콜·저장 스키마·정의·맵 버전은 모두 1이다. 공통 권위와 서비스 계약은 [공통 포트](contracts.md), 후속 작업의 파일 소유권과 검증 지점은 [병렬 개발 기준](parallel-sessions.md)에 기록했다. 초기 상태 복구와 이벤트 전달의 최종 검증은 [R08·R09 연결부 보완](review-fix-03.md)에 있다.
 
 ## 로컬 검증 결과
 

@@ -26,7 +26,10 @@ local function fixture()
 	local function controller()
 		return ServerSession.new({
 			userId = USER, store = fake.port, unixMs = now, activeMs = function() return active end,
-			spawn = SPAWN, newId = newId, publish = function(message) table.insert(messages, message) end,
+			spawn = SPAWN, newId = newId, publish = function(message)
+				if message.kind == "SESSION" then table.insert(messages, message.snapshot)
+				elseif message.kind == "FULL" then table.insert(messages, message) end
+			end,
 			resolveProduct = function(productId) return if productId == 1001 then { key = "REVIVE_69", tier = 69 } else nil end,
 			computePath = function(_, _, complete) table.insert(paths, complete); return nil end,
 		})

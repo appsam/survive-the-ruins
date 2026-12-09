@@ -105,6 +105,8 @@ type SyncHeader = { v: number, sessionNonce: Ids.SessionNonce, runId: Ids.RunId,
 export type FullSync = SyncHeader & { kind: "FULL", fullSnapshot: PublicSnapshot }
 export type DeltaSync = SyncHeader & { kind: "DELTA", fromRevision: number, toRevision: number, delta: PublicDelta }
 export type StateSync = FullSync | DeltaSync
+export type SessionSync = { read kind: "SESSION", read v: number, read generation: number, read snapshot: FullSync }
+export type SyncMessage = StateSync | SessionSync
 export type ClientCursor = { sessionNonce: Ids.SessionNonce, runId: Ids.RunId, stateRevision: number? }
 export type SyncDecision = "APPLY" | "IGNORE" | "REQUEST_SNAPSHOT"
 
@@ -129,7 +131,12 @@ function Protocol.fullSync(sessionNonce: Ids.SessionNonce, runId: Ids.RunId, rev
 	return message
 end
 
--- On a server-issued new session use a fresh cursor and request a full snapshot.
+function Protocol.sessionSync(generation: number, snapshot: FullSync): SessionSync
+	local message: SessionSync = { kind = "SESSION", v = Protocol.VERSION, generation = generation, snapshot = snapshot }
+	return table.freeze(message)
+end
+
+-- Only the session handshake can install a different Run/nonce.
 function Protocol.classifySync(cursor: ClientCursor, message: StateSync): SyncDecision
 	if message.v ~= Protocol.VERSION or message.sessionNonce ~= cursor.sessionNonce or message.runId ~= cursor.runId then
 		return "IGNORE"

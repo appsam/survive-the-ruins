@@ -109,6 +109,7 @@ local shuttingDown = false
 local lastSecond: number? = nil
 local lastPhase: string? = nil
 local lastRevision: number? = nil
+local lastViewNonce: string? = nil
 local nextSavePoll = 0
 
 local function setCharacterActive(player: Player, active: boolean)
@@ -124,7 +125,12 @@ end
 local function publishView(entry: Binding)
 	local world = entry.controller.world()
 	if world == nil then return end
-	local phase, time, revision = world.context().phase, world.time(), world.revision()
+	local context, time, revision = world.context(), world.time(), world.revision()
+	if lastViewNonce ~= context.sessionNonce then
+		lastViewNonce = context.sessionNonce
+		lastSecond, lastPhase, lastRevision = nil, nil, nil
+	end
+	local phase = context.phase
 	local second = math.floor(time.activeTimeMs / 1000)
 	if second ~= lastSecond then
 		lastSecond = second
@@ -229,9 +235,19 @@ end
 command.OnServerEvent:Connect(function(player, raw)
 	local current = binding
 	if current and current.player == player then
-		commandResult:FireClient(player, current.controller.handle(current.id, raw))
+		local reply, delivery = current.controller.handle(current.id, raw)
+		commandResult:FireClient(player, reply)
+		if delivery == "FAILED" then
+			warn("[CORE06][LOCAL_FAKE] commit receipt consumer failed at revision", reply.stateRevision)
+		end
 	else
 		commandResult:FireClient(player, { v = 1, ok = false, code = "NOT_READY" })
+	end
+end)
+stateSync.OnServerEvent:Connect(function(player, ...)
+	local current = binding
+	if select("#", ...) == 0 and current and current.player == player then
+		current.controller.requestSnapshot(current.id)
 	end
 end)
 remotes.Parent = ReplicatedStorage

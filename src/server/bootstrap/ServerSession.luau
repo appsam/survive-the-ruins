@@ -1,6 +1,8 @@
 --!strict
 
 local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
+local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
+local ChangeSet = require("../state/ChangeSet")
 local Data = require("../config/RuntimeData")
 local Port = require("../persistence/DataStorePort")
 local ReceiptPort = require("../persistence/ReceiptPort")
@@ -17,11 +19,13 @@ local Environment = require("./Environment")
 
 local ServerSession = {}
 local REPLAY_CAPACITY = 64
+local SNAPSHOT_INTERVAL_MS = 750
 
 export type Options = {
 	read userId: number, read store: Port.Store, read unixMs: () -> number, read activeMs: () -> number,
 	read newId: () -> string, read computePath: PathQueue.Compute, read spawn: SpatialIndex.Point,
-	read publish: (Protocol.FullSync) -> (),
+	read publish: (Protocol.SyncMessage) -> (),
+	read onCommit: ((ChangeSet.Receipt) -> ())?,
 		read resolveProduct: (number) -> ReceiptPort.Product?,
 	read planners: { [string]: CommandRouter.Planner }?,
 	read inventoryAccess: Inventory.Access?,
@@ -30,6 +34,7 @@ type Session = typeof(WorldSession.attach(nil :: never))
 type Router = typeof(CommandRouter.new(nil :: never, nil :: never, 1))
 type World = WorldService.World
 type Failure = SaveService.Failure
+export type CommitDelivery = "DELIVERED" | "FAILED"
 
 function ServerSession.new(options: Options)
 	assert(Environment.validateData(), "invalid common data versions or rules")
@@ -42,8 +47,11 @@ function ServerSession.new(options: Options)
 	local bound: World? = nil
 	local router: Router? = nil
 	local started, closing = false, false
+	local generation = 0
+	local lastSnapshotRequest: number? = nil
+	local onCommit = options.onCommit
 
-	local function full(world: World): Protocol.FullSync
+	local function full(world: World): (Protocol.FullSync, WorldService.WorldContext)
 		local context, time = world.context(), world.time()
 		local player = world.read("player", "state")
 		assert(type(player) == "table" and type(player.hp) == "number" and type(player.hunger) == "number"
@@ -51,7 +59,16 @@ function ServerSession.new(options: Options)
 		return Protocol.fullSync(context.sessionNonce, context.runId, world.revision(), {
 			status = world.snapshot().status, day = time.day, activeTimeMs = time.activeTimeMs,
 			player = { hp = player.hp, hunger = player.hunger, selectedSlot = player.selectedSlot },
-		})
+		}), context
+	end
+
+	local function publish(world: World, handshake: boolean): boolean
+		local snapshot, context = full(world)
+		if world.checkAuthority(context) then
+			return false
+		end
+		options.publish(if handshake then Protocol.sessionSync(generation, snapshot) else snapshot)
+		return true
 	end
 
 	local function bindWorld(): boolean
@@ -99,12 +116,45 @@ function ServerSession.new(options: Options)
 			end
 		end
 		local nextRouter = CommandRouter.new(world, { planners = planners }, REPLAY_CAPACITY)
-		options.publish(full(world))
 		if not world.transition(world.context(), snapshot.status) then
 			return false
 		end
 		bound, router = world, nextRouter
-		return true
+		generation += 1
+		lastSnapshotRequest = nil
+		return publish(world, true)
+	end
+
+	local function requestSnapshot(actor: number): boolean
+		local current, world = session, bound
+		if actor ~= userId or closing or current == nil or world == nil or current.world() ~= world then
+			return false
+		end
+		local context = world.context()
+		if context.phase == "LOADING" or world.checkAuthority(context) then
+			return false
+		end
+		local now = options.activeMs()
+		if not Value.finite(now) or (lastSnapshotRequest and now - lastSnapshotRequest < SNAPSHOT_INTERVAL_MS) then
+			return false
+		end
+		lastSnapshotRequest = now
+		return publish(world, true)
+	end
+
+	local function deliver(receipt: ChangeSet.Receipt?): CommitDelivery?
+		local consume = onCommit
+		if receipt == nil or consume == nil then
+			return nil
+		end
+		-- The router has already recorded the reply. Consumer errors cannot replay the committed plan.
+		local thread = coroutine.create(consume)
+		local ok = coroutine.resume(thread, receipt)
+		if coroutine.status(thread) ~= "dead" then
+			coroutine.close(thread)
+			return "FAILED"
+		end
+		return if ok then "DELIVERED" else "FAILED"
 	end
 
 	local function acquire(): (boolean, Failure?)
@@ -161,17 +211,19 @@ function ServerSession.new(options: Options)
 			bindWorld()
 			return saved, failure
 		end,
-		handle = function(actor: number, raw: unknown): Protocol.CommandResult
+		requestSnapshot = requestSnapshot,
+		handle = function(actor: number, raw: unknown): (Protocol.CommandResult, CommitDelivery?)
 			local current = router
 			local world = bound
 			if closing or current == nil or world == nil or session == nil or world ~= session.world() then
-				return { v = Protocol.VERSION, ok = false, code = "NOT_READY" }
+				return { v = Protocol.VERSION, ok = false, code = "NOT_READY" }, nil
 			end
-			local reply = current.handle(actor, raw)
+			local reply, receipt = current.handle(actor, raw)
+			local delivery = deliver(receipt)
 			if reply.ok and actor == userId then
-				options.publish(full(world))
+				publish(world, false)
 			end
-			return reply
+			return reply, delivery
 		end,
 		beginDeath = function(cause: string): (Schema.Record?, Failure?)
 			local current = session
