@@ -315,18 +315,6 @@ function Resource.new(options: Options)
 		return combine(read, { write(read, key, nextSite) }, inventory), nil
 	end
 
-	local function finishTake(read: ReadPort, context: Context, source: string, batch: Batch, siteId: string?, dropId: string?): Batch
-		local _, _, usage = Inventory.readContainer(projected(read, batch), source)
-		local site = if siteId then Resource.readSite(read, siteId) else nil
-		if usage == 0 and site and siteId then
-			local refill = if nodes[siteId] then rules.nodeRefillMs else rules.lootRefillMs
-			return combine(read, { write(read, "site:" .. siteId, emptied(site, context.activeTimeMs, refill)) }, batch)
-		elseif usage == 0 and dropId then
-			return combine(read, { write(read, "drop:" .. dropId, nil) }, batch)
-		end
-		return batch
-	end
-
 	local function take(read: ReadPort, context: Context, source: string, to: string, pickup: Pickup?, siteId: string?, dropId: string?): (Batch?, Code?, Outcome?)
 		local operation: Inventory.Operation
 		if pickup then
@@ -337,7 +325,25 @@ function Resource.new(options: Options)
 		end
 		local batch, err, outcome = Inventory.plan(read, { operation }, newId)
 		if batch == nil then return nil, err, nil end
-		return finishTake(read, context, source, batch, siteId, dropId), nil, outcome
+		if siteId == nil and dropId == nil then return batch, nil, outcome end
+		local _, _, usage = Inventory.readContainer(projected(read, batch), source)
+		if usage ~= 0 then return batch, nil, outcome end
+
+		if dropId then
+			-- Let Inventory validate the transfer and deletion together against the same draft.
+			local remove: Inventory.Operation = { kind = ("REMOVE_EMPTY_DROP" :: "REMOVE_EMPTY_DROP"), containerId = dropId }
+			local finished, cleanupErr, collected = Inventory.plan(read, { operation, remove }, newId)
+			if finished == nil then return nil, cleanupErr or "INTERNAL_ERROR", nil end
+			return combine(read, { write(read, "drop:" .. dropId, nil) }, finished), nil, collected
+		end
+		if siteId then
+			local site = Resource.readSite(read, siteId)
+			if site then
+				local refill = if nodes[siteId] then rules.nodeRefillMs else rules.lootRefillMs
+				batch = combine(read, { write(read, "site:" .. siteId, emptied(site, context.activeTimeMs, refill)) }, batch)
+			end
+		end
+		return batch, nil, outcome
 	end
 
 	local function planTake(read: ReadPort, context: Context, sourceHandle: string, pickup: Pickup?): (Batch?, Code?, Outcome?)
@@ -550,7 +556,7 @@ function Resource.new(options: Options)
 			local source = Inventory.readContainer(read, item.from)
 			if original == nil or source == nil or source.kind == "LOOT" or source.kind == "DROP"
 				or source.kind == "BOSS_REWARD" then return nil, "INVALID_TARGET", nil end
-			-- Frozen Inventory cannot consume a portable robot at expiry without orphaning its index.
+			-- Expiry cannot consume a portable robot without orphaning its ownership index.
 			if original.robotId and duration then return nil, "BLOCKED", nil end
 			local transfer: Inventory.Transfer = { kind = "TRANSFER", from = item.from, to = id,
 				itemId = item.itemId, quantity = item.quantity }
@@ -577,8 +583,10 @@ function Resource.new(options: Options)
 			local consume: Inventory.Operation = { kind = "CONSUME_ITEM", from = id, itemId = itemId, quantity = item.quantity }
 			table.insert(operations, consume)
 		end
+		local remove: Inventory.Operation = { kind = ("REMOVE_EMPTY_DROP" :: "REMOVE_EMPTY_DROP"), containerId = id }
+		table.insert(operations, remove)
 		local batch, err = Inventory.plan(read, operations, newId)
-		if err then return nil, err end
+		if batch == nil then return nil, err or "INTERNAL_ERROR" end
 		return combine(read, { write(read, key, nil) }, batch), nil
 	end
 

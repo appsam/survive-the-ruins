@@ -331,6 +331,8 @@ local function harvestAndRestore()
 	local moved = assert(Inventory.readItem(f.world, remainder.itemId))
 	assert(moved.quantity == 6 and moved.location.kind == "CONTAINER" and moved.location.containerId == "bag")
 	assert(site(f, WOOD).readyAtMs == 720000)
+	local emptyNode, _, nodeSlots = Inventory.readContainer(f.world, assert(c).containerId)
+	assert(emptyNode and emptyNode.kind == "LOOT" and nodeSlots == 0)
 
 	f.time(480000)
 	assert(f.world.transition(f.world.context(), "PAUSED_STORAGE"))
@@ -444,6 +446,7 @@ local function dropExpiry()
 	assert(f.command("Loot.Take", { sourceContainerId = id, itemId = stone.itemId, quantity = 3 }).ok)
 	local received = f.item("bag", "MAT-02")
 	assert(received.itemId ~= stone.itemId and received.quantity == 3 and f.item(id, "MAT-02").quantity == 5)
+	assert(assert((Inventory.readContainer(f.world, id))).kind == "DROP" and Resource.readDrop(f.world, id) ~= nil)
 
 	local function drop(kind: Resource.DropKind, contentId: string)
 		local item = f.item("bag", contentId)
@@ -456,18 +459,89 @@ local function dropExpiry()
 	local boss, bossItem = drop("BOSS", "MAT-03")
 	f.time(299999)
 	assert(f.resource.planExpireDrop(f.world, f.world.context(), id) == nil)
+	local context = f.world.context()
+	local pending: Protocol.Command = { command = ("Loot.TakeAll" :: "Loot.TakeAll"),
+		v = 1, sessionNonce = context.sessionNonce, runId = context.runId, seq = 900, payload = { sourceContainerId = id } }
+	local pickup = f.resource.planCommand(context, pending, f.world)
+	assert(pickup.kind == "WRITE")
 	f.time(300000)
 	assert(f.command("Loot.TakeAll", { sourceContainerId = id }).code == "INVALID_TARGET")
 	f.commit(f.resource.planExpireDrop(f.world, f.world.context(), id))
+	local late, conflict = f.world.commit(f.world.context(), pickup.batch)
+	assert(late == nil and conflict == "CONFLICT")
+	assert(Inventory.readContainer(f.world, id) == nil)
 	assert(Inventory.readItem(f.world, stone.itemId) == nil and f.item("bag", "MAT-02").itemId == received.itemId)
 	assert(Resource.readDrop(f.world, id) == nil and f.resource.planExpireDrop(f.world, f.world.context(), id) == nil)
 	assert(f.resource.planExpireDrop(f.world, f.world.context(), destroyed) == nil)
 	f.time(600000)
 	f.commit(f.resource.planExpireDrop(f.world, f.world.context(), destroyed))
 	assert(Inventory.readItem(f.world, destroyedItem) == nil)
+	assert(Inventory.readContainer(f.world, destroyed) == nil and Resource.readDrop(f.world, destroyed) == nil)
 	assert(f.resource.planExpireDrop(f.world, f.world.context(), boss) == nil and f.item(boss, "MAT-03").itemId == bossItem)
 	assert(f.command("Loot.TakeAll", { sourceContainerId = boss }).ok and f.item("bag", "MAT-03").itemId == bossItem)
+	assert(Inventory.readContainer(f.world, boss) == nil and Resource.readDrop(f.world, boss) == nil)
 	ownership(f.world)
+end
+
+local function dropCollectionAndRestore()
+	local f = fixture()
+	local base = assert((Schema.initial(f.world.snapshot())))
+	f.inventory({ grant("bag", "MAT-02", 8), grant("bag", "MAT-01", 50) })
+	local wood = f.item("bag", "MAT-01")
+	local drop, err, id = f.resource.planDrop(f.world, f.world.context(), "DISCARDED", ZERO, {
+		{ from = "bag", itemId = f.item("bag", "MAT-02").itemId, quantity = 8 },
+		{ from = "bag", itemId = wood.itemId, quantity = 50 },
+	})
+	f.commit(drop, err)
+	local dropId = assert(id)
+	f.inventory({ grant("bag", "MAT-02", 48), grant("bag", "MAT-03", 550) })
+	local partial = f.command("Loot.TakeAll", { sourceContainerId = dropId })
+	assert(partial.code == "PARTIAL" and partial.result and partial.result.acceptedQuantity == 2
+		and partial.result.remainingQuantity == 56)
+	assert(f.item(dropId, "MAT-02").quantity == 6 and f.item(dropId, "MAT-01").itemId == wood.itemId)
+
+	local restored = fixture(saveAndReload(base, f.world), 500)
+	assert(Resource.readDrop(restored.world, dropId) and restored.item(dropId, "MAT-02").quantity == 6)
+	assert(restored.command("Loot.TakeAll", { sourceContainerId = dropId }).code == "INVENTORY_FULL")
+	local clear: Operation = { kind = ("CONSUME" :: "CONSUME"), sources = { "bag" }, materials = { ["MAT-03"] = 150 } }
+	restored.inventory({ clear })
+	assert(restored.command("Loot.TakeAll", { sourceContainerId = dropId }).ok)
+	assert(Inventory.readContainer(restored.world, dropId) == nil and Resource.readDrop(restored.world, dropId) == nil)
+	assert(restored.item("bag", "MAT-01").itemId == wood.itemId)
+	assert(restored.command("Loot.TakeAll", { sourceContainerId = dropId }).code == "INVALID_TARGET")
+
+	local rejoined = fixture(saveAndReload(base, restored.world), 700)
+	assert(rejoined.command("Loot.TakeAll", { sourceContainerId = dropId }).code == "INVALID_TARGET")
+	assert(Inventory.readContainer(rejoined.world, dropId) == nil and rejoined.item("bag", "MAT-01").itemId == wood.itemId)
+	local portable: Inventory.Grant = { kind = "GRANT", to = "bag", contentId = "BOT-01", quantity = 1, robotId = ROBOT }
+	rejoined.inventory({ portable })
+	local item = rejoined.item("bag", "BOT-01")
+	assert(rejoined.command("Inventory.Drop", { itemId = item.itemId, quantity = 1 }).code == "BLOCKED")
+	assert(select(2, Inventory.readRobotLocation(rejoined.world, ROBOT)) == item.itemId)
+
+	local time = 0
+	for i = 1, 8 do
+		local tool = rejoined.item("bag", "MAT-01")
+		local made, receipt = rejoined.command("Inventory.Drop", { itemId = tool.itemId, quantity = 1 })
+		assert(made.ok and receipt)
+		local event = receipt.events[1]
+		local thrown = rejoined.item(event.id, "MAT-01")
+		if i % 2 == 1 then
+			assert(rejoined.command("Loot.Take", { sourceContainerId = event.id, itemId = thrown.itemId, quantity = 1 }).ok)
+			assert(rejoined.command("Loot.Take", { sourceContainerId = event.id, itemId = thrown.itemId, quantity = 1 }).code == "INVALID_TARGET")
+		else
+			time += Data.rules.resources.droppedItemExpiryMs
+			rejoined.time(time)
+			rejoined.commit(rejoined.resource.planExpireDrop(rejoined.world, rejoined.world.context(), event.id))
+			assert(rejoined.resource.planExpireDrop(rejoined.world, rejoined.world.context(), event.id) == nil)
+		end
+		assert(Inventory.readContainer(rejoined.world, event.id) == nil and Resource.readDrop(rejoined.world, event.id) == nil)
+	end
+	assert(rejoined.item("bag", "MAT-01").quantity == 46)
+	for key, _ in rejoined.world.snapshot().slices.inventory do
+		assert(not string.match(key, "^container:drop:"), "empty DROP container accumulated")
+	end
+	ownership(rejoined.world)
 end
 
 buildingLoot()
@@ -475,4 +549,5 @@ equipmentLoot()
 harvestAndRestore()
 workerAndBuffer()
 dropExpiry()
-print("PROTO-03 passed: 5 scenario groups (CT-02/05/06, real initial loot durability).")
+dropCollectionAndRestore()
+print("PROTO-03 passed: 6 scenario groups (CT-02/05/06, real loot durability and atomic DROP cleanup).")
