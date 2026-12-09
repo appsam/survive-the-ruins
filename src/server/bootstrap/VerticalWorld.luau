@@ -34,6 +34,7 @@ type Stat = {
 export type Site = { id: string, point: Point, loot: boolean, workPoint: Point? }
 export type Geometry = {
 	read sites: { Site }, read arenaCenter: Point, read barrier: Robot.Barrier,
+	read recoverySupply: Resource.RecoverySupply?, read dayOneRoamers: number?,
 	read inside: (Point) -> boolean, read inArena: (Point) -> boolean,
 	read clear: (Point, Point, string?) -> boolean,
 	read sweep: (Point, Point, boolean) -> boolean,
@@ -81,7 +82,8 @@ end
 function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -> string)
 	local sites: { [string]: Site } = {}
 	for _, site in map.sites do
-		assert(Resource.readSite(world, site.id), "prototype marker without a canonical site: " .. site.id)
+		assert(Resource.readSite(world, site.id) or (site.loot and map.recoverySupply and map.recoverySupply[site.id]),
+			"prototype marker without a defined site: " .. site.id)
 		assert(sites[site.id] == nil, "duplicate prototype marker: " .. site.id)
 		sites[site.id] = site
 	end
@@ -130,7 +132,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 	end
 
 	local resource = Resource.new({
-		newId = newId, interactionRangeStuds = Data.rules.craft.accessStuds,
+		newId = newId, interactionRangeStuds = Data.rules.craft.accessStuds, recoverySupply = map.recoverySupply,
 		randomForGeneration = function(run, id, generation) return stream(run .. ":" .. id .. ":" .. generation) end,
 		sitePosition = function(_, id) return if sites[id] then position(sites[id].point) else nil end,
 		actorPosition = function(read, actor)
@@ -217,6 +219,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 		world = world,
 		-- Prototype-only stress case. The release cap stays unset.
 		activeLimit = Data.rules.limits.loadTestCases[2].enemies,
+		dayOneRoamers = map.dayOneRoamers,
 		robots = {
 			get = robotTarget,
 			nearby = function(read, at, range) return nearby(read, at, range, Robot.ids(read), robotTarget) end,

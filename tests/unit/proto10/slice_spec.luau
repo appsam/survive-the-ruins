@@ -1,6 +1,7 @@
 --!strict
 
 local Memory = require("@game/ServerScriptService/Server/persistence/MemoryDataStore")
+local LocalStart = require("@game/ServerScriptService/Server/bootstrap/LocalStart")
 local Session = require("@game/ServerScriptService/Server/bootstrap/ServerSession")
 local Vertical = require("@game/ServerScriptService/Server/bootstrap/VerticalWorld")
 local View = require("@game/ServerScriptService/Server/bootstrap/VerticalView")
@@ -16,6 +17,7 @@ local user, wall, active, serial = 9010, 0, 0, 0
 local spawn = { x = 0, y = 3, z = 100 }
 local bag = "bag"
 local site = "S01-BL03-FLOOR-01"
+local recovery = "DEV-P07-RECOVERY-01"
 local blocked = false
 local function newId(): string
 	serial += 1
@@ -23,32 +25,40 @@ local function newId(): string
 end
 local function now(): number return wall end
 local store = Memory(now)
-local map: Vertical.Geometry = {
-	sites = { { id = site, point = { x = 4, y = 3, z = 100 }, loot = true } },
-	arenaCenter = { x = 84, y = 3, z = -72 },
-	barrier = { point = { x = 84, y = 3, z = -24 }, workPoints = {} },
-	inside = function(p) return math.abs(p.x) < 123 and math.abs(p.z) < 123 end,
-	inArena = function(p) return p.x > 54 and p.x < 114 and p.z < -26 end,
-	clear = function() return not blocked end,
-	sweep = function() return not blocked end,
-	floor = function() return if blocked then nil else 3 end,
-	trace = function() return nil end,
-	terrainVersion = function() return 0 end,
-	barricade = function() return nil end,
-}
+local function geometryFor(profile: number): Vertical.Geometry
+	return {
+		sites = {
+			{ id = site, point = { x = 4, y = 3, z = 100 }, loot = true },
+			{ id = recovery, point = { x = 0, y = 3, z = 104 }, loot = true },
+		},
+		recoverySupply = LocalStart.supplies,
+		dayOneRoamers = LocalStart.dayOneRoamers(profile),
+		arenaCenter = { x = 84, y = 3, z = -72 },
+		barrier = { point = { x = 84, y = 3, z = -24 }, workPoints = {} },
+		inside = function(p) return math.abs(p.x) < 123 and math.abs(p.z) < 123 end,
+		inArena = function(p) return p.x > 54 and p.x < 114 and p.z < -26 end,
+		clear = function() return not blocked end,
+		sweep = function() return not blocked end,
+		floor = function() return if blocked then nil else 3 end,
+		trace = function() return nil end,
+		terrainVersion = function() return 0 end,
+		barricade = function() return nil end,
+	}
+end
+local map = geometryFor(8)
 type Live = typeof(Vertical.new(nil :: never, nil :: never, nil :: never))
 local mounted: Live? = nil
 local attempt: Session.CharacterPreparation? = nil
 local complete: Session.CompleteCharacter? = nil
 local failMount = true
-local function new()
+local function new(storeOverride: typeof(store)?, layoutOverride: Vertical.Geometry?)
 	return Session.new({
-		userId = user, store = store, unixMs = now, activeMs = function() return active end, newId = newId, spawn = spawn,
+		userId = user, store = storeOverride or store, unixMs = now, activeMs = function() return active end, newId = newId, spawn = spawn,
 		prepareCharacter = function(request, callback) attempt, complete = request, callback end,
 		computePath = function(_, to, done) done({ { point = to, jump = false } }); return nil end,
 		gameplay = function(world)
 			if failMount then failMount = false; error("fixture mount error") end
-			local live = Vertical.new(world, map, newId)
+			local live = Vertical.new(world, layoutOverride or map, newId)
 			mounted = live
 			return live
 		end,
@@ -98,6 +108,7 @@ assert(#public(1).items == 0 and public(1).bagCapacity == Data.rules.inventory.b
 assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-06", gridX = 2, gridZ = 24, rotation = 0 }).code == "INSUFFICIENT_ITEMS")
 blocked = true
 assert(input("Loot.Open", { lootSiteId = site }).code == "BLOCKED")
+assert(input("Loot.Open", { lootSiteId = recovery }).code == "BLOCKED")
 assert(public(2).loot == nil)
 blocked = false
 assert(input("Loot.Open", { lootSiteId = site }).ok)
@@ -105,6 +116,23 @@ local display = assert(public(3).loot)
 assert(display.siteId == site and #display.items > 0)
 assert(input("Loot.TakeAll", { sourceContainerId = display.id }).ok)
 assert(#public(4).items > 0 and public(4).loot == nil and assert(Resource.readSite(world, site)).readyAtMs)
+assert(input("Loot.Open", { lootSiteId = recovery }).ok)
+local recovered = assert(public(5).loot)
+assert(recovered.siteId == recovery and #recovered.items == 1)
+assert(recovered.items[1].name == "막대기" and recovered.items[1].quantity == 1)
+assert(input("Loot.TakeAll", { sourceContainerId = recovered.id }).ok)
+assert(input("Loot.TakeAll", { sourceContainerId = recovered.id }).code == "INVALID_TARGET")
+assert(input("Loot.Open", { lootSiteId = recovery }).code == "COOLDOWN")
+local recoveryDeadline = assert(Resource.readSite(world, recovery)).readyAtMs
+assert(recoveryDeadline == world.time().activeTimeMs + Data.rules.resources.lootRefillMs)
+for _, profile in { 8, 12, 30 } do
+	local population = Enemy.population(world, 0, LocalStart.dayOneRoamers(profile))
+	assert(population.roamingTarget == profile and population.nightBudget == 18)
+	assert(Enemy.population(world, Data.rules.world.dayDurationMs, profile).roamingTarget
+		== Enemy.population(world, Data.rules.world.dayDurationMs).roamingTarget)
+end
+assert(not pcall(LocalStart.dayOneRoamers, 9))
+print("[PROTO10] LOCAL recovery ownership, real loot pickup, cooldown and roaming profile isolation PASS")
 print("[PROTO10] Router, blocked/open canonical loot, owner view, pickup and empty spawn PASS")
 
 -- Isolated headless fixture. Only this test creates supplies and skips active time.
@@ -135,6 +163,7 @@ reconnect.watchdog()
 local restored = assert(reconnect.world())
 assert(restored.context().runId == run and restored.time().activeTimeMs == paused and #Building.ids(restored) == 3)
 assert(#View.read(restored, map, assert(mounted), 10).items > 0)
+assert(assert(Resource.readSite(restored, recovery)).readyAtMs == recoveryDeadline)
 assert(Enemy.population(restored, paused).roamingTarget == Data.rules.difficulty.roamingTargets[1][2])
 print("[PROTO10 FIXTURE] real compose, build costs, active character loss, save/reacquire, and offline freeze PASS")
 
@@ -177,3 +206,18 @@ for wave, offset in Data.rules.difficulty.waveOffsetsMs do
 end
 assert(reconnect.close())
 print("[PROTO10 FIXTURE] three invasion waves at canonical time boundaries PASS")
+
+for _, profile in { 8, 12, 30 } do
+	local trial = new(Memory(now), geometryFor(profile))
+	assert(trial.acquire() and trial.activate())
+	assert(complete)(true)
+	trial.watchdog()
+	active += 200
+	trial.watchdog()
+	local fresh = assert(trial.world())
+	local population = Enemy.population(fresh, fresh.time().activeTimeMs, profile)
+	assert(population.byPopulation.ROAM == profile and population.roamingSpawned == profile)
+	assert(population.byPopulation.INVASION == 0 and population.nightBudget == 18)
+	assert(trial.close())
+end
+print("[PROTO10] Three LOCAL profiles spawn 8/12/30 actual composed units before the first night PASS")

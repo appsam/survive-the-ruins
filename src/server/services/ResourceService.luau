@@ -46,7 +46,10 @@ export type Reward = {
 export type Pickup = { itemId: string, quantity: number }
 export type DropItem = Pickup & { from: string }
 
+export type RecoverySupply = { [string]: { { contentId: string, quantity: number } } }
+
 export type Options = {
+	recoverySupply: RecoverySupply?,
 	newId: () -> string,
 	-- Start the same random stream for every retry of a Run/site/generation.
 	randomForGeneration: (string, string, number) -> Pick,
@@ -105,13 +108,13 @@ for _, group in loot.groups do
 	groups[group.group] = (group.entries :: unknown) :: { LootEntry }
 end
 
-function Resource.readSite(read: ReadPort, id: string): Site?
+function Resource.readSite(read: ReadPort, id: string, recoverySupply: RecoverySupply?): Site?
 	local stored = (read.read("resources", "site:" .. id) :: unknown) :: Site?
 	if stored then
 		return stored
 	end
 	local nodeType = nodes[id]
-	if nodeType or lootSites[id] then
+	if nodeType or lootSites[id] or (recoverySupply and recoverySupply[id]) then
 		local site: Site = { generation = 1, status = "AVAILABLE", hp = if nodeType then nodeDefinitions[nodeType].maxHP else nil }
 		return (table.freeze(site) :: unknown) :: Site?
 	end
@@ -206,6 +209,18 @@ local function weighted<T>(entries: { T }, weight: (T, number) -> number, pick: 
 	error("invalid loot weights")
 end
 
+local function lootGrant(contentId: string, quantity: number, container: string, pick: Pick): Inventory.Grant
+	local maximum = definitions[contentId].maxDurability
+	local durability: number? = nil
+	if maximum then
+		local minimum = math.ceil(maximum * loot.lootDurabilityMinRatio)
+		local upper = math.floor(maximum * loot.lootDurabilityMaxRatio)
+		durability = pick(minimum, upper)
+		assert(Value.integer(durability, minimum, upper))
+	end
+	return { kind = "GRANT", to = container, contentId = contentId, quantity = quantity, initialDurability = durability }
+end
+
 local function rollLoot(site: LootSite, container: string, pick: Pick): { Inventory.Grant }
 	local count = if site.kind == "FLOOR" then loot.floorStackCount
 		else weighted(loot.containerStackCountWeights, function(row) return row[2] end, pick)[1]
@@ -215,17 +230,7 @@ local function rollLoot(site: LootSite, container: string, pick: Pick): { Invent
 		local entry = weighted(groups[group], function(row) return row.weight end, pick)
 		local quantity = pick(entry.min, entry.max)
 		assert(Value.integer(quantity, entry.min, entry.max))
-		local maximum = definitions[entry.contentId].maxDurability
-		local durability = nil
-		if maximum then
-			local minimum = math.ceil(maximum * loot.lootDurabilityMinRatio)
-			local upper = math.floor(maximum * loot.lootDurabilityMaxRatio)
-			durability = pick(minimum, upper)
-			assert(Value.integer(durability, minimum, upper))
-		end
-		local grant: Inventory.Grant = { kind = "GRANT", to = container, contentId = entry.contentId,
-			quantity = quantity, initialDurability = durability }
-		table.insert(grants, grant)
+		table.insert(grants, lootGrant(entry.contentId, quantity, container, pick))
 	end
 	return grants
 end
@@ -273,13 +278,15 @@ end
 
 function Resource.new(options: Options)
 	local newId = options.newId
+	local recovery: RecoverySupply = options.recoverySupply or {}
 	assert(Value.finite(options.interactionRangeStuds) and options.interactionRangeStuds > 0)
 
 	local function siteTarget(read: ReadPort, id: string): Target?
 		local site = lootSites[id]
+		local isLoot = site ~= nil or recovery[id] ~= nil
 		local position = options.sitePosition(read, id)
 		if not finitePosition(position) then return nil end
-		return { id = id, position = assert(position), kind = if site then "LOOT" else "NODE",
+		return { id = id, position = assert(position), kind = if isLoot then "LOOT" else "NODE",
 			buildingId = if site then site.buildingId else nil }
 	end
 
@@ -300,7 +307,7 @@ function Resource.new(options: Options)
 	end
 
 	local function readLootSource(read: ReadPort, id: string): (string?, Inventory.Container?)
-		local site = Resource.readSite(read, id)
+		local site = Resource.readSite(read, id, recovery)
 		if site == nil or site.readyAtMs ~= nil then return nil, nil end
 		local container, _, used = Inventory.readContainer(read, sourceId(id))
 		if container == nil or used == 0 then return nil, nil end
@@ -317,8 +324,16 @@ function Resource.new(options: Options)
 				ownerRef = id, slots = MAX_LOOT_SLOTS }
 			table.insert(operations, open)
 		end
-		for _, grant in rollLoot(lootSites[id], destination, options.randomForGeneration(context.runId, id, generation)) do
-			table.insert(operations, grant)
+		local pick = options.randomForGeneration(context.runId, id, generation)
+		local supply = recovery[id]
+		if supply then
+			for _, entry in supply do
+				table.insert(operations, lootGrant(entry.contentId, entry.quantity, destination, pick))
+			end
+		else
+			for _, grant in rollLoot(lootSites[id], destination, pick) do
+				table.insert(operations, grant)
+			end
 		end
 		local batch, err = Inventory.plan(read, operations, newId)
 		return batch, if batch then nil else err or "INTERNAL_ERROR"
@@ -327,12 +342,12 @@ function Resource.new(options: Options)
 	local function planOpen(read: ReadPort, context: Context, id: string): (Batch?, Code?)
 		local denied = active(context)
 		if denied then return nil, denied end
-		if lootSites[id] == nil then return nil, "INVALID_TARGET" end
+		if lootSites[id] == nil and recovery[id] == nil then return nil, "INVALID_TARGET" end
 		local target = siteTarget(read, id)
 		if target == nil then return nil, "INVALID_TARGET" end
 		denied = checkAccess(read, player(context), target, options.interactionRangeStuds)
 		if denied then return nil, denied end
-		local site = assert(Resource.readSite(read, id))
+		local site = assert(Resource.readSite(read, id, recovery))
 		if site.readyAtMs then return nil, "COOLDOWN" end
 		if readLootSource(read, id) then return nil, nil end
 		return materializeLoot(read, context, id, site.generation)
@@ -341,7 +356,7 @@ function Resource.new(options: Options)
 	local function planRefill(read: ReadPort, context: Context, id: string): (Batch?, Code?)
 		local denied = active(context)
 		if denied then return nil, denied end
-		local site = Resource.readSite(read, id)
+		local site = Resource.readSite(read, id, recovery)
 		if site == nil then return nil, "INVALID_TARGET" end
 		local now = context.activeTimeMs
 		if site.readyAtMs == nil or now < site.readyAtMs then return nil, nil end
@@ -391,7 +406,7 @@ function Resource.new(options: Options)
 			return combine(read, { write(read, "drop:" .. dropId, nil) }, finished), nil, collected
 		end
 		if siteId then
-			local site = Resource.readSite(read, siteId)
+			local site = Resource.readSite(read, siteId, recovery)
 			if site then
 				local refill = if nodes[siteId] then rules.nodeRefillMs else rules.lootRefillMs
 				batch = combine(read, { write(read, "site:" .. siteId, emptied(site, context.activeTimeMs, refill)) }, batch)
@@ -425,7 +440,7 @@ function Resource.new(options: Options)
 
 	local function hitNode(read: ReadPort, context: Context, id: string, generation: number, damage: number,
 		interval: number, cooldownKey: string, destination: string, tool: string?): (Batch?, Code?, Outcome?)
-		local site = assert(Resource.readSite(read, id))
+		local site = assert(Resource.readSite(read, id, recovery))
 		if site.generation ~= generation then return nil, "CONFLICT", nil end
 		if site.status ~= "AVAILABLE" then return nil, "INVALID_STATE", nil end
 		local now = context.activeTimeMs

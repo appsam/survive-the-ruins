@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Environment = require("./bootstrap/Environment")
+local LocalStart = require("./bootstrap/LocalStart")
 local ServerSession = require("./bootstrap/ServerSession")
 local MemoryDataStore = require("./persistence/MemoryDataStore")
 local Data = require("./config/RuntimeData")
@@ -46,6 +47,35 @@ end
 local fixture = script:GetAttribute("Proto09StudioFixture") == true
 local prototype = ServerStorage:WaitForChild("ServerAssets"):WaitForChild("prototype"):WaitForChild("DEV-PROTO-07") :: Model
 local map = prototype:Clone()
+local dayOneRoamers = LocalStart.dayOneRoamers(script:GetAttribute("Proto10DayOneRoamers"))
+local startArea = map:WaitForChild("Start")
+local recoveryMarker = startArea:WaitForChild("RecoverySupply") :: BasePart
+local recoveryId = recoveryMarker:GetAttribute("RecoverySiteId")
+assert(recoveryId == "DEV-P07-RECOVERY-01")
+recoveryMarker:SetAttribute("LootSiteId", recoveryId)
+for id, at in LocalStart.recoveryPoints do
+	local marker = recoveryMarker:Clone()
+	marker.Name, marker.Position = id, Vector3.new(at[1], recoveryMarker.Position.Y, at[2])
+	marker:SetAttribute("RecoverySiteId", id)
+	marker:SetAttribute("LootSiteId", id)
+	marker.Parent = startArea
+end
+local wood: Model? = nil
+for _, instance in map:GetDescendants() do
+	if instance:IsA("Model") and instance:GetAttribute("NodeId") == "S01-WOOD-01" then
+		wood = instance
+		break
+	end
+end
+local woodTemplate = assert(wood, "prototype wood marker missing")
+local pivot = woodTemplate:GetPivot()
+for id, at in LocalStart.additionalWood do
+	local marker = woodTemplate:Clone()
+	marker.Name = id
+	marker:SetAttribute("NodeId", id)
+	marker:PivotTo(pivot + Vector3.new(at[1] - pivot.X, 0, at[2] - pivot.Z))
+	marker.Parent = woodTemplate.Parent
+end
 local arena = map:WaitForChild("BossArena")
 local gate = arena:WaitForChild("ExpansionBarrier")
 local arenaFloor = arena:WaitForChild("ArenaFloor") :: BasePart
@@ -242,7 +272,8 @@ local function line(from: Point, to: Point, target: string?): RaycastResult?
 end
 
 local geometry: VerticalWorld.Geometry = {
-	sites = sites, arenaCenter = point(Vector3.new(arenaFloor.Position.X, 3, arenaFloor.Position.Z)),
+	sites = sites, recoverySupply = LocalStart.supplies, dayOneRoamers = dayOneRoamers,
+	arenaCenter = point(Vector3.new(arenaFloor.Position.X, 3, arenaFloor.Position.Z)),
 	barrier = { point = point(gateCenter), workPoints = {
 		point(gateCenter + Vector3.new(-3, 0, 5)), point(gateCenter + Vector3.new(3, 0, 5)),
 	} },
@@ -610,6 +641,7 @@ local function start(player: Player)
 	publishView(entry)
 	if not controller.activate() then close(entry); return end
 	local _, capacity, occupancy = Inventory.readContainer(world, "bag")
+	print("[PROTO10][LOCAL] DAY 1 roaming target", dayOneRoamers)
 	print("[CORE06][LOCAL_FAKE] initialized", world.snapshot().status, "day", world.time().day,
 		"bag", capacity or 0, "occupied", occupancy or 0)
 	publishView(entry)

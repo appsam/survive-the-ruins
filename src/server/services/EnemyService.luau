@@ -60,7 +60,7 @@ export type Options = {
 	read world: World.World, read map: Map, read robots: TargetPort, read buildings: TargetPort,
 	read planRewards: (Read, Context, { Reward }) -> (Batch?, Code?),
 	read roll: (string, number) -> number,
-	read activeLimit: number,
+	read activeLimit: number, read dayOneRoamers: number?,
 }
 
 export type Unit = {
@@ -183,7 +183,7 @@ local function nightBudget(day: number): number
 		+ (day - difficulty.baseDay) * difficulty.nightBudgetGrowthPerDay)
 end
 
-function Enemy.population(read: Read, activeTimeMs: number)
+function Enemy.population(read: Read, activeTimeMs: number, dayOneRoamers: number?)
 	local day = dayAt(activeTimeMs)
 	local row = schedule(read)
 	local live = 0
@@ -196,7 +196,7 @@ function Enemy.population(read: Read, activeTimeMs: number)
 		end
 	end
 	return {
-		active = live, byPopulation = byPopulation, roamingTarget = roamingTarget(day),
+		active = live, byPopulation = byPopulation, roamingTarget = if day == 1 and dayOneRoamers then dayOneRoamers else roamingTarget(day),
 		roamingSpawned = row.roamSpawned, nightBudget = nightBudget(day),
 		waves = if row.nightDay == day then table.clone(row.waves) else { 0, 0, 0 },
 	}
@@ -224,7 +224,7 @@ end
 
 local function planSpawns(options: Options, context: Context): Batch?
 	local world, map = options.world, options.map
-	local status = Enemy.population(world, context.activeTimeMs)
+	local status = Enemy.population(world, context.activeTimeMs, options.dayOneRoamers)
 	local available = options.activeLimit - status.active
 	if available <= 0 then return nil end
 	local actor = Player.read(world)
