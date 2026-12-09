@@ -92,6 +92,8 @@ export type Ports = {
 	read traversable: (Read, Point, Point, boolean) -> boolean,
 	-- Monotonic version of the host's navigation geometry, including changes outside Coordinator.
 	read pathTerrainVersion: (Read) -> number,
+	-- Submit to the same scoped queue that takeScopedPath reads, with the ground robot profile.
+	read requestWalkPath: ((Context, string, Point, Point, WorldService.PathValidator) -> boolean)?,
 	read visible: (Read, Point, Point) -> boolean,
 	read nodes: (Read, string) -> { Node },
 	read resource: ResourcePlans,
@@ -335,7 +337,7 @@ local function sameGoals(search: Search, goals: { Goal }): boolean
 end
 
 local function validatedPath(
-	goal: Goal, result: PathQueue.Result, traversable: ((Point, Point, boolean) -> boolean)?
+	goal: Goal, result: PathQueue.Result, walkOnly: boolean, traversable: ((Point, Point, boolean) -> boolean)?
 ): Path?
 	if result.status ~= "FOUND" or #result.waypoints == 0 then return nil end
 	local endpoint = result.waypoints[#result.waypoints].point
@@ -355,7 +357,7 @@ local function validatedPath(
 
 	for i, waypoint in result.waypoints do
 		local point = waypoint.point
-		if not validPoint(point) then return nil end
+		if not validPoint(point) or (walkOnly and waypoint.jump) then return nil end
 		if traversable and not samePoint(last, point) and not traversable(last, point, waypoint.jump) then
 			if waypoint.jump then return nil end
 			-- Native navmesh corners can clip the robot's footprint. Keep the detour local and on the same height.
@@ -388,6 +390,7 @@ local function validatedPath(
 end
 
 function Robot.new(world: World, ports: Ports)
+	local requestPath = ports.requestWalkPath or world.requestScopedPath
 	local searches: { [string]: Search } = {}
 	local function traversable(from: Point, to: Point, jump: boolean): boolean
 		return ports.traversable(world, from, to, jump)
@@ -483,7 +486,7 @@ function Robot.new(world: World, ports: Ports)
 		for i, request in search.requests do
 			if not request.done and not request.submitted and not timedOut then
 				local goal = request.goal
-				request.submitted = world.requestScopedPath(context, request.id, goal.from, goal.to, function(read)
+				request.submitted = requestPath(context, request.id, goal.from, goal.to, function(read)
 					return search.validate(read, goal)
 				end)
 			end
@@ -491,7 +494,8 @@ function Robot.new(world: World, ports: Ports)
 				local result, waiting = world.takeScopedPath(context, request.id)
 				if result then
 					local checkCollision = purpose == "charge" or request.goal.chargingRoute or resumingAtBay
-					request.path = validatedPath(request.goal, result, if checkCollision then traversable else nil)
+					request.path = validatedPath(request.goal, result, ports.requestWalkPath ~= nil or checkCollision,
+						if checkCollision then traversable else nil)
 					request.done = true
 				elseif not waiting and not timedOut then
 					cancelSearch(context, channel, search)
@@ -733,9 +737,11 @@ function Robot.new(world: World, ports: Ports)
 		local chosen: Station? = nil
 		local chosenPath: Path? = nil
 		local cost, length = math.huge, math.huge
+		local hasRoute = false
 		for i, candidate in stations do
 			local travel, docking = ready[2*i - 1], ready[2*i]
 			if travel and docking and (not switch or candidate.powered) then
+				hasRoute = true
 				local distance = travel.distance + docking.distance
 				local needed = (math.ceil(travel.distance * 1000 / definition.moveStudsPerSec)
 					+ math.ceil(docking.distance * 1000 / definition.moveStudsPerSec)) * definition.moveEPerMin
@@ -758,7 +764,7 @@ function Robot.new(world: World, ports: Ports)
 		clearWork(world, writes, robot)
 		if chosen == nil or chosenPath == nil then
 			robot.charge = if existing and existing.requested then { requested = true } else nil
-			return true, stand(context, robot, writes, "LOW_ENERGY"), nil
+			return true, stand(context, robot, writes, if hasRoute then "LOW_ENERGY" else "NO_PATH"), nil
 		end
 		local arrived = samePoint(point, chosen.waitPoint)
 		robot.charge = { stationId = chosen.id, requested = existing ~= nil and existing.requested,
