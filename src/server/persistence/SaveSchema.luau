@@ -167,6 +167,10 @@ local function validRun(run: Run, userId: number, deaths: { [string]: DeathState
 	return InventorySnapshot.valid(run.slices.inventory or {}, userId)
 end
 
+local function validFingerprint(value: unknown): boolean
+	return value == nil or (type(value) == "string" and #value == 64 and string.match(value, "^[0-9a-f]+$") ~= nil)
+end
+
 local function validHistory(meta: Meta, payment: Payment): boolean
 	if type(meta.operations) ~= "table" or type(meta.deaths) ~= "table"
 		or type(payment.receipts) ~= "table" or type(payment.rights) ~= "table" then
@@ -201,7 +205,8 @@ local function validHistory(meta: Meta, payment: Payment): boolean
 			end
 			if operation.kind == "DEATH" then
 				local payload = (operation.death :: unknown) :: Value.Data?
-				if starts[deathId] or not validDeath(payload) or type(payload) ~= "table" or payload.deathId ~= deathId then
+				if starts[deathId] or not validDeath(payload) or type(payload) ~= "table" or payload.deathId ~= deathId
+					or not validFingerprint(operation.fingerprint) then
 					return false
 				end
 				starts[deathId] = true
@@ -218,8 +223,7 @@ local function validHistory(meta: Meta, payment: Payment): boolean
 					usedRights[key] = true
 				elseif death.outcome ~= "NEW_RUN" or not Value.isId(operation.reference) or operation.reference == operation.runId then
 					return false
-				elseif operation.fingerprint ~= nil and (type(operation.fingerprint) ~= "string"
-					or #operation.fingerprint ~= 64 or not string.match(operation.fingerprint, "^[0-9a-f]+$")) then
+				elseif not validFingerprint(operation.fingerprint) then
 					return false
 				end
 				resolutions[deathId] = true

@@ -45,10 +45,11 @@ export type Transfer = {
 }
 export type Grant = {
 	read kind: "GRANT", read to: Ids.ContainerId, read contentId: Ids.ContentId, read quantity: number,
-	read robotId: Ids.RobotId?, read cost: Quantities?,
+	read robotId: Ids.RobotId?, read cost: Quantities?, read initialDurability: number?,
 }
 export type Operation = Open | Transfer | Grant
 	| { read kind: "TAKE_ALL", read from: Ids.ContainerId, read to: Ids.ContainerId }
+	| { read kind: "REMOVE_EMPTY_DROP", read containerId: Ids.ContainerId }
 	| { read kind: "CONSUME", read sources: { Ids.ContainerId }, read materials: Quantities }
 	| { read kind: "CONSUME_ITEM", read from: Ids.ContainerId, read itemId: Ids.ItemId, read quantity: number }
 	| { read kind: "EQUIP", read itemId: Ids.ItemId, read slot: Slot }
@@ -514,6 +515,10 @@ local function grant(draft: Draft, op: Grant, newId: () -> string): Code?
 	if not validQuantity(op.quantity) or not mayReceive(container, op.contentId, false) then
 		return "BAD_REQUEST"
 	end
+	local durability, maximum = op.initialDurability, definition.stats.maxDurability
+	if durability ~= nil and (maximum == nil or not Value.integer(durability, 0, maximum)) then
+		return "BAD_REQUEST"
+	end
 	local robot = op.robotId
 	local robotDefinition = definition.form == "ROBOT_PORTABLE_OR_DEPLOYED"
 	if robotDefinition ~= (robot ~= nil) or (robot and (not Value.isId(robot) or #robot > 110 or op.quantity ~= 1)) then
@@ -537,6 +542,9 @@ local function grant(draft: Draft, op: Grant, newId: () -> string): Code?
 		end
 	end
 	local template = initialItem("", definition, op.quantity, op.to)
+	if durability ~= nil then
+		template.durability = durability
+	end
 	template.constructionCostSnapshot = if op.cost then table.clone(op.cost) else nil
 	template.robotId = robot
 	if robot then
@@ -798,6 +806,15 @@ local function apply(draft: Draft, operation: Operation, newId: () -> string): (
 	elseif operation.kind == "TAKE_ALL" then
 		local moved, err = takeAll(draft, operation.from, operation.to, newId)
 		return err, moved
+	elseif operation.kind == "REMOVE_EMPTY_DROP" then
+		local container = getContainer(draft.read, operation.containerId)
+		if container == nil or container.kind ~= "DROP" then
+			return "INVALID_TARGET", nil
+		elseif next(container.orderedSlotItemRefs) ~= nil then
+			return "INVALID_STATE", nil
+		end
+		draft.write(containerKey(operation.containerId), nil)
+		return nil, nil
 	elseif operation.kind == "GRANT" then
 		return grant(draft, operation, newId), nil
 	elseif operation.kind == "CONSUME" then
