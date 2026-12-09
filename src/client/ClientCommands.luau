@@ -6,7 +6,7 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 export type Payload = { [string]: unknown }
 export type Request = Protocol.Header & { command: string, payload: Payload }
 type Callback = (Protocol.CommandResult?) -> ()
-type Pending = { callback: Callback?, deadline: number, quiet: boolean }
+type Pending = { callback: Callback?, deadline: number, quiet: boolean, ignoredCode: Protocol.Code? }
 
 local function new(
 	read: () -> Protocol.FullSync?,
@@ -17,13 +17,17 @@ local function new(
 	local nextSequence = 0
 	local pending: { [number]: Pending } = {}
 
-	local function send(command: string, payload: Payload, callback: Callback?, quiet: boolean?): boolean
+	local function send(
+		command: string, payload: Payload, callback: Callback?, quiet: boolean?, ignoredCode: Protocol.Code?
+	): boolean
 		local current = read()
 		if not current then
 			return false
 		end
 		nextSequence += 1
-		pending[nextSequence] = { callback = callback, deadline = now() + 5, quiet = quiet == true }
+		pending[nextSequence] = {
+			callback = callback, deadline = now() + 5, quiet = quiet == true, ignoredCode = ignoredCode,
+		}
 		transmit({
 			v = current.v,
 			sessionNonce = current.sessionNonce,
@@ -52,7 +56,7 @@ local function new(
 			return false
 		end
 		pending[seq] = nil
-		if not request.quiet or not result.ok then
+		if result.code ~= request.ignoredCode and (not request.quiet or not result.ok) then
 			feedback(result.code)
 		end
 		if request.callback then
@@ -85,7 +89,7 @@ local function new(
 end
 
 type Commands = typeof(new(nil :: never, nil :: never, nil :: never, nil :: never))
-type Action = { held: boolean, token: string?, nextPulse: number }
+type Action = { held: boolean, token: string?, nextPulse: number, ignoredCode: Protocol.Code? }
 
 local function hold(commands: Commands, now: () -> number)
 	local current: Action? = nil
@@ -95,7 +99,7 @@ local function hold(commands: Commands, now: () -> number)
 		if action then
 			action.held = false
 			if action.token then
-				commands.send("Action.End", { actionToken = action.token }, nil, true)
+				commands.send("Action.End", { actionToken = action.token }, nil, true, action.ignoredCode)
 				current = nil
 			end
 		end
@@ -105,7 +109,9 @@ local function hold(commands: Commands, now: () -> number)
 		if current then
 			return
 		end
-		local action: Action = { held = true, token = nil, nextPulse = 0 }
+		-- USE retires its token on the server when the item finishes. A pulse or release can arrive afterward.
+		local ignoredCode = if intent == "USE" then "INVALID_TARGET" else nil
+		local action: Action = { held = true, token = nil, nextPulse = 0, ignoredCode = ignoredCode }
 		current = action
 		local payload: Payload = { intent = intent, targetId = if intent == "ATTACK" then nil else targetId, itemId = itemId }
 		local sent = commands.send("Action.Begin", payload, function(result)
@@ -138,9 +144,13 @@ local function hold(commands: Commands, now: () -> number)
 		action.nextPulse = now() + 0.5
 		commands.send("Action.KeepAlive", { actionToken = token }, function(result)
 			if current == action and (not result or not result.ok) then
-				release()
+				if result and result.code == action.ignoredCode then
+					current = nil
+				else
+					release()
+				end
 			end
-		end, true)
+		end, true, action.ignoredCode)
 	end
 
 	return {
