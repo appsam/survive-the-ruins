@@ -81,25 +81,110 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 	local function wallBetween(from: Point, to: Point): boolean
 		return controls.wall and ((from.x < 5 and to.x >= 5) or (from.x >= 5 and to.x < 5))
 	end
+	local nodeSource = "resource:lumber"
+	local function nodeGeneration(read: Coordinator.ReadPort): number
+		local value = read.read("resources", "generation")
+		return if type(value) == "number" then value else 1
+	end
+	local function realWorker(read: Coordinator.ReadPort, robotId: string): string
+		assert(Inventory.readRobotLocation(read, robotId) == "DEPLOYED")
+		local id = "cargo:" .. robotId
+		local container = assert((Inventory.readContainer(read, id)))
+		assert(container.kind == "ROBOT_CARGO" and container.ownerRef == robotId)
+		return id
+	end
+	local function refillAfter(batch: Batch, activeMs: number, outcome: Inventory.Outcome?)
+		if outcome and outcome.remainingQuantity == 0 then
+			append(batch, change("resources", "readyAt", activeMs + Data.rules.resources.nodeRefillMs))
+		end
+	end
+	local resource: Robot.ResourcePlans = {
+		planRobotHarvest = function(read, context, robotId, targetId, generation)
+			local destination = realWorker(read, robotId)
+			local left = read.read("resources", "remaining")
+			assert(targetId == "lumber" and generation == nodeGeneration(read))
+			assert(type(left) == "number" and left > 0)
+			local hp = read.read("resources", "hp")
+			if type(hp) == "number" and hp > 15 then
+				return change("resources", "hp", hp - 15), nil, nil
+			end
+			local ops: { Inventory.Operation } = {}
+			if Inventory.readContainer(read, nodeSource) == nil then
+				local open: Inventory.Open = { kind = "OPEN", containerKind = "LOOT",
+					containerId = nodeSource, ownerRef = targetId, slots = 1 }
+				table.insert(ops, open)
+			end
+			local grant: Inventory.Grant = { kind = "GRANT", to = nodeSource, contentId = "MAT-01", quantity = left }
+			local take: Inventory.Operation = { kind = ("TAKE_ALL" :: "TAKE_ALL"), from = nodeSource, to = destination }
+			table.insert(ops, grant)
+			table.insert(ops, take)
+			local inventory, err, outcome = Inventory.plan(read, ops, newId)
+			if inventory == nil then return nil, err, nil end
+			local batch = change("resources", "remaining", 0)
+			append(batch, inventory)
+			refillAfter(batch, context.activeTimeMs, outcome)
+			return batch, nil, outcome
+		end,
+		planRobotTake = function(read, context, robotId, targetId, generation, pickup)
+			local destination = realWorker(read, robotId)
+			assert(targetId == "lumber" and read.read("resources", "remaining") == 0)
+			if generation ~= nodeGeneration(read) then return nil, "INVALID_TARGET", nil end
+			local take: Inventory.Transfer = { kind = "TRANSFER", from = nodeSource, to = destination,
+				itemId = pickup.itemId, quantity = pickup.quantity, partial = true }
+			local inventory, err, outcome = Inventory.plan(read, { take }, newId)
+			if inventory == nil then return nil, err, nil end
+			refillAfter(inventory, context.activeTimeMs, outcome)
+			return inventory, nil, outcome
+		end,
+		planRobotDeliver = function(read, _, robotId, storageId, pickup)
+			local source = realWorker(read, robotId)
+			assert(storageId == "box")
+			local delivery: Inventory.Transfer = { kind = "TRANSFER", from = source, to = storageId,
+				itemId = pickup.itemId, quantity = pickup.quantity, partial = true, automatic = true }
+			return Inventory.plan(read, { delivery }, newId)
+		end,
+		planDrop = function(read, context, kind, at, contents)
+			assert(kind == "DESTROYED" and #contents > 0)
+			local drop = "drop:" .. newId()
+			local open: Inventory.Open = { kind = "OPEN", containerKind = "DROP", containerId = drop,
+				ownerRef = drop, slots = #contents }
+			local ops: { Inventory.Operation } = { open }
+			for _, item in contents do
+				local transfer: Inventory.Transfer = { kind = "TRANSFER", from = item.from, to = drop,
+					itemId = item.itemId, quantity = item.quantity }
+				table.insert(ops, transfer)
+			end
+			local inventory, err = Inventory.plan(read, ops, newId)
+			if inventory == nil then return nil, err, nil end
+			local composite = change("resources", "drop:" .. drop, {
+				position = { at[1], at[2], at[3] }, expiresAtMs = context.activeTimeMs + Data.rules.resources.destroyedContentExpiryMs,
+			})
+			append(composite, inventory)
+			composite.events = { { id = drop, kind = "RESOURCE_DROP_CREATED" } }
+			return composite, nil, drop
+		end,
+	}
 	local ports: Robot.Ports = {
 		newId = newId, player = function() return controls.player end, placeable = function() return true end,
 		traversable = function(_, from, to) return not wallBetween(from, to) end,
 		visible = function(_, from, to) return not wallBetween(from, to) end,
 		nodes = function(read, content)
+			if not controls.nodeVisible or content ~= "MAT-01" then return {} end
 			local left = read.read("resources", "remaining")
-			if controls.nodeVisible and content == "MAT-01" and type(left) == "number" and left > 0 then
-				return { { id = "lumber", generation = "generation-1", point = controls.nodePoint, contentId = content } }
+			local remainder: Robot.Pickup? = nil
+			if left == 0 then
+				local source = Inventory.readContainer(read, nodeSource)
+				local itemId = if source then source.orderedSlotItemRefs[1] else nil
+				local item = if itemId then Inventory.readItem(read, itemId) else nil
+				if item then remainder = { itemId = item.itemId, quantity = item.quantity } end
+			end
+			if remainder or (type(left) == "number" and left > 0) then
+				return { { id = "lumber", generation = nodeGeneration(read), point = controls.nodePoint,
+					contentId = content, remainder = remainder } }
 			end
 			return {}
 		end,
-		harvest = function(read, _, node, damage, capacity)
-			local left = read.read("resources", "remaining")
-			assert(node.generation == "generation-1" and node.id == "lumber" and damage == 15)
-			assert(type(left) == "number" and left > 0)
-			local moved = math.min(left, capacity)
-			if moved == 0 then return nil, nil, "INVENTORY_FULL" end
-			return change("resources", "remaining", left - moved), { contentId = node.contentId, quantity = moved }, nil
-		end,
+		resource = resource,
 		storage = function(_, id)
 			return if controls.storage and id == "box" then { containerId = "box", point = controls.boxPoint } else nil
 		end,
@@ -116,10 +201,6 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 		stations = function() return stations end,
 		barrier = function(_, id)
 			return if controls.barrierVisible and id == "A" then { point = point(2), workPoints = { point(0), point(0, 2) } } else nil
-		end,
-		cargoDrop = function(_, context, drop, at, expiry)
-			assert(expiry == 600000)
-			return change("resources", "drop", { id = drop, expiresAt = context.activeTimeMs + expiry, x = at.x }), nil
 		end,
 	}
 	local service = Robot.new(world, ports)
@@ -367,10 +448,12 @@ local function chargeAndOwnership()
 	f.commit(destroy)
 	local destroyed, sameItem = Inventory.readRobotLocation(f.world, "worker-a")
 	assert(destroyed == "DESTROYED" and sameItem == itemA)
-	local drop = f.world.read("resources", "drop")
-	assert(type(drop) == "table" and type(drop.id) == "string")
-	assert(f.read("worker-a").hp == 0 and contents(f, drop.id) == 4)
-	assert(assert((Inventory.readContainer(f.world, drop.id))).orderedSlotItemRefs[1] == cargoId)
+	local event = assert(destroy.events)[1]
+	assert(event.kind == "RESOURCE_DROP_CREATED")
+	local drop = f.world.read("resources", "drop:" .. event.id)
+	assert(type(drop) == "table" and drop.expiresAtMs == f.world.context().activeTimeMs + 600000)
+	assert(f.read("worker-a").hp == 0 and contents(f, event.id) == 4)
+	assert(assert((Inventory.readContainer(f.world, event.id))).orderedSlotItemRefs[1] == cargoId)
 	assert(Inventory.readContainer(f.world, "cargo:worker-a") == nil)
 	assert(table.find(Robot.ids(f.world), "worker-a") == nil)
 	assert(f.service.planDamage(f.world.context(), "worker-a", 1) == nil)
@@ -526,3 +609,210 @@ chargeAndOwnership()
 automaticChargeAndRevalidation()
 exploration()
 stalePathAndRestore()
+local function undockedDepletion()
+	local f = fixture()
+	local portable = f.create("BOT-01", "stranded", point(0))
+	f.create("BOT-01", "next", point(0))
+	f.commit(assert((f.service.planDamage(f.world.context(), "stranded", 7))))
+	table.insert(f.stations, { id = "charger", waitPoint = point(0), dockPoint = point(3), powered = true })
+	table.insert(f.facilities, { id = "battery", definitionId = "FAC-19", hp = 1, x = 0, z = 0, installedAtActiveMs = 0 })
+	table.insert(f.facilities, { id = "charger", definitionId = "FAC-20", hp = 1, x = 0, z = 0, installedAtActiveMs = 0 })
+	f.commit({ expectedRevision = f.world.revision(), plans = { { owner = "Power", writes = {
+		{ scope = "power", key = "battery:battery", nextValue = E },
+	} } } })
+	f.settle()
+	f.useEnergy("stranded", 0, 200)
+	f.useEnergy("next", 0, 5000)
+	f.send("RequestCharge", { robotId = "stranded" })
+	f.timeBy(200)
+	f.settle()
+	f.step("stranded")
+	f.send("RequestCharge", { robotId = "next" })
+	f.timeBy(200)
+	f.settle()
+	assert(Power.readDock(f.world, "charger") == "stranded")
+	f.step("next")
+	f.useEnergy("stranded", 0, 1199800)
+	assert(f.energy("stranded") == 0 and assert(f.read("stranded").position).x == 0)
+
+	for _ = 1, 9 do
+		f.timeBy(200)
+		f.settle()
+		f.step("stranded")
+		f.step("next")
+	end
+	assert(f.read("stranded").activity == "DEPLETED" and f.read("stranded").charge == nil
+		and f.energy("stranded") == 0, "R14: depleted robot retained the slot while away from the dock")
+	assert(f.energy("next") == 100 * E and Power.readDock(f.world, "charger") == nil, "R14: next robot did not finish charging")
+
+	f.timeBy(Data.rules.robot.recallAfterDamageMs)
+	f.settle()
+	assert(f.send("BeginRecall", { robotId = "stranded" }))
+	f.tick("stranded", Data.rules.robot.recallHoldMs)
+	local carried, itemId = Inventory.readRobotLocation(f.world, "stranded")
+	assert(carried == "CARRIED" and itemId == portable and f.read("stranded").hp == 93 and f.energy("stranded") == 0)
+	f.settle()
+	f.send("Place", { robotItemId = portable, position = { 3, 0, 0 } })
+	assert(f.read("stranded").hp == 93 and f.energy("stranded") == 0 and f.read("stranded").activity == "CHARGING")
+	assert(select(2, Inventory.readRobotLocation(f.world, "stranded")) == portable)
+	f.timeBy(200)
+	f.settle()
+	assert(f.energy("stranded") == 50 * 200, "R14: genuinely docked depleted robot did not receive power")
+	print("[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID")
+end
+
+undockedDepletion()
+
+local function lastMovementUnitDocks()
+	local f = fixture()
+	f.create("BOT-01", "worker", point(0))
+	table.insert(f.stations, { id = "charger", waitPoint = point(0), dockPoint = point(1), powered = true })
+	table.insert(f.facilities, { id = "battery", definitionId = "FAC-19", hp = 1, x = 0, z = 0, installedAtActiveMs = 0 })
+	table.insert(f.facilities, { id = "charger", definitionId = "FAC-20", hp = 1, x = 0, z = 0, installedAtActiveMs = 0 })
+	f.commit({ expectedRevision = f.world.revision(), plans = { { owner = "Power", writes = {
+		{ scope = "power", key = "battery:battery", nextValue = E },
+	} } } })
+	f.settle()
+	-- With 12 studs/s and 4 units/ms, the one-stud final approach costs 336 units.
+	f.useEnergy("worker", (100 * E - 336) / 4, 0)
+	f.send("RequestCharge", { robotId = "worker" })
+	for _ = 1, 3 do
+		f.timeBy(200)
+		f.settle()
+		f.step("worker")
+	end
+	assert(f.energy("worker") == 0 and assert(f.read("worker").position).x == 1)
+	assert(f.read("worker").activity == "CHARGING" and assert(f.read("worker").charge).dockedAt ~= nil)
+	f.timeBy(200)
+	f.settle()
+	assert(f.energy("worker") == 10000 and Power.readDock(f.world, "charger") == "worker")
+	print("[R14] The final movement units can reach the dock and start charging at zero")
+end
+
+local function resourcePlanRemainder()
+	local f = fixture()
+	f.controls.nodePoint = point(0)
+	f.create("BOT-01", "worker", point(0))
+	configureHarvest(f, "worker")
+	f.commit(f.change("resources", "remaining", 8))
+	f.commit(f.change("resources", "generation", 17))
+	f.commit(f.change("resources", "hp", 30))
+	f.tick("worker")
+	f.tick("worker")
+	f.tick("worker", 1000)
+	assert(f.world.read("resources", "hp") == 15 and contents(f, "cargo:worker") == 0)
+	assert(f.energy("worker") == 100 * E - 5000)
+
+	-- Compatible cargo enters after the hit was reserved. The Resource plan can fit only 3 of 8.
+	local extra: Inventory.Grant = { kind = "GRANT", to = "cargo:worker", contentId = "MAT-01", quantity = 7 }
+	f.inventory({ extra })
+	f.timeBy(1000)
+	local hit = assert((f.service.planStep(f.world.context(), "worker")))
+	local duplicate = assert((f.service.planStep(f.world.context(), "worker")))
+	f.commit(hit)
+	local replay, conflict = f.world.commit(f.world.context(), duplicate)
+	assert(not replay and conflict == "CONFLICT")
+	assert(contents(f, "cargo:worker") == 10 and contents(f, "resource:lumber") == 5)
+	assert(f.world.read("resources", "readyAt") == nil and f.energy("worker") == 100 * E - 10000)
+
+	f.tick("worker")
+	assert(contents(f, "box") == 10 and contents(f, "cargo:worker") == 0)
+	f.tick("worker")
+	f.tick("worker")
+	f.tick("worker", 1000)
+	assert(contents(f, "resource:lumber") == 0 and contents(f, "cargo:worker") == 5)
+	local ready = f.world.read("resources", "readyAt")
+	assert(type(ready) == "number" and ready == f.world.context().activeTimeMs + Data.rules.resources.nodeRefillMs)
+	f.tick("worker")
+	assert(contents(f, "box") == 15 and contents(f, "cargo:worker") == 0)
+	f.tick("worker", ready - 1 - f.world.context().activeTimeMs)
+	assert(f.read("worker").activity == "WAIT_RESOURCE" and f.energy("worker") == 100 * E - 15000)
+
+	-- Resource owns regeneration. The next server publication must carry a fresh numeric generation.
+	f.timeBy(1)
+	local refill = f.change("resources", "generation", 18)
+	append(refill, f.change("resources", "remaining", 8))
+	f.commit(refill)
+	f.step("worker")
+	local held = f.world.read("robots", "node:lumber")
+	assert(type(held) == "table" and held.generation == 18 and held.robotId == "worker")
+	f.tick("worker")
+	f.tick("worker", 1000)
+	f.tick("worker")
+	assert(contents(f, "box") == 23 and contents(f, "cargo:worker") == 0)
+	print("[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once")
+end
+
+local function concurrentPaths()
+	local f = fixture()
+	f.create("BOT-01", "worker", point(0))
+	f.create("BOT-01", "peer", point(0))
+	configureHarvest(f, "worker")
+	f.commit(f.change("resources", "remaining", 8))
+	f.settle()
+	f.controls.deferPaths = true
+	local due: { [number]: number } = {}
+	local nextIndex = 1
+	local function frame(at: number, delayMs: number)
+		f.timeBy(40)
+		if at % 200 == 0 then
+			f.settle()
+			f.commit(assert((f.service.planDamage(f.world.context(), "peer", 1))))
+		end
+		for i, expires in due do
+			if at >= expires then f.held[i](); due[i] = nil end
+		end
+		f.step("worker")
+		while nextIndex <= #f.held do
+			due[nextIndex] = at + delayMs
+			nextIndex += 1
+		end
+	end
+	for at = 40, 1000, 40 do frame(at, 240) end
+	assert(f.pathCount() >= 6 and f.read("worker").route == nil and f.energy("worker") == 100 * E)
+	assert(assert(f.read("worker").position).x == 0 and f.read("peer").hp == 95)
+	print("[PATCH_REQUEST RISK-PATH-01] 240ms paths cannot cross the current world revision fence under 200ms power commits")
+
+	-- A fresh async path can finish between updates. Accepted movement then survives unrelated commits.
+	for at = 1040, 1840, 40 do frame(at, 80) end
+	assert(assert(f.read("worker").position).x > 0 and f.energy("worker") < 100 * E)
+	assert(f.read("peer").hp == 91 and f.world.read("power", "lastActiveMs") == 1800)
+	print("[RISK-PATH-01] Fresh 80ms paths and committed routes progress with power and peer updates running")
+end
+
+local function discardDestroyedAndOldSessionPaths()
+	local f = fixture()
+	local function start(id: string)
+		f.create("BOT-01", id, point(0))
+		configureHarvest(f, id)
+		f.controls.deferPaths = true
+		f.tick(id)
+	end
+	f.commit(f.change("resources", "remaining", 8))
+	start("destroyed")
+	assert(#f.held == 2)
+	f.commit(assert((f.service.planDamage(f.world.context(), "destroyed", 100))))
+	for i = 1, 2 do f.held[i]() end
+	assert(f.service.planStep(f.world.context(), "destroyed") == nil)
+	assert(f.read("destroyed").position == nil and f.read("destroyed").nodeId == nil)
+	assert(f.energy("destroyed") == 100 * E and Inventory.readRobotLocation(f.world, "destroyed") == "DESTROYED")
+
+	start("reconnecting")
+	assert(#f.held == 4)
+	local old = f.world.context()
+	assert(f.world.transition(old, "SESSION_LOST"))
+	local restored = fixture(f.world.snapshot())
+	for i = 3, 4 do f.held[i]() end
+	local stale, err = restored.service.planStep(old, "reconnecting")
+	assert(stale == nil and err == "STALE_SESSION")
+	assert(restored.read("reconnecting").route == nil and restored.energy("reconnecting") == 100 * E)
+	restored.tick("reconnecting")
+	restored.tick("reconnecting")
+	assert(assert(restored.read("reconnecting").position).x > 0)
+	print("[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves")
+end
+
+lastMovementUnitDocks()
+resourcePlanRemainder()
+concurrentPaths()
+discardDestroyedAndOldSessionPaths()

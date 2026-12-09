@@ -62,14 +62,25 @@ export type Record = {
 	route: Route?, charge: Charge?, recall: Recall?, lastDamageAt: number?, actionAt: number?,
 	lastStepAt: number, following: boolean?, catchingUp: boolean?,
 }
-type Reservation = { robotId: string, generation: string, progressAt: number }
+type Reservation = { robotId: string, generation: number, progressAt: number }
 
-export type Node = { read id: string, read generation: string, read point: Point, read contentId: string }
+export type Pickup = { itemId: string, quantity: number }
+type DropItem = Pickup & { from: string }
+export type Node = {
+	read id: string, read generation: number, read point: Point, read contentId: string,
+	read remainder: Pickup?,
+}
 export type Storage = { read containerId: string, read point: Point }
 export type Enemy = { read id: string, read point: Point, read lastPlayerHitAt: number? }
 export type Station = { read id: string, read waitPoint: Point, read dockPoint: Point, read powered: boolean }
 export type Barrier = { read point: Point, read workPoints: { Point } }
-type Award = { read contentId: string, read quantity: number }
+-- Same signatures and plan ownership as ResourceService. Inventory changes travel in its batch.
+export type ResourcePlans = {
+	read planRobotHarvest: (Read, Context, string, string, number) -> (Batch?, Code?, Inventory.Outcome?),
+	read planRobotTake: (Read, Context, string, string, number?, Pickup) -> (Batch?, Code?, Inventory.Outcome?),
+	read planRobotDeliver: (Read, Context, string, string, Pickup) -> (Batch?, Code?, Inventory.Outcome?),
+	read planDrop: (Read, Context, "DESTROYED", State.Position, { DropItem }) -> (Batch?, Code?, string?),
+}
 
 export type Ports = {
 	read newId: () -> string,
@@ -79,14 +90,12 @@ export type Ports = {
 	read traversable: (Read, Point, Point, boolean) -> boolean,
 	read visible: (Read, Point, Point) -> boolean,
 	read nodes: (Read, string) -> { Node },
-	-- Resource owns the generation, remainder and refill timer. Return only cargo that fits.
-	read harvest: (Read, Context, Node, number, number) -> (Batch?, Award?, Code?),
+	read resource: ResourcePlans,
 	read storage: (Read, string) -> Storage?,
 	read enemies: (Read) -> { Enemy },
 	read hitEnemy: (Read, Context, string, number) -> (Batch?, Code?),
 	read stations: (Read, string) -> { Station },
 	read barrier: (Read, Ids.RegionId) -> Barrier?,
-	read cargoDrop: (Read, Context, string, Point, number) -> (Batch?, Code?),
 }
 
 local function pointDistance(a: Point, b: Point): number
@@ -167,6 +176,58 @@ local function compose(target: Batch, other: Batch): Code?
 		target.events = events
 	end
 	return nil
+end
+
+-- Resource plans the cargo transfer. Inventory then plans destruction against the emptied draft.
+local function destroyInventory(read: Read, id: string, drop: Batch?, newId: () -> string): (Batch?, Code?)
+	local operation: Inventory.Operation = { kind = ("DESTROY_ROBOT" :: "DESTROY_ROBOT"), robotId = id }
+	if drop == nil then
+		local inventory, err = Inventory.plan(read, { operation }, newId)
+		return inventory, err
+	end
+	if drop.expectedRevision ~= read.revision() then return nil, "CONFLICT" end
+	local writes: { [string]: ChangeSet.Write } = {}
+	local result: Batch = { expectedRevision = drop.expectedRevision, plans = {}, events = drop.events }
+	for _, plan in drop.plans do
+		if plan.owner == "Inventory" then
+			for _, change in plan.writes do
+				if change.scope ~= "inventory" or writes[change.key] or read.read("inventory", change.key) ~= change.expected then
+					return nil, "CONFLICT"
+				end
+				writes[change.key] = change
+			end
+		else
+			table.insert(result.plans, plan)
+		end
+	end
+	local draft: Read = {
+		revision = read.revision,
+		read = function(scope, key)
+			local change = if scope == "inventory" then writes[key] else nil
+			if change then return change.nextValue end
+			return read.read(scope, key)
+		end,
+	}
+	local destroyed, err = Inventory.plan(draft, { operation }, newId)
+	if destroyed == nil then return nil, err or "INVALID_STATE" end
+	for _, plan in destroyed.plans do
+		for _, change in plan.writes do
+			local previous = writes[change.key]
+			if previous then
+				writes[change.key] = { scope = "inventory", key = change.key,
+					expected = previous.expected, nextValue = change.nextValue }
+			else
+				writes[change.key] = change
+			end
+		end
+	end
+	local keys = {}
+	for key in writes do table.insert(keys, key) end
+	table.sort(keys)
+	local merged: ChangeSet.Plan = { owner = "Inventory", writes = {} }
+	for _, key in keys do table.insert(merged.writes, writes[key]) end
+	table.insert(result.plans, merged)
+	return result, nil
 end
 
 local function ownsInventoryRobot(read: Read, robot: Record, location: State.RobotLocation): boolean
@@ -351,11 +412,14 @@ function Robot.new(world: World, ports: Ports)
 		return batch(world, writes, energy)
 	end
 
-	local function stand(context: Context, robot: Record, writes: { ChangeSet.Write }, activity: State.RobotActivity): Batch?
+	local function stand(
+		context: Context, robot: Record, writes: { ChangeSet.Write }, activity: State.RobotActivity, energy: ChangeSet.Plan?
+	): Batch?
 		robot.activity, robot.actionAt, robot.route = activity, nil, nil
 		releaseNode(world, writes, robot)
 		robot.barrierSlot = nil
-		return save(context, robot, writes, nil)
+		if activity == "DEPLETED" then robot.charge = nil end
+		return save(context, robot, writes, energy)
 	end
 
 	local function installRoute(robot: Record, kind: GoalKind, id: string, to: Point, path: Path)
@@ -431,6 +495,13 @@ function Robot.new(world: World, ports: Ports)
 		if plan == nil then return nil, err end
 		robot.position, robot.route = nextPoint, nextRoute
 		robot.activity = if robot.charge then "RETURN_CHARGE" else "MOVING"
+		if kind == "DOCK" and samePoint(nextPoint, to) and Power.readDock(world, id) == robot.id and robot.charge then
+			local arrived = table.clone(robot.charge)
+			arrived.dockedAt = context.activeTimeMs
+			robot.charge, robot.route, robot.activity = arrived, nil, "CHARGING"
+		elseif energy - usedMs * spec.moveEPerMin < spec.moveEPerMin then
+			return stand(context, robot, writes, "DEPLETED", plan), nil
+		end
 		local nodeId = robot.nodeId
 		local held = if nodeId then reservation(world, nodeId) else nil
 		if nodeId and held and held.robotId == robot.id then
@@ -459,6 +530,12 @@ function Robot.new(world: World, ports: Ports)
 					break
 				end
 			end
+		end
+		if energy < definition.moveEPerMin then
+			if station and existing and existing.dockedAt and samePoint(point, station.dockPoint) then
+				return true, nil, nil
+			end
+			return true, stand(context, robot, writes, "DEPLETED"), nil
 		end
 		local switch = false
 		if station and existing then
@@ -490,11 +567,6 @@ function Robot.new(world: World, ports: Ports)
 			end
 		end
 
-		if energy == 0 then
-			if existing and existing.arrivedAt and station then return true, nil, nil end
-			robot.charge = nil
-			return true, stand(context, robot, writes, "DEPLETED"), nil
-		end
 		local threshold = definition.maxEnergyE * Power.unitsPerE * rules.returnEnergyRatio
 		local goals: { Goal } = {}
 		for _, candidate in stations do
@@ -559,18 +631,24 @@ function Robot.new(world: World, ports: Ports)
 		local chargingHandled, chargeBatch, chargeErr = charging(context, robot, writes, true)
 		if chargingHandled then return chargeBatch, chargeErr end
 		local spec = definitions[robot.definitionId]
-		if cargo then
+		-- Finish a reserved hit when compatible cargo arrives before impact and still leaves room.
+		local finishing = robot.nodeId ~= nil and robot.actionAt ~= nil and cargo and cargo.contentId == resourceId and used < capacity
+		if cargo and not finishing then
 			releaseNode(world, writes, robot)
 			if pointDistance(point, box.point) > WORK_REACH_STUDS or not ports.visible(world, point, box.point) then
 				return move(context, robot, writes, "STORAGE", box.containerId, box.point, spec.moveStudsPerSec, 0, nil)
 			end
-			local transfer: Inventory.Transfer = { kind = "TRANSFER", from = cargoId(robot.id), to = box.containerId,
-				itemId = cargo.itemId, quantity = math.min(room, cargo.quantity), automatic = true }
-			local inventory, err = Inventory.plan(world, { transfer }, ports.newId)
-			if inventory == nil then return nil, err end
+			local pickup: Pickup = { itemId = cargo.itemId, quantity = math.min(room, cargo.quantity) }
+			local delivery, err = ports.resource.planRobotDeliver(world, context, robot.id, box.containerId, pickup)
+			if delivery == nil then
+				if err == "INVENTORY_FULL" or err == "INVALID_TARGET" or err == "BLOCKED" then
+					return stand(context, robot, writes, "WAIT_STORAGE"), nil
+				end
+				return nil, err
+			end
 			robot.activity, robot.actionAt, robot.route = "DELIVERING", nil, nil
 			local planned = save(context, robot, writes, nil) or batch(world, writes, nil)
-			local mismatch = compose(planned, inventory)
+			local mismatch = compose(planned, delivery)
 			return if mismatch then nil else planned, mismatch
 		end
 
@@ -580,7 +658,8 @@ function Robot.new(world: World, ports: Ports)
 			local held = reservation(world, node.id)
 			local heldNow = held ~= nil and held.generation == node.generation
 				and context.activeTimeMs - held.progressAt < rules.harvestReservationIdleExpiryMs
-			if node.contentId == resourceId and horizontal(box.point, node.point) <= rules.workRadiusStuds
+			if node.contentId == resourceId and Value.integer(node.generation, 1, MAX_INTEGER)
+				and horizontal(box.point, node.point) <= rules.workRadiusStuds
 				and (not heldNow or (held and held.robotId == robot.id)) then
 				table.insert(available, node)
 				if heldNow and robot.nodeId == node.id then selected = node end
@@ -626,27 +705,27 @@ function Robot.new(world: World, ports: Ports)
 		end
 		local energy, energyErr = Power.planConsumeRobot(world, robot.id, robot.definitionId, 0, NODE_INTERVAL_MS)
 		if energy == nil then return stand(context, robot, writes, "DEPLETED"), energyErr end
-		local maxAward = math.min(capacity - used, room)
-		local resource, award, err = ports.harvest(world, context, selected, assert(spec.harvestDPS), maxAward)
-		if resource == nil then return stand(context, robot, writes, "WAIT_RESOURCE"), nil end
-		if err then return nil, err end
-		local inventory: Batch? = nil
-		if award then
-			if award.contentId ~= selected.contentId or not Value.integer(award.quantity, 1, maxAward) then
-				return nil, "INVALID_STATE"
-			end
-			local grant: Inventory.Grant = { kind = "GRANT", to = cargoId(robot.id), contentId = award.contentId, quantity = award.quantity }
-			inventory, err = Inventory.plan(world, { grant }, ports.newId)
-			if inventory == nil then return nil, err end
+		local resource, err, outcome
+		if selected.remainder then
+			resource, err, outcome = ports.resource.planRobotTake(world, context, robot.id, selected.id, selected.generation, selected.remainder)
+		else
+			resource, err, outcome = ports.resource.planRobotHarvest(world, context, robot.id, selected.id, selected.generation)
+		end
+		if err == "COOLDOWN" then return nil, nil end
+		if resource == nil or err then
+			local activity = if err == "INVENTORY_FULL" then "DELIVERING" else "WAIT_RESOURCE"
+			return stand(context, robot, writes, activity), nil
+		end
+		if outcome then
 			releaseNode(world, writes, robot)
+			robot.actionAt = nil
 		else
 			local renewed: Reservation = { robotId = robot.id, generation = selected.generation, progressAt = context.activeTimeMs }
 			write(world, writes, reserveKey(selected.id), (renewed :: unknown) :: Value.Data)
+			robot.actionAt = context.activeTimeMs + NODE_INTERVAL_MS
 		end
-		robot.actionAt = context.activeTimeMs + NODE_INTERVAL_MS
 		local result = assert(save(context, robot, writes, energy))
 		local mismatch = compose(result, resource)
-		if mismatch == nil and inventory then mismatch = compose(result, inventory) end
 		return if mismatch then nil else result, mismatch
 	end
 
@@ -793,6 +872,9 @@ function Robot.new(world: World, ports: Ports)
 			return result, chargeErr
 		end
 		if not robot.enabled then return nil, nil end
+		if Power.readRobotEnergy(world, id, robot.definitionId) < definitions[robot.definitionId].moveEPerMin then
+			return stand(context, robot, writes, "DEPLETED"), nil
+		end
 		if robot.mode == "HARVEST" then return harvest(context, robot, writes) end
 		local handled, charge, chargeErr = charging(context, robot, writes, true)
 		if handled then return charge, chargeErr end
@@ -983,35 +1065,22 @@ function Robot.new(world: World, ports: Ports)
 			write(world, writes, INDEX, (ids :: unknown) :: Value.Data)
 		end
 
-		local ops: { Inventory.Operation } = {}
 		local dropPlan: Batch? = nil
 		local cargo, _, count = Inventory.readContainer(world, cargoId(id))
 		if cargo and count and count > 0 then
-			local drop = ports.newId()
-			local slots = {}
-			for slot in cargo.orderedSlotItemRefs do table.insert(slots, slot) end
-			table.sort(slots)
-			local open: Inventory.Open = { kind = "OPEN", containerKind = "DROP",
-				containerId = drop, ownerRef = id, slots = #slots }
-			table.insert(ops, open)
-			for _, slot in slots do
-				local itemId = cargo.orderedSlotItemRefs[slot]
+			local items: { DropItem } = {}
+			for _, itemId in cargo.orderedSlotItemRefs do
 				local item = assert(Inventory.readItem(world, itemId))
-				local transfer: Inventory.Transfer = { kind = "TRANSFER", from = cargo.containerId,
-					to = drop, itemId = itemId, quantity = item.quantity }
-				table.insert(ops, transfer)
+				table.insert(items, { from = cargo.containerId, itemId = itemId, quantity = item.quantity })
 			end
 			local failed
-			dropPlan, failed = ports.cargoDrop(world, context, drop, point, Data.rules.resources.destroyedContentExpiryMs)
-			if dropPlan == nil then return nil, failed or "INVALID_STATE" end
+			dropPlan, failed = ports.resource.planDrop(world, context, "DESTROYED", { point.x, point.y, point.z }, items)
+			if dropPlan == nil or failed then return nil, failed or "INVALID_STATE" end
 		end
-		local destroy: Inventory.Operation = { kind = ("DESTROY_ROBOT" :: "DESTROY_ROBOT"), robotId = id }
-		table.insert(ops, destroy)
-		local inventory, failure = Inventory.plan(world, ops, ports.newId)
+		local inventory, failure = destroyInventory(world, id, dropPlan, ports.newId)
 		if inventory == nil then return nil, failure end
 		local result = assert(save(context, robot, writes, nil))
 		local mismatch = compose(result, inventory)
-		if not mismatch and dropPlan then mismatch = compose(result, dropPlan) end
 		return if mismatch then nil else result, mismatch
 	end
 
@@ -1024,10 +1093,13 @@ function Robot.new(world: World, ports: Ports)
 				and ownsInventoryRobot(read, robot, "DEPLOYED") then
 				for _, station in ports.stations(read, id) do
 					if station.id == charge.stationId then
-						local arrived: Power.Arrival = { robotId = id, definitionId = robot.definitionId,
-							stationId = station.id, arrivedAtActiveMs = charge.arrivedAt,
-							dockedAtActiveMs = if samePoint(robot.position, station.dockPoint) then charge.dockedAt else nil }
-						table.insert(result, arrived)
+						local dockedAt = if samePoint(robot.position, station.dockPoint) then charge.dockedAt else nil
+						local energy = Power.readRobotEnergy(read, id, robot.definitionId)
+						if dockedAt or energy >= definitions[robot.definitionId].moveEPerMin then
+							local arrived: Power.Arrival = { robotId = id, definitionId = robot.definitionId,
+								stationId = station.id, arrivedAtActiveMs = charge.arrivedAt, dockedAtActiveMs = dockedAt }
+							table.insert(result, arrived)
+						end
 						break
 					end
 				end

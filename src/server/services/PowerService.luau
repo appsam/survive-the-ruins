@@ -348,7 +348,8 @@ local function makeDemands(
 			for _, arrival in arrivals do
 				if arrival.stationId == facility.id and arrival.arrivedAtActiveMs < through then
 					local maximum = assert(stats[arrival.definitionId].maxEnergyE) * UNITS_PER_E
-					if Power.readRobotEnergy(read, arrival.robotId, arrival.definitionId) < maximum then
+					local energy = Power.readRobotEnergy(read, arrival.robotId, arrival.definitionId)
+					if energy < maximum and (energy > 0 or arrival.dockedAtActiveMs ~= nil) then
 						if arrival.robotId == dock then
 							reserved = arrival
 							break
