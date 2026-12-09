@@ -1,0 +1,241 @@
+{
+  "t1": true,
+  "t2A": {
+    "passed": false,
+    "baselineRuns": [
+      {
+        "finalActiveMs": 663321,
+        "finalPhase": "DEAD_PENDING",
+        "finalDay": 1,
+        "finalHp": 0,
+        "finalFacilities": [
+          {
+            "definition": "FAC-01",
+            "hp": 200,
+            "x": -48
+          },
+          {
+            "definition": "FAC-06",
+            "hp": 56,
+            "x": -46
+          },
+          {
+            "definition": "FAC-06",
+            "hp": 200,
+            "x": -42
+          },
+          {
+            "definition": "FAC-14",
+            "hp": 150,
+            "x": -30
+          }
+        ],
+        "finalSupplies": [
+          {
+            "wear": 73,
+            "id": "TOOL-07",
+            "n": 1
+          },
+          {
+            "id": "MAT-01",
+            "n": 16
+          }
+        ],
+        "waveBudget": 6,
+        "generated": [
+          6,
+          6,
+          6
+        ],
+        "uniqueInvaders": 18,
+        "waveChanges": [
+          {
+            "ms": 520043,
+            "spawned": [
+              0,
+              0,
+              0
+            ],
+            "uniqueInvaders": 0
+          },
+          {
+            "ms": 540042,
+            "spawned": [
+              6,
+              0,
+              0
+            ],
+            "uniqueInvaders": 6
+          },
+          {
+            "ms": 600039,
+            "spawned": [
+              6,
+              6,
+              0
+            ],
+            "uniqueInvaders": 12
+          },
+          {
+            "ms": 660037,
+            "spawned": [
+              6,
+              6,
+              6
+            ],
+            "uniqueInvaders": 18
+          }
+        ],
+        "attacks": [
+          {
+            "at": 643054,
+            "code": "OK",
+            "weapon": "MELEE-08",
+            "wear": 130,
+            "serverFacing": 0.9526020576891508,
+            "rootFacing": 0.9526020576891508
+          }
+        ]
+      },
+      {
+        "finalActiveMs": 622921,
+        "finalPhase": "DEAD_PENDING",
+        "finalDay": 1,
+        "finalHp": 0,
+        "finalFacilities": [
+          {
+            "definition": "FAC-01",
+            "hp": 200,
+            "x": -48
+          },
+          {
+            "definition": "FAC-06",
+            "hp": 8,
+            "x": -38
+          },
+          {
+            "definition": "FAC-14",
+            "hp": 150,
+            "x": -30
+          }
+        ],
+        "finalSupplies": [
+          {
+            "id": "MAT-01",
+            "n": 16
+          },
+          {
+            "wear": 112,
+            "id": "TOOL-07",
+            "n": 1
+          },
+          {
+            "id": "MED-04",
+            "n": 1
+          }
+        ],
+        "waveBudget": 6,
+        "generated": [
+          6,
+          6,
+          0
+        ],
+        "uniqueInvaders": 12,
+        "waveChanges": [
+          {
+            "ms": 530024,
+            "spawned": [
+              0,
+              0,
+              0
+            ],
+            "uniqueInvaders": 0
+          },
+          {
+            "ms": 540224,
+            "spawned": [
+              6,
+              0,
+              0
+            ],
+            "uniqueInvaders": 6
+          },
+          {
+            "ms": 600222,
+            "spawned": [
+              6,
+              6,
+              0
+            ],
+            "uniqueInvaders": 12
+          }
+        ],
+        "attacks": [],
+        "onlineSiegeChanges": 98,
+        "repairResults": [
+          "555 REPAIR OUT_OF_RANGE 184 168 0 0 90 -35.54994583129883, 3.2405002117156982, 53.040748596191406",
+          "558 REPAIR INVALID_TARGET 168 120 0 0 90 -35.0828742980957, 3.1914844512939453, 52.734073638916016",
+          "562 REPAIR INVALID_TARGET 176 160 0 0 90 -42.0267219543457, 3.1590776443481445, 52.634788513183594"
+        ]
+      }
+    ],
+    "damageSixCompared": false,
+    "survivingReconnect": false
+  },
+  "t2B": {
+    "passed": true,
+    "r21UnmodifiedPathAdapter": {
+      "1x": {
+        "liveEnemies": 7,
+        "wallSeconds": 19.81543108355254,
+        "rate": 1,
+        "activeMs": 19799
+      },
+      "5x": {
+        "liveEnemies": 8,
+        "wallSeconds": 16.1834493749775,
+        "rate": 5,
+        "activeMs": 80832
+      }
+    },
+    "r20ActualProfile": true,
+    "advanced": {
+      "expansion": {
+        "ok": true
+      },
+      "boss": {
+        "ok": true
+      },
+      "destruction": {
+        "ok": true
+      },
+      "doorway": {
+        "ok": true
+      },
+      "defense": {
+        "ok": true
+      },
+      "waves": {
+        "ok": true
+      }
+    }
+  },
+  "t2C": {
+    "passed": true,
+    "device": "Studio iPhone 13 landscape 749x388",
+    "checks": {
+      "slots": true,
+      "facing": true,
+      "touchMoved": true,
+      "heal": true,
+      "food": true,
+      "building": true,
+      "craft": true,
+      "robot": true,
+      "charge": true,
+      "reset": true
+    },
+    "touchInputs": 39,
+    "responses": 27
+  }
+}

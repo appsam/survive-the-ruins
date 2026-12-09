@@ -16,6 +16,12 @@ function LocalStart.dayOneRoamers(value: unknown): number
 	return value :: number
 end
 
+function LocalStart.initialDefenseLoot(value: unknown): { [string]: string }?
+	if value == nil then return nil end
+	assert(value == "WRENCH", "Proto10DefenseProfile must be WRENCH")
+	return { ["S01-BL05-CONTAINER-03"] = "TOOL-07" }
+end
+
 LocalStart.supplies = supplies
 LocalStart.recoveryPoints = table.freeze({
 	["DEV-P07-RECOVERY-02"] = { -14, 87 },

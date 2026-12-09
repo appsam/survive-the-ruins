@@ -48,8 +48,11 @@ export type DropItem = Pickup & { from: string }
 
 export type RecoverySupply = { [string]: { { contentId: string, quantity: number } } }
 
+export type InitialLoot = { [string]: string }
+
 export type Options = {
 	recoverySupply: RecoverySupply?,
+	initialLoot: InitialLoot?,
 	newId: () -> string,
 	-- Start the same random stream for every retry of a Run/site/generation.
 	randomForGeneration: (string, string, number) -> Pick,
@@ -331,7 +334,28 @@ function Resource.new(options: Options)
 				table.insert(operations, lootGrant(entry.contentId, entry.quantity, destination, pick))
 			end
 		else
-			for _, grant in rollLoot(lootSites[id], destination, pick) do
+			local grants = rollLoot(lootSites[id], destination, pick)
+			local initial = if generation == 1 and options.initialLoot then options.initialLoot[id] else nil
+			if initial then
+				-- Preserve an ordinary roll of this item. Otherwise replace one roll without adding a slot.
+				local retained = false
+				for index = #grants, 1, -1 do
+					local grant = grants[index]
+					if grant.contentId == initial then
+						if retained then
+							table.remove(grants, index)
+						else
+							grants[index] = { kind = "GRANT", to = destination, contentId = initial, quantity = 1,
+								initialDurability = grant.initialDurability }
+							retained = true
+						end
+					end
+				end
+				if not retained then
+					grants[#grants] = lootGrant(initial, 1, destination, pick)
+				end
+			end
+			for _, grant in grants do
 				table.insert(operations, grant)
 			end
 		end

@@ -48,6 +48,7 @@ local fixture = script:GetAttribute("Proto09StudioFixture") == true
 local prototype = ServerStorage:WaitForChild("ServerAssets"):WaitForChild("prototype"):WaitForChild("DEV-PROTO-07") :: Model
 local map = prototype:Clone()
 local dayOneRoamers = LocalStart.dayOneRoamers(script:GetAttribute("Proto10DayOneRoamers"))
+local initialLoot = LocalStart.initialDefenseLoot(script:GetAttribute("Proto10DefenseProfile"))
 local startArea = map:WaitForChild("Start")
 local recoveryMarker = startArea:WaitForChild("RecoverySupply") :: BasePart
 local recoveryId = recoveryMarker:GetAttribute("RecoverySiteId")
@@ -136,7 +137,9 @@ workspace.DescendantRemoving:Connect(function(instance)
 	if instance.Anchored and instance.CanCollide then navigationRevision += 1 end
 end)
 
-local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, done: PathQueue.Complete): PathQueue.Cancel
+local function computePath(
+	from: SpatialIndex.Point, to: SpatialIndex.Point, done: PathQueue.Complete, profile: PathQueue.Profile?
+): PathQueue.Cancel
 	local path: Path? = nil
 	local function release()
 		local allocated = path
@@ -148,7 +151,9 @@ local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, don
 
 	local worker = task.defer(function()
 		local ok, waypoints = pcall(function(): { PathQueue.Waypoint }?
-			local computed = PathfindingService:CreatePath()
+			local computed = if profile == "ROBOT_WALK"
+				then PathfindingService:CreatePath({ AgentCanJump = false })
+				else PathfindingService:CreatePath()
 			path = computed
 			computed:ComputeAsync(Vector3.new(from.x, from.y, from.z), Vector3.new(to.x, to.y, to.z))
 			if computed.Status ~= Enum.PathStatus.Success then
@@ -158,7 +163,13 @@ local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, don
 			for _, waypoint in computed:GetWaypoints() do
 				local position = waypoint.Position
 				table.insert(result, {
-					point = { x = position.X, y = if waypoint.Action == Enum.PathWaypointAction.Jump then position.Y else math.max(position.Y, 3), z = position.Z },
+					point = {
+						x = position.X,
+						-- The walk mesh supplies ground positions; the sweep follows the robot center.
+						y = if profile == "ROBOT_WALK" then position.Y + 3
+							elseif waypoint.Action == Enum.PathWaypointAction.Jump then position.Y else math.max(position.Y, 3),
+						z = position.Z,
+					},
 					jump = waypoint.Action == Enum.PathWaypointAction.Jump,
 				})
 			end
@@ -274,7 +285,7 @@ local function line(from: Point, to: Point, target: string?): RaycastResult?
 end
 
 local geometry: VerticalWorld.Geometry = {
-	sites = sites, recoverySupply = LocalStart.supplies, dayOneRoamers = dayOneRoamers,
+	sites = sites, recoverySupply = LocalStart.supplies, dayOneRoamers = dayOneRoamers, initialLoot = initialLoot,
 	arenaCenter = point(Vector3.new(arenaFloor.Position.X, 3, arenaFloor.Position.Z)),
 	barrier = { point = point(gateCenter), workPoints = {
 		point(gateCenter + Vector3.new(-3, 0, 5)), point(gateCenter + Vector3.new(3, 0, 5)),

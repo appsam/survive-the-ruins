@@ -35,6 +35,7 @@ export type Site = { id: string, point: Point, loot: boolean, workPoint: Point? 
 export type Geometry = {
 	read sites: { Site }, read arenaCenter: Point, read barrier: Robot.Barrier,
 	read recoverySupply: Resource.RecoverySupply?, read dayOneRoamers: number?,
+	read initialLoot: Resource.InitialLoot?,
 	read inside: (Point) -> boolean, read inArena: (Point) -> boolean,
 	read clear: (Point, Point, string?) -> boolean,
 	read sweep: (Point, Point, boolean) -> boolean,
@@ -133,6 +134,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 
 	local resource = Resource.new({
 		newId = newId, interactionRangeStuds = Data.rules.craft.accessStuds, recoverySupply = map.recoverySupply,
+		initialLoot = map.initialLoot,
 		randomForGeneration = function(run, id, generation) return stream(run .. ":" .. id .. ":" .. generation) end,
 		sitePosition = function(_, id) return if sites[id] then position(sites[id].point) else nil end,
 		actorPosition = function(read, actor)
@@ -285,6 +287,9 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 	local powerSupply: Power.Supply? = nil
 	local robot = Robot.new(world, {
 		newId = newId, player = player, storage = storage,
+		requestWalkPath = function(context, id, from, to, validate)
+			return world.requestScopedPath(context, id, from, to, validate, "ROBOT_WALK")
+		end,
 		resource = {
 			planRobotHarvest = resource.planRobotHarvest, planRobotTake = resource.planRobotTake,
 			planRobotDeliver = resource.planRobotDeliver,

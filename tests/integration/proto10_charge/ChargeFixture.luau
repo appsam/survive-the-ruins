@@ -51,19 +51,19 @@ local function run(ports: FixturePorts, blockExit: boolean)
 		log(label, value)
 	end
 	local world: World.World
-	local function instrumented(from: Point, to: Point, done: PathQueue.Complete): PathQueue.Cancel?
+	local function instrumented(from: Point, to: Point, done: PathQueue.Complete, profile: PathQueue.Profile?): PathQueue.Cancel?
 		pathCount += 1
 		local revision, terrain, engine = world.revision(), ports.map.terrainVersion(), world.navigationVersion()
 		local cancel = ports.computePath(from, to, function(waypoints)
 			if tracePaths then
 				local last = if waypoints then waypoints[#waypoints] else nil
 				traceOnce("adapter-path", from, to, { result = if last then "Success" else "NoPath",
-					gap = if last then (vec(last.point) - vec(to)).Magnitude else nil, waypoints = waypoints,
+					gap = if last then (vec(last.point) - vec(to)).Magnitude else nil, waypoints = waypoints, profile = profile,
 					revision = revision, finishRevision = world.revision(), terrain = terrain,
 					terrainAtFinish = ports.map.terrainVersion(), engine = engine, engineAtFinish = world.navigationVersion() })
 			end
 			done(waypoints)
-		end)
+		end, profile)
 		return function()
 			cancellations += 1
 			if tracePaths then traceOnce("cancel", from, to, { revision = revision, terrain = terrain, engine = engine }) end

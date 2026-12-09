@@ -390,7 +390,8 @@ function WorldService.new(options: Options)
 
 	-- Server-only scoped authority. The validator reads captured navigation dependencies without yielding or effects.
 	local function requestScopedPath(
-		current: WorldContext, id: string, from: SpatialIndex.Point, to: SpatialIndex.Point, validate: PathValidator
+		current: WorldContext, id: string, from: SpatialIndex.Point, to: SpatialIndex.Point,
+		validate: PathValidator, profile: PathQueue.Profile?
 	): boolean
 		if activeError(current) then return false end
 		local geometry = navigationVersion()
@@ -399,7 +400,7 @@ function WorldService.new(options: Options)
 			local revision = state.revision()
 			return PathQueue.validate(function() return validate(pathRead) end)
 				and activeError(current) == nil and state.revision() == revision
-		end)
+		end, profile)
 	end
 
 	local function initializeBag(current: WorldContext, bag: ChangeSet.Batch): boolean

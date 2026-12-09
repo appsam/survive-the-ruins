@@ -1,5 +1,6 @@
 --!strict
 
+local LocalStart = require("@game/ServerScriptService/Server/bootstrap/LocalStart")
 local Data = require("@game/ServerScriptService/Server/config/RuntimeData")
 local WorldService = require("@game/ServerScriptService/Server/services/WorldService")
 local Inventory = require("@game/ServerScriptService/Server/services/InventoryService")
@@ -14,6 +15,7 @@ local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
 local USER = 83
 local HOUSE_FLOOR = "S01-BL01-FLOOR-01"
 local HOUSE_BOX = "S01-BL01-CONTAINER-01"
+local REPAIR_BOX = "S01-BL05-CONTAINER-03"
 local WOOD = "S01-WOOD-01"
 local SECOND_WOOD = "S01-WOOD-02"
 local STONE = "S01-STONE-01"
@@ -27,7 +29,7 @@ type Batch = ChangeSet.Batch
 type Operation = Inventory.Operation
 type Code = Protocol.Code
 
-local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?)
+local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?, initialLoot: Resource.InitialLoot?)
 	local elapsed, serial, draws = 0, serialStart or 0, 0
 	local rolls: { number } = {}
 	local controls = {
@@ -46,7 +48,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?
 		return "proto03-" .. serial
 	end
 	local opts: Resource.Options = {
-		newId = newId,
+		newId = newId, initialLoot = initialLoot,
 		randomForGeneration = function(_, _, _)
 			local i = 0
 			return function(low, _)
@@ -57,7 +59,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?
 		end,
 		interactionRangeStuds = 4,
 		sitePosition = function(_, id)
-			return if id == WOOD or id == STONE or id == HOUSE_FLOOR or id == HOUSE_BOX or id == SECOND_WOOD then ZERO else nil
+			return if id == WOOD or id == STONE or id == HOUSE_FLOOR or id == HOUSE_BOX or id == REPAIR_BOX or id == SECOND_WOOD then ZERO else nil
 		end,
 		actorPosition = function(_, actor) return if actor.robotId then controls.robot else controls.player end,
 		access = function(): Code?
@@ -66,7 +68,9 @@ local function fixture(restore: Coordinator.WorldSnapshot?, serialStart: number?
 		end,
 		spawnClear = function(_, target, radius)
 			assert(radius == 25)
-			if target.kind == "LOOT" then assert(target.buildingId == "S01-BL01") end
+			if target.kind == "LOOT" then
+				assert(target.buildingId == if target.id == REPAIR_BOX then "S01-BL05" else "S01-BL01")
+			end
 			local playerNear = if target.buildingId then controls.inside else controls.near
 			return not playerNear and not controls.occupied
 		end,
@@ -225,6 +229,51 @@ local function saveAndReload(base: Schema.Record, world: WorldService.World): Co
 	captured.meta.lastWriteId = "proto03-save"
 	local wire = assert(Codec.pack(assert((Schema.seal(captured, USER)))))
 	return Schema.runtime(assert((Schema.decode(wire, USER))))
+end
+
+local function localDefenseLoot()
+	assert(LocalStart.initialDefenseLoot(nil) == nil)
+	assert(not pcall(LocalStart.initialDefenseLoot, "unknown"))
+	local profile = assert(LocalStart.initialDefenseLoot("WRENCH"))
+	local normal = fixture()
+	assert(normal.command("Loot.Open", { lootSiteId = REPAIR_BOX }).ok)
+	local _, normalContainer = normal.resource.readLootSource(normal.world, REPAIR_BOX)
+	assert(assert(normalContainer).orderedSlotItemRefs[1] == normal.item(assert(normalContainer).containerId, "MAT-01").itemId)
+
+	local f = fixture(nil, nil, profile)
+	local base = assert((Schema.initial(f.world.snapshot())))
+	assert(assert((Inventory.readContainer(f.world, "bag"))).orderedSlotItemRefs[1] == nil)
+	assert(f.command("Loot.Open", { lootSiteId = REPAIR_BOX }).ok)
+	local source, container = f.resource.readLootSource(f.world, REPAIR_BOX)
+	local handle = assert(source)
+	local wrench = f.item(assert(container).containerId, "TOOL-07")
+	assert(wrench.quantity == 1 and wrench.durability == 72)
+	local revision = f.world.revision()
+	assert(f.command("Loot.Open", { lootSiteId = REPAIR_BOX }).ok and f.world.revision() == revision)
+
+	local restored = fixture(saveAndReload(base, f.world), 500, profile)
+	assert(restored.resource.readLootSource(restored.world, REPAIR_BOX) == handle)
+	assert(restored.command("Loot.TakeAll", { sourceContainerId = handle }).ok)
+	assert(restored.command("Loot.TakeAll", { sourceContainerId = handle }).code == "INVALID_TARGET")
+	assert(restored.item("bag", "TOOL-07").itemId == wrench.itemId)
+	local rejoined = fixture(saveAndReload(base, restored.world), 700, profile)
+	assert(rejoined.item("bag", "TOOL-07").durability == 72)
+	assert(rejoined.command("Loot.Open", { lootSiteId = REPAIR_BOX }).code == "COOLDOWN")
+	rejoined.time(Data.rules.resources.lootRefillMs)
+	rejoined.commit(rejoined.resource.planRefill(rejoined.world, rejoined.world.context(), REPAIR_BOX))
+	assert(site(rejoined, REPAIR_BOX).generation == 2)
+	local newHandle, refilled = rejoined.resource.readLootSource(rejoined.world, REPAIR_BOX)
+	assert(newHandle and newHandle ~= handle and refilled)
+	assert(rejoined.item(refilled.containerId, "MAT-01").quantity == 3)
+
+	local duplicate = fixture(nil, nil, profile)
+	-- Three normal wrench rolls still produce exactly one tool on first generation.
+	duplicate.setRolls({ 81, 79, 94, 1, 72, 79, 94, 1, 95, 79, 94, 1, 120 })
+	assert(duplicate.command("Loot.Open", { lootSiteId = REPAIR_BOX }).ok)
+	local _, stocked = duplicate.resource.readLootSource(duplicate.world, REPAIR_BOX)
+	local stock = assert(stocked)
+	assert(#stock.orderedSlotItemRefs == 1 and duplicate.item(stock.containerId, "TOOL-07").durability == 120)
+	print("[T2-A] LOCAL first stock, unchanged refills, equipment durability, duplicate loot and restore passed")
 end
 
 local function equipmentLoot()
@@ -545,9 +594,10 @@ local function dropCollectionAndRestore()
 end
 
 buildingLoot()
+localDefenseLoot()
 equipmentLoot()
 harvestAndRestore()
 workerAndBuffer()
 dropExpiry()
 dropCollectionAndRestore()
-print("PROTO-03 passed: 6 scenario groups (CT-02/05/06, real loot durability and atomic DROP cleanup).")
+print("PROTO-03 passed: 7 scenario groups (CT-02/05/06, real loot durability and atomic DROP cleanup).")

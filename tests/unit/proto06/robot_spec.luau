@@ -35,6 +35,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?), jumpPaths = false, walkRequests = 0,
 	}
 	local held: { () -> () } = {}
+	local profiles: { string } = {}
 	local paths, cancellations = 0, 0
 	local stations: { Robot.Station } = {}
 	local facilities: { Power.Facility } = {}
@@ -48,7 +49,8 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 			leaseEpoch = if restore then 2 else 1 },
 		spawn = point(0), nowMs = function() return time end, restore = restore, rules = Data.rules.world,
 		expansion = Data.rules.expansion,
-		computePath = function(from: Point, to: Point, done: PathQueue.Complete)
+		computePath = function(from: Point, to: Point, done: PathQueue.Complete, profile: PathQueue.Profile?)
+			table.insert(profiles, profile or "DEFAULT")
 			paths += 1
 			local route: { PathQueue.Waypoint } = {}
 			if controls.longDelivery and from.x == 10 and to.x == 0 then
@@ -172,7 +174,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 		pathTerrainVersion = function() return controls.terrainVersion end,
 		requestWalkPath = if walking then function(context, id, from, to, validate)
 			controls.walkRequests += 1
-			return world.requestScopedPath(context, id, from, to, validate)
+			return world.requestScopedPath(context, id, from, to, validate, "ROBOT_WALK")
 		end else nil,
 		visible = function(_, from, to) return not wallBetween(from, to) end,
 		nodes = function(read, content)
@@ -278,7 +280,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 	end
 
 	return {
-		world = world, service = service, controls = controls, held = held, stations = stations, facilities = facilities,
+		world = world, service = service, controls = controls, held = held, profiles = profiles, stations = stations, facilities = facilities,
 		inventory = inventory, command = command, send = send, resume = resume, change = change,
 		timeBy = timeBy, tick = tick, step = step, settle = settle, read = read, create = create, commit = commit,
 		useEnergy = useEnergy, pathCount = function() return paths end,
@@ -821,7 +823,8 @@ local function scopedQueueContract()
 	local context = world.context()
 	assert(world.requestPath(context, "legacy", from, to))
 	assert(world.requestPath(context, "legacy-unread", from, to))
-	assert(world.requestScopedPath(context, "scoped", from, to, valid))
+	assert(world.requestScopedPath(context, "scoped", from, to, valid, "ROBOT_WALK"))
+	assert(f.profiles[1] == "DEFAULT" and f.profiles[2] == "DEFAULT" and f.profiles[3] == "ROBOT_WALK")
 	f.held[2]()
 	f.timeBy(200)
 	f.settle()
@@ -881,7 +884,7 @@ local function scopedQueueContract()
 
 	-- Both APIs use the same 32 slots, expiry and cancellation.
 	for i = 1, 32 do
-		assert(world.requestScopedPath(world.context(), "bounded-" .. i, from, to, valid))
+		assert(world.requestScopedPath(world.context(), "bounded-" .. i, from, to, valid, "ROBOT_WALK"))
 	end
 	assert(not world.requestPath(world.context(), "legacy-overflow", from, to))
 	cancelled = f.cancelled()

@@ -2,7 +2,7 @@
 
 ```sh
 rojo build default.project.json -o /tmp/str-r21-product.rbxlx
-python3 tests/integration/proto10_mixed_charge/build_fixture.py /tmp/str-r21-product.rbxlx /tmp/str-r21-economy.rbxlx
+python3 tests/integration/proto10_mixed_charge/build_fixture.py --without-profile-overlay /tmp/str-r21-product.rbxlx /tmp/str-r21-economy.rbxlx
 ```
 
 미게시 로컬 Place를 Play하고, 실제 서버에서 시나리오를 시작한다. 배치·설정·충전은 ServerSession의 실제 명령을 사용하며 적·로봇·시설·전력은 같은 VerticalWorld에서 처리된다. fixture는 배치 재료, 플레이어 위치와 시험용 적 위치를 준비하고 실제 소비 계획으로 로봇에 소량의 충전 여유를 만든다.
@@ -20,7 +20,7 @@ assert(fixture:Invoke("r21-economy-1x"))
 - `R21-follow`, `R21-approach`와 `R21-exit`는 물리 이동과 이동 에너지 차감을 기록한다. `R21-settlement`는 각 전력 정산에서 배터리와 지급량 차이, 두 로봇의 정확한 완충과 슬롯 해제를 확인한다.
 - `R21-defend-return`은 복귀한 BOT-03의 실제 적 HP 감소, `R21-harvest-return`은 BOT-01의 실제 채집 및 지정 보관함 입고를 확인한다. `R21-pass`는 각 시계의 경과 시간을 남긴다.
 
-이 빌더는 [공통 포트 통합 요청](PATCH_REQUEST.md)을 로컬 Place에만 적용한다. 공통 연결이 합본에 적용되면 `--without-profile-overlay`을 사용해 프로필 오버레이 없이 계측만 붙일 수 있다. 기존 충전 전용 fixture의 실행 절차는 [충전 전용 검증](../proto10_charge/README.md)에 있다.
+최종 합본은 `--without-profile-overlay`로 빌드한다. 이 옵션은 [공통 포트 통합 요청](PATCH_REQUEST.md)의 과거 비교용 경로 오버레이를 건너뛴다. 기존 충전 전용 fixture의 실행 절차는 [충전 전용 검증](../proto10_charge/README.md)에 있다.
 
 ## Studio 결과
 

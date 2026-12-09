@@ -9,7 +9,8 @@ export type Waypoint = { read point: Point, read jump: boolean }
 export type Result = { read status: "FOUND" | "NO_PATH", read waypoints: { Waypoint } }
 export type Complete = ({ Waypoint }?) -> ()
 export type Cancel = () -> ()
-export type Compute = (Point, Point, Complete) -> Cancel?
+export type Profile = "ROBOT_WALK"
+export type Compute = (Point, Point, Complete, Profile?) -> Cancel?
 type Entry = { isCurrent: () -> boolean, deadlineMs: number, result: Result?, cancel: Cancel? }
 local NO_WAYPOINTS: { Waypoint } = {}
 table.freeze(NO_WAYPOINTS)
@@ -55,7 +56,7 @@ function PathQueue.new(compute: Compute, capacity: number, nowMs: () -> number, 
 		end
 	end
 
-	local function submit(key: string, origin: Point, target: Point, isCurrent: () -> boolean): boolean
+	local function submit(key: string, origin: Point, target: Point, isCurrent: () -> boolean, profile: Profile?): boolean
 		if not Value.isId(key) then
 			return false
 		end
@@ -97,7 +98,7 @@ function PathQueue.new(compute: Compute, capacity: number, nowMs: () -> number, 
 			entry.result = table.freeze(result)
 		end
 
-		local ok, cancel = pcall(compute, start, goal, finish)
+		local ok, cancel = pcall(compute, start, goal, finish, profile)
 		if not ok then
 			finish(nil)
 		elseif cancel and entry.result == nil then
