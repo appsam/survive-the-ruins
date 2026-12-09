@@ -1,0 +1,1308 @@
+{
+  "base": "2bf54d3d14ffa1cc1e5d8a6e598efcf5904ec727",
+  "environment": {
+    "mobile": "Roblox Studio Play / iPhone 13 Device Simulator / LandscapeLeft",
+    "desktop": "Roblox Studio Play / desktop preset",
+    "fixture": "local unpublished Place with in-memory persistence; actual server handlers and client input"
+  },
+  "mobile": {
+    "states": {
+      "away": {
+        "position": {
+          "1": 48,
+          "2": 3,
+          "3": 64
+        },
+        "facing": -3.1415925661670165,
+        "avatarLook": "-8.742278367890322e-08, 8.742277657347586e-08, 1",
+        "hand": "MELEE-02",
+        "target": {
+          "id": "enemy:1",
+          "definitionId": "ENEMY-WALKER",
+          "hp": 60,
+          "damage": 10,
+          "position": {
+            "y": 3,
+            "x": 48,
+            "z": 61
+          }
+        },
+        "items": {
+          "MELEE-02": {
+            "durability": 100,
+            "quantity": 1
+          },
+          "FOOD-01": {
+            "quantity": 1
+          },
+          "MED-04": {
+            "quantity": 1
+          },
+          "MAT-03": {
+            "quantity": 6
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "MAT-01": {
+            "quantity": 20
+          }
+        },
+        "revision": 385
+      },
+      "hit": {
+        "position": {
+          "1": 48,
+          "2": 3,
+          "3": 64
+        },
+        "facing": 0,
+        "avatarLook": "-0, -0, -1",
+        "hand": "MELEE-02",
+        "target": {
+          "id": "enemy:1",
+          "definitionId": "ENEMY-WALKER",
+          "hp": 46,
+          "damage": 10,
+          "position": {
+            "y": 3,
+            "x": 48,
+            "z": 61
+          }
+        },
+        "items": {
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "FOOD-01": {
+            "quantity": 1
+          },
+          "MED-04": {
+            "quantity": 1
+          },
+          "MAT-03": {
+            "quantity": 6
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "MAT-01": {
+            "quantity": 20
+          }
+        },
+        "revision": 388
+      },
+      "consBefore": {
+        "hp": 55,
+        "hunger": 65,
+        "items": {
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "FOOD-01": {
+            "quantity": 1
+          },
+          "MED-04": {
+            "quantity": 1
+          },
+          "MAT-03": {
+            "quantity": 6
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "MAT-01": {
+            "quantity": 20
+          }
+        },
+        "revision": 391
+      },
+      "consAfter": {
+        "hp": 75,
+        "hunger": 72,
+        "items": {
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "MAT-03": {
+            "quantity": 6
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "MAT-01": {
+            "quantity": 20
+          }
+        },
+        "revision": 766
+      },
+      "build": {
+        "facilities": {
+          "1": {
+            "gridX": -4,
+            "cost": {
+              "MAT-01": 16,
+              "MAT-03": 6
+            },
+            "id": "7437c780-a0dd-4467-ad49-e4f9b6150edf",
+            "hp": 200,
+            "width": 1,
+            "y": 3,
+            "x": -14,
+            "definitionId": "FAC-01",
+            "gridZ": 19,
+            "installedAtActiveMs": 66749,
+            "depth": 2,
+            "rotation": 90,
+            "z": 80
+          }
+        },
+        "items": {
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "MAT-01": {
+            "quantity": 4
+          }
+        },
+        "revision": 1397
+      },
+      "craftStart": {
+        "facilities": {
+          "1": {
+            "gridX": -4,
+            "cost": {
+              "MAT-01": 16,
+              "MAT-03": 6
+            },
+            "id": "7437c780-a0dd-4467-ad49-e4f9b6150edf",
+            "hp": 200,
+            "width": 1,
+            "y": 3,
+            "x": -14,
+            "definitionId": "FAC-01",
+            "gridZ": 19,
+            "installedAtActiveMs": 66749,
+            "depth": 2,
+            "rotation": 90,
+            "z": 80
+          }
+        },
+        "jobs": {
+          "1": {
+            "stationId": "7437c780-a0dd-4467-ad49-e4f9b6150edf",
+            "recipeId": "RECIPE-MELEE-03",
+            "output": {
+              "contentId": "MELEE-03",
+              "quantity": 1
+            },
+            "consumedFrom": {
+              "bag": {
+                "MAT-12": 1,
+                "PRC-01": 2
+              }
+            },
+            "startedAtMs": 93882,
+            "recipeVersion": 1,
+            "processedAtMs": 96948,
+            "jobId": "job:1848",
+            "remainingActiveMs": 6934,
+            "status": "RUNNING",
+            "consumed": {
+              "MAT-12": 1,
+              "PRC-01": 2
+            }
+          }
+        },
+        "items": {
+          "BOT-03": {
+            "quantity": 1
+          },
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "MAT-01": {
+            "quantity": 4
+          }
+        },
+        "revision": 1916
+      },
+      "craftClaim": {
+        "jobs": [],
+        "items": {
+          "MELEE-03": {
+            "durability": 100,
+            "quantity": 1
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "MAT-01": {
+            "quantity": 4
+          }
+        },
+        "revision": 2165
+      },
+      "robotPlace": {
+        "robotLocation": "DEPLOYED",
+        "robot": {
+          "enabled": false,
+          "activity": "MANUAL_STOP",
+          "definitionId": "BOT-03",
+          "id": "mobile-guard",
+          "hp": 200,
+          "position": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "anchor": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "mode": "FOLLOW",
+          "lastStepAt": 155763
+        },
+        "items": {
+          "MELEE-03": {
+            "durability": 100,
+            "quantity": 1
+          },
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "MAT-01": {
+            "quantity": 4
+          }
+        },
+        "revision": 3111
+      },
+      "robotStart": {
+        "robot": {
+          "enabled": true,
+          "activity": "IDLE",
+          "definitionId": "BOT-03",
+          "id": "mobile-guard",
+          "hp": 200,
+          "position": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "anchor": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "mode": "FOLLOW",
+          "lastStepAt": 172962
+        },
+        "revision": 3458
+      },
+      "robotStop": {
+        "robot": {
+          "enabled": false,
+          "activity": "MANUAL_STOP",
+          "definitionId": "BOT-03",
+          "id": "mobile-guard",
+          "hp": 200,
+          "position": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "anchor": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "mode": "FOLLOW",
+          "lastStepAt": 180828
+        },
+        "revision": 3627
+      },
+      "robotCharge": {
+        "robot": {
+          "enabled": false,
+          "charge": {
+            "requested": true
+          },
+          "activity": "LOW_ENERGY",
+          "definitionId": "BOT-03",
+          "id": "mobile-guard",
+          "hp": 200,
+          "position": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "anchor": {
+            "y": 2.9980251789093018,
+            "x": 10,
+            "z": 85
+          },
+          "mode": "FOLLOW",
+          "lastStepAt": 189461
+        },
+        "energy": 8760000,
+        "revision": 3796
+      },
+      "deathPrep": {
+        "hp": 5,
+        "phase": "ACTIVE",
+        "target": {
+          "id": "enemy:1",
+          "definitionId": "ENEMY-WALKER",
+          "hp": 46,
+          "damage": 10,
+          "position": {
+            "y": 3,
+            "x": 20,
+            "z": 88.5
+          }
+        },
+        "run": "4cb33b0e-0bca-4a85-92f2-953fe4507c8f",
+        "revision": 4183
+      },
+      "dead": {
+        "hp": 0,
+        "phase": "DEAD_PENDING",
+        "run": "4cb33b0e-0bca-4a85-92f2-953fe4507c8f",
+        "revision": 4192
+      },
+      "afterReset": {
+        "hp": 100,
+        "phase": "ACTIVE",
+        "items": [],
+        "facilities": [],
+        "energy": 0,
+        "run": "32d7e0c1-16b6-4d8d-8b2e-1eeaffbcf7a3",
+        "revision": 54
+      },
+      "afterSlot": {
+        "phase": "ACTIVE",
+        "selected": 2,
+        "run": "32d7e0c1-16b6-4d8d-8b2e-1eeaffbcf7a3",
+        "revision": 173
+      },
+      "mobileBefore": {
+        "selected": 2,
+        "position": {
+          "1": -12,
+          "2": 3,
+          "3": 86
+        },
+        "run": "32d7e0c1-16b6-4d8d-8b2e-1eeaffbcf7a3",
+        "revision": 442
+      },
+      "mobileAfter": {
+        "selected": 5,
+        "position": {
+          "1": -15.23095703125,
+          "2": 2.998046875,
+          "3": 66.15283203125
+        },
+        "run": "32d7e0c1-16b6-4d8d-8b2e-1eeaffbcf7a3",
+        "revision": 675
+      }
+    },
+    "client": {
+      "touch": true,
+      "bag": "15, 85",
+      "phase": "ACTIVE",
+      "interact": "파밍 열기",
+      "viewport": "749, 388",
+      "attack": "632, 166"
+    },
+    "ghost": {
+      "at": "-14, 0.5, 80",
+      "angle": 90,
+      "size": "8, 1, 4"
+    },
+    "touchScrollPixels": 74,
+    "replies": [
+      {
+        "ok": true,
+        "revision": 385,
+        "payload": {
+          "index": 1,
+          "itemId": "810a2569-af06-4ab5-97ac-3d2cbf5eb0e0"
+        },
+        "command": "Inventory.SetQuickslot",
+        "seq": 1,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 385,
+        "payload": {
+          "index": 1
+        },
+        "command": "Inventory.SelectQuickslot",
+        "seq": 2,
+        "code": "OK"
+      },
+      {
+        "ok": false,
+        "revision": 385,
+        "payload": {
+          "intent": "ATTACK"
+        },
+        "command": "Action.Begin",
+        "seq": 3,
+        "code": "INVALID_TARGET"
+      },
+      {
+        "ok": true,
+        "revision": 387,
+        "payload": {
+          "intent": "ATTACK"
+        },
+        "command": "Action.Begin",
+        "result": {
+          "actionToken": "action:1:387"
+        },
+        "seq": 4,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 388,
+        "payload": {
+          "actionToken": "action:1:387"
+        },
+        "command": "Action.End",
+        "seq": 5,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 389,
+        "payload": {
+          "lootSiteId": "S01-BL03-FLOOR-01"
+        },
+        "command": "Loot.Open",
+        "seq": 6,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 506,
+        "payload": {
+          "intent": "USE",
+          "itemId": "50a1ac48-f7c0-4b1f-880b-6bdfd13c109d"
+        },
+        "command": "Action.Begin",
+        "result": {
+          "actionToken": "action:1:506"
+        },
+        "seq": 7,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 519,
+        "payload": {
+          "actionToken": "action:1:506"
+        },
+        "command": "Action.KeepAlive",
+        "seq": 8,
+        "code": "OK"
+      },
+      {
+        "ok": false,
+        "revision": 530,
+        "payload": {
+          "actionToken": "action:1:506"
+        },
+        "command": "Action.KeepAlive",
+        "seq": 9,
+        "code": "INVALID_TARGET"
+      },
+      {
+        "ok": false,
+        "revision": 532,
+        "payload": {
+          "actionToken": "action:1:506"
+        },
+        "command": "Action.End",
+        "seq": 10,
+        "code": "INVALID_TARGET"
+      },
+      {
+        "ok": true,
+        "revision": 662,
+        "payload": {
+          "intent": "USE",
+          "itemId": "9a8f34ee-2fc9-400f-80c4-574df0b993f8"
+        },
+        "command": "Action.Begin",
+        "result": {
+          "actionToken": "action:1:662"
+        },
+        "seq": 11,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 674,
+        "payload": {
+          "actionToken": "action:1:662"
+        },
+        "command": "Action.KeepAlive",
+        "seq": 12,
+        "code": "OK"
+      },
+      {
+        "ok": false,
+        "revision": 686,
+        "payload": {
+          "actionToken": "action:1:662"
+        },
+        "command": "Action.KeepAlive",
+        "seq": 13,
+        "code": "INVALID_TARGET"
+      },
+      {
+        "ok": false,
+        "revision": 688,
+        "payload": {
+          "actionToken": "action:1:662"
+        },
+        "command": "Action.End",
+        "seq": 14,
+        "code": "INVALID_TARGET"
+      },
+      {
+        "ok": true,
+        "revision": 1327,
+        "payload": {
+          "rotation": 90,
+          "recipeId": "RECIPE-FAC-01",
+          "gridX": -4,
+          "gridZ": 19
+        },
+        "command": "Build.PlaceDirect",
+        "seq": 15,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 1848,
+        "payload": {
+          "stationId": "7437c780-a0dd-4467-ad49-e4f9b6150edf",
+          "recipeId": "RECIPE-MELEE-03"
+        },
+        "command": "Craft.Start",
+        "result": {
+          "jobId": "job:1848"
+        },
+        "seq": 16,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 2089,
+        "payload": {
+          "stationId": "7437c780-a0dd-4467-ad49-e4f9b6150edf",
+          "jobId": "job:1848"
+        },
+        "command": "Craft.Claim",
+        "result": {
+          "acceptedQuantity": 1,
+          "remainingQuantity": 0
+        },
+        "seq": 17,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 2955,
+        "payload": {
+          "robotItemId": "6bb592b4-e599-4830-995d-189e2ea98945",
+          "position": [
+            10,
+            2.9980251789093018,
+            85
+          ]
+        },
+        "command": "Robot.Place",
+        "seq": 18,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 3052,
+        "payload": {
+          "robotId": "mobile-guard",
+          "mode": "FOLLOW"
+        },
+        "command": "Robot.Configure",
+        "seq": 19,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 3387,
+        "payload": {
+          "robotId": "mobile-guard"
+        },
+        "command": "Robot.Start",
+        "seq": 20,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 3542,
+        "payload": {
+          "robotId": "mobile-guard"
+        },
+        "command": "Robot.Stop",
+        "seq": 21,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 3710,
+        "payload": {
+          "robotId": "mobile-guard"
+        },
+        "command": "Robot.RequestCharge",
+        "seq": 22,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 4192,
+        "payload": {
+          "deathId": "cda5f0fd-6ff7-4d9f-9f64-247ccfbc2b44",
+          "confirmed": true
+        },
+        "command": "Run.NewGame",
+        "seq": 1,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 121,
+        "payload": {
+          "index": 2
+        },
+        "command": "Inventory.SelectQuickslot",
+        "seq": 1,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 468,
+        "payload": {
+          "index": 1
+        },
+        "command": "Inventory.SelectQuickslot",
+        "seq": 2,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 485,
+        "payload": {
+          "index": 2
+        },
+        "command": "Inventory.SelectQuickslot",
+        "seq": 3,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 502,
+        "payload": {
+          "index": 3
+        },
+        "command": "Inventory.SelectQuickslot",
+        "seq": 4,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 519,
+        "payload": {
+          "index": 4
+        },
+        "command": "Inventory.SelectQuickslot",
+        "seq": 5,
+        "code": "OK"
+      },
+      {
+        "ok": true,
+        "revision": 536,
+        "payload": {
+          "index": 5
+        },
+        "command": "Inventory.SelectQuickslot",
+        "seq": 6,
+        "code": "OK"
+      }
+    ]
+  },
+  "replays": {
+    "combat": {
+      "reply": [
+        {
+          "ok": true,
+          "revision": 111,
+          "payload": {
+            "index": 1,
+            "itemId": "66d31a49-92bf-4134-b9b9-d69d1ac3ad39"
+          },
+          "command": "Inventory.SetQuickslot",
+          "seq": 1,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 111,
+          "payload": {
+            "index": 1
+          },
+          "command": "Inventory.SelectQuickslot",
+          "seq": 2,
+          "code": "OK"
+        },
+        {
+          "ok": false,
+          "revision": 111,
+          "payload": {
+            "intent": "ATTACK"
+          },
+          "command": "Action.Begin",
+          "seq": 3,
+          "code": "INVALID_TARGET"
+        },
+        {
+          "ok": true,
+          "revision": 113,
+          "payload": {
+            "intent": "ATTACK"
+          },
+          "command": "Action.Begin",
+          "result": {
+            "actionToken": "action:1:113"
+          },
+          "seq": 4,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 114,
+          "payload": {
+            "actionToken": "action:1:113"
+          },
+          "command": "Action.End",
+          "seq": 5,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 115,
+          "payload": {
+            "lootSiteId": "S01-BL03-FLOOR-01"
+          },
+          "command": "Loot.Open",
+          "seq": 6,
+          "code": "OK"
+        }
+      ],
+      "state": {
+        "position": {
+          "1": 48,
+          "2": 3,
+          "3": 64
+        },
+        "facing": 0,
+        "avatarLook": "-0, -0, -1",
+        "hand": "MELEE-02",
+        "target": {
+          "id": "enemy:1",
+          "definitionId": "ENEMY-WALKER",
+          "hp": 46,
+          "damage": 10,
+          "position": {
+            "y": 3,
+            "x": 48,
+            "z": 61
+          }
+        },
+        "items": {
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "FOOD-01": {
+            "quantity": 1
+          },
+          "MED-04": {
+            "quantity": 1
+          },
+          "MAT-03": {
+            "quantity": 6
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "MAT-01": {
+            "quantity": 20
+          }
+        },
+        "revision": 115
+      }
+    },
+    "desktop": {
+      "reply": [
+        {
+          "ok": true,
+          "revision": 284,
+          "payload": {
+            "index": 5
+          },
+          "command": "Inventory.SelectQuickslot",
+          "seq": 1,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 433,
+          "payload": {
+            "index": 1
+          },
+          "command": "Inventory.SelectQuickslot",
+          "seq": 2,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 434,
+          "payload": {
+            "lootSiteId": "S01-BL03-FLOOR-01"
+          },
+          "command": "Loot.Open",
+          "seq": 3,
+          "code": "OK"
+        }
+      ]
+    },
+    "fixed": {
+      "profile": {
+        "viewport": "749, 388",
+        "touch": true
+      },
+      "before": {
+        "hp": 55,
+        "hunger": 65,
+        "items": {
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "FOOD-01": {
+            "quantity": 1
+          },
+          "MED-04": {
+            "quantity": 1
+          },
+          "MAT-03": {
+            "quantity": 6
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "MAT-01": {
+            "quantity": 20
+          }
+        },
+        "revision": 105
+      },
+      "after": {
+        "hp": 75,
+        "hunger": 69,
+        "items": {
+          "MELEE-02": {
+            "durability": 99,
+            "quantity": 1
+          },
+          "MAT-03": {
+            "quantity": 6
+          },
+          "MAT-12": {
+            "quantity": 1
+          },
+          "PRC-01": {
+            "quantity": 2
+          },
+          "BOT-03": {
+            "quantity": 1
+          },
+          "MAT-01": {
+            "quantity": 20
+          }
+        },
+        "revision": 745
+      },
+      "inputs": [
+        {
+          "value": "54, 105, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "578, 105, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "54, 105, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "371, 186, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "처리 완료",
+          "kind": "notice"
+        },
+        {
+          "value": "",
+          "kind": "notice"
+        },
+        {
+          "value": "578, 105, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "684, 193, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "대상을 찾을 수 없습니다",
+          "kind": "notice"
+        },
+        {
+          "value": "",
+          "kind": "notice"
+        },
+        {
+          "value": "684, 193, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "처리 완료",
+          "kind": "notice"
+        },
+        {
+          "value": "",
+          "kind": "notice"
+        },
+        {
+          "value": "684, 136, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "처리 완료",
+          "kind": "notice"
+        },
+        {
+          "value": "",
+          "kind": "notice"
+        },
+        {
+          "value": "578, 105, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "54, 105, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "371, 186, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "684, 136, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "처리 완료",
+          "kind": "notice"
+        },
+        {
+          "value": "",
+          "kind": "notice"
+        },
+        {
+          "value": "54, 105, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "371, 186, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "684, 136, 0",
+          "kind": "touch"
+        },
+        {
+          "value": "처리 완료",
+          "kind": "notice"
+        },
+        {
+          "value": "",
+          "kind": "notice"
+        }
+      ],
+      "replies": [
+        {
+          "ok": true,
+          "revision": 99,
+          "payload": {
+            "index": 1,
+            "itemId": "cf122719-57f6-4813-b94d-ca521f9c5ecf"
+          },
+          "command": "Inventory.SetQuickslot",
+          "seq": 1,
+          "code": "OK"
+        },
+        {
+          "ok": false,
+          "revision": 99,
+          "payload": {
+            "intent": "ATTACK"
+          },
+          "command": "Action.Begin",
+          "seq": 2,
+          "code": "INVALID_TARGET"
+        },
+        {
+          "ok": true,
+          "revision": 101,
+          "payload": {
+            "intent": "ATTACK"
+          },
+          "command": "Action.Begin",
+          "result": {
+            "actionToken": "action:1:101"
+          },
+          "seq": 3,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 102,
+          "payload": {
+            "actionToken": "action:1:101"
+          },
+          "command": "Action.End",
+          "seq": 4,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 103,
+          "payload": {
+            "lootSiteId": "S01-BL03-FLOOR-01"
+          },
+          "command": "Loot.Open",
+          "seq": 5,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 371,
+          "payload": {
+            "intent": "USE",
+            "itemId": "e8129230-b66f-49e6-a748-a79d9a3ad725"
+          },
+          "command": "Action.Begin",
+          "result": {
+            "actionToken": "action:1:371"
+          },
+          "seq": 6,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 383,
+          "payload": {
+            "actionToken": "action:1:371"
+          },
+          "command": "Action.KeepAlive",
+          "seq": 7,
+          "code": "OK"
+        },
+        {
+          "ok": false,
+          "revision": 394,
+          "payload": {
+            "actionToken": "action:1:371"
+          },
+          "command": "Action.KeepAlive",
+          "seq": 8,
+          "code": "INVALID_TARGET"
+        },
+        {
+          "ok": true,
+          "revision": 640,
+          "payload": {
+            "intent": "USE",
+            "itemId": "4c4da7b4-4f98-4f92-a540-63a637ed29ef"
+          },
+          "command": "Action.Begin",
+          "result": {
+            "actionToken": "action:1:640"
+          },
+          "seq": 9,
+          "code": "OK"
+        },
+        {
+          "ok": true,
+          "revision": 653,
+          "payload": {
+            "actionToken": "action:1:640"
+          },
+          "command": "Action.KeepAlive",
+          "seq": 10,
+          "code": "OK"
+        },
+        {
+          "ok": false,
+          "revision": 665,
+          "payload": {
+            "actionToken": "action:1:640"
+          },
+          "command": "Action.KeepAlive",
+          "seq": 11,
+          "code": "INVALID_TARGET"
+        }
+      ],
+      "desktop": {
+        "before": {
+          "1": 0,
+          "2": 3.140000104904175,
+          "3": 100
+        },
+        "after": {
+          "1": -8.29638671875,
+          "2": 2.998046875,
+          "3": 91.70361328125
+        },
+        "selected": 5,
+        "ui": {
+          "lootVisible": true,
+          "touch": false
+        },
+        "replies": [
+          {
+            "ok": true,
+            "revision": 121,
+            "payload": {
+              "index": 5
+            },
+            "command": "Inventory.SelectQuickslot",
+            "seq": 1,
+            "code": "OK"
+          },
+          {
+            "ok": true,
+            "revision": 245,
+            "payload": {
+              "lootSiteId": "S01-BL03-FLOOR-01"
+            },
+            "command": "Loot.Open",
+            "seq": 2,
+            "code": "OK"
+          }
+        ]
+      }
+    }
+  },
+  "desktop": {
+    "before": {
+      "selected": 1,
+      "position": {
+        "1": 0,
+        "2": 3.140000104904175,
+        "3": 100
+      },
+      "run": "0999c453-8766-4a56-9351-49a4de43554e",
+      "revision": 256
+    },
+    "after": {
+      "selected": 5,
+      "position": {
+        "1": -6.03369140625,
+        "2": 2.998046875,
+        "3": 93.96630859375
+      },
+      "run": "0999c453-8766-4a56-9351-49a4de43554e",
+      "revision": 349
+    },
+    "loot": {
+      "visible": true,
+      "touch": false,
+      "title": "파밍 · 줍기"
+    }
+  }
+}
