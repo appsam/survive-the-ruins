@@ -52,6 +52,7 @@ function WorldClock.new(daylightMs: number, dayDurationMs: number, initialActive
 		read = read,
 		step = function() sample(nowMs()) end,
 		stepAt = function(now: number) sample(now) end,
+		stopAtSample = function() active = false end,
 		setActive = function(nextActive: boolean, stopDelayMs: number?)
 			sample(nowMs(), stopDelayMs)
 			active = nextActive

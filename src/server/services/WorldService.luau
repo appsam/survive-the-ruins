@@ -19,6 +19,8 @@ type Phase = State.Phase
 type Code = Protocol.Code
 export type Binding = State.WorldFence & { read sessionNonce: Ids.SessionNonce }
 export type WorldContext = State.CommandContext
+type BeginDeath = ((WorldContext) -> (Coordinator.WorldSnapshot?, Code?))
+	& ((WorldContext, ChangeSet.Batch) -> (Coordinator.WorldSnapshot?, Code?))
 export type Rules = {
 	read dayDurationMs: number, read daylightMs: number, read nightMs: number,
 	read startRegionId: string, read initialHP: number, read initialHunger: number,
@@ -84,8 +86,12 @@ function WorldService.new(options: Options)
 	local authorityPaused = false
 	local deathLatched = false
 
-	local function setPhase(nextPhase: Phase, stopDelayMs: number?)
-		clock.setActive(nextPhase == "ACTIVE", stopDelayMs)
+	local function setPhase(nextPhase: Phase, stopDelayMs: number?, atLastSample: boolean?)
+		if atLastSample then
+			clock.stopAtSample()
+		else
+			clock.setActive(nextPhase == "ACTIVE", stopDelayMs)
+		end
 		if nextPhase == "PAUSED_STORAGE" then
 			pausedFrom = phase
 		elseif phase == "PAUSED_STORAGE" then
@@ -204,9 +210,7 @@ function WorldService.new(options: Options)
 		end
 	end
 
-	local function snapshot(): Coordinator.WorldSnapshot
-		pollAuthority()
-		local current = state.snapshot()
+	local function capture(current: Coordinator.Snapshot): Coordinator.WorldSnapshot
 		local saved: Coordinator.WorldSnapshot = {
 			userId = binding.worldOwnerUserId, worldId = binding.worldId, runId = binding.runId,
 			status = status, activeTimeMs = clock.read().activeTimeMs,
@@ -216,14 +220,50 @@ function WorldService.new(options: Options)
 		return saved
 	end
 
-	local function beginDeath(current: WorldContext): (Coordinator.WorldSnapshot?, Code?)
+	local function snapshot(): Coordinator.WorldSnapshot
+		pollAuthority()
+		return capture(state.snapshot())
+	end
+
+	local function deathWrite(write: ChangeSet.Write, value: Value.Data?): Code?
+		if write.scope == "inventory" then
+			return nil
+		elseif write.scope ~= "player" or (write.key ~= "state" and write.key ~= "survival") then
+			return "NOT_OWNER"
+		elseif write.key == "state" then
+			local player = state.read("player", "state")
+			if type(player) ~= "table" or type(value) ~= "table" or value.hp ~= player.hp
+				or not Value.integer(value.hp, 1, rules.initialHP)
+				or not Value.integer(value.hunger, 0, RuntimeData.rules.hunger.max) then
+				return "INVALID_STATE"
+			end
+		end
+		return nil
+	end
+
+	local function beginDeath(current: WorldContext, effects: ChangeSet.Batch?): (Coordinator.WorldSnapshot?, Code?)
 		local denied = activeError(current)
 		if denied then
 			return nil, denied
 		end
+		local source = state.snapshot()
+		if effects ~= nil then
+			if type(effects) ~= "table" or getmetatable(effects) ~= nil or effects.events ~= nil or effects.operationId ~= nil then
+				return nil, "INVALID_STATE"
+			end
+			if current.activeTimeMs ~= clock.read().activeTimeMs then
+				return nil, "CONFLICT"
+			end
+			local slices, failure = state.preview(current, effects, deathWrite)
+			if slices == nil then
+				return nil, failure
+			end
+			-- The durable death transition owns the one published revision.
+			source = table.freeze({ revision = source.revision, slices = slices })
+		end
 		deathLatched = true
-		setPhase("SAVING_TRANSITION")
-		local captured = snapshot()
+		setPhase("SAVING_TRANSITION", nil, effects ~= nil)
+		local captured = capture(source)
 		SaveCapture.remember(captured, "DEATH", binding.leaseId, binding.leaseEpoch)
 		return captured, nil
 	end
@@ -366,7 +406,7 @@ function WorldService.new(options: Options)
 			return clock.read()
 		end,
 		region = region,
-		transition = transition, beginDeath = beginDeath, pollAuthority = pollAuthority,
+		transition = transition, beginDeath = beginDeath :: BeginDeath, pollAuthority = pollAuthority,
 		step = step,
 		checkAuthority = check,
 		commit = commit,

@@ -18,9 +18,12 @@ export type ReadPort = {
 	read revision: () -> number,
 	read read: (Scope, string) -> Value.Data?,
 }
+type CheckWrite = (ChangeSet.Write, Value.Data?) -> Protocol.Code?
+type Prepared = { snapshot: Snapshot, receipt: ChangeSet.Receipt }
 export type Store = ReadPort & {
 	read snapshot: () -> Snapshot,
 	read matches: (State.WorldFence) -> boolean,
+	read preview: (State.WorldFence, ChangeSet.Batch, CheckWrite) -> (Slices?, Protocol.Code?),
 	read commit: (State.WorldFence, ChangeSet.Batch) -> (ChangeSet.Receipt?, Protocol.Code?),
 }
 
@@ -64,7 +67,9 @@ function Coordinator.new(fence: State.WorldFence, revision: number, initial: Sli
 			and current.leaseEpoch == binding.leaseEpoch
 	end
 
-	local function commit(current: State.WorldFence, batch: ChangeSet.Batch): (ChangeSet.Receipt?, Protocol.Code?)
+	local function prepare(
+		current: State.WorldFence, batch: ChangeSet.Batch, checkWrite: CheckWrite?
+	): (Prepared?, Protocol.Code?)
 		if current.runId ~= binding.runId then
 			return nil, "STALE_RUN"
 		end
@@ -116,6 +121,10 @@ function Coordinator.new(fence: State.WorldFence, revision: number, initial: Sli
 				if write.nextValue ~= nil and nextValue == nil then
 					return nil, "INTERNAL_ERROR"
 				end
+				local denied = if checkWrite then checkWrite(write, nextValue) else nil
+				if denied then
+					return nil, denied
+				end
 				draft[write.key] = nextValue
 			end
 		end
@@ -150,9 +159,17 @@ function Coordinator.new(fence: State.WorldFence, revision: number, initial: Sli
 		local receipt = table.freeze({
 			revision = nextRevision, events = table.freeze(events), operationId = batch.operationId,
 		})
-		-- The sole publication step follows every validation and allocation.
-		head = table.freeze({ revision = nextRevision, slices = table.freeze(nextSlices) })
-		return receipt, nil
+		local snapshot = table.freeze({ revision = nextRevision, slices = table.freeze(nextSlices) })
+		return { snapshot = snapshot, receipt = receipt }, nil
+	end
+
+	local function commit(current: State.WorldFence, batch: ChangeSet.Batch): (ChangeSet.Receipt?, Protocol.Code?)
+		local prepared, denied = prepare(current, batch, nil)
+		if not prepared then
+			return nil, denied
+		end
+		head = prepared.snapshot
+		return prepared.receipt, nil
 	end
 
 	return table.freeze({
@@ -163,6 +180,10 @@ function Coordinator.new(fence: State.WorldFence, revision: number, initial: Sli
 			return if slice then slice[key] else nil
 		end,
 		matches = matches,
+		preview = function(current: State.WorldFence, batch: ChangeSet.Batch, checkWrite: CheckWrite): (Slices?, Protocol.Code?)
+			local prepared, denied = prepare(current, batch, checkWrite)
+			return if prepared then prepared.snapshot.slices else nil, denied
+		end,
 		commit = commit,
 	})
 end

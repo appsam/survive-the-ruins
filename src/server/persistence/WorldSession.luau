@@ -1,10 +1,12 @@
 --!strict
 
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
+local ChangeSet = require("../state/ChangeSet")
 local Clock = require("../simulation/WorldClock")
 local PathQueue = require("../simulation/PathQueue")
 local Regions = require("../simulation/Regions")
 local SpatialIndex = require("../simulation/SpatialIndex")
+local Codec = require("./Codec")
 local Durable = require("./DurableOperations")
 local Schema = require("./SaveSchema")
 local SaveService = require("../services/SaveService")
@@ -13,6 +15,8 @@ local WorldService = require("../services/WorldService")
 local WorldSession = {}
 type World = WorldService.World
 type Failure = SaveService.Failure
+type BeginDeath = ((WorldService.WorldContext, string, string, number?) -> (Schema.Record?, Failure?))
+	& ((WorldService.WorldContext, string, string, number?, ChangeSet.Batch) -> (Schema.Record?, Failure?))
 type Operation = Durable.RunOperation
 type Request = { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string }
 	| { kind: "NEW_RUN", id: string, runId: string, deathId: string }
@@ -127,7 +131,9 @@ function WorldSession.attach(options: Options)
 		return saved, failure
 	end
 
-	local function beginDeath(current: WorldService.WorldContext, id: string, cause: string, tier: number?): (Schema.Record?, Failure?)
+	local function beginDeath(
+		current: WorldService.WorldContext, id: string, cause: string, tier: number?, effects: ChangeSet.Batch?
+	): (Schema.Record?, Failure?)
 		pollAuthority()
 		if terminalFailure then
 			return nil, terminalFailure
@@ -138,19 +144,24 @@ function WorldSession.attach(options: Options)
 		elseif not Value.isId(id) or not Value.isId(cause) or (tier ~= nil and not Schema.reviveTier(tier)) then
 			return nil, "INVALID_OPERATION"
 		end
+		local fingerprint = if effects ~= nil then Codec.fingerprint(effects, "DEATH_EFFECTS") else nil
+		if effects ~= nil and fingerprint == nil then
+			return nil, "INVALID_OPERATION"
+		end
 		local saved = assert(writer.read())
 		local previous = saved.meta.operations[id]
 		if previous then
 			local death = previous.death
 			if previous.kind == "DEATH" and previous.runId == current.runId and death and death.cause == cause
-				and (tier == nil or death.requiredReviveTier == tier) then
+				and previous.fingerprint == fingerprint and (tier == nil or death.requiredReviveTier == tier) then
 				return saved, nil
 			end
 			return nil, "CONFLICT"
 		elseif operation then
 			local queued = operation
 			if queued.kind == "DEATH" and queued.id == id then
-				if queued.death.cause == cause and (tier == nil or queued.death.requiredReviveTier == tier) then
+				if queued.death.cause == cause and queued.fingerprint == fingerprint
+					and (tier == nil or queued.death.requiredReviveTier == tier) then
 					return persistOperation()
 				end
 				return nil, "CONFLICT"
@@ -159,9 +170,16 @@ function WorldSession.attach(options: Options)
 		elseif current.phase ~= "ACTIVE" then
 			return nil, if current.phase == "PAUSED_STORAGE" then "UNAVAILABLE" else "CONFLICT"
 		end
-		local snapshot = world.beginDeath(current)
+		local snapshot, denied
+		if effects then
+			snapshot, denied = world.beginDeath(current, effects)
+		else
+			snapshot, denied = world.beginDeath(current)
+		end
 		if snapshot == nil then
-			return nil, "SESSION_LOST"
+			if denied == "STALE_SESSION" or denied == "STALE_RUN" then return nil, "SESSION_LOST" end
+			if denied == "STORAGE_UNAVAILABLE" then return nil, "UNAVAILABLE" end
+			return nil, if denied == "CONFLICT" then "CONFLICT" else "INVALID_OPERATION"
 		end
 		local generated, deathId = pcall(options.newDeathId)
 		if not generated or not Value.isId(deathId) or saved.meta.deaths[deathId] ~= nil then
@@ -171,12 +189,13 @@ function WorldSession.attach(options: Options)
 		if death == nil then
 			return stopSession("CORRUPT")
 		end
-		local failure = writer.stage(snapshot)
-		if failure then
-			return stopSession(failure)
+		-- Validate immediately without putting the death preview in the autosave slot.
+		local valid, failure = Schema.capture(saved, snapshot)
+		if not valid then
+			return stopSession(failure or "CORRUPT")
 		end
 		capturedDeath = snapshot
-		operation = { kind = "DEATH", id = id, runId = snapshot.runId, death = death }
+		operation = { kind = "DEATH", id = id, runId = snapshot.runId, death = death, fingerprint = fingerprint }
 		return persistOperation()
 	end
 
@@ -284,7 +303,7 @@ function WorldSession.attach(options: Options)
 
 	return table.freeze({
 		world = function(): World return world end, pollAuthority = pollAuthority,
-		tick = tick, beginDeath = beginDeath, transition = transition, close = close,
+		tick = tick, beginDeath = beginDeath :: BeginDeath, transition = transition, close = close,
 		bindToClose = function(register: (() -> ()) -> (), awaitRetryWithinBudget: () -> boolean)
 			register(function()
 				while true do
