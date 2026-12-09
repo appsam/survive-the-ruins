@@ -19,6 +19,7 @@ type Phase = State.Phase
 type Code = Protocol.Code
 export type Binding = State.WorldFence & { read sessionNonce: Ids.SessionNonce }
 export type WorldContext = State.CommandContext
+export type PathValidator = (Coordinator.ReadPort) -> boolean
 type BeginDeath = ((WorldContext) -> (Coordinator.WorldSnapshot?, Code?))
 	& ((WorldContext, ChangeSet.Batch) -> (Coordinator.WorldSnapshot?, Code?))
 export type Rules = {
@@ -383,6 +384,21 @@ function WorldService.new(options: Options)
 		return receipt ~= nil, failure
 	end
 
+	local pathRead: Coordinator.ReadPort = table.freeze({ read = state.read, revision = state.revision })
+
+	-- Server-only scoped authority. The validator reads captured navigation dependencies without yielding or effects.
+	local function requestScopedPath(
+		current: WorldContext, id: string, from: SpatialIndex.Point, to: SpatialIndex.Point, validate: PathValidator
+	): boolean
+		if activeError(current) then return false end
+		return paths.submit(id, from, to, function()
+			if activeError(current) then return false end
+			local revision = state.revision()
+			return PathQueue.validate(function() return validate(pathRead) end)
+				and activeError(current) == nil and state.revision() == revision
+		end)
+	end
+
 	local function initializeBag(current: WorldContext, bag: ChangeSet.Batch): boolean
 		if authority == nil or check(current) or phase ~= "LOADING" or status ~= "ACTIVE" or #bag.plans ~= 1
 			or bag.plans[1].owner ~= "Inventory" or #bag.plans[1].writes ~= 1 or bag.events ~= nil then
@@ -445,8 +461,15 @@ function WorldService.new(options: Options)
 				return activeError(current) == nil and state.revision() == revision
 			end)
 		end,
+		requestScopedPath = requestScopedPath,
 		takePath = function(current: WorldContext, id: string): PathQueue.Result?
-			return if activeError(current) then nil else paths.take(id)
+			if activeError(current) then return nil end
+			local result = paths.take(id)
+			return result
+		end,
+		takeScopedPath = function(current: WorldContext, id: string): (PathQueue.Result?, boolean)
+			if activeError(current) then return nil, false end
+			return paths.take(id)
 		end,
 		invalidatePath = function(current: WorldContext, id: string): boolean
 			if activeError(current) then
