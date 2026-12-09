@@ -24,6 +24,7 @@ local function connect()
 	local server = Session.new({
 		userId = USER, store = store, unixMs = clock, activeMs = clock, newId = newId,
 		computePath = function() return nil end, spawn = { x = 0, y = 0, z = 0 },
+		prepareCharacter = function(_, complete) complete(true, nil) end,
 		publish = function() end, resolveProduct = function() return nil end,
 	})
 	assert(server.acquire() and server.activate())

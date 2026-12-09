@@ -26,7 +26,7 @@ local function fixture()
 	local function controller()
 		return ServerSession.new({
 			userId = USER, store = fake.port, unixMs = now, activeMs = function() return active end,
-			spawn = SPAWN, newId = newId, publish = function(message)
+			spawn = SPAWN, newId = newId, prepareCharacter = function(_, complete) complete(true, nil) end, publish = function(message)
 				if message.kind == "SESSION" then table.insert(messages, message.snapshot)
 				elseif message.kind == "FULL" then table.insert(messages, message) end
 			end,

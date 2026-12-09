@@ -25,10 +25,17 @@ local ServerSession = {}
 local REPLAY_CAPACITY = 64
 local SNAPSHOT_INTERVAL_MS = 750
 
+export type CharacterPreparation = {
+	read position: SharedState.Position, read hp: number, read context: WorldService.WorldContext,
+	read isCurrent: () -> boolean,
+}
+export type CompleteCharacter = (boolean, (() -> boolean)?) -> ()
+export type PrepareCharacter = (CharacterPreparation, CompleteCharacter) -> ()
 export type Options = {
 	read userId: number, read store: Port.Store, read unixMs: () -> number, read activeMs: () -> number,
 	read newId: () -> string, read computePath: PathQueue.Compute, read spawn: SpatialIndex.Point,
 	read publish: (Protocol.SyncMessage) -> (),
+	read prepareCharacter: PrepareCharacter,
 	read navigationVersion: (() -> number)?,
 	read onCommit: ((ChangeSet.Receipt) -> ())?,
 	read resolveProduct: (number) -> ReceiptPort.Product?,
@@ -42,6 +49,7 @@ type Session = typeof(WorldSession.attach(nil :: never))
 type Router = typeof(CommandRouter.new(nil :: never, nil :: never, 1))
 type World = WorldService.World
 type Failure = SaveService.Failure
+type Preparation = { world: World, context: WorldService.WorldContext, ready: boolean, stillReady: (() -> boolean)?, retryAt: number? }
 export type CommitDelivery = "DELIVERED" | "FAILED"
 
 function ServerSession.new(options: Options)
@@ -57,6 +65,7 @@ function ServerSession.new(options: Options)
 	local started, closing = false, false
 	local generation = 0
 	local lastSnapshotRequest: number? = nil
+	local preparation: Preparation? = nil
 	local expireDrops = DropExpiry.new(newId)
 	local onCommit = options.onCommit
 	local monetization = Monetization.new(writer, newId, options.resolveProduct, options.mockPurchase)
@@ -97,7 +106,10 @@ function ServerSession.new(options: Options)
 		if command.command == "Payment.UseRevive" then
 			local right = monetization.eligibleRight(record, command.payload.deathId, command.payload.reviveRightId)
 			if right == nil then return "ENTITLEMENT_REQUIRED" end
-			request = { kind = "REVIVE", id = newId(), runId = context.runId, deathId = command.payload.deathId, rightId = right }
+			local revive: WorldSession.TransitionRequest = {
+				kind = "REVIVE", id = newId(), runId = context.runId, deathId = command.payload.deathId, rightId = right,
+			}
+			request = revive
 		elseif command.command == "Run.NewGame" then
 			request = { kind = "NEW_RUN", id = newId(), runId = context.runId, deathId = command.payload.deathId }
 		else
@@ -109,6 +121,50 @@ function ServerSession.new(options: Options)
 		if failure == "CONFLICT" then return "CONFLICT" end
 		if failure == "INVALID_OPERATION" then return "INVALID_STATE" end
 		return "STORAGE_UNAVAILABLE"
+	end
+
+	-- Native character loading may yield. Only the current request can acknowledge readiness.
+	local function fenced(world: World, context: WorldService.WorldContext): boolean
+		local current = session
+		return started and not closing and current ~= nil and current.world() == world
+			and context.phase == "LOADING" and world.checkAuthority(context) == nil and writer.status() == "READY"
+	end
+
+	local function characterReady(world: World, context: WorldService.WorldContext): boolean
+		local previous = preparation
+		if previous and not fenced(previous.world, previous.context) then
+			previous = nil
+			preparation = nil
+		end
+		if previous then
+			if previous.ready then
+				local verify = previous.stillReady
+				if verify == nil or verify() then return true end
+				previous.ready = false
+				previous.retryAt = options.activeMs() + 1000
+			end
+			local retryAt = previous.retryAt
+			if retryAt == nil or options.activeMs() < retryAt then return false end
+		end
+		local player = assert(Player.read(world))
+		local request: Preparation = { world = world, context = context, ready = false }
+		preparation = request
+		local function isCurrent(): boolean
+			return preparation == request and not request.ready and request.retryAt == nil and fenced(world, context)
+		end
+		local function complete(ready: boolean, stillReady: (() -> boolean)?)
+			if not isCurrent() then return end
+			if ready then
+				request.ready, request.stillReady = true, stillReady
+			else
+				request.retryAt = options.activeMs() + 1000
+			end
+		end
+		local ok = pcall(options.prepareCharacter, table.freeze({
+			position = player.position, hp = player.hp, context = context, isCurrent = isCurrent,
+		}), complete)
+		if not ok then complete(false) end
+		return request.ready and (request.stillReady == nil or request.stillReady()) and fenced(world, context)
 	end
 
 	local function bindWorld(): boolean
@@ -130,6 +186,8 @@ function ServerSession.new(options: Options)
 				return false
 			end
 		end
+		if snapshot.status == "ACTIVE" and not characterReady(world, context) then return false end
+		if not fenced(world, context) then return false end
 		if writer.stage(world.snapshot()) ~= nil then
 			writer.abandon()
 			world.pollAuthority()
@@ -156,9 +214,10 @@ function ServerSession.new(options: Options)
 			end
 		end
 		local nextRouter = CommandRouter.new(world, { planners = planners, durable = durable }, REPLAY_CAPACITY)
-		if not world.transition(world.context(), snapshot.status) then
+		if not world.transition(context, snapshot.status) then
 			return false
 		end
+		preparation = nil
 		bound, router = world, nextRouter
 		generation += 1
 		lastSnapshotRequest = nil
@@ -247,9 +306,8 @@ function ServerSession.new(options: Options)
 		activate = function(): boolean
 			if session == nil or closing then return false end
 			started = true
-			if bindWorld() then return true end
-			started = false
-			return false
+			bindWorld()
+			return true
 		end,
 		watchdog = function()
 			local current = session
@@ -303,7 +361,8 @@ function ServerSession.new(options: Options)
 		end,
 		trackPosition = function(position: SharedState.Position)
 			local world = bound
-			if world == nil or closing or world.context().phase ~= "ACTIVE" then return end
+			if world == nil or closing or session == nil or session.world() ~= world
+				or world.context().phase ~= "ACTIVE" then return end
 			local state = Player.read(world)
 			if state == nil then return end
 			local x, y, z = position[1], position[2], position[3]
@@ -340,6 +399,7 @@ function ServerSession.new(options: Options)
 		end,
 		close = function(): (Schema.Record?, Failure?)
 			closing = true
+			preparation = nil
 			local current = session
 			if current then return current.close() end
 			return writer.close()

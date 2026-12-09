@@ -167,14 +167,16 @@ local function trackCharacter(entry: Binding)
 	end
 end
 
-local function bindCharacter(entry: Binding): boolean
-	local world = entry.controller.world()
-	if world == nil or entry.spawning or entry.closing then return false end
-	local context = world.context()
-	local state = PlayerState.read(world)
-	if state == nil or state.hp <= 0 then return false end
-	entry.spawning = true
+local function bindCharacter(entry: Binding, request: ServerSession.CharacterPreparation): (boolean, (() -> boolean)?)
 	local player = entry.player
+	local world = entry.controller.world()
+	local context = request.context
+	local function valid(): boolean
+		return binding == entry and not entry.closing and player.Parent == Players and request.isCurrent()
+	end
+	if world == nil or entry.spawning or not valid() then return false, nil end
+	entry.spawning = true
+	setCharacterActive(player, false)
 	local character = player.Character
 	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local ok = true
@@ -185,17 +187,26 @@ local function bindCharacter(entry: Binding): boolean
 		humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	end
 	entry.spawning = false
-	if not ok or entry.closing or binding ~= entry or player.Parent ~= Players or entry.controller.world() ~= world
-		or character == nil or humanoid == nil then return false end
+	local root = if humanoid then humanoid.RootPart else nil
+	if not ok or not valid() or character == nil or humanoid == nil or root == nil
+		or not root:IsDescendantOf(character) then return false, nil end
+
+	-- Applying placement/health and acknowledging readiness are non-yielding.
 	setCharacterActive(player, false)
-	character:PivotTo(CFrame.new(table.unpack(state.position)))
+	character:PivotTo(CFrame.new(table.unpack(request.position)))
 	humanoid.MaxHealth = rules.world.initialHP
-	humanoid.Health = state.hp
+	humanoid.Health = request.hp
+	local function stillReady(): boolean
+		return binding == entry and not entry.closing and player.Parent == Players and player.Character == character
+			and humanoid.RootPart == root and humanoid.Health == request.hp and root.Anchored
+	end
+	if not stillReady() then return false, nil end
 	entry.characterNonce = context.sessionNonce
 	if entry.deathConnection then entry.deathConnection:Disconnect() end
 	entry.deathConnection = humanoid.Died:Once(function()
 		if binding == entry and not entry.closing and player.Character == character
-			and entry.characterNonce == context.sessionNonce and entry.controller.world() == world then
+			and entry.characterNonce == context.sessionNonce and entry.controller.world() == world
+			and world.context().phase == "ACTIVE" then
 			trackCharacter(entry)
 			setCharacterActive(player, false)
 			if entry.controller.damage("HumanoidDied", rules.world.initialHP * 2) == "BLOCKED" then
@@ -203,8 +214,7 @@ local function bindCharacter(entry: Binding): boolean
 			end
 		end
 	end)
-	setCharacterActive(player, world.context().phase == "ACTIVE")
-	return true
+	return true, stillReady
 end
 
 local function safeRevivePosition(player: Player, position: { number }): { number }?
@@ -269,6 +279,7 @@ local function close(entry: Binding)
 		local saved, failure = entry.controller.close()
 		publishView(entry)
 		if saved or (failure ~= "BUSY" and failure ~= "RETRY_PENDING" and failure ~= "UNAVAILABLE") then
+			if entry.deathConnection then entry.deathConnection:Disconnect() end
 			print("[CORE06][LOCAL_FAKE] close", if saved then "LEASE_RELEASED" else failure or "NOT_READY")
 			if binding == entry then binding = nil end
 			return
@@ -287,11 +298,23 @@ local function start(player: Player)
 
 	-- Local multi-client Studio may use negative synthetic Player.UserId values.
 	local userId = if player.UserId > 0 then player.UserId else 9000000000000 - player.UserId
+	local pendingEntry: Binding? = nil
 	local controller = ServerSession.new({
 		userId = userId, store = store, unixMs = unixMs, activeMs = function() return os.clock() * 1000 end,
 		newId = newId, computePath = computePath, spawn = spawn,
 		navigationVersion = function() return navigationRevision end,
 		publish = function(sync) if player.Parent == Players then stateSync:FireClient(player, sync) end end,
+		prepareCharacter = function(request, complete)
+			task.defer(function()
+				local entry = pendingEntry
+				if entry == nil then
+					complete(false)
+					return
+				end
+				local ready, stillReady = bindCharacter(entry, request)
+				complete(ready, stillReady)
+			end)
+		end,
 		resolveProduct = if fixture then LocalReviveMock.resolve else function() return nil end,
 		mockPurchase = if fixture then LocalReviveMock.purchase else nil,
 		survival = true,
@@ -299,7 +322,7 @@ local function start(player: Player)
 	})
 	local entry: Binding = { player = player, id = userId, controller = controller, closing = false, saving = false,
 		spawning = false, nextPositionSample = 0 }
-	binding = entry
+	pendingEntry, binding = entry, entry
 	lastSecond, lastPhase, lastRevision = nil, nil, nil
 	local deadline = os.clock() + 8
 	local opened, failure = controller.acquire()
@@ -317,10 +340,6 @@ local function start(player: Player)
 	end
 	local world = assert(controller.world())
 	publishView(entry)
-	if world.snapshot().status == "ACTIVE" and not bindCharacter(entry) then
-		close(entry)
-		return
-	end
 	if not controller.activate() then close(entry); return end
 	local _, capacity, occupancy = Inventory.readContainer(world, "bag")
 	print("[CORE06][LOCAL_FAKE] initialized", world.snapshot().status, "day", world.time().day,
@@ -383,11 +402,25 @@ RunService.Heartbeat:Connect(function()
 		if world then
 			local context = world.context()
 			if context.phase == "ACTIVE" then
-				if current.characterNonce ~= context.sessionNonce and not current.spawning then
-					task.spawn(bindCharacter, current)
-				elseif now >= current.nextPositionSample and not current.spawning then
+				if now >= current.nextPositionSample and not current.spawning then
 					current.nextPositionSample = now + 0.25
-					trackCharacter(current)
+					if current.characterNonce == context.sessionNonce then
+						trackCharacter(current)
+					else
+						-- Replace a native avatar lost during immunity without reopening the Run.
+						local state = PlayerState.read(world)
+						if state and state.hp > 0 then
+							local request: ServerSession.CharacterPreparation = {
+								context = context, position = state.position, hp = state.hp,
+								isCurrent = function()
+									return current.controller.world() == world and world.checkAuthority(context) == nil
+								end,
+							}
+							task.spawn(function()
+								if bindCharacter(current, request) then setCharacterActive(current.player, true) end
+							end)
+						end
+					end
 				end
 			end
 		end

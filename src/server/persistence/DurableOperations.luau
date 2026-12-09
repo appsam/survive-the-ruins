@@ -25,8 +25,10 @@ local function identity(operation: Operation): Schema.Stamp?
 		return { kind = "DEATH", runId = operation.runId, deathId = operation.death.deathId,
 			death = operation.death, fingerprint = operation.fingerprint }
 	elseif operation.kind == "REVIVE" then
+		local position = Schema.revivePosition(operation.position)
+		if operation.position ~= nil and position == nil then return nil end
 		return { kind = "REVIVE", runId = operation.runId, deathId = operation.deathId,
-			key = operation.rightId }
+			key = operation.rightId, position = position }
 	elseif operation.kind == "NEW_RUN" then
 		local digest = Codec.fingerprint(Schema.run(operation.nextRun))
 		if digest == nil then return nil end
@@ -146,10 +148,10 @@ function Durable.plan(record: Schema.Record, operation: Operation): (Schema.Reco
 			nextRecord.payment = payment
 			local run = cloneRun(record)
 			editDeath(run, nil)
-			if operation.position then
+			if stamp.position then
 				local player = run.slices.player.state
 				assert(type(player) == "table")
-				player.position = (operation.position :: unknown) :: Value.Data
+				player.position = (stamp.position :: unknown) :: Value.Data
 			end
 			nextRecord.run = run
 			meta.deaths[operation.deathId] = { runId = operation.runId, outcome = "REVIVED" }

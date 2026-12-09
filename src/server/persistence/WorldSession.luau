@@ -19,7 +19,7 @@ type Failure = SaveService.Failure
 type BeginDeath = ((WorldService.WorldContext, string, string, number?) -> (Schema.Record?, Failure?))
 	& ((WorldService.WorldContext, string, string, number?, ChangeSet.Batch) -> (Schema.Record?, Failure?))
 type Operation = Durable.RunOperation
-type Request = { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string }
+type Request = { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string, read position: SharedState.Position? }
 	| { kind: "NEW_RUN", id: string, runId: string, deathId: string }
 type Options = {
 	read writer: SaveService.Writer,
@@ -35,6 +35,10 @@ type Options = {
 	read deferActivation: boolean?,
 	read resolveRevivePosition: ((SharedState.Position) -> SharedState.Position?)?,
 }
+
+local function samePosition(left: SharedState.Position, right: SharedState.Position?): boolean
+	return right ~= nil and left[1] == right[1] and left[2] == right[2] and left[3] == right[3]
+end
 
 function WorldSession.attach(options: Options)
 	local writer = options.writer
@@ -215,12 +219,17 @@ function WorldSession.attach(options: Options)
 		end
 		local stored = assert(writer.read())
 		local previous = stored.meta.operations[request.id]
-		if request.kind == "NEW_RUN" then
-			for key in (request :: unknown) :: { [string]: unknown } do
-				if key ~= "kind" and key ~= "id" and key ~= "runId" and key ~= "deathId" then
-					return nil, if previous then "CONFLICT" else "INVALID_OPERATION"
-				end
+		for key in (request :: unknown) :: { [string]: unknown } do
+			if key ~= "kind" and key ~= "id" and key ~= "runId" and key ~= "deathId"
+				and not (request.kind == "REVIVE" and (key == "rightId" or key == "position")) then
+				return nil, if previous then "CONFLICT" else "INVALID_OPERATION"
 			end
+		end
+		local requestedPosition: SharedState.Position? = nil
+		if request.kind == "REVIVE" then
+			if not Value.isId(request.rightId) then return nil, "INVALID_OPERATION" end
+			requestedPosition = Schema.revivePosition(request.position)
+			if request.position ~= nil and requestedPosition == nil then return nil, "INVALID_OPERATION" end
 		end
 		if previous and (previous.kind ~= request.kind or previous.runId ~= request.runId or previous.deathId ~= request.deathId) then
 			return nil, "CONFLICT"
@@ -230,7 +239,8 @@ function WorldSession.attach(options: Options)
 			if queued.id ~= request.id then
 				return nil, "BUSY"
 			elseif queued.kind == "DEATH" or queued.kind ~= request.kind or queued.runId ~= request.runId or queued.deathId ~= request.deathId
-				or (queued.kind == "REVIVE" and request.kind == "REVIVE" and queued.rightId ~= request.rightId) then
+				or (queued.kind == "REVIVE" and request.kind == "REVIVE" and (queued.rightId ~= request.rightId
+					or (requestedPosition ~= nil and not samePosition(requestedPosition, queued.position)))) then
 				return nil, "CONFLICT"
 			end
 			return persistOperation()
@@ -256,12 +266,18 @@ function WorldSession.attach(options: Options)
 			planned = { kind = "NEW_RUN", id = request.id, runId = request.runId, deathId = request.deathId,
 				nextRun = WorldService.captureNewRun(settings(stored, runId, assert(nonce), false)) }
 		else
-			local position: SharedState.Position? = nil
-			local resolve = options.resolveRevivePosition
-			if previous == nil and resolve then
+			local position: SharedState.Position?
+			if previous then
+				position = previous.position
+				if requestedPosition ~= nil and not samePosition(requestedPosition, position) then return nil, "CONFLICT" end
+			else
 				local death = stored.run.slices.runProgress.death :: Value.Dictionary
-				position = resolve((death.position :: unknown) :: SharedState.Position)
-				if position == nil then return nil, "INVALID_OPERATION" end
+				local origin = assert(Schema.revivePosition(death.position))
+				local resolve = options.resolveRevivePosition
+				position = Schema.revivePosition(if resolve then resolve(origin) else requestedPosition or origin)
+				if position == nil or (requestedPosition and not samePosition(requestedPosition, position)) then
+					return nil, "INVALID_OPERATION"
+				end
 			end
 			planned = { kind = "REVIVE", id = request.id, runId = request.runId, deathId = request.deathId,
 				rightId = request.rightId, position = position }
@@ -269,7 +285,10 @@ function WorldSession.attach(options: Options)
 		if previous then
 			return writer.submit(planned)
 		end
-		assert(world.transition(context, "SAVING_TRANSITION"))
+		local accepted, denied = world.transition(context, "SAVING_TRANSITION")
+		if not accepted then
+			return nil, if denied == "STALE_SESSION" or denied == "STALE_RUN" then "SESSION_LOST" else "CONFLICT"
+		end
 		local failure = writer.stage(world.snapshot())
 		if failure == "CORRUPT" or failure == "UNSUPPORTED_VERSION" then
 			return stopSession(failure)

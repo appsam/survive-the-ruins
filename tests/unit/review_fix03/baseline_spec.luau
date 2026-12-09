@@ -17,7 +17,7 @@ end
 local options = {
 	userId = 11, store = fake.port, unixMs = function() return 0 end, activeMs = function() return 0 end,
 	spawn = { x = 0, y = 3, z = 0 }, newId = function() serial += 1; return "baseline-" .. serial end,
-	computePath = function() return nil end, publish = function() end, resolveProduct = function() return nil end,
+	computePath = function() return nil end, prepareCharacter = function(_, complete) complete(true, nil) end, publish = function() end, resolveProduct = function() return nil end,
 	planners = { ["Loot.Open"] = planner },
 	onCommit = function() observed += 1 end,
 }

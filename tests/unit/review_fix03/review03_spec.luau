@@ -30,6 +30,7 @@ local function fixture(planner: Router.Planner?, onCommit: ((ChangeSet.Receipt) 
 			userId = USER, store = fake.port, unixMs = clock, activeMs = clock,
 			spawn = { x = 0, y = 3, z = 0 }, newId = function() serial += 1; return "review03-" .. serial end,
 			computePath = function() return nil end, resolveProduct = function() return nil end,
+			prepareCharacter = function(_, complete) complete(true, nil) end,
 			publish = function(message) table.insert(messages, message) end, planners = planners, onCommit = onCommit,
 		})
 	end

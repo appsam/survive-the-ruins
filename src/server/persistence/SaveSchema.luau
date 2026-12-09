@@ -47,16 +47,23 @@ local function optionalSlice(value: unknown): boolean
 	return value == nil or slice(value)
 end
 
-local function position(data: Value.Data?): boolean
-	if type(data) ~= "table" or #data ~= 3 then
+local function position(data: unknown): boolean
+	if type(data) ~= "table" or getmetatable(data) ~= nil or #data ~= 3 then
 		return false
 	end
-	for key, coordinate in data do
+	local coordinates = data :: Value.Dictionary
+	for key, coordinate in coordinates do
 		if not Value.integer(key, 1, 3) or not Value.finite(coordinate) then
 			return false
 		end
 	end
-	return Value.finite(data[1]) and Value.finite(data[2]) and Value.finite(data[3])
+	return Value.finite(coordinates[1]) and Value.finite(coordinates[2]) and Value.finite(coordinates[3])
+end
+
+function Schema.revivePosition(data: unknown): SharedState.Position?
+	if not position(data) then return nil end
+	local coordinates = data :: SharedState.Position
+	return table.freeze({ coordinates[1], coordinates[2], coordinates[3] })
 end
 
 local productTiers: { [string]: number } = {}
@@ -185,6 +192,7 @@ local function validHistory(meta: Meta, payment: Payment): boolean
 	local usedRights: { [string]: boolean } = {}
 	for id, operation in meta.operations do
 		if not Value.isId(id) or type(operation) ~= "table"
+			or (operation.position ~= nil and (operation.kind ~= "REVIVE" or not position(operation.position)))
 			or (operation.kind ~= "DEATH" and operation.kind ~= "REVIVE" and operation.kind ~= "NEW_RUN"
 				and operation.kind ~= "RECEIPT") then
 			return false

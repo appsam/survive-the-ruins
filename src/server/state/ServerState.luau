@@ -74,7 +74,7 @@ export type PlayerState = {
 -- Storage and the runtime conversion use this one profile shape.
 export type OperationStamp = {
 	kind: string, runId: string?, deathId: string?, key: string?, reference: string?,
-	amount: number?, fingerprint: string?, death: DeathRecord?,
+	amount: number?, fingerprint: string?, death: DeathRecord?, position: State.Position?,
 }
 export type DeathState = { runId: Ids.RunId, outcome: "PENDING" | "REVIVED" | "NEW_RUN" }
 export type Right = { purchaseId: Ids.PurchaseId, tier: number, status: RightStatus }
