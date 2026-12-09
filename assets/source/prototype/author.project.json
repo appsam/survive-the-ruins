@@ -1,0 +1,14 @@
+{
+  "name": "PROTO07 Local Asset Authoring",
+  "tree": {
+    "$className": "DataModel",
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "PrototypeAuthor": {
+        "$className": "Folder",
+        "Map": { "$path": "Map.luau" },
+        "Layout": { "$path": "Layout.luau" }
+      }
+    }
+  }
+}

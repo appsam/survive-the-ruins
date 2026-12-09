@@ -1,0 +1,40 @@
+{
+  "mapId": "DEV-PROTO-07",
+  "environment": "local-unpublished-studio",
+  "origin": "Original geometry authored for appsam/survive-the-ruins from Roblox primitives",
+  "license": "Project-authored; for use in Survive the Ruins. No third-party asset grant.",
+  "externalAssets": [],
+  "builtInRobloxResources": [
+    "Part",
+    "SpawnLocation",
+    "Enum.Material",
+    "Enum.Font.GothamBold"
+  ],
+  "productionPath": "Rojo author Place → Roblox Studio local model assembly → export_model.py → server-only .rbxmx",
+  "sources": [
+    {
+      "path": "assets/source/prototype/Layout.luau",
+      "sha256": "d575b4bc6c783ca83bc6a3e135b9291fc96ec693e38a9081732127213fc316f7"
+    },
+    {
+      "path": "assets/source/prototype/Map.luau",
+      "sha256": "ccb3d42af543a299277b31e5767d9e6366f95600a406a454525c87f72a235b3a"
+    },
+    {
+      "path": "assets/source/prototype/README.md",
+      "sha256": "588fbb99413e8a5ce4d15706dff487444f97c7074f779708941e7f14664cfe40"
+    },
+    {
+      "path": "assets/source/prototype/author.project.json",
+      "sha256": "1637e74d5a4d59621ef61f2e036943d87d65a095981e00499a687d738c4e6c63"
+    },
+    {
+      "path": "assets/source/prototype/export_model.py",
+      "sha256": "2957d5948fcbb4392768c6660caf196698260ce2748b625f4caf735748a0ca25"
+    }
+  ],
+  "model": {
+    "path": "src/server_assets/prototype/DEV-PROTO-07.rbxmx",
+    "sha256": "35f9080c4b06d920ce716189f46e9796e7581574ea41f3a09d6bb7779f7843be"
+  }
+}

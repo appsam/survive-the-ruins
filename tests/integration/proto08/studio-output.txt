@@ -1,0 +1,61 @@
+Roblox Studio Play on macOS, unpublished local Place (GameId=0, PlaceId=0).
+PC: WASD and mouse, real owner handshake and quickslot selection. Domain responses are mock.
+Camera: {"pitch":55.00000128679823,"collides":true,"action":"파밍 열기","position":"-40.00184631347656, 3.238024950027466, 60.825069427490234","neighbor":0,"roof":1}
+Exit: {"pitch":55.00000128679823,"collides":true,"action":"공격","position":"-40.00328063964844, 2.9980251789093018, 44.83811950683594","neighbor":0,"roof":0}
+Server roof on entry test: LocalTransparencyModifier=0, CanCollide=true.
+PC HUD after slot 5, move south through house doorway, and reload: {"bag":"가방","facing":0.9999999403953552,"slot4":"0.223529, 0.290196, 0.262745","ammo":"재장전 6/6","quickslotButtons":5,"slot5":"0.537255, 0.807843, 0.592157"}
+[CORE06][LOCAL_FAKE] phase LOADING
+[P08 CORE] dropped first SESSION for owner recovery test
+[CORE06][LOCAL_FAKE] initialized ACTIVE day 1 bag 12 occupied 0
+[CORE06][LOCAL_FAKE] phase ACTIVE
+[P08 CORE] initial SESSION and live WorldView advanced independent of snapshot revision
+[P08 MOCK] Action.Begin ATTACK OK
+[P08 MOCK] Action.KeepAlive  OK
+[P08 MOCK] Action.KeepAlive  OK
+[P08 MOCK] Action.KeepAlive  OK
+[P08 MOCK] Action.End  OK
+[P08 MOCK] Inventory.Equip  OK
+[P08 MOCK] Build.PlaceDirect  INSUFFICIENT_ITEMS
+[P08 MOCK] Combat.Reload  OK
+[P08 MOCK] Loot.Open  OK
+[P08 MOCK] Loot.Take  OK
+[P08 MOCK] death choices shown
+[P08 MOCK] Payment.RequestRevive  OK
+[P08 MOCK] Payment.UseRevive  OK
+[P08 MOCK] death choices shown
+[P08 MOCK] Run.NewGame  OK
+[P08 MOCK] Facility.SetLight  OK
+[P08 MOCK] Craft.Start  OK
+[P08 MOCK] Craft.Claim  OK
+[P08 MOCK] Robot.Configure  OK
+[P08 MOCK] Robot.Start  OK
+
+iPhone 17 Pro LandscapeLeft, Studio Device Simulator.
+Preset: {"h":402,"name":"iPhone 17 Pro","device":"iphone_17_pro","w":874,"screen":"Enum.ScreenOrientation.LandscapeSensor"}
+Before: {"touch":true,"action":{"y":159,"h":54,"w":103,"x":633},"touchGui":true,"viewport":"750, 381","bag":{"y":85,"h":40,"w":77,"x":15},"day":"DAY 1","bar":{"y":255,"h":56,"w":252,"x":249}}
+After slot 3, hold, reload, open/close bag and joystick: {"panel":false,"title":"인벤토리  /  모의","position":"5.877125263214111, 2.9980251789093018, 62.5623779296875","viewport":"750, 381","ammo":"재장전 6/6","color":"0.537255, 0.807843, 0.592157"}
+[CORE06][LOCAL_FAKE] phase LOADING
+[P08 CORE] dropped first SESSION for owner recovery test
+[CORE06][LOCAL_FAKE] initialized ACTIVE day 1 bag 12 occupied 0
+[CORE06][LOCAL_FAKE] phase ACTIVE
+[P08 CORE] initial SESSION and live WorldView advanced independent of snapshot revision
+[P08 PHONE POS] Enum.UserInputType.Touch 374 283 TouchControlFrame,Slot3,Quickslots
+[P08 PHONE] action input Enum.UserInputType.Touch
+[P08 PHONE POS] Enum.UserInputType.Touch 685 186 TouchControlFrame,Action
+[P08 MOCK] Action.Begin ATTACK OK
+[P08 MOCK] Action.KeepAlive  OK
+[P08 MOCK] Action.KeepAlive  OK
+[P08 MOCK] Action.End  OK
+[P08 PHONE POS] Enum.UserInputType.Touch 687 104 TouchControlFrame,Reload
+[P08 MOCK] Combat.Reload  OK
+[P08 PHONE POS] Enum.UserInputType.Touch 53 105 TouchControlFrame,Bag,Tools
+[P08 PHONE POS] Enum.UserInputType.Touch 579 105 TouchControlFrame,Close,Panel
+[P08 PHONE POS] Enum.UserInputType.Touch 51 240 DynamicThumbstickFrame,TouchControlFrame
+
+Final PC HUD phase check, fixture WorldView PAUSED_STORAGE attribute: {"viewport":"1057, 460","day":"DAY 1","phase":"저장 연결 대기"}
+PROTO-07 regression replay in the unchanged map QA Place:
+[P07 WALK] S01-BL06 entered 7.99180269241333, 3.2380244731903076, -74.8245849609375
+[P07 WALK] six physical entries and exits, returned to spawn PASS
+[P07 WALK] closed bulkhead stops actual avatar PASS
+[P07 ENGINE] mock committed OPEN, clear bulkhead, player + robot route to arena PASS
+[P07 WALK] avatar reached center of arena after mock OPEN 83.99149322509766, 2.9980251789093018, -70.80854034423828 PASS
