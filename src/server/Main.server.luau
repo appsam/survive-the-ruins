@@ -65,6 +65,36 @@ local stateSync = Instance.new("RemoteEvent")
 stateSync.Name = "StateSync"
 stateSync.Parent = remotes
 
+-- The prototype's physical map is anchored BasePart geometry. Moving actors do not rebuild it.
+local navigationRevision = 0
+local geometryConnections: { [BasePart]: { RBXScriptConnection } } = {}
+local function watchGeometry(instance: Instance)
+	if not instance:IsA("BasePart") or geometryConnections[instance] then return end
+	local part = instance
+	local blocking = part.Anchored and part.CanCollide
+	if blocking then navigationRevision += 1 end
+	local function changed()
+		local nextBlocking = part.Anchored and part.CanCollide
+		if blocking or nextBlocking then navigationRevision += 1 end
+		blocking = nextBlocking
+	end
+	local connections: { RBXScriptConnection } = {}
+	for _, property in { "CFrame", "Size", "CanCollide", "Anchored", "CollisionGroup" } do
+		table.insert(connections, part:GetPropertyChangedSignal(property):Connect(changed))
+	end
+	geometryConnections[part] = connections
+end
+for _, instance in workspace:GetDescendants() do watchGeometry(instance) end
+workspace.DescendantAdded:Connect(watchGeometry)
+workspace.DescendantRemoving:Connect(function(instance)
+	if not instance:IsA("BasePart") then return end
+	local connections = geometryConnections[instance]
+	if not connections then return end
+	geometryConnections[instance] = nil
+	for _, connection in connections do connection:Disconnect() end
+	if instance.Anchored and instance.CanCollide then navigationRevision += 1 end
+end)
+
 local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, done: PathQueue.Complete): PathQueue.Cancel
 	local path: Path? = nil
 	local function release()
@@ -182,6 +212,7 @@ local function start(player: Player)
 	local controller = ServerSession.new({
 		userId = userId, store = store, unixMs = unixMs, activeMs = function() return os.clock() * 1000 end,
 		newId = newId, computePath = computePath, spawn = spawn,
+		navigationVersion = function() return navigationRevision end,
 		publish = function(sync) if player.Parent == Players then stateSync:FireClient(player, sync) end end,
 		resolveProduct = function() return nil end,
 	})

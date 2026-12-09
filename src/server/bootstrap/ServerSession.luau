@@ -14,6 +14,7 @@ local SpatialIndex = require("../simulation/SpatialIndex")
 local SaveService = require("../services/SaveService")
 local WorldService = require("../services/WorldService")
 local Inventory = require("../services/InventoryService")
+local DropExpiry = require("../simulation/DropExpiry")
 local CommandRouter = require("../network/CommandRouter")
 local Environment = require("./Environment")
 
@@ -25,6 +26,7 @@ export type Options = {
 	read userId: number, read store: Port.Store, read unixMs: () -> number, read activeMs: () -> number,
 	read newId: () -> string, read computePath: PathQueue.Compute, read spawn: SpatialIndex.Point,
 	read publish: (Protocol.SyncMessage) -> (),
+	read navigationVersion: (() -> number)?,
 	read onCommit: ((ChangeSet.Receipt) -> ())?,
 		read resolveProduct: (number) -> ReceiptPort.Product?,
 	read planners: { [string]: CommandRouter.Planner }?,
@@ -49,6 +51,7 @@ function ServerSession.new(options: Options)
 	local started, closing = false, false
 	local generation = 0
 	local lastSnapshotRequest: number? = nil
+	local expireDrops = DropExpiry.new(newId)
 	local onCommit = options.onCommit
 
 	local function full(world: World): (Protocol.FullSync, WorldService.WorldContext)
@@ -165,7 +168,7 @@ function ServerSession.new(options: Options)
 				binding = { worldOwnerUserId = userId, worldId = newId(), runId = newId(),
 					leaseId = newId(), leaseEpoch = 1, sessionNonce = newId() },
 				rules = Data.rules.world, expansion = Data.rules.expansion, spawn = options.spawn,
-				nowMs = options.activeMs, computePath = options.computePath,
+				nowMs = options.activeMs, computePath = options.computePath, navigationVersion = options.navigationVersion,
 			}).snapshot()
 		end)
 		if saved == nil then
@@ -177,7 +180,8 @@ function ServerSession.new(options: Options)
 		end
 		session = WorldSession.attach({
 			writer = writer, rules = Data.rules.world, expansion = Data.rules.expansion, spawn = options.spawn,
-			activeClockMs = options.activeMs, computePath = options.computePath, deferActivation = true,
+			activeClockMs = options.activeMs, computePath = options.computePath, navigationVersion = options.navigationVersion,
+			deferActivation = true,
 			newNonce = newId, newDeathId = newId, newRunId = newId,
 		})
 		return true, nil
@@ -198,7 +202,9 @@ function ServerSession.new(options: Options)
 			if current then
 				current.pollAuthority()
 				if bindWorld() then
-					current.world().step()
+					local world = current.world()
+					local stepped = world.step()
+					if stepped then expireDrops(world) end
 				end
 			end
 		end,

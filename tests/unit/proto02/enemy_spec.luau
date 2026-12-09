@@ -34,6 +34,7 @@ local function fixture(settings: Settings)
 	local now, serial, epoch = 0, 0, 0
 	local mock = Fake.new(function() return now end)
 	local requests: { Request } = {}
+	local terrainVersion = 0
 	local wall, arenaBlocked, viewBlocked, denyLoot = false, false, false, false
 	local barricade: string? = nil
 	local robotIds: { [string]: boolean } = {}
@@ -101,6 +102,7 @@ local function fixture(settings: Settings)
 		}
 	end
 	local map: Enemy.Map = {
+		pathTerrainVersion = function() return terrainVersion end,
 		spawn = function(_, request)
 			if request.population == "BOSS" then return at(110) end
 			if request.population == "ROAM" then
@@ -220,8 +222,14 @@ local function fixture(settings: Settings)
 		world = world, service = service, session = session, store = mock, connect = connect, createEnemy = createEnemy,
 		requests = requests, pose = pose, inventory = inventory, grant = grant, send = send, advance = advance, step = step,
 		target = setTarget, delay = function(ms: number) now += ms end,
-		setWall = function(value: boolean) wall = value end, setView = function(value: boolean) viewBlocked = value end,
-		setArena = function(value: boolean) arenaBlocked = value end, setBarricade = function(id: string) barricade = id end,
+		setWall = function(value: boolean)
+			if wall ~= value then terrainVersion += 1 end
+			wall = value
+		end, setView = function(value: boolean) viewBlocked = value end,
+		setArena = function(value: boolean) arenaBlocked = value end, setBarricade = function(id: string)
+			barricade = id
+			terrainVersion += 1
+		end,
 		denyLoot = function(value: boolean) denyLoot = value end,
 		power = function(counter: number) commit(world, { owner = "Power", writes = { { scope = "power", key = "cursor",
 			expected = world.read("power", "cursor"), nextValue = counter } } }) end,
@@ -297,18 +305,30 @@ local function pathProgressAndInvalidation()
 	local f = fixture({ roaming = 1 })
 	f.setWall(true)
 	f.step()
-	for beat = 1, 3 do
-		local pending = f.requests[#f.requests]
-		assert(pending ~= nil)
-		f.advance(200)
-		f.power(beat)
-		pending.finish({ { point = at(0), jump = false } })
-		f.step()
-		assert(unit(f.world, 1).position.x == 36)
-		f.advance(800)
-		f.step()
-		assert(f.requests[#f.requests] ~= pending)
-	end
+	local pending = f.requests[#f.requests]
+	assert(pending ~= nil)
+	f.advance(200)
+	f.power(1)
+	pending.finish({ { point = at(36, 5), jump = false }, { point = at(34, 5), jump = false },
+		{ point = at(0), jump = false } })
+	f.step()
+	f.advance(200)
+	f.power(2)
+	f.step()
+	assert(unit(f.world, 1).position.z > 0, "unrelated Power revisions cannot starve an enemy path")
+
+	f = fixture({ roaming = 1 })
+	f.setWall(true)
+	f.step()
+	local obsolete = f.requests[#f.requests]
+	f.setWall(false)
+	f.setWall(true)
+	obsolete.finish({ { point = at(36, 5), jump = false }, { point = at(0), jump = false } })
+	f.advance(200)
+	f.step()
+	f.advance(800)
+	f.step()
+	assert(f.requests[#f.requests] ~= obsolete and unit(f.world, 1).position.z == 0)
 	local delayed = f.requests[#f.requests]
 	local pausedFrom = f.world.context()
 	assert(f.world.transition(pausedFrom, "PAUSED_STORAGE") and f.world.transition(f.world.context(), "ACTIVE"))

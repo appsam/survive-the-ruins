@@ -10,6 +10,8 @@ local Coordinator = require("../state/Coordinator")
 local ServerState = require("../state/ServerState")
 local Inventory = require("./InventoryService")
 
+local Robot = require("./RobotService")
+
 local Resource = {}
 local BAG = "bag"
 local MAX_INTEGER = 9007199254740991
@@ -67,7 +69,7 @@ type Stats = {
 }
 type Node = { rewardId: string, rewardQty: number, maxHP: number }
 type LootSite = { buildingId: string, kind: "CONTAINER" | "FLOOR", buildingType: string }
-export type Drop = { position: Position, expiresAtMs: number? }
+export type Drop = { position: Position, kind: DropKind?, expiresAtMs: number? }
 type Buffer = { lastCycle: number, definitionId: string }
 
 local definitions: { [string]: Stats } = {}
@@ -215,6 +217,43 @@ end
 
 local function emptied(site: Site, now: number, refill: number): Site
 	return { generation = site.generation, status = "EMPTY_WAIT_TIMER", hp = site.hp, readyAtMs = now + refill }
+end
+
+function Resource.planExpireDrop(read: ReadPort, context: Context, id: string, newId: () -> string): (Batch?, Code?)
+	local denied = active(context)
+	if denied then return nil, denied end
+	local key = "drop:" .. id
+	local drop = Resource.readDrop(read, id)
+	if drop == nil or drop.kind == "BOSS" or drop.expiresAtMs == nil
+		or context.activeTimeMs < drop.expiresAtMs then return nil, nil end
+	local container = Inventory.readContainer(read, id)
+	if container == nil or container.kind ~= "DROP" then return nil, "CONFLICT" end
+	local operations: { Inventory.Operation } = {}
+	local robots: { string } = {}
+	for _, itemId in container.orderedSlotItemRefs do
+		local item = Inventory.readItem(read, itemId)
+		if not item then return nil, "CONFLICT" end
+		if item.robotId then
+			if drop.kind ~= "DESTROYED" then return nil, "CONFLICT" end
+			table.insert(robots, item.robotId)
+			local expire: Inventory.Operation = { kind = "EXPIRE_DROPPED_ROBOT", containerId = id, robotId = item.robotId }
+			table.insert(operations, expire)
+		else
+			local consume: Inventory.Operation = { kind = "CONSUME_ITEM", from = id, itemId = itemId, quantity = item.quantity }
+			table.insert(operations, consume)
+		end
+	end
+	local remove: Inventory.Operation = { kind = ("REMOVE_EMPTY_DROP" :: "REMOVE_EMPTY_DROP"), containerId = id }
+	table.insert(operations, remove)
+	local batch, err = Inventory.plan(read, operations, newId)
+	if batch == nil then return nil, err or "INTERNAL_ERROR" end
+	local composite = combine(read, { write(read, key, nil) }, batch)
+	if #robots > 0 then
+		local retirement, failure = Robot.planExpirePortable(read, id, robots)
+		if not retirement then return nil, failure end
+		table.move(retirement.plans, 1, #retirement.plans, #composite.plans + 1, composite.plans)
+	end
+	return composite, nil
 end
 
 function Resource.new(options: Options)
@@ -542,79 +581,41 @@ function Resource.new(options: Options)
 		return { owner = "Resource", writes = { write(read, key, nil) } }, bufferId(id)
 	end
 
-	local function planDrop(read: ReadPort, context: Context, kind: DropKind, position: Position, items: { DropItem }): (Batch?, Code?, string?)
+	local function planDrop(read: ReadPort, context: Context, kind: DropKind, position: Position, items: { DropItem },
+		cleanup: { Inventory.Operation }?): (Batch?, Code?, string?)
 		local denied = active(context)
 		if denied then return nil, denied, nil end
 		if #items == 0 or not finitePosition(position) or not options.dropClear(read, position) then return nil, "BLOCKED", nil end
 		local duration = if kind == "DISCARDED" then rules.droppedItemExpiryMs elseif kind == "ENEMY" then rules.enemyLootExpiryMs
 			elseif kind == "DESTROYED" then rules.destroyedContentExpiryMs else nil
-		local expiring, protected: { DropItem } = {}, {}
 		for _, item in items do
 			local original = Inventory.readItem(read, item.itemId)
 			local source = Inventory.readContainer(read, item.from)
 			if original == nil or source == nil or source.kind == "LOOT" or source.kind == "DROP"
 				or source.kind == "BOSS_REWARD" then return nil, "INVALID_TARGET", nil end
-			if original.robotId and duration then
-				if kind ~= "DESTROYED" then return nil, "BLOCKED", nil end
-				-- Preserve Robot and Power ownership until the stored robot is picked up.
-				table.insert(protected, item)
-			else
-				table.insert(expiring, item)
-			end
+			if original.robotId and kind ~= "DESTROYED" then return nil, "BLOCKED", nil end
 		end
 
-		local operations: { Inventory.Operation } = {}
-		local writes: { ChangeSet.Write } = {}
-		local events: { ChangeSet.Event } = {}
-		local function addDrop(group: { DropItem }, lifetime: number?): boolean
-			if #group == 0 then return true end
-			local token = newId()
-			if not Value.isId(token) or #token > 100 then return false end
-			local id = "drop:" .. token
-			local key = "drop:" .. id
-			if read.read("resources", key) ~= nil or (events[1] and events[1].id == id) then return false end
-			local drop: Drop = { position = position, expiresAtMs = if lifetime then context.activeTimeMs + lifetime else nil }
-			table.insert(writes, write(read, key, drop))
-			local event: ChangeSet.Event = { id = id, kind = "RESOURCE_DROP_CREATED" }
-			table.insert(events, event)
-			local open: Inventory.Open = { kind = "OPEN", containerKind = "DROP",
-				containerId = id, ownerRef = id, slots = #group }
-			table.insert(operations, open)
-			for _, item in group do
-				local transfer: Inventory.Transfer = { kind = "TRANSFER", from = item.from, to = id,
-					itemId = item.itemId, quantity = item.quantity }
-				table.insert(operations, transfer)
-			end
-			return true
+		local token = newId()
+		if not Value.isId(token) or #token > 100 then return nil, "CONFLICT", nil end
+		local id = "drop:" .. token
+		local key = "drop:" .. id
+		if read.read("resources", key) ~= nil then return nil, "CONFLICT", nil end
+		local open: Inventory.Open = { kind = "OPEN", containerKind = "DROP", containerId = id, ownerRef = id, slots = #items }
+		local operations: { Inventory.Operation } = { open }
+		for _, item in items do
+			local transfer: Inventory.Transfer = {
+				kind = "TRANSFER", from = item.from, to = id, itemId = item.itemId, quantity = item.quantity,
+			}
+			table.insert(operations, transfer)
 		end
-
-		if not addDrop(expiring, duration) or not addDrop(protected, nil) then return nil, "CONFLICT", nil end
+		if cleanup then table.move(cleanup, 1, #cleanup, #operations + 1, operations) end
 		local batch, err = Inventory.plan(read, operations, newId)
 		if batch == nil then return nil, err or "INTERNAL_ERROR", nil end
-		local composite = combine(read, writes, batch)
-		composite.events = events
-		return composite, nil, events[1].id
-	end
-
-	local function planExpireDrop(read: ReadPort, context: Context, id: string): (Batch?, Code?)
-		local denied = active(context)
-		if denied then return nil, denied end
-		local key = "drop:" .. id
-		local drop = Resource.readDrop(read, id)
-		if drop == nil or drop.expiresAtMs == nil or context.activeTimeMs < drop.expiresAtMs then return nil, nil end
-		local container = Inventory.readContainer(read, id)
-		if container == nil or container.kind ~= "DROP" then return nil, "CONFLICT" end
-		local operations: { Inventory.Operation } = {}
-		for _, itemId in container.orderedSlotItemRefs do
-			local item = assert(Inventory.readItem(read, itemId))
-			local consume: Inventory.Operation = { kind = "CONSUME_ITEM", from = id, itemId = itemId, quantity = item.quantity }
-			table.insert(operations, consume)
-		end
-		local remove: Inventory.Operation = { kind = ("REMOVE_EMPTY_DROP" :: "REMOVE_EMPTY_DROP"), containerId = id }
-		table.insert(operations, remove)
-		local batch, err = Inventory.plan(read, operations, newId)
-		if batch == nil then return nil, err or "INTERNAL_ERROR" end
-		return combine(read, { write(read, key, nil) }, batch), nil
+		local drop: Drop = { position = position, kind = kind, expiresAtMs = if duration then context.activeTimeMs + duration else nil }
+		local composite = combine(read, { write(read, key, drop) }, batch)
+		composite.events = { { id = id, kind = "RESOURCE_DROP_CREATED" } }
+		return composite, nil, id
 	end
 
 	local function planCommand(context: Context, command: Protocol.Command, read: ReadPort): Router.Decision
@@ -663,7 +664,9 @@ function Resource.new(options: Options)
 		planRobotTake = planRobotTake,
 		planRobotDeliver = planRobotDeliver,
 		planDrop = planDrop,
-		planExpireDrop = planExpireDrop,
+		planExpireDrop = function(read: ReadPort, context: Context, id: string)
+			return Resource.planExpireDrop(read, context, id, newId)
+		end,
 		planRetireProduction = planRetireProduction,
 	})
 end

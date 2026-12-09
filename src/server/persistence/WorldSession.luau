@@ -27,6 +27,7 @@ type Options = {
 	read spawn: SpatialIndex.Point,
 	read activeClockMs: Clock.Source,
 	read computePath: PathQueue.Compute,
+	read navigationVersion: (() -> number)?,
 	read newNonce: () -> string,
 	read newDeathId: () -> string,
 	read newRunId: () -> string,
@@ -43,7 +44,7 @@ function WorldSession.attach(options: Options)
 				sessionNonce = sessionNonce, leaseId = record.meta.lease.leaseId, leaseEpoch = record.meta.lease.epoch,
 			},
 			rules = options.rules, expansion = options.expansion, spawn = options.spawn, nowMs = options.activeClockMs,
-			computePath = options.computePath, restore = if loaded then Schema.runtime(record) else nil,
+			computePath = options.computePath, navigationVersion = options.navigationVersion, restore = if loaded then Schema.runtime(record) else nil,
 			authority = if loaded then writer.runtimeAuthority else nil,
 		}
 	end

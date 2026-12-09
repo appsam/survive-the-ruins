@@ -7,6 +7,7 @@ local Combat = require("./CombatService")
 local Player = require("./PlayerService")
 local World = require("./WorldService")
 local PathQueue = require("../simulation/PathQueue")
+local NavigationGeometry = require("../simulation/NavigationGeometry")
 local SpatialIndex = require("../simulation/SpatialIndex")
 local Ids = require("@game/ReplicatedStorage/Shared/types/Ids")
 local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
@@ -36,6 +37,7 @@ export type Spawn = {
 	read ordinal: number,
 }
 export type Map = {
+	read pathTerrainVersion: (Read) -> number,
 	read spawn: (Read, Spawn) -> Point?,
 	read regionAt: (Read, Point) -> Region?,
 	read spawnClear: (Read, Point) -> boolean,
@@ -71,11 +73,12 @@ type Schedule = { serial: number, nightDay: number, waves: { number }, roamSpawn
 type BossRecord = { id: string?, clears: number, nextSpawnAt: number?, engaged: boolean? }
 type TargetRef = { role: Role, id: string }
 type Focus = { ref: TargetRef, seenAt: number }
-type Route = { goal: Point, target: TargetRef?, nodes: { PathQueue.Waypoint }, index: number, movedAt: number }
-type Pending = { origin: Point, goal: Point, target: TargetRef?, requestedAt: number, revision: number }
+type Route = { goal: Point, target: TargetRef?, nodes: { PathQueue.Waypoint }, index: number, movedAt: number,
+	geometry: NavigationGeometry.Stamp }
+type Pending = { goal: Point, target: TargetRef?, geometry: NavigationGeometry.Stamp }
 type Brain = {
 	focus: Focus?, route: Route?, pending: Pending?, retryAt: number, nextThink: number,
-	noPathGoal: Point?, rejectedTarget: TargetRef?, roamGoal: Point?, roamOrdinal: number,
+	noPathGoal: Point?, rejectedTarget: TargetRef?, rejectedGeometry: NavigationGeometry.Stamp?, roamGoal: Point?, roamOrdinal: number,
 }
 type RouteNeed = { unit: Unit, goal: Point, target: TargetRef? }
 type Think = { batch: Batch?, death: Player.DeathPlan?, operationId: string?, request: RouteNeed? }
@@ -424,8 +427,7 @@ local function playerTarget(read: Read): Target?
 	return if actor and actor.hp > 0 then { id = "player:" .. actor.userId, position = point(actor.position), hp = actor.hp } else nil
 end
 
-local function get(options: Options, ref: TargetRef): Target?
-	local read = options.world
+local function get(options: Options, ref: TargetRef, read: Read): Target?
 	local target: Target?
 	if ref.role == "PLAYER" then
 		target = playerTarget(read)
@@ -471,7 +473,7 @@ local function acquire(
 	end
 	local focus = brain.focus
 	if focus then
-		local previous = get(options, focus.ref)
+		local previous = get(options, focus.ref, read)
 		if previous and distance(unit.position, previous.position) <= detection
 			and inside(options, unit, previous.position, invasion) then
 			if map.lineClear(read, unit.position, previous.position) then focus.seenAt = now end
@@ -483,7 +485,7 @@ local function acquire(
 	local bestRank, bestDistance = math.huge, math.huge
 	local function consider(role: Role, id: string)
 		local ref: TargetRef = { role = role, id = id }
-		local target = get(options, ref)
+		local target = get(options, ref, read)
 		if not target or not inside(options, unit, target.position, invasion) then return end
 		local gap = distance(unit.position, target.position)
 		if gap > detection then return end
@@ -618,6 +620,10 @@ local function think(options: Options, context: Context, unit: Unit, brain: Brai
 	local day, elapsed = dayAt(now)
 	local night = elapsed >= data.world.daylightMs
 	local invasion = unit.population == "INVASION" and unit.spawnDay == day and night
+	local rejectedGeometry = brain.rejectedGeometry
+	if rejectedGeometry and not NavigationGeometry.matches(options.world, options.map.pathTerrainVersion, options.world.navigationVersion(), rejectedGeometry) then
+		brain.noPathGoal, brain.rejectedTarget, brain.rejectedGeometry = nil, nil, nil
+	end
 	local ref, target = acquire(options, unit, brain, now, night, invasion)
 	if target then brain.nextThink = math.min(brain.nextThink, now + data.ai.priorityActiveIntervalMs) end
 	if unit.population == "BOSS" then return planBoss(options, context, unit, ref, target) end
@@ -625,6 +631,10 @@ local function think(options: Options, context: Context, unit: Unit, brain: Brai
 		local inRange, hit = considerAttack(options, context, unit, ref, target)
 		if inRange then
 			if unit.nextAttackAt > now then brain.nextThink = math.min(brain.nextThink, unit.nextAttackAt) end
+			if brain.pending then
+				options.world.invalidatePath(context, unit.id)
+				brain.pending = nil
+			end
 			brain.route = nil
 			return hit or {}
 		end
@@ -653,10 +663,11 @@ local function think(options: Options, context: Context, unit: Unit, brain: Brai
 	end
 	if samePoint(unit.position, goal) then return {} end
 	local route = brain.route
-	if route and sameGoal(route, goal, ref) and route.index <= #route.nodes then
+	if route and sameGoal(route, goal, ref) and route.index <= #route.nodes
+		and NavigationGeometry.matches(options.world, options.map.pathTerrainVersion, options.world.navigationVersion(), route.geometry) then
 		local move, valid = moveAlong(options, context, unit, route, invasion)
 		if valid then return { batch = move } end
-		brain.noPathGoal, brain.rejectedTarget = goal, ref
+		brain.noPathGoal, brain.rejectedTarget, brain.rejectedGeometry = goal, ref, route.geometry
 	end
 	brain.route = nil
 
@@ -665,7 +676,7 @@ local function think(options: Options, context: Context, unit: Unit, brain: Brai
 		local barricadeId = options.map.blockingBarricade(options.world, unit.position, goal)
 		if barricadeId then
 			local blocker: TargetRef = { role = "FACILITY", id = barricadeId }
-			local row = get(options, blocker)
+			local row = get(options, blocker, options.world)
 			if row and row.barricade then
 				local inRange, hit = considerAttack(options, context, unit, blocker, row)
 				if inRange then return hit or {} end
@@ -694,40 +705,45 @@ function Enemy.new(options: Options)
 	local function pollPath(context: Context, unit: Unit, brain: Brain)
 		local pending = brain.pending
 		if not pending then return end
-		local target = if pending.target then get(options, pending.target) else nil
-		if not samePoint(pending.origin, unit.position)
-			or (pending.target and (not target or not samePoint(target.position, pending.goal))) then
-			world.invalidatePath(context, unit.id)
-			brain.pending, brain.route = nil, nil
-			return
-		end
-		local result = world.takePath(context, unit.id)
-		if not result then
-			-- WorldService also retires requests when a global revision changes.
-			if world.revision() ~= pending.revision or context.activeTimeMs >= pending.requestedAt + searchMs then
-				world.invalidatePath(context, unit.id)
-				brain.pending = nil
-			end
-			return
-		end
+		local result, waiting = world.takeScopedPath(context, unit.id)
+		if waiting then return end
 		brain.pending = nil
+		if not result then return end
 		if result.status == "FOUND" and #result.waypoints > 0
 			and distance(result.waypoints[#result.waypoints].point, pending.goal) <= walker.rangeStuds then
-			brain.noPathGoal, brain.rejectedTarget = nil, nil
+			brain.noPathGoal, brain.rejectedTarget, brain.rejectedGeometry = nil, nil, nil
 			brain.route = { goal = pending.goal, target = pending.target, nodes = result.waypoints,
-				index = 1, movedAt = context.activeTimeMs }
+				index = 1, movedAt = context.activeTimeMs, geometry = pending.geometry }
 		else
-			brain.route, brain.noPathGoal, brain.rejectedTarget = nil, pending.goal, pending.target
+			brain.route, brain.noPathGoal, brain.rejectedTarget, brain.rejectedGeometry =
+				nil, pending.goal, pending.target, pending.geometry
 		end
 	end
 
 	local function submitPath(context: Context, request: RouteNeed, brain: Brain)
-		if brain.pending or context.activeTimeMs < brain.retryAt then return end
-		local revision = world.revision()
+		local unit, goal, targetRef = request.unit, request.goal, request.target
+		local pending = brain.pending
+		if pending then
+			if samePoint(pending.goal, goal) and sameTarget(pending.target, targetRef) then return end
+			world.invalidatePath(context, unit.id)
+			brain.pending = nil
+		end
+		if context.activeTimeMs < brain.retryAt then return end
 		brain.retryAt = context.activeTimeMs + data.ai.pathMinReplanMs
-		if world.requestPath(context, request.unit.id, request.unit.position, request.goal) then
-			brain.pending = { origin = request.unit.position, goal = request.goal, target = request.target,
-				requestedAt = context.activeTimeMs, revision = revision }
+		local geometry = NavigationGeometry.capture(world, map.pathTerrainVersion, world.navigationVersion())
+		local function validate(read: Read): boolean
+			local current = Enemy.read(read, unit.id)
+			if not current or current.hp <= 0 or not ids(read)[unit.id] or not samePoint(current.position, unit.position)
+				or not NavigationGeometry.matches(read, map.pathTerrainVersion, world.navigationVersion(), geometry)
+				or not open(read, map.regionAt(read, goal)) then return false end
+			if targetRef then
+				local target = get(options, targetRef, read)
+				return target ~= nil and samePoint(target.position, goal)
+			end
+			return true
+		end
+		if world.requestScopedPath(context, unit.id, unit.position, goal, validate) then
+			brain.pending = { goal = goal, target = targetRef, geometry = geometry }
 		end
 	end
 
@@ -738,7 +754,7 @@ function Enemy.new(options: Options)
 			table.clear(brains)
 			phaseRevision, spawnAt = context.phaseRevision, 0
 		end
-		-- Collect ready paths before our own movement, attack or spawn commits change the revision.
+		-- Accept results against the dependencies captured by each request.
 		for id, brain in brains do
 			local unit = Enemy.read(world, id)
 			if unit then

@@ -1,6 +1,7 @@
 --!strict
 
 local Data = require("@game/ServerScriptService/Server/config/RuntimeData")
+local EnemyService = require("@game/ServerScriptService/Server/services/EnemyService")
 local Power = require("@game/ServerScriptService/Server/services/PowerService")
 local Robot = require("@game/ServerScriptService/Server/services/RobotService")
 local WorldService = require("@game/ServerScriptService/Server/services/WorldService")
@@ -758,6 +759,22 @@ local function concurrentPaths(delayMs: number)
 	f.commit(f.change("resources", "remaining", 8))
 	f.settle()
 	f.controls.deferPaths = true
+	local noTargets: EnemyService.TargetPort = { nearby = function() return {} end, get = function() return nil end,
+		planDamage = function() return nil, "NOT_READY" end }
+	local enemies = EnemyService.new({
+		world = f.world, activeLimit = 2, robots = noTargets, buildings = noTargets,
+		roll = function() return 0 end, planRewards = function() return nil, "NOT_READY" end,
+		map = {
+			pathTerrainVersion = function() return f.controls.terrainVersion end,
+			spawn = function(_, request)
+				return if request.population == "ROAM" and request.regionId == "S" then point(30, request.ordinal * 2) else nil
+			end,
+			spawnClear = function() return true end, inPlayerView = function() return false end,
+			regionAt = function() return "S" end, lineClear = function() return true end, stepClear = function() return true end,
+			blockingBarricade = function() return nil end, inArena = function() return false end,
+			arenaEmpty = function() return true end, hitRadius = function() return 1 end,
+		},
+	})
 	local due: { [number]: number } = {}
 	local nextIndex = 1
 	for at = 40, 1000, 40 do
@@ -765,13 +782,14 @@ local function concurrentPaths(delayMs: number)
 		if at % 200 == 0 then
 			f.settle()
 			f.commit(assert((f.service.planDamage(f.world.context(), "peer", 1))))
-			f.commit(f.change("enemies", "unrelated", at))
 		end
 		for i, expires in due do
 			if at >= expires then f.held[i](); due[i] = nil end
 		end
 		f.step("worker")
 		f.step("follower")
+		local death, _, failure = enemies.step(f.world.context())
+		assert(not death and not failure)
 		while nextIndex <= #f.held do
 			due[nextIndex] = at + delayMs
 			nextIndex += 1
@@ -780,7 +798,11 @@ local function concurrentPaths(delayMs: number)
 	assert(assert(f.read("worker").position).x > 0 and f.energy("worker") < 100 * E, "R16: worker starved with " .. delayMs .. "ms paths")
 	assert(assert(f.read("follower").position).x > 0 and f.energy("follower") < 150 * E, "R16: concurrent follower starved")
 	assert(f.read("peer").hp == 95 and f.world.read("power", "lastActiveMs") == 1000)
-	print("[R16] " .. delayMs .. "ms paths move both robots amid 200ms power, peer robot and unrelated enemy commits")
+	for i = 1, 2 do
+		local enemy = assert(EnemyService.read(f.world, "enemy:" .. i))
+		assert(enemy.position.x < enemy.origin.x, "R16: enemy starved amid peer, Robot and Power updates")
+	end
+	print("[R16] " .. delayMs .. "ms paths move both robots and both enemies with 200ms Power settlement")
 end
 
 local function scopedQueueContract()

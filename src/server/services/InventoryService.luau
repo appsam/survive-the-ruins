@@ -50,6 +50,8 @@ export type Grant = {
 export type Operation = Open | Transfer | Grant
 	| { read kind: "TAKE_ALL", read from: Ids.ContainerId, read to: Ids.ContainerId }
 	| { read kind: "REMOVE_EMPTY_DROP", read containerId: Ids.ContainerId }
+	| { read kind: "REMOVE_EMPTY_FACILITY_CONTAINER", read containerId: Ids.ContainerId, read facilityId: Ids.FacilityId }
+	| { read kind: "EXPIRE_DROPPED_ROBOT", read containerId: Ids.ContainerId, read robotId: Ids.RobotId }
 	| { read kind: "CONSUME", read sources: { Ids.ContainerId }, read materials: Quantities }
 	| { read kind: "CONSUME_ITEM", read from: Ids.ContainerId, read itemId: Ids.ItemId, read quantity: number }
 	| { read kind: "EQUIP", read itemId: Ids.ItemId, read slot: Slot }
@@ -797,6 +799,23 @@ local function finishRobot(draft: Draft, kind: "RECALL" | "DESTROY_ROBOT", id: s
 	return nil
 end
 
+local function expireDroppedRobot(draft: Draft, containerId: string, id: string): Code?
+	local container, itemId = getContainer(draft.read, containerId), draft.read(robotKey(id))
+	local item = if type(itemId) == "string" then getItem(draft.read, itemId) else nil
+	if not container or container.kind ~= "DROP" or not item or item.robotId ~= id
+		or not inContainer(item, containerId) or getContainer(draft.read, cargoId(id)) then
+		return "INVALID_TARGET"
+	end
+	local slot = findSlot(container, item.itemId)
+	if not slot then return "CONFLICT" end
+	local emptied = copyContainer(container)
+	emptied.orderedSlotItemRefs[slot] = nil
+	writeContainer(draft, emptied)
+	draft.write(itemKey(item.itemId), nil)
+	draft.write(robotKey(id), nil)
+	return nil
+end
+
 local function apply(draft: Draft, operation: Operation, newId: () -> string): (Code?, Outcome?)
 	if operation.kind == "OPEN" then
 		return openContainer(draft, operation), nil
@@ -806,11 +825,19 @@ local function apply(draft: Draft, operation: Operation, newId: () -> string): (
 	elseif operation.kind == "TAKE_ALL" then
 		local moved, err = takeAll(draft, operation.from, operation.to, newId)
 		return err, moved
-	elseif operation.kind == "REMOVE_EMPTY_DROP" then
+	elseif operation.kind == "EXPIRE_DROPPED_ROBOT" then
+		return expireDroppedRobot(draft, operation.containerId, operation.robotId), nil
+	elseif operation.kind == "REMOVE_EMPTY_DROP" or operation.kind == "REMOVE_EMPTY_FACILITY_CONTAINER" then
 		local container = getContainer(draft.read, operation.containerId)
-		if container == nil or container.kind ~= "DROP" then
+		if container == nil then return "INVALID_TARGET", nil end
+		if operation.kind == "REMOVE_EMPTY_DROP" then
+			if container.kind ~= "DROP" then return "INVALID_TARGET", nil end
+		elseif container.ownerRef ~= operation.facilityId or not (container.kind == "STORAGE"
+			or container.kind == "FUEL" or container.kind == "JOB_INPUT" or container.kind == "JOB_OUTPUT"
+			or container.kind == "PRODUCTION") then
 			return "INVALID_TARGET", nil
-		elseif next(container.orderedSlotItemRefs) ~= nil then
+		end
+		if next(container.orderedSlotItemRefs) ~= nil then
 			return "INVALID_STATE", nil
 		end
 		draft.write(containerKey(operation.containerId), nil)

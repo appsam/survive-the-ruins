@@ -30,6 +30,7 @@ export type Options = {
 	read binding: Binding, read rules: Rules, read expansion: Regions.Rules,
 	read spawn: SpatialIndex.Point, read nowMs: Clock.Source, read computePath: PathQueue.Compute,
 	read restore: Coordinator.WorldSnapshot?,
+	read navigationVersion: (() -> number)?,
 	read authority: (() -> ("READY" | "PAUSED_STORAGE" | "SESSION_LOST", number?))?,
 }
 
@@ -384,6 +385,7 @@ function WorldService.new(options: Options)
 		return receipt ~= nil, failure
 	end
 
+	local navigationVersion = options.navigationVersion or function(): number return 0 end
 	local pathRead: Coordinator.ReadPort = table.freeze({ read = state.read, revision = state.revision })
 
 	-- Server-only scoped authority. The validator reads captured navigation dependencies without yielding or effects.
@@ -391,8 +393,9 @@ function WorldService.new(options: Options)
 		current: WorldContext, id: string, from: SpatialIndex.Point, to: SpatialIndex.Point, validate: PathValidator
 	): boolean
 		if activeError(current) then return false end
+		local geometry = navigationVersion()
 		return paths.submit(id, from, to, function()
-			if activeError(current) then return false end
+			if activeError(current) or navigationVersion() ~= geometry then return false end
 			local revision = state.revision()
 			return PathQueue.validate(function() return validate(pathRead) end)
 				and activeError(current) == nil and state.revision() == revision
@@ -461,7 +464,7 @@ function WorldService.new(options: Options)
 				return activeError(current) == nil and state.revision() == revision
 			end)
 		end,
-		requestScopedPath = requestScopedPath,
+		requestScopedPath = requestScopedPath, navigationVersion = navigationVersion,
 		takePath = function(current: WorldContext, id: string): PathQueue.Result?
 			if activeError(current) then return nil end
 			local result = paths.take(id)

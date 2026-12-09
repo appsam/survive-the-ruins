@@ -138,6 +138,17 @@ function Power.planInitializeRobot(read: ReadPort, id: string, definitionId: str
 	return { owner = "Power", writes = writes }, nil
 end
 
+-- Compose only with retirement of the same verified portable robot.
+function Power.planRetireRobots(read: ReadPort, ids: { string }): (ChangeSet.Plan?, Code?)
+	local writes: { ChangeSet.Write } = {}
+	for _, id in ids do
+		local key = robotKey(id)
+		if read.read("power", key) == nil then return nil, "CONFLICT" end
+		write(read, writes, key, nil)
+	end
+	return { owner = "Power", writes = writes }, nil
+end
+
 -- The two durations share a start; during their overlap only the greater rate applies.
 function Power.planConsumeRobot(
 	read: ReadPort, id: string, definitionId: string, moveMs: number, activeMs: number

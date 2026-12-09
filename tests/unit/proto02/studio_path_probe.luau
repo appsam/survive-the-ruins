@@ -74,6 +74,7 @@ local function run()
 		world = world, activeLimit = 1, robots = noTargets, buildings = noTargets,
 		roll = function() return 0 end, planRewards = function() return nil, "NOT_READY" end,
 		map = {
+			pathTerrainVersion = function() return 0 end,
 			spawn = function(_, request) return if request.population == "ROAM" then point(start) else nil end,
 			spawnClear = function() return true end, inPlayerView = function() return false end,
 			regionAt = function() return "S" end, lineClear = clear, stepClear = clear,

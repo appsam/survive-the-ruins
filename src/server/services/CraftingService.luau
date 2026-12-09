@@ -84,7 +84,7 @@ local function jobWrite(read: Read, id: string, job: Job?): ChangeSet.Write
 end
 
 function Crafting.planRetireStation(read: Read, station: string): (ChangeSet.Plan?, { string })
-	if Crafting.readJob(read, station) == nil then return nil, {} end
+	if Crafting.readJob(read, station) == nil then return nil, { inputId(station), outputId(station) } end
 	return { owner = "Crafting", writes = { jobWrite(read, station, nil) } }, { inputId(station), outputId(station) }
 end
 

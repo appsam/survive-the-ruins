@@ -10,6 +10,7 @@ local Power = require("./PowerService")
 local Inventory = require("./InventoryService")
 local ChangeSet = require("../state/ChangeSet")
 local Coordinator = require("../state/Coordinator")
+local NavigationGeometry = require("../simulation/NavigationGeometry")
 local PathQueue = require("../simulation/PathQueue")
 local SpatialIndex = require("../simulation/SpatialIndex")
 
@@ -258,6 +259,28 @@ function Robot.planCreate(read: Read, id: string, definitionId: string): (Batch?
 	return batch(read, writes, energy), nil
 end
 
+-- Resource verifies the deadline and combines these plans with the Inventory draft.
+function Robot.planExpirePortable(read: Read, dropId: string, expired: { string }): (Batch?, Code?)
+	local ids, writes = Robot.ids(read), {} :: { ChangeSet.Write }
+	for _, id in expired do
+		local robot = Robot.readRobot(read, id)
+		local index = table.find(ids, id)
+		local _, itemId = Inventory.readRobotLocation(read, id)
+		local item = if itemId then Inventory.readItem(read, itemId) else nil
+		if not robot or not index or robot.hp <= 0 or robot.position or robot.enabled or robot.charge
+			or not item or item.robotId ~= id or item.contentId ~= robot.definitionId
+			or item.location.kind ~= "CONTAINER" or item.location.containerId ~= dropId then
+			return nil, "CONFLICT"
+		end
+		table.remove(ids, index)
+		write(read, writes, key(id), nil)
+	end
+	write(read, writes, INDEX, (ids :: unknown) :: Value.Data)
+	local energy, err = Power.planRetireRobots(read, expired)
+	if not energy then return nil, err end
+	return batch(read, writes, energy), nil
+end
+
 local function firstCargo(read: Read, id: string): (Inventory.Item?, number, number)
 	local cargo, cap, used = Inventory.readContainer(read, cargoId(id))
 	if not cargo then return nil, 0, 0 end
@@ -382,9 +405,8 @@ function Robot.new(world: World, ports: Ports)
 			local saved = world.read("robots", key(robotId))
 			local cargo, _, used = firstCargo(world, robotId)
 			local location, itemId = Inventory.readRobotLocation(world, robotId)
-			local terrain = ports.pathTerrainVersion(world)
-			if not Value.integer(terrain, 0, MAX_INTEGER) then return nil end
-			local openA, openB = world.region("A").status == "OPEN", world.region("B").status == "OPEN"
+			local geometry = NavigationGeometry.capture(world, ports.pathTerrainVersion, world.navigationVersion())
+			if not Value.integer(geometry.terrain, 0, MAX_INTEGER) then return nil end
 			local requests: { Request } = {}
 			for _, goal in goals do
 				local captured = table.clone(goal)
@@ -395,8 +417,8 @@ function Robot.new(world: World, ports: Ports)
 				table.insert(requests, request)
 			end
 			local function validate(read: Read, goal: Goal?): boolean
-				if read.read("robots", key(robotId)) ~= saved or ports.pathTerrainVersion(read) ~= terrain
-					or (world.region("A").status == "OPEN") ~= openA or (world.region("B").status == "OPEN") ~= openB then
+				if read.read("robots", key(robotId)) ~= saved
+					or not NavigationGeometry.matches(read, ports.pathTerrainVersion, world.navigationVersion(), geometry) then
 					return false
 				end
 				local currentLocation, currentItemId = Inventory.readRobotLocation(read, robotId)

@@ -60,7 +60,7 @@ export type Ports = {
 	read placement: (Read, Footprint, string) -> (number?, Code?),
 	read dropPosition: (Read, Facility) -> Position?,
 	read resource: {
-		read planDrop: (Read, Context, Resource.DropKind, Position, { Resource.DropItem }) -> (Batch?, Code?, string?),
+		read planDrop: (Read, Context, Resource.DropKind, Position, { Resource.DropItem }, { Inventory.Operation }?) -> (Batch?, Code?, string?),
 		read planRetireProduction: (Read, string) -> (ChangeSet.Plan?, string?),
 	},
 	read planRetireStation: (Read, string) -> (ChangeSet.Plan?, { string }),
@@ -297,7 +297,7 @@ function Building.new(ports: Ports)
 		return if type(hit) == "number" then hit else nil
 	end
 
-	local function ownedContents(read: Read, f: Facility): (ChangeSet.Plan?, ChangeSet.Plan?, { Resource.DropItem })
+	local function ownedContents(read: Read, f: Facility): (ChangeSet.Plan?, ChangeSet.Plan?, { Resource.DropItem }, { Inventory.Operation })
 		local job, containers = ports.planRetireStation(read, f.id)
 		local production, outputId = ports.resource.planRetireProduction(read, f.id)
 		local sources = table.clone(containers)
@@ -305,11 +305,14 @@ function Building.new(ports: Ports)
 		if f.storageContainerId then table.insert(sources, f.storageContainerId) end
 		if f.fuelContainerId then table.insert(sources, f.fuelContainerId) end
 		local items: { Resource.DropItem } = {}
+		local cleanup: { Inventory.Operation } = {}
 		local seen: { [string]: boolean } = {}
 		for _, id in sources do
 			local container = Inventory.readContainer(read, id)
 			if container and not seen[id] then
 				seen[id] = true
+				local remove: Inventory.Operation = { kind = "REMOVE_EMPTY_FACILITY_CONTAINER", containerId = id, facilityId = f.id }
+				table.insert(cleanup, remove)
 				for _, itemId in container.orderedSlotItemRefs do
 					local item = assert(Inventory.readItem(read, itemId))
 					local dropItem: Resource.DropItem = { from = id, itemId = itemId, quantity = item.quantity }
@@ -317,7 +320,7 @@ function Building.new(ports: Ports)
 				end
 			end
 		end
-		return job, production, items
+		return job, production, items, cleanup
 	end
 
 	local function demolitionError(read: Read, context: Context, f: Facility): Code?
@@ -363,15 +366,19 @@ function Building.new(ports: Ports)
 			return batch(read, writes, nil), nil, nil
 		end
 		if not Building.powerSettled(read, context) then return nil, "NOT_READY", nil end
-		local job, production, items = ownedContents(read, f)
+		local job, production, items, cleanup = ownedContents(read, f)
 		local drop: Batch? = nil
 		local dropId: string? = nil
 		if #items > 0 then
 			local point = ports.dropPosition(read, f)
 			if point == nil then return nil, "BLOCKED", nil end
-			local planned, err, source = ports.resource.planDrop(read, context, "DESTROYED", point, items)
+			local planned, err, source = ports.resource.planDrop(read, context, "DESTROYED", point, items, cleanup)
 			if planned == nil then return nil, err or "INTERNAL_ERROR", nil end
 			drop, dropId = planned, source
+		elseif #cleanup > 0 then
+			local removal, err = Inventory.plan(read, cleanup, ports.newId)
+			if not removal then return nil, err, nil end
+			drop = removal
 		end
 		return retire(read, f, drop, job, production), nil, dropId
 	end
@@ -453,9 +460,10 @@ function Building.new(ports: Ports)
 					table.insert(grants, grant)
 				end
 			end
+			local _, production, _, cleanup = ownedContents(read, f)
+			table.move(cleanup, 1, #cleanup, #grants + 1, grants)
 			local inventory, err = Inventory.plan(read, grants, ports.newId)
 			if err then return nil, err end
-			local production = ports.resource.planRetireProduction(read, f.id)
 			return retire(read, f, inventory, nil, production), nil
 		end
 
