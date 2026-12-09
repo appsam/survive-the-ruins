@@ -23,8 +23,8 @@ type Stats = {
 	read role: string?, read capacityE: number?, read connectionRangeStuds: number?,
 	read fuelId: string?, read fuelWorkMs: number?, read outputEPerMin: number?,
 	read dayOutputEPerMin: number?, read nightOutputEPerMin: number?, read chargeEPerMin: number?,
-	read attackEPerMin: number?, read workEPerMin: number?, read activeEPerMin: number?,
-	read maxEnergyE: number?,
+	read attackEPerMin: number?, read workEPerMin: number?,
+	read maxEnergyE: number?, read moveEPerMin: number?, read activeEPerMin: number?,
 }
 
 local stats: { [string]: Stats } = {}
@@ -121,6 +121,46 @@ local function write(read: ReadPort, writes: { ChangeSet.Write }, key: string, v
 		local change: ChangeSet.Write = { scope = "power", key = key, expected = expected, nextValue = value }
 		table.insert(writes, change)
 	end
+end
+
+-- Compose only with the original Inventory grant for this robot ID.
+function Power.planInitializeRobot(read: ReadPort, id: string, definitionId: string): (ChangeSet.Plan?, Code?)
+	local definition = stats[definitionId]
+	if definition == nil or definition.maxEnergyE == nil or not Value.isId(id) or #id > 118 then
+		return nil, "INVALID_TARGET"
+	end
+	local key = robotKey(id)
+	if read.read("power", key) ~= nil then
+		return nil, "CONFLICT"
+	end
+	local writes: { ChangeSet.Write } = {}
+	write(read, writes, key, definition.maxEnergyE * UNITS_PER_E)
+	return { owner = "Power", writes = writes }, nil
+end
+
+-- The two durations share a start; during their overlap only the greater rate applies.
+function Power.planConsumeRobot(
+	read: ReadPort, id: string, definitionId: string, moveMs: number, activeMs: number
+): (ChangeSet.Plan?, Code?)
+	local definition = stats[definitionId]
+	if definition == nil or definition.maxEnergyE == nil or read.read("power", robotKey(id)) == nil then
+		return nil, "INVALID_TARGET"
+	end
+	local moveRate, activeRate = assert(definition.moveEPerMin), assert(definition.activeEPerMin)
+	local bound = math.floor(MAX_INTEGER / (moveRate + activeRate))
+	if not Value.integer(moveMs, 0, bound) or not Value.integer(activeMs, 0, bound) then
+		return nil, "BAD_REQUEST"
+	end
+	local used = moveMs * moveRate + activeMs * activeRate - math.min(moveMs, activeMs) * math.min(moveRate, activeRate)
+	local stored = Power.readRobotEnergy(read, id, definitionId)
+	if used > stored then
+		return nil, "POWER_UNAVAILABLE"
+	end
+	local writes: { ChangeSet.Write } = {}
+	if used > 0 then
+		write(read, writes, robotKey(id), stored - used)
+	end
+	return { owner = "Power", writes = writes }, nil
 end
 
 local function fuelBuffer(read: ReadPort, facility: Facility): (Inventory.Container?, number, number)

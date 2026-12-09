@@ -1,0 +1,1066 @@
+--!strict
+
+local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
+local Ids = require("@game/ReplicatedStorage/Shared/types/Ids")
+local State = require("@game/ReplicatedStorage/Shared/types/State")
+local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
+local Data = require("../config/RuntimeData")
+local WorldService = require("./WorldService")
+local Power = require("./PowerService")
+local Inventory = require("./InventoryService")
+local ChangeSet = require("../state/ChangeSet")
+local Coordinator = require("../state/Coordinator")
+local PathQueue = require("../simulation/PathQueue")
+local SpatialIndex = require("../simulation/SpatialIndex")
+
+local Robot = {}
+local rules = Data.rules.robot
+local sliceMs = Data.rules.power.tickCandidateMs
+local MAX_INTEGER = 9007199254740991
+local INDEX = "ids"
+local BAG = "bag"
+local NODE_INTERVAL_MS = 1000
+local PATH_TIMEOUT_MS = 5000 -- Matches the frozen WorldService path expiry.
+local ENDPOINT_TOLERANCE = 2
+local WORK_REACH_STUDS = 4
+
+type Point = SpatialIndex.Point
+type Context = WorldService.WorldContext
+type World = typeof(WorldService.new((nil :: unknown) :: WorldService.Options))
+type Read = Coordinator.ReadPort
+type Batch = ChangeSet.Batch
+type Code = Protocol.Code
+type Mode = "HARVEST" | "EXPLORE" | "DEFEND" | "FOLLOW"
+type GoalKind = "NODE" | "STORAGE" | "ENEMY" | "FOLLOW" | "ANCHOR" | "BARRIER" | "CHARGE" | "DOCK"
+type Action = { read damage: number, read intervalMs: number }
+type Definition = {
+	read maxHP: number, read maxEnergyE: number, read moveStudsPerSec: number, read moveEPerMin: number,
+	read cargoUnits: number?, read harvestDPS: number?,
+	read explore: (Action & { read grade: number })?,
+	read combat: (Action & { read rangeStuds: number })?,
+}
+local definitions: { [string]: Definition } = {}
+local stackLimits: { [string]: number } = {}
+for _, item in Data.content.definitions do
+	if item.id == "BOT-01" or item.id == "BOT-02" or item.id == "BOT-03" then
+		definitions[item.id] = (item.stats :: unknown) :: Definition
+	end
+	if type(item.stackLimit) == "number" then
+		stackLimits[item.id] = item.stackLimit
+	end
+end
+
+type Route = {
+	kind: GoalKind, target: string, destination: Point, waypoints: { PathQueue.Waypoint }, index: number,
+}
+type Charge = { stationId: string?, requested: boolean, arrivedAt: number?, dockedAt: number?, selectedAt: number? }
+type Recall = { token: string, dueAt: number, nonce: string, phaseRevision: number }
+export type Record = {
+	id: string, definitionId: string, hp: number, position: Point?, anchor: Point?, mode: Mode,
+	enabled: boolean, activity: State.RobotActivity, name: string?, resourceId: string?, storageId: string?,
+	barrierId: Ids.RegionId?, barrierSlot: number?, nodeId: string?, enemyId: string?,
+	route: Route?, charge: Charge?, recall: Recall?, lastDamageAt: number?, actionAt: number?,
+	lastStepAt: number, following: boolean?, catchingUp: boolean?,
+}
+type Reservation = { robotId: string, generation: string, progressAt: number }
+
+export type Node = { read id: string, read generation: string, read point: Point, read contentId: string }
+export type Storage = { read containerId: string, read point: Point }
+export type Enemy = { read id: string, read point: Point, read lastPlayerHitAt: number? }
+export type Station = { read id: string, read waitPoint: Point, read dockPoint: Point, read powered: boolean }
+export type Barrier = { read point: Point, read workPoints: { Point } }
+type Award = { read contentId: string, read quantity: number }
+
+export type Ports = {
+	read newId: () -> string,
+	read player: (Read) -> Point?,
+	read placeable: (Read, Point) -> boolean,
+	-- Sweep the robot footprint and check ground and unlocked regions for every traversed segment.
+	read traversable: (Read, Point, Point, boolean) -> boolean,
+	read visible: (Read, Point, Point) -> boolean,
+	read nodes: (Read, string) -> { Node },
+	-- Resource owns the generation, remainder and refill timer. Return only cargo that fits.
+	read harvest: (Read, Context, Node, number, number) -> (Batch?, Award?, Code?),
+	read storage: (Read, string) -> Storage?,
+	read enemies: (Read) -> { Enemy },
+	read hitEnemy: (Read, Context, string, number) -> (Batch?, Code?),
+	read stations: (Read, string) -> { Station },
+	read barrier: (Read, Ids.RegionId) -> Barrier?,
+	read cargoDrop: (Read, Context, string, Point, number) -> (Batch?, Code?),
+}
+
+local function pointDistance(a: Point, b: Point): number
+	local x, y, z = a.x - b.x, a.y - b.y, a.z - b.z
+	return math.sqrt(x*x + y*y + z*z)
+end
+
+local function horizontal(a: Point, b: Point): number
+	local x, z = a.x - b.x, a.z - b.z
+	return math.sqrt(x*x + z*z)
+end
+
+local function validPoint(point: Point): boolean
+	return Value.finite(point.x) and Value.finite(point.y) and Value.finite(point.z)
+end
+
+local function key(id: string): string return "robot:" .. id end
+local function reserveKey(id: string): string return "node:" .. id end
+local function cargoId(id: string): string return "cargo:" .. id end
+
+function Robot.readRobot(read: Read, id: string): Record?
+	return (read.read("robots", key(id)) :: unknown) :: Record?
+end
+
+function Robot.ids(read: Read): { string }
+	local stored = read.read("robots", INDEX)
+	return if stored then table.clone((stored :: unknown) :: { string }) else {}
+end
+
+local function reservation(read: Read, nodeId: string): Reservation?
+	return (read.read("robots", reserveKey(nodeId)) :: unknown) :: Reservation?
+end
+
+local function write(read: Read, writes: { ChangeSet.Write }, recordKey: string, value: Value.Data?)
+	local expected = read.read("robots", recordKey)
+	if not Value.equal(expected, value) then
+		local entry: ChangeSet.Write = { scope = "robots", key = recordKey, expected = expected, nextValue = value }
+		table.insert(writes, entry)
+	end
+end
+
+local function robotWrite(read: Read, writes: { ChangeSet.Write }, robot: Record)
+	write(read, writes, key(robot.id), (robot :: unknown) :: Value.Data)
+end
+
+local function releaseNode(read: Read, writes: { ChangeSet.Write }, robot: Record)
+	local nodeId = robot.nodeId
+	if nodeId then
+		local owned = reservation(read, nodeId)
+		if owned and owned.robotId == robot.id then
+			write(read, writes, reserveKey(nodeId), nil)
+		end
+		robot.nodeId = nil
+	end
+end
+
+local function clearWork(read: Read, writes: { ChangeSet.Write }, robot: Record)
+	releaseNode(read, writes, robot)
+	robot.enemyId, robot.barrierSlot, robot.route, robot.actionAt = nil, nil, nil, nil
+	robot.following, robot.catchingUp = nil, nil
+end
+
+local function batch(read: Read, writes: { ChangeSet.Write }, plan: ChangeSet.Plan?): Batch
+	local plans: { ChangeSet.Plan } = {}
+	if #writes > 0 then
+		table.insert(plans, { owner = ("Robot" :: ChangeSet.Owner), writes = writes })
+	end
+	if plan and #plan.writes > 0 then table.insert(plans, plan) end
+	return { expectedRevision = read.revision(), plans = plans }
+end
+
+local function compose(target: Batch, other: Batch): Code?
+	if other.expectedRevision ~= target.expectedRevision then return "CONFLICT" end
+	for _, plan in other.plans do table.insert(target.plans, plan) end
+	if other.events then
+		local events = target.events or {}
+		for _, event in other.events do table.insert(events, event) end
+		target.events = events
+	end
+	return nil
+end
+
+local function ownsInventoryRobot(read: Read, robot: Record, location: State.RobotLocation): boolean
+	local current, itemId = Inventory.readRobotLocation(read, robot.id)
+	local item = if itemId then Inventory.readItem(read, itemId) else nil
+	return current == location and item ~= nil and item.contentId == robot.definitionId
+end
+
+-- Crafting adds this batch to the first Inventory GRANT using the same ID and definition.
+function Robot.planCreate(read: Read, id: string, definitionId: string): (Batch?, Code?)
+	local definition = definitions[definitionId]
+	if definition == nil or not Value.isId(id) or #id > 110 then return nil, "INVALID_TARGET" end
+	if Robot.readRobot(read, id) or Inventory.readRobotLocation(read, id) then return nil, "CONFLICT" end
+	local energy, err = Power.planInitializeRobot(read, id, definitionId)
+	if energy == nil then return nil, err end
+	local robot: Record = {
+		id = id, definitionId = definitionId, hp = definition.maxHP, lastStepAt = 0,
+		mode = if definition.combat then "DEFEND" else "HARVEST", activity = "IDLE", enabled = false,
+	}
+	local ids = Robot.ids(read)
+	table.insert(ids, id)
+	table.sort(ids)
+	local writes: { ChangeSet.Write } = {}
+	robotWrite(read, writes, robot)
+	write(read, writes, INDEX, (ids :: unknown) :: Value.Data)
+	return batch(read, writes, energy), nil
+end
+
+local function firstCargo(read: Read, id: string): (Inventory.Item?, number, number)
+	local cargo, cap, used = Inventory.readContainer(read, cargoId(id))
+	if not cargo then return nil, 0, 0 end
+	local first = math.huge
+	local ref: string? = nil
+	for slot, itemId in cargo.orderedSlotItemRefs do
+		if slot < first then first, ref = slot, itemId end
+	end
+	return if ref then Inventory.readItem(read, ref) else nil, cap or 0, used or 0
+end
+
+local function storageRoom(read: Read, id: string, contentId: string): number
+	local box, slots, used = Inventory.readContainer(read, id)
+	if box == nil or box.kind ~= "STORAGE" or slots == nil or used == nil or used > slots
+		or (box.autoFilter and not box.autoFilter[contentId]) then return 0 end
+	local stack = stackLimits[contentId] or 0
+	local room = (slots - used) * stack
+	for _, itemId in box.orderedSlotItemRefs do
+		local item = Inventory.readItem(read, itemId)
+		if item and item.contentId == contentId then room += stack - item.quantity end
+	end
+	return room
+end
+
+type Goal = { from: Point, to: Point }
+type Path = { list: { PathQueue.Waypoint }, distance: number }
+type Request = { id: string, goal: Goal, submitted: boolean, done: boolean, path: Path? }
+type Search = { revision: number, context: Context, requests: { Request }, resolvedAt: number? }
+
+local function samePoint(a: Point, b: Point): boolean
+	return a.x == b.x and a.y == b.y and a.z == b.z
+end
+
+local function sameGoals(search: Search, goals: { Goal }): boolean
+	if #search.requests ~= #goals then return false end
+	for i, request in search.requests do
+		if not samePoint(request.goal.from, goals[i].from) or pointDistance(request.goal.to, goals[i].to) > ENDPOINT_TOLERANCE then
+			return false
+		end
+	end
+	return true
+end
+
+local function validatedPath(goal: Goal, result: PathQueue.Result): Path?
+	if result.status ~= "FOUND" or #result.waypoints == 0 then return nil end
+	local last = goal.from
+	local distance = 0
+	local list: { PathQueue.Waypoint } = {}
+	for _, waypoint in result.waypoints do
+		if not validPoint(waypoint.point) then return nil end
+		local segment = pointDistance(last, waypoint.point)
+		if segment > 0 then
+			table.insert(list, waypoint)
+			distance += segment
+			last = waypoint.point
+		end
+	end
+	local gap = pointDistance(last, goal.to)
+	if gap > ENDPOINT_TOLERANCE then return nil end
+	if gap > 0 then
+		table.insert(list, { point = goal.to, jump = false })
+		distance += gap
+	end
+	return { list = list, distance = distance }
+end
+
+function Robot.new(world: World, ports: Ports)
+	local searches: { [string]: Search } = {}
+
+	local function activeError(context: Context): Code?
+		local err = world.checkAuthority(context)
+		if err then return err end
+		if context.phase ~= "ACTIVE" then return "NOT_READY" end
+		return if context.activeTimeMs == world.time().activeTimeMs then nil else "CONFLICT"
+	end
+
+	local function deployed(context: Context, id: string): (Record?, Code?)
+		local err = activeError(context)
+		if err then return nil, err end
+		local saved = Robot.readRobot(world, id)
+		if not saved or saved.hp <= 0 or not saved.position or not ownsInventoryRobot(world, saved, "DEPLOYED") then
+			return nil, "INVALID_TARGET"
+		end
+		return table.clone(saved), nil
+	end
+
+	local function inReach(of: Point, reach: number): boolean
+		local player = ports.player(world)
+		return player ~= nil and pointDistance(player, of) <= reach and ports.visible(world, player, of)
+	end
+
+	-- WorldService fences engine work. Also compare the goals at collection because live geometry
+	-- can change without a Coordinator write (for example the player's current position).
+	local function paths(context: Context, channel: string, goals: { Goal }): { [number]: Path }?
+		if #goals == 0 then return {} end
+		local current = searches[channel]
+		local revision = world.revision()
+		if current and (current.revision ~= revision or world.checkAuthority(current.context) or not sameGoals(current, goals)
+			or (current.resolvedAt and context.activeTimeMs - current.resolvedAt >= sliceMs)) then
+			for _, request in current.requests do
+				if request.submitted and not request.done then world.invalidatePath(context, request.id) end
+			end
+			searches[channel] = nil
+			current = nil
+		end
+		if current == nil then
+			local requests: { Request } = {}
+			for _, goal in goals do
+				local same = samePoint(goal.from, goal.to)
+				local request: Request = { id = ports.newId(), goal = goal, done = same, submitted = false,
+					path = if same then { list = {}, distance = 0 } else nil }
+				table.insert(requests, request)
+			end
+			local created: Search = { revision = revision, context = context, requests = requests }
+			current = created
+			searches[channel] = created
+		end
+		local search = assert(current)
+		local timedOut = context.activeTimeMs - search.context.activeTimeMs >= PATH_TIMEOUT_MS
+		for _, request in search.requests do
+			if request.submitted and not request.done then
+				local result = world.takePath(search.context, request.id)
+				if result then request.path, request.done = validatedPath(request.goal, result), true end
+			end
+		end
+		local pathsReady: { [number]: Path } = {}
+		local pending = false
+		for i, request in search.requests do
+			if not request.done and timedOut then
+				if request.submitted then world.invalidatePath(context, request.id) end
+				request.done = true
+			elseif not request.done and not request.submitted then
+				request.submitted = world.requestPath(context, request.id, request.goal.from, request.goal.to)
+				if request.submitted then
+					local result = world.takePath(context, request.id)
+					if result then request.path, request.done = validatedPath(request.goal, result), true end
+				end
+			end
+			pending = pending or not request.done
+			pathsReady[i] = request.path
+		end
+		if pending then return nil end
+		search.resolvedAt = search.resolvedAt or context.activeTimeMs
+		return pathsReady
+	end
+
+	local function save(context: Context, robot: Record, writes: { ChangeSet.Write }, energy: ChangeSet.Plan?): Batch?
+		if #writes == 0 and energy == nil
+			and Value.equal(world.read("robots", key(robot.id)), (robot :: unknown) :: Value.Data) then
+			return nil
+		end
+		robot.lastStepAt = context.activeTimeMs
+		robotWrite(world, writes, robot)
+		return batch(world, writes, energy)
+	end
+
+	local function stand(context: Context, robot: Record, writes: { ChangeSet.Write }, activity: State.RobotActivity): Batch?
+		robot.activity, robot.actionAt, robot.route = activity, nil, nil
+		releaseNode(world, writes, robot)
+		robot.barrierSlot = nil
+		return save(context, robot, writes, nil)
+	end
+
+	local function installRoute(robot: Record, kind: GoalKind, id: string, to: Point, path: Path)
+		robot.route = { kind = kind, target = id, destination = to, index = 1, waypoints = path.list }
+		robot.actionAt = nil
+	end
+
+	local function move(
+		context: Context, robot: Record, writes: { ChangeSet.Write }, kind: GoalKind, id: string,
+		to: Point, speed: number, arrivedWithin: number, path: Path?
+	): (Batch?, Code?)
+		local from = assert(robot.position)
+		local route = robot.route
+		local dynamic = kind == "FOLLOW" or kind == "ENEMY"
+		if route == nil or route.kind ~= kind or route.target ~= id or route.index > #route.waypoints
+			or (if dynamic then pointDistance(route.destination, to) > rules.followStopStuds else not samePoint(route.destination, to)) then
+			if path == nil then
+				local found = paths(context, "move:" .. robot.id, { { from = from, to = to } })
+				if found == nil then return nil, nil end
+				path = found[1]
+			end
+			if path == nil or (kind == "STORAGE" and path.distance > rules.workMaxOneWayPathStuds) then
+				return stand(context, robot, writes, "NO_PATH"), nil
+			end
+			installRoute(robot, kind, id, to, path)
+			robot.activity = if robot.charge then "RETURN_CHARGE" else "MOVING"
+			return save(context, robot, writes, nil), nil
+		end
+
+		local spec = definitions[robot.definitionId]
+		local energy = Power.readRobotEnergy(world, robot.id, robot.definitionId)
+		local availableMs = math.min(sliceMs, context.activeTimeMs - robot.lastStepAt, math.floor(energy / spec.moveEPerMin))
+		if availableMs <= 0 then
+			if energy < spec.moveEPerMin then return stand(context, robot, writes, "DEPLETED"), nil end
+			return nil, nil
+		end
+		local budget = speed * availableMs / 1000
+		local travelled = 0
+		local nextRoute = table.clone(route)
+		local nextPoint = from
+		local combatAnchor = if kind ~= "ENEMY" then nil
+			elseif robot.mode == "FOLLOW" then ports.player(world) else robot.anchor
+		while nextRoute.index <= #route.waypoints and travelled < budget do
+			local waypoint = route.waypoints[nextRoute.index]
+			local distance = pointDistance(nextPoint, waypoint.point)
+			local travel = math.min(distance, budget - travelled)
+			if kind == "FOLLOW" then
+				travel = math.min(travel, math.max(0, pointDistance(nextPoint, to) - arrivedWithin))
+			end
+			if distance <= 0 then
+				nextRoute.index += 1
+			elseif travel <= 0 then
+				break
+			else
+				local fraction = travel / distance
+				local point = if fraction == 1 then waypoint.point else {
+					x = nextPoint.x + (waypoint.point.x - nextPoint.x) * fraction,
+					y = nextPoint.y + (waypoint.point.y - nextPoint.y) * fraction,
+					z = nextPoint.z + (waypoint.point.z - nextPoint.z) * fraction,
+				}
+				if (combatAnchor and pointDistance(combatAnchor, point) > rules.activityRangeStuds)
+					or not ports.traversable(world, nextPoint, point, waypoint.jump) then
+					return stand(context, robot, writes, "NO_PATH"), nil
+				end
+				travelled += travel
+				nextPoint = point
+				if fraction == 1 then nextRoute.index += 1 end
+			end
+		end
+		if travelled <= 0 then return stand(context, robot, writes, "NO_PATH"), nil end
+		local usedMs = math.max(1, math.min(availableMs, math.ceil(travelled * 1000 / speed - 1e-9)))
+		local plan, err = Power.planConsumeRobot(world, robot.id, robot.definitionId, usedMs, 0)
+		if plan == nil then return nil, err end
+		robot.position, robot.route = nextPoint, nextRoute
+		robot.activity = if robot.charge then "RETURN_CHARGE" else "MOVING"
+		local nodeId = robot.nodeId
+		local held = if nodeId then reservation(world, nodeId) else nil
+		if nodeId and held and held.robotId == robot.id then
+			local renewed = { robotId = held.robotId, generation = held.generation, progressAt = context.activeTimeMs }
+			write(world, writes, reserveKey(nodeId), (renewed :: unknown) :: Value.Data)
+		end
+		return save(context, robot, writes, plan), nil
+	end
+
+	local function charging(
+		context: Context, robot: Record, writes: { ChangeSet.Write }, automatic: boolean
+	): (boolean, Batch?, Code?)
+		local point = assert(robot.position)
+		local definition = definitions[robot.definitionId]
+		local energy = Power.readRobotEnergy(world, robot.id, robot.definitionId)
+		local existing = robot.charge
+		if existing == nil and not automatic then return false, nil, nil end
+		if existing == nil and energy == definition.maxEnergyE * Power.unitsPerE then return false, nil, nil end
+		local stations = table.clone(ports.stations(world, robot.id))
+		table.sort(stations, function(a: Station, b: Station) return a.id < b.id end)
+		local station: Station? = nil
+		if existing and existing.stationId then
+			for _, candidate in stations do
+				if candidate.id == existing.stationId then
+					station = candidate
+					break
+				end
+			end
+		end
+		local switch = false
+		if station and existing then
+			local selectedAt = existing.selectedAt or 0
+			if not station.powered and context.activeTimeMs - selectedAt >= rules.chargeSwitchCooldownCandidateMs then
+				for _, candidate in stations do
+					if candidate.powered then switch = true; break end
+				end
+			end
+			if not switch then
+				if existing.dockedAt and samePoint(point, station.dockPoint) then return true, nil, nil end
+				if existing.dockedAt == nil and robot.activity ~= "NO_PATH" and robot.activity ~= "DEPLETED" then
+					local reserved = Power.readDock(world, station.id) == robot.id
+					local docking = existing.arrivedAt ~= nil and reserved
+					local destination = if docking then station.dockPoint else station.waitPoint
+					if samePoint(point, destination) then
+						if existing.arrivedAt ~= nil and not docking then return true, nil, nil end
+						local arrived = table.clone(existing)
+						arrived.arrivedAt = arrived.arrivedAt or context.activeTimeMs
+						arrived.dockedAt = if docking then context.activeTimeMs else nil
+						robot.charge, robot.route = arrived, nil
+						robot.activity = if arrived.dockedAt then "CHARGING" else "QUEUE_CHARGE"
+						return true, save(context, robot, writes, nil), nil
+					end
+					local motion, err = move(context, robot, writes, if docking then "DOCK" else "CHARGE",
+						station.id, destination, definition.moveStudsPerSec, 0, nil)
+					return true, motion, err
+				end
+			end
+		end
+
+		if energy == 0 then
+			if existing and existing.arrivedAt and station then return true, nil, nil end
+			robot.charge = nil
+			return true, stand(context, robot, writes, "DEPLETED"), nil
+		end
+		local threshold = definition.maxEnergyE * Power.unitsPerE * rules.returnEnergyRatio
+		local goals: { Goal } = {}
+		for _, candidate in stations do
+			-- Keep waiting and docking as physical travel, including the energy between their points.
+			table.insert(goals, { from = point, to = candidate.waitPoint })
+			table.insert(goals, { from = candidate.waitPoint, to = candidate.dockPoint })
+		end
+		local ready = paths(context, "charge:" .. robot.id, goals)
+		if ready == nil then return true, nil, nil end
+		local chosen: Station? = nil
+		local chosenPath: Path? = nil
+		local cost, length = math.huge, math.huge
+		for i, candidate in stations do
+			local travel, docking = ready[2*i - 1], ready[2*i]
+			if travel and docking and (not switch or candidate.powered) then
+				local distance = travel.distance + docking.distance
+				local needed = (math.ceil(travel.distance * 1000 / definition.moveStudsPerSec)
+					+ math.ceil(docking.distance * 1000 / definition.moveStudsPerSec)) * definition.moveEPerMin
+				if needed <= energy and (chosen == nil or (candidate.powered and not chosen.powered)
+					or (candidate.powered == chosen.powered and distance < length)) then
+					chosen, chosenPath, cost, length = candidate, travel, needed, distance
+				end
+			end
+		end
+		if existing == nil and energy > math.max(threshold, if chosen then cost + rules.returnSafetyE * Power.unitsPerE else 0) then
+			return false, nil, nil
+		end
+
+		if switch and chosen == nil and existing then
+			local retry = table.clone(existing)
+			retry.selectedAt = context.activeTimeMs
+			robot.charge = retry
+			return true, save(context, robot, writes, nil), nil
+		end
+		clearWork(world, writes, robot)
+		if chosen == nil or chosenPath == nil then
+			robot.charge = if existing and existing.requested then { requested = true } else nil
+			return true, stand(context, robot, writes, "LOW_ENERGY"), nil
+		end
+		local arrived = samePoint(point, chosen.waitPoint)
+		robot.charge = { stationId = chosen.id, requested = existing ~= nil and existing.requested,
+			arrivedAt = if arrived then context.activeTimeMs else nil, selectedAt = context.activeTimeMs }
+		robot.activity = if arrived then "QUEUE_CHARGE" else "RETURN_CHARGE"
+		if not arrived then installRoute(robot, "CHARGE", chosen.id, chosen.waitPoint, assert(chosenPath)) end
+		return true, save(context, robot, writes, nil), nil
+	end
+
+	local function harvest(
+		context: Context, robot: Record, writes: { ChangeSet.Write }
+	): (Batch?, Code?)
+		local point = assert(robot.position)
+		local resourceId, storageId = robot.resourceId, robot.storageId
+		local box = if storageId then ports.storage(world, storageId) else nil
+		if box == nil or resourceId == nil or box.containerId ~= storageId then
+			return stand(context, robot, writes, "WAIT_STORAGE"), nil
+		end
+		local cargo, capacity, used = firstCargo(world, robot.id)
+		local toStore = if cargo then cargo.contentId else resourceId
+		local room = storageRoom(world, box.containerId, toStore)
+		if room == 0 then return stand(context, robot, writes, "WAIT_STORAGE"), nil end
+
+		local chargingHandled, chargeBatch, chargeErr = charging(context, robot, writes, true)
+		if chargingHandled then return chargeBatch, chargeErr end
+		local spec = definitions[robot.definitionId]
+		if cargo then
+			releaseNode(world, writes, robot)
+			if pointDistance(point, box.point) > WORK_REACH_STUDS or not ports.visible(world, point, box.point) then
+				return move(context, robot, writes, "STORAGE", box.containerId, box.point, spec.moveStudsPerSec, 0, nil)
+			end
+			local transfer: Inventory.Transfer = { kind = "TRANSFER", from = cargoId(robot.id), to = box.containerId,
+				itemId = cargo.itemId, quantity = math.min(room, cargo.quantity), automatic = true }
+			local inventory, err = Inventory.plan(world, { transfer }, ports.newId)
+			if inventory == nil then return nil, err end
+			robot.activity, robot.actionAt, robot.route = "DELIVERING", nil, nil
+			local planned = save(context, robot, writes, nil) or batch(world, writes, nil)
+			local mismatch = compose(planned, inventory)
+			return if mismatch then nil else planned, mismatch
+		end
+
+		local available: { Node } = {}
+		local selected: Node? = nil
+		for _, node in ports.nodes(world, resourceId) do
+			local held = reservation(world, node.id)
+			local heldNow = held ~= nil and held.generation == node.generation
+				and context.activeTimeMs - held.progressAt < rules.harvestReservationIdleExpiryMs
+			if node.contentId == resourceId and horizontal(box.point, node.point) <= rules.workRadiusStuds
+				and (not heldNow or (held and held.robotId == robot.id)) then
+				table.insert(available, node)
+				if heldNow and robot.nodeId == node.id then selected = node end
+			end
+		end
+
+		if selected == nil then
+			if #available == 0 then return stand(context, robot, writes, "WAIT_RESOURCE"), nil end
+			table.sort(available, function(a: Node, b: Node) return a.id < b.id end)
+			local goals: { Goal } = {}
+			for _, node in available do
+				table.insert(goals, { from = point, to = node.point })
+				table.insert(goals, { from = node.point, to = box.point })
+			end
+			local found = paths(context, "nodes:" .. robot.id, goals)
+			if found == nil then return nil, nil end
+			local selectedPath: Path? = nil
+			for i, node in available do
+				local travel, delivery = found[2*i - 1], found[2*i]
+				if travel and delivery and delivery.distance <= rules.workMaxOneWayPathStuds
+					and (selectedPath == nil or travel.distance < selectedPath.distance) then
+					selected, selectedPath = node, travel
+				end
+			end
+			if selected == nil or selectedPath == nil then return stand(context, robot, writes, "NO_PATH"), nil end
+			if robot.nodeId ~= selected.id then releaseNode(world, writes, robot) end
+			local held: Reservation = { robotId = robot.id, generation = selected.generation, progressAt = context.activeTimeMs }
+			write(world, writes, reserveKey(selected.id), (held :: unknown) :: Value.Data)
+			robot.nodeId = selected.id
+			installRoute(robot, "NODE", selected.id, selected.point, assert(selectedPath))
+			robot.activity = "MOVING"
+			return save(context, robot, writes, nil), nil
+		end
+
+		if pointDistance(point, selected.point) > WORK_REACH_STUDS or not ports.visible(world, point, selected.point) then
+			return move(context, robot, writes, "NODE", selected.id, selected.point, spec.moveStudsPerSec, 0, nil)
+		end
+		if robot.actionAt == nil then
+			robot.actionAt, robot.activity, robot.route = context.activeTimeMs + NODE_INTERVAL_MS, "WORKING", nil
+			return save(context, robot, writes, nil), nil
+		elseif context.activeTimeMs < robot.actionAt then
+			return nil, nil
+		end
+		local energy, energyErr = Power.planConsumeRobot(world, robot.id, robot.definitionId, 0, NODE_INTERVAL_MS)
+		if energy == nil then return stand(context, robot, writes, "DEPLETED"), energyErr end
+		local maxAward = math.min(capacity - used, room)
+		local resource, award, err = ports.harvest(world, context, selected, assert(spec.harvestDPS), maxAward)
+		if resource == nil then return stand(context, robot, writes, "WAIT_RESOURCE"), nil end
+		if err then return nil, err end
+		local inventory: Batch? = nil
+		if award then
+			if award.contentId ~= selected.contentId or not Value.integer(award.quantity, 1, maxAward) then
+				return nil, "INVALID_STATE"
+			end
+			local grant: Inventory.Grant = { kind = "GRANT", to = cargoId(robot.id), contentId = award.contentId, quantity = award.quantity }
+			inventory, err = Inventory.plan(world, { grant }, ports.newId)
+			if inventory == nil then return nil, err end
+			releaseNode(world, writes, robot)
+		else
+			local renewed: Reservation = { robotId = robot.id, generation = selected.generation, progressAt = context.activeTimeMs }
+			write(world, writes, reserveKey(selected.id), (renewed :: unknown) :: Value.Data)
+		end
+		robot.actionAt = context.activeTimeMs + NODE_INTERVAL_MS
+		local result = assert(save(context, robot, writes, energy))
+		local mismatch = compose(result, resource)
+		if mismatch == nil and inventory then mismatch = compose(result, inventory) end
+		return if mismatch then nil else result, mismatch
+	end
+
+	local function combat(context: Context, robot: Record, writes: { ChangeSet.Write }): (Batch?, Code?)
+		local point = assert(robot.position)
+		local spec = definitions[robot.definitionId]
+		local attack = assert(spec.combat)
+		local player = ports.player(world)
+		local anchor = if robot.mode == "FOLLOW" then player else robot.anchor
+		if anchor == nil then return stand(context, robot, writes, "IDLE"), nil end
+		local chosen: Enemy? = nil
+		local selectedPriority, distance = math.huge, math.huge
+		for _, enemy in ports.enemies(world) do
+			local gap = pointDistance(point, enemy.point)
+			local already = enemy.id == robot.enemyId
+			local failedPath = already and robot.activity == "NO_PATH"
+			if not failedPath and pointDistance(anchor, enemy.point) <= rules.activityRangeStuds
+				and (already or gap <= rules.detectRangeStuds) then
+				local last = enemy.lastPlayerHitAt
+				local priority = if robot.mode == "FOLLOW" and last and context.activeTimeMs - last <= rules.playerTargetPriorityMs
+					and last <= context.activeTimeMs then 0 elseif already then 1 else 2
+				local compare = if priority == 0 then pointDistance(anchor, enemy.point) else gap
+				if chosen == nil or priority < selectedPriority or (priority == selectedPriority
+					and (compare < distance or (compare == distance and enemy.id < chosen.id))) then
+					chosen, distance, selectedPriority = enemy, compare, priority
+				end
+			end
+		end
+		if chosen then
+			if robot.enemyId ~= chosen.id then robot.actionAt = nil end
+			robot.enemyId = chosen.id
+			robot.following, robot.catchingUp = nil, nil
+			if pointDistance(point, chosen.point) > attack.rangeStuds or not ports.visible(world, point, chosen.point) then
+				return move(context, robot, writes, "ENEMY", chosen.id, chosen.point, spec.moveStudsPerSec, 0, nil)
+			end
+			if robot.actionAt == nil then
+				robot.actionAt, robot.activity, robot.route = context.activeTimeMs + attack.intervalMs, "WORKING", nil
+				return save(context, robot, writes, nil), nil
+			elseif context.activeTimeMs < robot.actionAt then
+				return nil, nil
+			end
+			local energy, energyErr = Power.planConsumeRobot(world, robot.id, robot.definitionId, 0, attack.intervalMs)
+			if energy == nil then return stand(context, robot, writes, "DEPLETED"), energyErr end
+			local damage, err = ports.hitEnemy(world, context, chosen.id, attack.damage)
+			if damage == nil then return stand(context, robot, writes, "IDLE"), err end
+			robot.actionAt = context.activeTimeMs + attack.intervalMs
+			local result = assert(save(context, robot, writes, energy))
+			local mismatch = compose(result, damage)
+			return if mismatch then nil else result, mismatch
+		end
+
+		robot.enemyId = nil
+		local gap = pointDistance(point, anchor)
+		if robot.mode == "FOLLOW" then
+			if gap <= rules.followStopStuds or (not robot.following and gap <= rules.followResumeStuds) then
+				robot.following, robot.catchingUp = nil, nil
+				return stand(context, robot, writes, "IDLE"), nil
+			end
+			robot.following = true
+			robot.catchingUp = gap > rules.catchupStartStuds or (robot.catchingUp and gap > rules.followResumeStuds)
+			local speed = if robot.catchingUp then rules.catchupSpeedStudsPerSec else spec.moveStudsPerSec
+			return move(context, robot, writes, "FOLLOW", "player", anchor, speed, rules.followStopStuds, nil)
+		elseif gap > rules.followStopStuds then
+			return move(context, robot, writes, "ANCHOR", robot.id, anchor, spec.moveStudsPerSec, 0, nil)
+		end
+		return stand(context, robot, writes, "IDLE"), nil
+	end
+
+	local function explore(context: Context, robot: Record, writes: { ChangeSet.Write }): (Batch?, Code?)
+		local spec = definitions[robot.definitionId]
+		local exploreStats, regionId = spec.explore, robot.barrierId
+		if exploreStats == nil or regionId == nil then return nil, "INVALID_TARGET" end
+		local barrier = ports.barrier(world, regionId)
+		local region = world.region(regionId)
+		if barrier == nil or region.status == "OPEN" or region.hp == nil then
+			robot.enabled = false
+			return stand(context, robot, writes, "IDLE"), nil
+		end
+		local occupied: { [number]: boolean } = {}
+		for _, id in Robot.ids(world) do
+			local other = Robot.readRobot(world, id)
+			if other and other.id ~= robot.id and other.barrierId == regionId and other.barrierSlot and other.enabled then
+				occupied[other.barrierSlot] = true
+			end
+		end
+		local slot = robot.barrierSlot
+		if slot == nil or occupied[slot] then
+			for i = 1, math.min(#barrier.workPoints, Data.rules.expansion.robotsPerBarrier) do
+				if not occupied[i] then slot = i; break end
+			end
+		end
+		local target = if slot then barrier.workPoints[slot] else nil
+		if target == nil or slot == nil then return stand(context, robot, writes, "WAIT_RESOURCE"), nil end
+		robot.barrierSlot = slot
+		local point = assert(robot.position)
+		if not samePoint(point, target) then
+			return move(context, robot, writes, "BARRIER", regionId, target, spec.moveStudsPerSec, 0, nil)
+		end
+		if not ports.visible(world, point, barrier.point) then return stand(context, robot, writes, "NO_PATH"), nil end
+		if robot.actionAt == nil then
+			robot.actionAt, robot.activity, robot.route = context.activeTimeMs + exploreStats.intervalMs, "WORKING", nil
+			return save(context, robot, writes, nil), nil
+		elseif context.activeTimeMs < robot.actionAt then
+			return nil, nil
+		end
+		local power, powerErr = Power.planConsumeRobot(world, robot.id, robot.definitionId, 0, exploreStats.intervalMs)
+		if power == nil then return stand(context, robot, writes, "DEPLETED"), powerErr end
+		local hit, err = world.planBarrierHit(context, regionId, exploreStats.damage, exploreStats.grade)
+		if hit == nil then return nil, err end
+		robot.actionAt = context.activeTimeMs + exploreStats.intervalMs
+		local result = assert(save(context, robot, writes, power))
+		local mismatch = compose(result, hit)
+		return if mismatch then nil else result, mismatch
+	end
+
+	local function stepRecall(
+		context: Context, robot: Record, writes: { ChangeSet.Write }, recall: Recall
+	): (Batch?, Code?)
+		local _, _, used = firstCargo(world, robot.id)
+		if recall.nonce ~= context.sessionNonce or recall.phaseRevision ~= context.phaseRevision
+			or not inReach(assert(robot.position), rules.recallRangeStuds) or used > 0 then
+			robot.recall = nil
+			return save(context, robot, writes, nil), nil
+		end
+		if context.activeTimeMs < recall.dueAt then return nil, nil end
+		local operation: Inventory.Operation = { kind = ("RECALL" :: "RECALL"), robotId = robot.id }
+		local inventory, err = Inventory.plan(world, { operation }, ports.newId)
+		robot.recall = nil
+		if inventory == nil then return save(context, robot, writes, nil), err end
+		robot.position, robot.anchor = nil, nil
+		local result = assert(save(context, robot, writes, nil))
+		local mismatch = compose(result, inventory)
+		return if mismatch then nil else result, mismatch
+	end
+
+	local function planStep(context: Context, id: string): (Batch?, Code?)
+		local robot, err = deployed(context, id)
+		if robot == nil then return nil, err end
+		if context.activeTimeMs <= robot.lastStepAt then return nil, nil end
+		local writes: { ChangeSet.Write } = {}
+		if robot.recall then return stepRecall(context, robot, writes, robot.recall) end
+		if robot.charge then
+			local _, result, chargeErr = charging(context, robot, writes, false)
+			return result, chargeErr
+		end
+		if not robot.enabled then return nil, nil end
+		if robot.mode == "HARVEST" then return harvest(context, robot, writes) end
+		local handled, charge, chargeErr = charging(context, robot, writes, true)
+		if handled then return charge, chargeErr end
+		if robot.mode == "EXPLORE" then return explore(context, robot, writes) end
+		return combat(context, robot, writes)
+	end
+
+	local function planPlace(context: Context, itemId: string, point: Point): (Batch?, Code?)
+		local item = Inventory.readItem(world, itemId)
+		local saved = if item and item.robotId then Robot.readRobot(world, item.robotId) else nil
+		if saved == nil or saved.hp <= 0 or saved.position ~= nil or not ownsInventoryRobot(world, saved, "CARRIED") then
+			return nil, "INVALID_TARGET"
+		end
+		if not validPoint(point) or not inReach(point, rules.placeRangeStuds) then return nil, "OUT_OF_RANGE" end
+		if not ports.placeable(world, point) then return nil, "BLOCKED" end
+
+		local robot = table.clone(saved)
+		robot.position, robot.anchor, robot.recall, robot.charge = point, point, nil, nil
+		robot.enabled = definitions[robot.definitionId].combat ~= nil
+		if robot.enabled then robot.mode = "DEFEND" end
+		robot.activity = if robot.enabled then "IDLE" else "MANUAL_STOP"
+
+		local energy = Power.readRobotEnergy(world, robot.id, robot.definitionId)
+		if energy == 0 then
+			robot.activity = "DEPLETED"
+			for _, station in ports.stations(world, robot.id) do
+				if samePoint(point, station.dockPoint) then
+					if Power.readDock(world, station.id) then return nil, "STATION_BUSY" end
+					for _, id in Robot.ids(world) do
+						local other = Robot.readRobot(world, id)
+						if other and other.charge and other.charge.stationId == station.id and other.charge.arrivedAt then
+							return nil, "STATION_BUSY"
+						end
+					end
+					robot.charge = { stationId = station.id, requested = true,
+						arrivedAt = context.activeTimeMs, dockedAt = context.activeTimeMs, selectedAt = context.activeTimeMs }
+					robot.activity = "CHARGING"
+					break
+				end
+			end
+		end
+
+		local deploy: Inventory.Operation = { kind = ("DEPLOY" :: "DEPLOY"), itemId = itemId }
+		local cargo: Inventory.Open = { kind = "OPEN", containerKind = "ROBOT_CARGO",
+			containerId = cargoId(robot.id), ownerRef = robot.id }
+		local operations: { Inventory.Operation } = { deploy }
+		if definitions[robot.definitionId].cargoUnits then table.insert(operations, cargo) end
+		local inventory, err = Inventory.plan(world, operations, ports.newId)
+		if inventory == nil then return nil, err end
+		local result = assert(save(context, robot, {}, nil))
+		local mismatch = compose(result, inventory)
+		return if mismatch then nil else result, mismatch
+	end
+
+	local function planCommand(context: Context, command: Protocol.Command): (Batch?, Code?, Protocol.PublicResult?)
+		local denied = activeError(context)
+		if denied then return nil, denied, nil end
+		if command.command == "Robot.Place" then
+			local place = command.payload
+			local result, err = planPlace(context, place.robotItemId,
+				{ x = place.position[1], y = place.position[2], z = place.position[3] })
+			return result, err, nil
+		end
+
+		local id: string
+		if command.command == "Robot.CancelRecall" then
+			local robotId: string? = nil
+			for _, candidate in Robot.ids(world) do
+				local saved = Robot.readRobot(world, candidate)
+				if saved and saved.recall and saved.recall.token == command.payload.actionToken then
+					robotId = candidate
+					break
+				end
+			end
+			if robotId == nil then return nil, "INVALID_TARGET", nil end
+			id = robotId
+		elseif command.command == "Robot.Configure" then
+			id = command.payload.robotId
+		elseif command.command == "Robot.Stop" then
+			id = command.payload.robotId
+		elseif command.command == "Robot.Start" then
+			id = command.payload.robotId
+		elseif command.command == "Robot.BeginRecall" then
+			id = command.payload.robotId
+		elseif command.command == "Robot.RequestCharge" then
+			id = command.payload.robotId
+		elseif command.command == "Robot.TakeCargo" then
+			id = command.payload.robotId
+		else
+			return nil, "BAD_REQUEST", nil
+		end
+
+		local robot, err = deployed(context, id)
+		if robot == nil then return nil, err, nil end
+		local point = assert(robot.position)
+		local reach = if command.command == "Robot.BeginRecall" or command.command == "Robot.CancelRecall"
+			then rules.recallRangeStuds else rules.interactionRangeStuds
+		if not inReach(point, reach) then return nil, "OUT_OF_RANGE", nil end
+		local writes: { ChangeSet.Write } = {}
+		local spec = definitions[robot.definitionId]
+		local outcome: Protocol.PublicResult? = nil
+
+		if command.command == "Robot.Stop" then
+			clearWork(world, writes, robot)
+			robot.enabled, robot.activity, robot.charge, robot.recall = false, "MANUAL_STOP", nil, nil
+		elseif command.command == "Robot.Start" then
+			if robot.recall or robot.charge then return nil, "INVALID_STATE", nil end
+			if robot.mode == "HARVEST" and (robot.resourceId == nil or robot.storageId == nil) then
+				return nil, "INVALID_STATE", nil
+			end
+			robot.enabled, robot.activity = true, "IDLE"
+		elseif command.command == "Robot.Configure" then
+			local config = command.payload
+			local mode = config.mode
+			if mode == "HARVEST" and spec.harvestDPS and config.resourceId and config.storageId
+				and stackLimits[config.resourceId] and ports.storage(world, config.storageId) then
+				robot.mode, robot.resourceId, robot.storageId = "HARVEST", config.resourceId, config.storageId
+				robot.barrierId = nil
+			elseif mode == "EXPLORE" and spec.explore and (config.targetId == "A" or config.targetId == "B")
+				and ports.barrier(world, config.targetId) then
+				robot.mode, robot.barrierId = "EXPLORE", config.targetId
+			elseif (mode == "DEFEND" or mode == "FOLLOW") and spec.combat then
+				robot.mode, robot.anchor = mode, point
+			else
+				return nil, "INVALID_TARGET", nil
+			end
+			local carried = firstCargo(world, id)
+			local previous = Robot.readRobot(world, id)
+			if carried and previous and previous.storageId ~= robot.storageId and carried.contentId ~= robot.resourceId then
+				return nil, "BLOCKED", nil
+			end
+			clearWork(world, writes, robot)
+			if config.displayName ~= nil then robot.name = config.displayName end
+			robot.enabled, robot.activity, robot.charge, robot.recall = false, "MANUAL_STOP", nil, nil
+		elseif command.command == "Robot.RequestCharge" then
+			local current = Power.readRobotEnergy(world, id, robot.definitionId)
+			if robot.recall or current == spec.maxEnergyE * Power.unitsPerE then return nil, "INVALID_STATE", nil end
+			if robot.charge then return nil, nil, nil end
+			clearWork(world, writes, robot)
+			robot.charge, robot.activity = { requested = true }, "RETURN_CHARGE"
+		elseif command.command == "Robot.BeginRecall" then
+			local _, _, used = firstCargo(world, id)
+			local last = robot.lastDamageAt
+			if robot.recall or robot.enabled or robot.charge or used > 0
+				or (last and context.activeTimeMs - last < rules.recallAfterDamageMs) then
+				return nil, "BLOCKED", nil
+			end
+			local token = ports.newId()
+			robot.recall = { token = token, dueAt = context.activeTimeMs + rules.recallHoldMs,
+				nonce = context.sessionNonce, phaseRevision = context.phaseRevision }
+			local recallOutcome: Protocol.PublicResult = { actionToken = token }
+			outcome = recallOutcome
+		elseif command.command == "Robot.CancelRecall" then
+			robot.recall = nil
+		elseif command.command == "Robot.TakeCargo" then
+			local first = firstCargo(world, id)
+			local itemId = command.payload.itemId
+			local cargo = if itemId then Inventory.readItem(world, itemId) else first
+			if cargo == nil or cargo.location.kind ~= "CONTAINER" or cargo.location.containerId ~= cargoId(id) then
+				return nil, "INVALID_TARGET", nil
+			end
+			local quantity = command.payload.quantity or cargo.quantity
+			if not Value.integer(quantity, 1, MAX_INTEGER) then return nil, "BAD_REQUEST", nil end
+			local transfer: Inventory.Transfer = { kind = "TRANSFER", from = cargoId(id), to = BAG, itemId = cargo.itemId,
+				quantity = math.min(quantity, cargo.quantity), partial = true }
+			local inventory, failure, moved = Inventory.plan(world, { transfer }, ports.newId)
+			local public: Protocol.PublicResult? = if moved then { acceptedQuantity = moved.acceptedQuantity,
+				remainingQuantity = quantity - moved.acceptedQuantity } else nil
+			return inventory, failure, public
+		end
+		return save(context, robot, writes, nil), nil, outcome
+	end
+
+	local function planDamage(context: Context, id: string, amount: number): (Batch?, Code?)
+		local robot, err = deployed(context, id)
+		if robot == nil then return nil, err end
+		if not Value.integer(amount, 1, MAX_INTEGER) then return nil, "BAD_REQUEST" end
+		local writes: { ChangeSet.Write } = {}
+		robot.hp, robot.lastDamageAt, robot.recall = math.max(0, robot.hp - amount), context.activeTimeMs, nil
+		if robot.hp > 0 then return save(context, robot, writes, nil), nil end
+		clearWork(world, writes, robot)
+		local point = assert(robot.position)
+		robot.enabled, robot.position, robot.anchor, robot.charge, robot.activity = false, nil, nil, nil, "IDLE"
+		local ids = Robot.ids(world)
+		local index = table.find(ids, id)
+		if index then
+			table.remove(ids, index)
+			write(world, writes, INDEX, (ids :: unknown) :: Value.Data)
+		end
+
+		local ops: { Inventory.Operation } = {}
+		local dropPlan: Batch? = nil
+		local cargo, _, count = Inventory.readContainer(world, cargoId(id))
+		if cargo and count and count > 0 then
+			local drop = ports.newId()
+			local slots = {}
+			for slot in cargo.orderedSlotItemRefs do table.insert(slots, slot) end
+			table.sort(slots)
+			local open: Inventory.Open = { kind = "OPEN", containerKind = "DROP",
+				containerId = drop, ownerRef = id, slots = #slots }
+			table.insert(ops, open)
+			for _, slot in slots do
+				local itemId = cargo.orderedSlotItemRefs[slot]
+				local item = assert(Inventory.readItem(world, itemId))
+				local transfer: Inventory.Transfer = { kind = "TRANSFER", from = cargo.containerId,
+					to = drop, itemId = itemId, quantity = item.quantity }
+				table.insert(ops, transfer)
+			end
+			local failed
+			dropPlan, failed = ports.cargoDrop(world, context, drop, point, Data.rules.resources.destroyedContentExpiryMs)
+			if dropPlan == nil then return nil, failed or "INVALID_STATE" end
+		end
+		local destroy: Inventory.Operation = { kind = ("DESTROY_ROBOT" :: "DESTROY_ROBOT"), robotId = id }
+		table.insert(ops, destroy)
+		local inventory, failure = Inventory.plan(world, ops, ports.newId)
+		if inventory == nil then return nil, failure end
+		local result = assert(save(context, robot, writes, nil))
+		local mismatch = compose(result, inventory)
+		if not mismatch and dropPlan then mismatch = compose(result, dropPlan) end
+		return if mismatch then nil else result, mismatch
+	end
+
+	local function arrivals(read: Read): { Power.Arrival }
+		local result: { Power.Arrival } = {}
+		for _, id in Robot.ids(read) do
+			local robot = Robot.readRobot(read, id)
+			local charge = if robot then robot.charge else nil
+			if robot and robot.hp > 0 and robot.position and charge and charge.stationId and charge.arrivedAt
+				and ownsInventoryRobot(read, robot, "DEPLOYED") then
+				for _, station in ports.stations(read, id) do
+					if station.id == charge.stationId then
+						local arrived: Power.Arrival = { robotId = id, definitionId = robot.definitionId,
+							stationId = station.id, arrivedAtActiveMs = charge.arrivedAt,
+							dockedAtActiveMs = if samePoint(robot.position, station.dockPoint) then charge.dockedAt else nil }
+						table.insert(result, arrived)
+						break
+					end
+				end
+			end
+		end
+		return result
+	end
+
+	-- The host settles this through the command's active timestamp before it changes live power inputs.
+	-- Charging completion and the robot's return intent share the Power revision.
+	local function planPower(context: Context, buildings: Power.BuildingRead): (Batch?, Code?, Power.Supply?)
+		local err = activeError(context)
+		if err then return nil, err, nil end
+		local result, failed, supply = Power.planSupply(world, context, buildings, arrivals)
+		if result and supply and #supply.chargeCompleted > 0 then
+			local writes: { ChangeSet.Write } = {}
+			for _, completion in supply.chargeCompleted do
+				local robot = table.clone(assert(Robot.readRobot(world, completion.robotId)))
+				robot.charge, robot.route, robot.actionAt = nil, nil, nil
+				-- Normal planning rechecks the storage, target and access before taking any action.
+				robot.activity = if robot.enabled then "IDLE" else "MANUAL_STOP"
+				robot.lastStepAt = supply.throughActiveMs
+				robotWrite(world, writes, robot)
+			end
+			local plan: ChangeSet.Plan = { owner = "Robot", writes = writes }
+			table.insert(result.plans, plan)
+		end
+		return result, failed, supply
+	end
+
+	return table.freeze({
+		planStep = planStep, planCommand = planCommand, planDamage = planDamage, planPower = planPower,
+	})
+end
+
+return table.freeze(Robot)
