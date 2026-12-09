@@ -93,9 +93,16 @@ export type CommandResult = {
 	read ok: boolean, read code: Code, read stateRevision: number?, read result: PublicResult?,
 }
 
+export type ReviveRight = { read id: string, read tier: number }
+export type DeathView = {
+	read id: string, read tier: number, read rights: { ReviveRight },
+	read revision: number, read mockPurchase: boolean,
+}
+
 export type PublicSnapshot = {
 	read runStatus: State.RunStatus, read activeTimeMs: number, read day: number,
 	read hp: number, read hunger: number, read selectedSlot: number,
+	read death: DeathView?,
 }
 export type PublicDelta = {
 	runStatus: State.RunStatus?, activeTimeMs: number?, day: number?,
@@ -107,7 +114,7 @@ export type DeltaSync = SyncHeader & { kind: "DELTA", fromRevision: number, toRe
 export type StateSync = FullSync | DeltaSync
 export type SessionSync = { read kind: "SESSION", read v: number, read generation: number, read snapshot: FullSync }
 export type SyncMessage = StateSync | SessionSync
-export type ClientCursor = { sessionNonce: Ids.SessionNonce, runId: Ids.RunId, stateRevision: number? }
+export type ClientCursor = { sessionNonce: Ids.SessionNonce, runId: Ids.RunId, stateRevision: number?, deathRevision: number? }
 export type SyncDecision = "APPLY" | "IGNORE" | "REQUEST_SNAPSHOT"
 
 type SnapshotSource = {
@@ -117,10 +124,10 @@ type SnapshotSource = {
 	read player: { read hp: number, read hunger: number, read selectedSlot: number },
 }
 
-function Protocol.fullSync(sessionNonce: Ids.SessionNonce, runId: Ids.RunId, revision: number, run: SnapshotSource): FullSync
+function Protocol.fullSync(sessionNonce: Ids.SessionNonce, runId: Ids.RunId, revision: number, run: SnapshotSource, death: DeathView?): FullSync
 	local snapshot: PublicSnapshot = {
 		runStatus = run.status, activeTimeMs = run.activeTimeMs, day = run.day,
-		hp = run.player.hp, hunger = run.player.hunger, selectedSlot = run.player.selectedSlot,
+		hp = run.player.hp, hunger = run.player.hunger, selectedSlot = run.player.selectedSlot, death = death,
 	}
 	table.freeze(snapshot)
 	local message: FullSync = {
@@ -143,7 +150,10 @@ function Protocol.classifySync(cursor: ClientCursor, message: StateSync): SyncDe
 	end
 	local revision = cursor.stateRevision
 	if revision ~= nil and message.stateRevision <= revision then
-		return "IGNORE"
+		local death = if message.kind == "FULL" then message.fullSnapshot.death else nil
+		if message.stateRevision < revision or death == nil or death.revision <= (cursor.deathRevision or 0) then
+			return "IGNORE"
+		end
 	end
 	if message.kind == "DELTA" then
 		if revision == nil or message.fromRevision ~= revision or message.toRevision ~= message.stateRevision then

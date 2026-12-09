@@ -1,6 +1,7 @@
 --!strict
 
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
+local SharedState = require("@game/ReplicatedStorage/Shared/types/State")
 local ChangeSet = require("../state/ChangeSet")
 local Clock = require("../simulation/WorldClock")
 local PathQueue = require("../simulation/PathQueue")
@@ -32,6 +33,7 @@ type Options = {
 	read newDeathId: () -> string,
 	read newRunId: () -> string,
 	read deferActivation: boolean?,
+	read resolveRevivePosition: ((SharedState.Position) -> SharedState.Position?)?,
 }
 
 function WorldSession.attach(options: Options)
@@ -254,7 +256,15 @@ function WorldSession.attach(options: Options)
 			planned = { kind = "NEW_RUN", id = request.id, runId = request.runId, deathId = request.deathId,
 				nextRun = WorldService.captureNewRun(settings(stored, runId, assert(nonce), false)) }
 		else
-			planned = { kind = "REVIVE", id = request.id, runId = request.runId, deathId = request.deathId, rightId = request.rightId }
+			local position: SharedState.Position? = nil
+			local resolve = options.resolveRevivePosition
+			if previous == nil and resolve then
+				local death = stored.run.slices.runProgress.death :: Value.Dictionary
+				position = resolve((death.position :: unknown) :: SharedState.Position)
+				if position == nil then return nil, "INVALID_OPERATION" end
+			end
+			planned = { kind = "REVIVE", id = request.id, runId = request.runId, deathId = request.deathId,
+				rightId = request.rightId, position = position }
 		end
 		if previous then
 			return writer.submit(planned)

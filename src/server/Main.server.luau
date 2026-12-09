@@ -12,6 +12,8 @@ local ServerSession = require("./bootstrap/ServerSession")
 local MemoryDataStore = require("./persistence/MemoryDataStore")
 local Data = require("./config/RuntimeData")
 local Inventory = require("./services/InventoryService")
+local LocalReviveMock = require("./bootstrap/LocalReviveMock")
+local PlayerState = require("./services/PlayerService")
 local PathQueue = require("./simulation/PathQueue")
 local SpatialIndex = require("./simulation/SpatialIndex")
 
@@ -29,6 +31,7 @@ local function newId(): string
 end
 local store = MemoryDataStore(unixMs)
 local rules = Data.rules
+local fixture = script:GetAttribute("Proto09StudioFixture") == true
 local spawnXZ = Data.mapBuildings.spawnXZ
 local spawn = { x = spawnXZ[1], y = 3, z = spawnXZ[2] }
 
@@ -133,7 +136,10 @@ local function computePath(from: SpatialIndex.Point, to: SpatialIndex.Point, don
 end
 
 
-type Binding = { player: Player, id: number, controller: ServerSession.Controller, closing: boolean, saving: boolean }
+type Binding = {
+	player: Player, id: number, controller: ServerSession.Controller, closing: boolean, saving: boolean,
+	characterNonce: string?, deathConnection: RBXScriptConnection?, spawning: boolean, nextPositionSample: number,
+}
 local binding: Binding? = nil
 local shuttingDown = false
 local lastSecond: number? = nil
@@ -150,6 +156,78 @@ local function setCharacterActive(player: Player, active: boolean)
 		local root = humanoid.RootPart
 		if root then root.Anchored = not active end
 	end
+end
+
+local function trackCharacter(entry: Binding)
+	local character = entry.player.Character
+	local root = if character then character:FindFirstChild("HumanoidRootPart") else nil
+	if root and root:IsA("BasePart") then
+		local p = root.Position
+		entry.controller.trackPosition({ p.X, p.Y, p.Z })
+	end
+end
+
+local function bindCharacter(entry: Binding): boolean
+	local world = entry.controller.world()
+	if world == nil or entry.spawning or entry.closing then return false end
+	local context = world.context()
+	local state = PlayerState.read(world)
+	if state == nil or state.hp <= 0 then return false end
+	entry.spawning = true
+	local player = entry.player
+	local character = player.Character
+	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	local ok = true
+	if humanoid == nil or humanoid.Health <= 0 then
+		player.RespawnLocation = spawnLocation
+		ok = pcall(function() player:LoadCharacterAsync() end)
+		character = player.Character
+		humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	end
+	entry.spawning = false
+	if not ok or entry.closing or binding ~= entry or player.Parent ~= Players or entry.controller.world() ~= world
+		or character == nil or humanoid == nil then return false end
+	setCharacterActive(player, false)
+	character:PivotTo(CFrame.new(table.unpack(state.position)))
+	humanoid.MaxHealth = rules.world.initialHP
+	humanoid.Health = state.hp
+	entry.characterNonce = context.sessionNonce
+	if entry.deathConnection then entry.deathConnection:Disconnect() end
+	entry.deathConnection = humanoid.Died:Once(function()
+		if binding == entry and not entry.closing and player.Character == character
+			and entry.characterNonce == context.sessionNonce and entry.controller.world() == world then
+			trackCharacter(entry)
+			setCharacterActive(player, false)
+			if entry.controller.damage("HumanoidDied", rules.world.initialHP * 2) == "BLOCKED" then
+				entry.characterNonce = nil
+			end
+		end
+	end)
+	setCharacterActive(player, world.context().phase == "ACTIVE")
+	return true
+end
+
+local function safeRevivePosition(player: Player, position: { number }): { number }?
+	local cast = RaycastParams.new()
+	local overlap = OverlapParams.new()
+	local ignore: { Instance } = { spawnLocation }
+	if player.Character then table.insert(ignore, player.Character) end
+	cast.FilterDescendantsInstances, overlap.FilterDescendantsInstances = ignore, ignore
+	cast.RespectCanCollide, overlap.RespectCanCollide = true, true
+	local origin = Vector3.new(table.unpack(position))
+	local offsets = { Vector3.zero, Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4) }
+	for _, offset in offsets do
+		local at = origin + offset
+		local ground = workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -14, 0), cast)
+		if ground and ground.Instance.Anchored and ground.Normal.Y >= 0.65 then
+			local center = ground.Position + Vector3.new(0, 3, 0)
+			if math.abs(center.Y - at.Y) <= 5 and #workspace:GetPartBoundsInBox(CFrame.new(center), Vector3.new(3, 5, 3), overlap) == 0
+				and (offset == Vector3.zero or workspace:Raycast(origin, center - origin, cast) == nil) then
+				return { center.X, center.Y, center.Z }
+			end
+		end
+	end
+	return nil
 end
 
 local function publishView(entry: Binding)
@@ -172,7 +250,7 @@ local function publishView(entry: Binding)
 	end
 	if phase ~= lastPhase then
 		lastPhase = phase
-		setCharacterActive(entry.player, phase == "ACTIVE")
+		setCharacterActive(entry.player, phase == "ACTIVE" and entry.characterNonce == context.sessionNonce)
 		view:SetAttribute("Phase", phase)
 		print("[CORE06][LOCAL_FAKE] phase", phase)
 	end
@@ -214,9 +292,13 @@ local function start(player: Player)
 		newId = newId, computePath = computePath, spawn = spawn,
 		navigationVersion = function() return navigationRevision end,
 		publish = function(sync) if player.Parent == Players then stateSync:FireClient(player, sync) end end,
-		resolveProduct = function() return nil end,
+		resolveProduct = if fixture then LocalReviveMock.resolve else function() return nil end,
+		mockPurchase = if fixture then LocalReviveMock.purchase else nil,
+		survival = true,
+		resolveRevivePosition = function(position) return safeRevivePosition(player, position) end,
 	})
-	local entry: Binding = { player = player, id = userId, controller = controller, closing = false, saving = false }
+	local entry: Binding = { player = player, id = userId, controller = controller, closing = false, saving = false,
+		spawning = false, nextPositionSample = 0 }
 	binding = entry
 	lastSecond, lastPhase, lastRevision = nil, nil, nil
 	local deadline = os.clock() + 8
@@ -235,26 +317,9 @@ local function start(player: Player)
 	end
 	local world = assert(controller.world())
 	publishView(entry)
-	if world.snapshot().status == "ACTIVE" then
-		player.RespawnLocation = spawnLocation
-		local ok = pcall(function() player:LoadCharacterAsync() end)
-		if entry.closing or player.Parent ~= Players then return end
-		local character = player.Character
-		local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
-		if not ok or character == nil or humanoid == nil then close(entry); return end
-		local state = world.read("player", "state")
-		assert(type(state) == "table" and type(state.hp) == "number" and type(state.position) == "table")
-		local p = state.position
-		character:PivotTo(CFrame.new(p[1] :: number, p[2] :: number, p[3] :: number))
-		humanoid.MaxHealth = rules.world.initialHP
-		humanoid.Health = state.hp
-		setCharacterActive(player, false)
-		humanoid.Died:Connect(function()
-			if binding == entry and not entry.closing and controller.world() == world then
-				controller.beginDeath("HumanoidDied")
-				publishView(entry)
-			end
-		end)
+	if world.snapshot().status == "ACTIVE" and not bindCharacter(entry) then
+		close(entry)
+		return
 	end
 	if not controller.activate() then close(entry); return end
 	local _, capacity, occupancy = Inventory.readContainer(world, "bag")
@@ -267,6 +332,7 @@ command.OnServerEvent:Connect(function(player, raw)
 	local current = binding
 	if current and current.player == player then
 		local reply, delivery = current.controller.handle(current.id, raw)
+		publishView(current)
 		commandResult:FireClient(player, reply)
 		if delivery == "FAILED" then
 			warn("[CORE06][LOCAL_FAKE] commit receipt consumer failed at revision", reply.stateRevision)
@@ -282,6 +348,19 @@ stateSync.OnServerEvent:Connect(function(player, ...)
 	end
 end)
 remotes.Parent = ReplicatedStorage
+if fixture then
+	local damage = Instance.new("BindableEvent")
+	damage.Name = "Proto09Damage"
+	damage.Event:Connect(function(amount: number)
+		local current = binding
+		if current and not current.closing then
+			trackCharacter(current)
+			current.controller.damage("StudioCombat", amount)
+			publishView(current)
+		end
+	end)
+	damage.Parent = script
+end
 
 Players.PlayerAdded:Connect(start)
 Players.PlayerRemoving:Connect(function(player)
@@ -299,9 +378,20 @@ end)
 RunService.Heartbeat:Connect(function()
 	local current = binding
 	if current and not current.closing then
-		current.controller.watchdog()
-		publishView(current)
 		local now = os.clock()
+		local world = current.controller.world()
+		if world then
+			local context = world.context()
+			if context.phase == "ACTIVE" then
+				if current.characterNonce ~= context.sessionNonce and not current.spawning then
+					task.spawn(bindCharacter, current)
+				elseif now >= current.nextPositionSample and not current.spawning then
+					current.nextPositionSample = now + 0.25
+					trackCharacter(current)
+				end
+			end
+		end
+		publishView(current)
 		if not current.saving and now >= nextSavePoll then
 			nextSavePoll = now + 1
 			current.saving = true
@@ -311,6 +401,8 @@ RunService.Heartbeat:Connect(function()
 				if not ok then warn("[CORE06][LOCAL_FAKE] save exception", failure) end
 			end)
 		end
+		current.controller.watchdog()
+		publishView(current)
 	end
 end)
 for _, player in Players:GetPlayers() do

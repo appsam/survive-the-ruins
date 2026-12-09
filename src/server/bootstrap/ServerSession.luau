@@ -14,6 +14,9 @@ local SpatialIndex = require("../simulation/SpatialIndex")
 local SaveService = require("../services/SaveService")
 local WorldService = require("../services/WorldService")
 local Inventory = require("../services/InventoryService")
+local Monetization = require("../services/MonetizationService")
+local Player = require("../services/PlayerService")
+local SharedState = require("@game/ReplicatedStorage/Shared/types/State")
 local DropExpiry = require("../simulation/DropExpiry")
 local CommandRouter = require("../network/CommandRouter")
 local Environment = require("./Environment")
@@ -28,7 +31,10 @@ export type Options = {
 	read publish: (Protocol.SyncMessage) -> (),
 	read navigationVersion: (() -> number)?,
 	read onCommit: ((ChangeSet.Receipt) -> ())?,
-		read resolveProduct: (number) -> ReceiptPort.Product?,
+	read resolveProduct: (number) -> ReceiptPort.Product?,
+	read mockPurchase: Monetization.Purchase?,
+	read resolveRevivePosition: ((SharedState.Position) -> SharedState.Position?)?,
+	read survival: boolean?,
 	read planners: { [string]: CommandRouter.Planner }?,
 	read inventoryAccess: Inventory.Access?,
 }
@@ -53,16 +59,20 @@ function ServerSession.new(options: Options)
 	local lastSnapshotRequest: number? = nil
 	local expireDrops = DropExpiry.new(newId)
 	local onCommit = options.onCommit
+	local monetization = Monetization.new(writer, newId, options.resolveProduct, options.mockPurchase)
+	local publishedDeathRevision: number? = nil
 
 	local function full(world: World): (Protocol.FullSync, WorldService.WorldContext)
 		local context, time = world.context(), world.time()
+		local stored = if context.phase == "DEAD_PENDING" then writer.read() else nil
+		local death = if stored then monetization.view(stored) else nil
 		local player = world.read("player", "state")
 		assert(type(player) == "table" and type(player.hp) == "number" and type(player.hunger) == "number"
 			and type(player.selectedSlot) == "number", "invalid public player state")
 		return Protocol.fullSync(context.sessionNonce, context.runId, world.revision(), {
 			status = world.snapshot().status, day = time.day, activeTimeMs = time.activeTimeMs,
 			player = { hp = player.hp, hunger = player.hunger, selectedSlot = player.selectedSlot },
-		}), context
+		}, death), context
 	end
 
 	local function publish(world: World, handshake: boolean): boolean
@@ -70,8 +80,35 @@ function ServerSession.new(options: Options)
 		if world.checkAuthority(context) then
 			return false
 		end
+		publishedDeathRevision = if snapshot.fullSnapshot.death then snapshot.fullSnapshot.death.revision else nil
 		options.publish(if handshake then Protocol.sessionSync(generation, snapshot) else snapshot)
 		return true
+	end
+
+	local function durable(context: WorldService.WorldContext, command: Protocol.Command): Protocol.Code
+		local activeSession, record = session, writer.read()
+		if activeSession == nil or record == nil or writer.status() ~= "READY" then
+			return "STORAGE_UNAVAILABLE"
+		end
+		if command.command == "Payment.RequestRevive" then
+			return monetization.request(record, command.payload.deathId)
+		end
+		local request: WorldSession.TransitionRequest
+		if command.command == "Payment.UseRevive" then
+			local right = monetization.eligibleRight(record, command.payload.deathId, command.payload.reviveRightId)
+			if right == nil then return "ENTITLEMENT_REQUIRED" end
+			request = { kind = "REVIVE", id = newId(), runId = context.runId, deathId = command.payload.deathId, rightId = right }
+		elseif command.command == "Run.NewGame" then
+			request = { kind = "NEW_RUN", id = newId(), runId = context.runId, deathId = command.payload.deathId }
+		else
+			return "BAD_REQUEST"
+		end
+		local saved, failure = activeSession.transition(request)
+		if saved then return "OK" end
+		if failure == "SESSION_LOST" then return "STALE_SESSION" end
+		if failure == "CONFLICT" then return "CONFLICT" end
+		if failure == "INVALID_OPERATION" then return "INVALID_STATE" end
+		return "STORAGE_UNAVAILABLE"
 	end
 
 	local function bindWorld(): boolean
@@ -118,7 +155,7 @@ function ServerSession.new(options: Options)
 				planners[command] = planner
 			end
 		end
-		local nextRouter = CommandRouter.new(world, { planners = planners }, REPLAY_CAPACITY)
+		local nextRouter = CommandRouter.new(world, { planners = planners, durable = durable }, REPLAY_CAPACITY)
 		if not world.transition(world.context(), snapshot.status) then
 			return false
 		end
@@ -181,10 +218,27 @@ function ServerSession.new(options: Options)
 		session = WorldSession.attach({
 			writer = writer, rules = Data.rules.world, expansion = Data.rules.expansion, spawn = options.spawn,
 			activeClockMs = options.activeMs, computePath = options.computePath, navigationVersion = options.navigationVersion,
-			deferActivation = true,
+			deferActivation = true, resolveRevivePosition = options.resolveRevivePosition,
 			newNonce = newId, newDeathId = newId, newRunId = newId,
 		})
 		return true, nil
+	end
+
+	local function applyPlayerPlan(current: Session, world: World, plan: Player.Plan)
+		if plan.kind == "DEATH" then
+			Player.dispatchDeath(world, plan.death, newId(), current.beginDeath)
+			bindWorld()
+		elseif world.commit(world.context(), plan.batch) then
+			publish(world, false)
+		end
+	end
+
+	local function publishPayment()
+		local world, record = bound, writer.read()
+		if world and record and world.context().phase == "DEAD_PENDING"
+			and record.meta.storageRevision ~= publishedDeathRevision then
+			publish(world, false)
+		end
 	end
 
 	return table.freeze({
@@ -204,7 +258,13 @@ function ServerSession.new(options: Options)
 				if bindWorld() then
 					local world = current.world()
 					local stepped = world.step()
-					if stepped then expireDrops(world) end
+					if stepped then
+						expireDrops(world)
+						if options.survival and world.context().phase == "ACTIVE" then
+							local plan = Player.planSurvival(world, world.context())
+							if plan then applyPlayerPlan(current, world, plan) end
+						end
+					end
 				end
 			end
 		end,
@@ -215,6 +275,7 @@ function ServerSession.new(options: Options)
 			end
 			local saved, failure = current.tick()
 			bindWorld()
+			publishPayment()
 			return saved, failure
 		end,
 		requestSnapshot = requestSnapshot,
@@ -226,10 +287,36 @@ function ServerSession.new(options: Options)
 			end
 			local reply, receipt = current.handle(actor, raw)
 			local delivery = deliver(receipt)
-			if reply.ok and actor == userId then
+			if bindWorld() and bound == world and reply.ok and actor == userId then
 				publish(world, false)
 			end
 			return reply, delivery
+		end,
+		damage = function(cause: string, amount: number): Protocol.Code?
+			local current, world = session, bound
+			if closing or current == nil or world == nil or current.world() ~= world then return "NOT_READY" end
+			local plan, denied = Player.planDamage(world, world.context(), {
+				id = newId(), cause = cause, amount = amount, revision = world.revision(),
+			})
+			if plan then applyPlayerPlan(current, world, plan) end
+			return denied
+		end,
+		trackPosition = function(position: SharedState.Position)
+			local world = bound
+			if world == nil or closing or world.context().phase ~= "ACTIVE" then return end
+			local state = Player.read(world)
+			if state == nil then return end
+			local x, y, z = position[1], position[2], position[3]
+			if not Value.finite(x) or not Value.finite(y) or not Value.finite(z) then return end
+			local old = state.position
+			if (old[1] - x)^2 + (old[2] - y)^2 + (old[3] - z)^2 < 0.25 then return end
+			local nextState = table.clone(state)
+			nextState.position = position
+			world.commit(world.context(), { expectedRevision = world.revision(), plans = {
+				{ owner = "Player", writes = {
+					{ scope = "player", key = "state", expected = world.read("player", "state"), nextValue = (nextState :: unknown) :: Value.Data },
+				} },
+			} })
 		end,
 		beginDeath = function(cause: string): (Schema.Record?, Failure?)
 			local current = session
@@ -247,7 +334,9 @@ function ServerSession.new(options: Options)
 		end,
 		receive = function(receipt: ReceiptPort.Receipt): ReceiptPort.Decision
 			if closing or not started or session == nil then return "NotProcessedYet" end
-			return ReceiptPort.process(writer, receipt, options.resolveProduct)
+			local decision = monetization.receive(receipt)
+			if decision == "PurchaseGranted" then publishPayment() end
+			return decision
 		end,
 		close = function(): (Schema.Record?, Failure?)
 			closing = true

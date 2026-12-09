@@ -24,6 +24,7 @@ export type Authority = Coordinator.ReadPort & {
 }
 export type Ports = {
 	planners: { [string]: Planner },
+	durable: ((Context, Command) -> Protocol.Code)?,
 	validateSetting: ((string, string | number | boolean) -> boolean)?,
 	admit: ((Context, string) -> boolean)?,
 }
@@ -114,12 +115,14 @@ function Router.new(store: Authority, ports: Ports, replayCapacity: number)
 		if blocked then
 			return response(header, blocked, revision, nil), nil
 		end
-		-- Durable transitions run through the session port, outside the non-yielding command planner.
-		if name == "Run.NewGame" or name == "Payment.UseRevive" then
-			return response(header, "STORAGE_UNAVAILABLE", revision, nil), nil
-		end
 		if ports.admit and not ports.admit(context, name) then
 			return response(header, "RATE_LIMITED", revision, nil), nil
+		end
+		-- The session port may yield. The router keeps its replay slot and single writer gate.
+		if name == "Run.NewGame" or name == "Payment.UseRevive" or (name == "Payment.RequestRevive" and ports.durable) then
+			local durable = ports.durable
+			local code = if durable then durable(context, command) else "STORAGE_UNAVAILABLE"
+			return response(header, code, revision, nil), nil
 		end
 		if command.command == "Settings.Update" then
 			local validate = ports.validateSetting

@@ -331,6 +331,51 @@ local function renderPanel()
 		Death = "사망",
 	})[page]
 	title.Text = sheetName .. (if preview then "  /  모의" else "")
+	if page == "Death" then
+		local current = ClientState.read()
+		local death = if current then current.fullSnapshot.death else nil
+		local mock = if preview and data then data.death else nil
+		if (death == nil and mock == nil) or (death and world:GetAttribute("Phase") ~= "DEAD_PENDING") then
+			row("사망 상태 저장 확인 중", nil, nil)
+			return
+		end
+		local deathId = if death then death.id else assert(mock).id
+		if confirmReset then
+			row("현재 월드와 진행 기록이 초기화됩니다", nil, nil)
+			row("확인 · 무료 초기화 실행", "NewRun", function()
+				requests.send("Run.NewGame", { deathId = deathId, confirmed = true })
+			end)
+			row("취소", "CancelNewRun", function()
+				confirmReset = false
+				renderPanel()
+			end)
+			return
+		end
+		local rightId = if death then (if death.rights[1] then death.rights[1].id else nil) else assert(mock).rightId
+		if death then
+			row(string.format("부활 가격 등급  %d", death.tier), nil, nil)
+		end
+		if mock or (death and death.mockPurchase) then
+			row("LOCAL 모의 결제 · 실제 결제 없음", nil, nil)
+		end
+		if rightId then
+			row("부활권 사용", "Revive", function()
+				requests.send("Payment.UseRevive", { deathId = deathId, reviveRightId = rightId })
+			end)
+		elseif mock or (death and death.mockPurchase) then
+			row("모의 부활권 요청", "Revive", function()
+				requests.send("Payment.RequestRevive", { deathId = deathId })
+			end)
+		else
+			row("사용 가능한 부활권이 없습니다", nil, nil)
+		end
+		row("무료 초기화", "NewRun", function()
+			confirmReset = true
+			list.CanvasPosition = Vector2.zero
+			renderPanel()
+		end)
+		return
+	end
 	if not data then
 		row("세부 상태 연결 대기 중", nil, nil)
 		return
@@ -424,28 +469,7 @@ local function renderPanel()
 				requests.send(if robot.status == "정지" then "Robot.Start" else "Robot.Stop", { robotId = robot.id })
 			end)
 		end
-	elseif page == "Death" then
-		local death = data.death
-		if not death or not preview then
-			row("사망 처리 연결 대기 중", nil, nil)
-			return
-		end
-		row("모의 화면 · 실제 결제가 발생하지 않습니다", nil, nil)
-		row(if death.rightId then "모의 부활권 사용" else "모의 부활권 요청", "Revive", function()
-			if death.rightId then
-				requests.send("Payment.UseRevive", { deathId = death.id, reviveRightId = death.rightId })
-			else
-				requests.send("Payment.RequestRevive", { deathId = death.id })
-			end
-		end)
-		row(if confirmReset then "확인 · 무료 초기화 실행" else "무료 초기화", "NewRun", function()
-			if confirmReset then
-				requests.send("Run.NewGame", { deathId = death.id, confirmed = true })
-			else
-				confirmReset = true
-				renderPanel()
-			end
-		end)
+
 	end
 end
 
@@ -639,6 +663,7 @@ sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 		end
 		updatePanelAuthority()
 		showHud()
+		if page == "Death" then renderPanel() end
 	end
 end)
 result.OnClientEvent:Connect(requests.receive)
@@ -655,7 +680,10 @@ if preview then
 	end)
 end
 for _, attribute in { "Day", "Period", "Phase", "ActiveSeconds" } do
-	world:GetAttributeChangedSignal(attribute):Connect(showHud)
+	world:GetAttributeChangedSignal(attribute):Connect(function()
+		showHud()
+		if attribute == "Phase" and page == "Death" then renderPanel() end
+	end)
 end
 showHud()
 

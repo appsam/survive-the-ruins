@@ -5,12 +5,13 @@ local Codec = require("./Codec")
 local State = require("../state/ServerState")
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 local Runtime = require("../config/RuntimeData")
+local SharedState = require("@game/ReplicatedStorage/Shared/types/State")
 
 local Durable = {}
 local MAX = 9007199254740991
 export type Death = { kind: "DEATH", id: string, runId: string, death: State.DeathRecord, fingerprint: string? }
 export type RunOperation = Death
-	| { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string }
+	| { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string, position: SharedState.Position? }
 	| { kind: "NEW_RUN", id: string, runId: string, deathId: string, nextRun: Schema.RuntimeSnapshot }
 export type Operation = RunOperation | { kind: "RECEIPT", id: string, userId: number, purchaseId: string, productKey: string, tier: number }
 export type Error = "ALREADY_APPLIED" | "CONFLICT" | "INVALID_OPERATION" | "CORRUPT" | "UNSUPPORTED_VERSION"
@@ -145,6 +146,11 @@ function Durable.plan(record: Schema.Record, operation: Operation): (Schema.Reco
 			nextRecord.payment = payment
 			local run = cloneRun(record)
 			editDeath(run, nil)
+			if operation.position then
+				local player = run.slices.player.state
+				assert(type(player) == "table")
+				player.position = (operation.position :: unknown) :: Value.Data
+			end
 			nextRecord.run = run
 			meta.deaths[operation.deathId] = { runId = operation.runId, outcome = "REVIVED" }
 		else

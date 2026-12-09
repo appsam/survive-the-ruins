@@ -35,6 +35,7 @@ local function new()
 				sessionNonce = current.sessionNonce,
 				runId = current.runId,
 				stateRevision = current.stateRevision,
+				deathRevision = if current.fullSnapshot.death then current.fullSnapshot.death.revision else nil,
 			}, message)
 			if decision ~= "APPLY" then
 				return false, decision == "REQUEST_SNAPSHOT"
@@ -49,7 +50,7 @@ local function new()
 					hunger = delta.hunger or old.hunger,
 					selectedSlot = delta.selectedSlot or old.selectedSlot,
 				},
-			})
+			}, if (delta.runStatus or old.runStatus) == "DEAD_PENDING" then old.death else nil)
 		else
 			full = message
 		end
@@ -61,6 +62,7 @@ local function new()
 				sessionNonce = current.sessionNonce,
 				runId = current.runId,
 				stateRevision = current.stateRevision,
+				deathRevision = if current.fullSnapshot.death then current.fullSnapshot.death.revision else nil,
 			}
 			if Protocol.classifySync(cursor, full) ~= "APPLY" then
 				return false, false
@@ -72,7 +74,7 @@ local function new()
 			day = snapshot.day,
 			activeTimeMs = snapshot.activeTimeMs,
 			player = { hp = snapshot.hp, hunger = snapshot.hunger, selectedSlot = snapshot.selectedSlot },
-		})
+		}, snapshot.death)
 		generation = nextGeneration
 		return true, false
 	end

@@ -5,7 +5,7 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 
 local ReceiptPort = {}
 export type Receipt = { PlayerId: number, PurchaseId: string, ProductId: number }
-export type Product = { key: string, tier: number }
+export type Product = { read key: string, read tier: number }
 export type Decision = "PurchaseGranted" | "NotProcessedYet"
 
 -- A later Marketplace binding supplies its trusted product map and maps the decision to the Roblox enum.
