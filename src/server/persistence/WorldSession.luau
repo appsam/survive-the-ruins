@@ -5,7 +5,6 @@ local Clock = require("../simulation/WorldClock")
 local PathQueue = require("../simulation/PathQueue")
 local Regions = require("../simulation/Regions")
 local SpatialIndex = require("../simulation/SpatialIndex")
-local ServerState = require("../state/ServerState")
 local Durable = require("./DurableOperations")
 local Schema = require("./SaveSchema")
 local SaveService = require("../services/SaveService")
@@ -13,8 +12,10 @@ local WorldService = require("../services/WorldService")
 
 local WorldSession = {}
 type World = WorldService.World
-type Phase = ServerState.Phase
+type Failure = SaveService.Failure
 type Operation = Durable.RunOperation
+type Request = { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string }
+	| { kind: "NEW_RUN", id: string, runId: string, deathId: string }
 type Options = {
 	read writer: SaveService.Writer,
 	read rules: WorldService.Rules,
@@ -23,65 +24,72 @@ type Options = {
 	read activeClockMs: Clock.Source,
 	read computePath: PathQueue.Compute,
 	read newNonce: () -> string,
+	read newDeathId: () -> string,
+	read newRunId: () -> string,
 }
 
 function WorldSession.attach(options: Options)
 	local writer = options.writer
 	local nonce: string? = nil
+	local function settings(record: Schema.Record, runId: string, sessionNonce: string, loaded: boolean): WorldService.Options
+		return {
+			binding = {
+				worldId = record.account.worldId, runId = runId, worldOwnerUserId = record.account.userId,
+				sessionNonce = sessionNonce, leaseId = record.meta.lease.leaseId, leaseEpoch = record.meta.lease.epoch,
+			},
+			rules = options.rules, expansion = options.expansion, spawn = options.spawn, nowMs = options.activeClockMs,
+			computePath = options.computePath, restore = if loaded then Schema.runtime(record) else nil,
+			authority = if loaded then writer.runtimeAuthority else nil,
+		}
+	end
+
 	local function restore(record: Schema.Record, closing: boolean?): World
 		local nextNonce = options.newNonce()
 		assert(nextNonce ~= nonce, "restoration requires a fresh session nonce")
 		nonce = nextNonce
-		local restored = WorldService.new({
-			binding = {
-				worldId = record.account.worldId, runId = record.run.runId, worldOwnerUserId = record.account.userId,
-				sessionNonce = nextNonce, leaseId = record.meta.lease.leaseId, leaseEpoch = record.meta.lease.epoch,
-			},
-			rules = options.rules, expansion = options.expansion, spawn = options.spawn, nowMs = options.activeClockMs,
-			computePath = options.computePath, restore = Schema.runtime(record),
-		})
+		local restored = WorldService.new(settings(record, record.run.runId, nextNonce, true))
 		assert(restored.transition(restored.context(), if closing then "CLOSING" else record.run.status))
 		return restored
 	end
 
 	assert(writer.status() == "READY", "a confirmed lease is required")
 	local world = restore(assert(writer.read()))
-	local pausedFrom: Phase? = nil
 	local operation: Operation? = nil
+	local capturedDeath: Schema.RuntimeSnapshot? = nil
+	local terminalFailure: Failure? = nil
 	local closing = false
 
-	local function applyHealth()
-		local status, context = writer.status(), world.context()
-		if context.phase == "SESSION_LOST" or context.phase == "CLOSING" then
-			return
-		end
-		if status == "SESSION_LOST" then
-			assert(world.transition(context, "SESSION_LOST"))
-		elseif status == "PAUSED_STORAGE" and context.phase ~= "PAUSED_STORAGE" then
-			pausedFrom = context.phase
-			assert(world.transition(context, "PAUSED_STORAGE"))
-		elseif status == "READY" and pausedFrom and context.phase == "PAUSED_STORAGE" then
-			assert(world.transition(context, pausedFrom))
-			pausedFrom = nil
-		end
+	local function stopSession(failure: Failure): (Schema.Record?, Failure?)
+		terminalFailure = failure
+		writer.abandon()
+		world.pollAuthority()
+		return nil, failure
 	end
 
-	local function persistOperation(): (Schema.Record?, SaveService.Failure?)
+	local function pollAuthority()
+		world.pollAuthority()
+	end
+	writer.observeAuthority(pollAuthority)
+
+	local function persistOperation(): (Schema.Record?, Failure?)
 		local current = assert(operation)
-		local saved, failure = writer.submit(current)
-		applyHealth()
+		local saved, failure = writer.submit(current, capturedDeath)
+		pollAuthority()
 		if failure == "BUSY" or failure == "UNAVAILABLE" or failure == "RETRY_PENDING" then
-			-- Drain a prior autosave or retry the original durable write before accepting another operation.
 			return nil, failure
+		elseif saved == nil and current.kind == "DEATH" then
+			return stopSession(failure or "CORRUPT")
 		end
-		operation = nil
+		operation, capturedDeath = nil, nil
 		if saved then
 			local runtime = world.snapshot()
 			if saved.run.runId ~= runtime.runId or saved.run.status ~= runtime.status
 				or saved.run.worldRevision > runtime.revision then
+				if writer.status() ~= "READY" then
+					return nil, "SESSION_LOST"
+				end
 				assert(world.transition(world.context(), "CLOSING"))
 				world = restore(saved, closing)
-				pausedFrom = nil
 			end
 		end
 		local context = world.context()
@@ -91,63 +99,168 @@ function WorldSession.attach(options: Options)
 		return saved, failure
 	end
 
-	local function tick(): (Schema.Record?, SaveService.Failure?)
-		applyHealth()
-		if closing then
+	local function tick(): (Schema.Record?, Failure?)
+		pollAuthority()
+		if terminalFailure then
+			return nil, terminalFailure
+		elseif closing then
 			return nil, "CLOSED"
 		end
 		if operation == nil then
 			local failure = writer.stage(world.snapshot())
-			if failure and failure ~= "BUSY" then
+			if failure == "CORRUPT" or failure == "UNSUPPORTED_VERSION" then
+				return stopSession(failure)
+			elseif failure and failure ~= "BUSY" then
 				return nil, failure
 			end
 		end
-		-- A queued operation may have been confirmed after an ambiguous or delayed response.
 		local saved, failure = writer.tick()
-		applyHealth()
+		pollAuthority()
 		if operation and failure == nil then
 			return persistOperation()
 		end
 		return saved, failure
 	end
 
-	local function transition(request: Operation): (Schema.Record?, SaveService.Failure?)
-		applyHealth()
-		if closing then
+	local function beginDeath(current: WorldService.WorldContext, id: string, cause: string, tier: number): (Schema.Record?, Failure?)
+		pollAuthority()
+		if terminalFailure then
+			return nil, terminalFailure
+		elseif closing then
 			return nil, "CLOSED"
+		elseif world.checkAuthority(current) then
+			return nil, "SESSION_LOST"
+		elseif not Value.isId(id) or not Value.isId(cause) or not Schema.reviveTier(tier) then
+			return nil, "INVALID_OPERATION"
+		end
+		local saved = assert(writer.read())
+		local previous = saved.meta.operations[id]
+		if previous then
+			local death = previous.death
+			if previous.kind == "DEATH" and previous.runId == current.runId and death and death.cause == cause
+				and death.requiredReviveTier == tier then
+				return saved, nil
+			end
+			return nil, "CONFLICT"
 		elseif operation then
-			local left, right = Value.snapshot(operation), Value.snapshot(request)
-			if not Value.equal(left, right) then
-				return nil, if operation.id == request.id then "CONFLICT" else "BUSY"
+			local queued = operation
+			if queued.kind == "DEATH" and queued.id == id then
+				if queued.death.cause == cause and queued.death.requiredReviveTier == tier then
+					return persistOperation()
+				end
+				return nil, "CONFLICT"
+			end
+			return nil, "BUSY"
+		elseif current.phase ~= "ACTIVE" then
+			return nil, if current.phase == "PAUSED_STORAGE" then "UNAVAILABLE" else "CONFLICT"
+		end
+		local snapshot = world.beginDeath(current)
+		if snapshot == nil then
+			return nil, "SESSION_LOST"
+		end
+		local generated, deathId = pcall(options.newDeathId)
+		if not generated or not Value.isId(deathId) or saved.meta.deaths[deathId] ~= nil then
+			return stopSession("CORRUPT")
+		end
+		local death = Schema.makeDeath(snapshot, deathId, cause, tier)
+		if death == nil then
+			return stopSession("CORRUPT")
+		end
+		local failure = writer.stage(snapshot)
+		if failure then
+			return stopSession(failure)
+		end
+		capturedDeath = snapshot
+		operation = { kind = "DEATH", id = id, runId = snapshot.runId, death = death }
+		return persistOperation()
+	end
+
+	local function transition(request: Request): (Schema.Record?, Failure?)
+		pollAuthority()
+		if terminalFailure then
+			return nil, terminalFailure
+		elseif closing then
+			return nil, "CLOSED"
+		elseif getmetatable(request) ~= nil or (request.kind ~= "REVIVE" and request.kind ~= "NEW_RUN") then
+			return nil, "INVALID_OPERATION"
+		elseif not Value.isId(request.id) or not Value.isId(request.runId) or not Value.isId(request.deathId) then
+			return nil, "INVALID_OPERATION"
+		end
+		local stored = assert(writer.read())
+		local previous = stored.meta.operations[request.id]
+		if request.kind == "NEW_RUN" then
+			for key in (request :: unknown) :: { [string]: unknown } do
+				if key ~= "kind" and key ~= "id" and key ~= "runId" and key ~= "deathId" then
+					return nil, if previous then "CONFLICT" else "INVALID_OPERATION"
+				end
+			end
+		end
+		if previous and (previous.kind ~= request.kind or previous.runId ~= request.runId or previous.deathId ~= request.deathId) then
+			return nil, "CONFLICT"
+		end
+		if operation then
+			local queued = operation
+			if queued.id ~= request.id then
+				return nil, "BUSY"
+			elseif queued.kind == "DEATH" or queued.kind ~= request.kind or queued.runId ~= request.runId or queued.deathId ~= request.deathId
+				or (queued.kind == "REVIVE" and request.kind == "REVIVE" and queued.rightId ~= request.rightId) then
+				return nil, "CONFLICT"
 			end
 			return persistOperation()
 		elseif writer.status() ~= "READY" then
 			return nil, if writer.status() == "SESSION_LOST" then "SESSION_LOST" else "UNAVAILABLE"
 		end
-		local confirmed = writer.read()
-		if confirmed and confirmed.meta.operations[request.id] then
-			return writer.submit(request)
+
+		local context = world.context()
+		if previous == nil then
+			local progress = stored.run.slices.runProgress
+			local death = if progress then progress.death else nil
+			if context.phase ~= "DEAD_PENDING" or context.runId ~= request.runId
+				or type(death) ~= "table" or death.deathId ~= request.deathId then
+				return nil, "CONFLICT"
+			end
 		end
-		assert(world.transition(world.context(), "SAVING_TRANSITION"))
+		local planned: Operation
+		if request.kind == "NEW_RUN" then
+			local runId = if previous then previous.reference else options.newRunId()
+			if runId == nil or not Value.isId(runId) then
+				return nil, "INVALID_OPERATION"
+			end
+			planned = { kind = "NEW_RUN", id = request.id, runId = request.runId, deathId = request.deathId,
+				nextRun = WorldService.captureNewRun(settings(stored, runId, assert(nonce), false)) }
+		else
+			planned = { kind = "REVIVE", id = request.id, runId = request.runId, deathId = request.deathId, rightId = request.rightId }
+		end
+		if previous then
+			return writer.submit(planned)
+		end
+		assert(world.transition(context, "SAVING_TRANSITION"))
 		local failure = writer.stage(world.snapshot())
-		if failure then
-			assert(world.transition(world.context(), world.snapshot().status))
+		if failure == "CORRUPT" or failure == "UNSUPPORTED_VERSION" then
+			return stopSession(failure)
+		elseif failure then
+			if world.context().phase == "SAVING_TRANSITION" then
+				assert(world.transition(world.context(), "DEAD_PENDING"))
+			end
 			return nil, failure
 		end
-		operation = (Value.snapshot(request) :: unknown) :: Operation
+		operation = planned
 		return persistOperation()
 	end
 
-	local function close(): (Schema.Record?, SaveService.Failure?)
+	local function close(): (Schema.Record?, Failure?)
 		closing = true
-		applyHealth()
+		pollAuthority()
+		if terminalFailure then
+			return nil, terminalFailure
+		end
 		if operation then
 			local _, failure = writer.tick()
 			if failure then
 				return nil, failure
 			end
 			local _, rejected = persistOperation()
-			if operation or rejected == "SESSION_LOST" then
+			if operation or terminalFailure or rejected == "SESSION_LOST" then
 				return nil, rejected
 			end
 		end
@@ -155,7 +268,9 @@ function WorldSession.attach(options: Options)
 		if context.phase ~= "CLOSING" and context.phase ~= "SESSION_LOST" then
 			assert(world.transition(context, "CLOSING"))
 			local failure = writer.stage(world.snapshot())
-			if failure then
+			if failure == "CORRUPT" or failure == "UNSUPPORTED_VERSION" then
+				return stopSession(failure)
+			elseif failure then
 				return nil, failure
 			end
 		end
@@ -163,7 +278,8 @@ function WorldSession.attach(options: Options)
 	end
 
 	return table.freeze({
-		world = function(): World return world end, tick = tick, transition = transition, close = close,
+		world = function(): World return world end, pollAuthority = pollAuthority,
+		tick = tick, beginDeath = beginDeath, transition = transition, close = close,
 		bindToClose = function(register: (() -> ()) -> (), awaitRetryWithinBudget: () -> boolean)
 			register(function()
 				while true do
@@ -179,5 +295,7 @@ function WorldSession.attach(options: Options)
 		end,
 	})
 end
+
+export type TransitionRequest = Request
 
 return table.freeze(WorldSession)

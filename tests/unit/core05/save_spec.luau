@@ -2,7 +2,6 @@
 
 local Codec = require("@game/ServerScriptService/Server/persistence/Codec")
 local DevDataStore = require("@game/ServerScriptService/Server/persistence/DevDataStore")
-local Durable = require("@game/ServerScriptService/Server/persistence/DurableOperations")
 local ReceiptPort = require("@game/ServerScriptService/Server/persistence/ReceiptPort")
 local Schema = require("@game/ServerScriptService/Server/persistence/SaveSchema")
 local WorldSession = require("@game/ServerScriptService/Server/persistence/WorldSession")
@@ -21,7 +20,7 @@ local function withSlices(snapshot: Schema.RuntimeSnapshot, slices: Coordinator.
 		revision = snapshot.revision, activeTimeMs = snapshot.activeTimeMs, slices = slices }
 end
 local function fixture()
-	local elapsed, nonce = 0, 0
+	local elapsed, nonce, deathSerial, runSerial = 0, 0, 0, 1
 	local function now() return elapsed end
 	local fake = Fake.new(now)
 	local function writer(lease: string)
@@ -53,7 +52,9 @@ local function fixture()
 	end
 	local function attach(saver: SaveService.Writer)
 		return WorldSession.attach({ writer = saver, rules = rules, expansion = expansion, spawn = spawn,
-			activeClockMs = now, computePath = compute, newNonce = newNonce })
+			activeClockMs = now, computePath = compute, newNonce = newNonce,
+			newDeathId = function() deathSerial += 1; return "death-" .. deathSerial end,
+			newRunId = function() runSerial += 1; return "run-" .. runSerial end })
 	end
 	return { fake = fake, writer = writer, time = function(ms: number) elapsed = ms end,
 		create = function() return seedRun(RUN) end, seedRun = seedRun, attach = attach }
@@ -250,11 +251,6 @@ local function autosaveAndPause()
 	print("CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.")
 end
 
-local function death(id: string, runId: string, deathId: string): Durable.RunOperation
-	return { kind = "DEATH", id = id, runId = runId,
-		death = { deathId = deathId, requiredReviveTier = 69, day = 1, position = { 0, 5, 2 }, cause = "fixture" } }
-end
-
 local function durableTransitions()
 	local f = fixture()
 	local writer = f.writer("durable-lease")
@@ -281,7 +277,6 @@ local function durableTransitions()
 
 	local oldWorld = session.world()
 	local oldFence = oldWorld.context()
-	local dying = death("death-op-1", RUN, "death-1")
 	f.time(31000)
 	f.fake.controls.pauseBeforeUpdate = true
 	local upload = coroutine.create(function()
@@ -289,7 +284,7 @@ local function durableTransitions()
 		assert(unavailable == "UNAVAILABLE")
 	end)
 	assert(coroutine.resume(upload))
-	local _, busy = session.transition(dying)
+	local _, busy = session.beginDeath(oldWorld.context(), "death-op-1", "fixture", 69)
 	assert(busy == "BUSY" and oldWorld.context().phase == "SAVING_TRANSITION")
 	assert(oldWorld.checkAuthority(oldFence) == "STALE_SESSION")
 	assert(assert(writer.read()).run.status == "ACTIVE")
@@ -312,25 +307,24 @@ local function durableTransitions()
 	assert(reconnect.world().context().phase == "DEAD_PENDING" and reconnect.world().context().runId == RUN)
 	assert(reconnect.world().time().activeTimeMs == 31000)
 	local rightId = "right:receipt-1"
-	local revive: Durable.RunOperation = { kind = "REVIVE", id = "revive-op", runId = RUN, deathId = "death-1", rightId = rightId }
+	local revive: WorldSession.TransitionRequest = { kind = "REVIVE", id = "revive-op", runId = RUN, deathId = "death-1", rightId = rightId }
 	assert(reconnect.transition(revive) and reconnect.world().context().phase == "ACTIVE")
 	local afterRevive = persisted(f.fake)
 	assert(afterRevive.payment.rights[rightId].status == "USED")
 	assert(afterRevive.run.slices.runProgress.revivalCount == 1)
 	local player = afterRevive.run.slices.player.state
 	assert(type(player) == "table" and player.reviveImmunityUntilActiveMs == 36000)
-	local reset: Durable.RunOperation = { kind = "NEW_RUN", id = "reset-op", runId = RUN, deathId = "death-1", nextRun = f.seedRun("run-2") }
+	local reset: WorldSession.TransitionRequest = { kind = "NEW_RUN", id = "reset-op", runId = RUN, deathId = "death-1" }
 	local _, rejected = reconnect.transition(reset)
 	assert(rejected == "CONFLICT" and reconnect.world().context().runId == RUN)
-		local phaseRevision = reconnect.world().context().phaseRevision
+	local phaseRevision = reconnect.world().context().phaseRevision
 	local replayed, replayFailure = reconnect.transition(revive)
 	assert(replayed and not replayFailure and persisted(f.fake).meta.storageRevision == afterRevive.meta.storageRevision)
 	assert(reconnect.world().context().phaseRevision == phaseRevision)
-	local wrongReplay = death("death-op-1", RUN, "death-changed")
-	local _, mismatch = reconnect.transition(wrongReplay)
+	local _, mismatch = reconnect.beginDeath(reconnect.world().context(), "death-op-1", "changed-cause", 69)
 	assert(mismatch == "CONFLICT")
-	assert(reconnect.transition(death("death-op-2", RUN, "death-2")))
-	local changedReset: Durable.RunOperation = { kind = "NEW_RUN", id = "reset-op", runId = RUN, deathId = "death-2", nextRun = f.seedRun("run-2") }
+	assert(reconnect.beginDeath(reconnect.world().context(), "death-op-2", "fixture", 69))
+	local changedReset: WorldSession.TransitionRequest = { kind = "NEW_RUN", id = "reset-op", runId = RUN, deathId = "death-2" }
 	assert(reconnect.transition(changedReset))
 	local resetRow = persisted(f.fake)
 	assert(resetRow.account.worldId == WORLD and resetRow.run.runId == "run-2" and resetRow.run.activeTimeMs == 0)

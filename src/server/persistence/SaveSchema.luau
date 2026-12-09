@@ -4,6 +4,7 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 local ChangeSet = require("../state/ChangeSet")
 local Coordinator = require("../state/Coordinator")
 local Runtime = require("../config/RuntimeData")
+local SharedState = require("@game/ReplicatedStorage/Shared/types/State")
 local Codec = require("./Codec")
 local State = require("../state/ServerState")
 local InventorySnapshot = require("./InventorySnapshot")
@@ -11,7 +12,7 @@ local InventorySnapshot = require("./InventorySnapshot")
 local Schema = {}
 export type RuntimeSnapshot = Coordinator.WorldSnapshot
 export type Lease = { leaseId: string, epoch: number, expiresAtUnixMs: number }
-export type Stamp = { kind: string, runId: string?, deathId: string?, key: string?, reference: string?, amount: number?, death: State.DeathRecord? }
+export type Stamp = { kind: string, runId: string?, deathId: string?, key: string?, reference: string?, amount: number?, fingerprint: string?, death: State.DeathRecord? }
 export type DeathState = { runId: string, outcome: "PENDING" | "REVIVED" | "NEW_RUN" }
 export type Right = { purchaseId: string, tier: number, status: "UNUSED" | "USED" }
 export type Receipt = { productKey: string, rightId: string, tier: number }
@@ -73,6 +74,10 @@ for _, product in Runtime.products.developerProducts do
 	validTiers[product.baseTier] = true
 end
 
+function Schema.reviveTier(tier: number): boolean
+	return Value.integer(tier, 1, MAX) and validTiers[tier] == true
+end
+
 function Schema.productMatches(key: string, tier: number): boolean
 	return Value.isId(key) and productTiers[key] ~= nil and productTiers[key] == tier
 end
@@ -81,6 +86,20 @@ local function validDeath(value: Value.Data?): boolean
 	return type(value) == "table" and Value.isId(value.deathId) and integer(value.day, 1)
 		and type(value.requiredReviveTier) == "number" and validTiers[value.requiredReviveTier] == true
 		and position(value.position) and Value.isId(value.cause)
+end
+
+function Schema.makeDeath(snapshot: RuntimeSnapshot, deathId: string, cause: string, tier: number): State.DeathRecord?
+	local player = snapshot.slices.player
+	local row = if player then player.state else nil
+	if type(row) ~= "table" or not position(row.position) then
+		return nil
+	end
+	local death: State.DeathRecord = {
+		deathId = deathId, cause = cause, requiredReviveTier = tier,
+		day = math.floor(snapshot.activeTimeMs / Runtime.rules.world.dayDurationMs) + 1,
+		position = (row.position :: unknown) :: SharedState.Position,
+	}
+	return death
 end
 
 local function validRun(run: Run, userId: number, deaths: { [string]: DeathState }): boolean
@@ -192,6 +211,9 @@ local function validHistory(meta: Meta, payment: Payment): boolean
 					end
 					usedRights[key] = true
 				elseif death.outcome ~= "NEW_RUN" or not Value.isId(operation.reference) or operation.reference == operation.runId then
+					return false
+				elseif operation.fingerprint ~= nil and (type(operation.fingerprint) ~= "string"
+					or #operation.fingerprint ~= 64 or not string.match(operation.fingerprint, "^[0-9a-f]+$")) then
 					return false
 				end
 				resolutions[deathId] = true

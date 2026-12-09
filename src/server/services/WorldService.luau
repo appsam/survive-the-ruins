@@ -26,7 +26,19 @@ export type Options = {
 	read binding: Binding, read rules: Rules, read expansion: Regions.Rules,
 	read spawn: SpatialIndex.Point, read nowMs: Clock.Source, read computePath: PathQueue.Compute,
 	read restore: Coordinator.WorldSnapshot?,
+	read authority: (() -> ("READY" | "PAUSED_STORAGE" | "SESSION_LOST", number?))?,
 }
+
+local deathCaptures: { [Coordinator.WorldSnapshot]: Binding } = setmetatable({}, { __mode = "k" })
+
+local newRunCaptures: { [Coordinator.WorldSnapshot]: Binding } = setmetatable({}, { __mode = "k" })
+
+function WorldService.matchesSaveCapture(
+	snapshot: Coordinator.WorldSnapshot, kind: "DEATH" | "NEW_RUN", leaseId: string, leaseEpoch: number
+): boolean
+	local binding = if kind == "DEATH" then deathCaptures[snapshot] else newRunCaptures[snapshot]
+	return binding ~= nil and binding.leaseId == leaseId and binding.leaseEpoch == leaseEpoch
+end
 
 type BarrierPermit = { revision: number, phaseRevision: number, update: Regions.Region }
 local PATH_REQUEST_TIMEOUT_MS = 5000
@@ -78,7 +90,44 @@ function WorldService.new(options: Options)
 	local pausedFrom: Phase? = nil
 	local savingFrom: Phase? = nil
 
+	local authority = options.authority
+	local authorityPaused = false
+	local deathLatched = false
+
+	local function setPhase(nextPhase: Phase, stopDelayMs: number?)
+		clock.setActive(nextPhase == "ACTIVE", stopDelayMs)
+		if nextPhase == "PAUSED_STORAGE" then
+			pausedFrom = phase
+		elseif phase == "PAUSED_STORAGE" then
+			pausedFrom = nil
+		elseif nextPhase == "SAVING_TRANSITION" then
+			savingFrom = phase
+		elseif phase == "SAVING_TRANSITION" then
+			savingFrom = nil
+		end
+		phase = nextPhase
+		phaseRevision += 1
+	end
+
+	-- Lease polling only changes local state. Phase revisions fence paths without invoking a cancel callback.
+	local function pollAuthority()
+		if authority == nil or phase == "CLOSING" or phase == "SESSION_LOST" then
+			return
+		end
+		local health, stopDelayMs = authority()
+		if health == "SESSION_LOST" then
+			setPhase("SESSION_LOST", stopDelayMs)
+		elseif health == "PAUSED_STORAGE" and phase ~= "PAUSED_STORAGE" then
+			authorityPaused = true
+			setPhase("PAUSED_STORAGE", stopDelayMs)
+		elseif health == "READY" and authorityPaused and pausedFrom then
+			authorityPaused = false
+			setPhase(pausedFrom)
+		end
+	end
+
 	local function context(): WorldContext
+		pollAuthority()
 		local current: WorldContext = {
 			worldId = binding.worldId, runId = binding.runId,
 			actorUserId = binding.worldOwnerUserId, worldOwnerUserId = binding.worldOwnerUserId,
@@ -90,10 +139,11 @@ function WorldService.new(options: Options)
 	end
 
 	local function check(current: WorldContext): Code?
+		pollAuthority()
 		if current.runId ~= binding.runId then
 			return "STALE_RUN"
 		end
-		if not state.matches(current) or current.actorUserId ~= binding.worldOwnerUserId
+		if phase == "SESSION_LOST" or phase == "CLOSING" or not state.matches(current) or current.actorUserId ~= binding.worldOwnerUserId
 			or current.sessionNonce ~= binding.sessionNonce or current.phaseRevision ~= phaseRevision or current.phase ~= phase then
 			return "STALE_SESSION"
 		end
@@ -125,19 +175,18 @@ function WorldService.new(options: Options)
 			return true
 		end
 		if phase == "PAUSED_STORAGE" then
-			return nextPhase == pausedFrom
+			return not authorityPaused and nextPhase == pausedFrom
 		end
 		if nextPhase == "PAUSED_STORAGE" then
 			return true
 		end
 		if phase == "SAVING_TRANSITION" then
-			return nextPhase == savingFrom
+			return not deathLatched and nextPhase == savingFrom
 		end
 		if phase == "LOADING" then
 			return nextPhase == status
 		end
-		return (phase == "ACTIVE" and nextPhase == "DEAD_PENDING")
-			or ((phase == "ACTIVE" or phase == "DEAD_PENDING") and nextPhase == "SAVING_TRANSITION")
+		return (phase == "ACTIVE" or phase == "DEAD_PENDING") and nextPhase == "SAVING_TRANSITION"
 	end
 
 	local function transition(current: WorldContext, nextPhase: Phase): (boolean, Code?)
@@ -148,21 +197,7 @@ function WorldService.new(options: Options)
 		if not allowed(nextPhase) then
 			return false, "INVALID_STATE"
 		end
-		clock.setActive(nextPhase == "ACTIVE")
-		if nextPhase == "PAUSED_STORAGE" then
-			pausedFrom = phase
-		elseif phase == "PAUSED_STORAGE" then
-			pausedFrom = nil
-		elseif nextPhase == "SAVING_TRANSITION" then
-			savingFrom = phase
-		elseif phase == "SAVING_TRANSITION" then
-			savingFrom = nil
-		end
-		phase = nextPhase
-		if phase == "DEAD_PENDING" then
-			status = "DEAD_PENDING"
-		end
-		phaseRevision += 1
+		setPhase(nextPhase)
 		paths.clear()
 		return true, nil
 	end
@@ -180,6 +215,7 @@ function WorldService.new(options: Options)
 	end
 
 	local function snapshot(): Coordinator.WorldSnapshot
+		pollAuthority()
 		local current = state.snapshot()
 		local saved: Coordinator.WorldSnapshot = {
 			userId = binding.worldOwnerUserId, worldId = binding.worldId, runId = binding.runId,
@@ -188,6 +224,18 @@ function WorldService.new(options: Options)
 		}
 		table.freeze(saved)
 		return saved
+	end
+
+	local function beginDeath(current: WorldContext): (Coordinator.WorldSnapshot?, Code?)
+		local denied = activeError(current)
+		if denied then
+			return nil, denied
+		end
+		deathLatched = true
+		setPhase("SAVING_TRANSITION")
+		local captured = snapshot()
+		deathCaptures[captured] = binding
+		return captured, nil
 	end
 
 	local function regionPlan(updates: { Regions.Region }): ChangeSet.Plan
@@ -236,6 +284,13 @@ function WorldService.new(options: Options)
 				for _, write in plan.writes do
 					if write.scope == "regions" or write.scope == "runHeader" then
 						return nil, "NOT_OWNER"
+					elseif write.scope == "runProgress" and write.key == "death" then
+						return nil, "INVALID_STATE"
+					elseif write.scope == "player" and write.key == "state" then
+						local value = write.nextValue
+						if type(value) ~= "table" or getmetatable(value) ~= nil or not Value.integer(value.hp, 1, 9007199254740991) then
+							return nil, "INVALID_STATE"
+						end
 					end
 				end
 			end
@@ -268,6 +323,7 @@ function WorldService.new(options: Options)
 	end
 
 	local function step(): (boolean, Code?)
+		pollAuthority()
 		paths.expire()
 		if phase ~= "ACTIVE" then
 			return true, nil
@@ -294,9 +350,12 @@ function WorldService.new(options: Options)
 		read = state.read,
 		revision = state.revision,
 		snapshot = snapshot,
-		time = clock.read,
+		time = function()
+			pollAuthority()
+			return clock.read()
+		end,
 		region = region,
-		transition = transition,
+		transition = transition, beginDeath = beginDeath, pollAuthority = pollAuthority,
 		step = step,
 		checkAuthority = check,
 		commit = commit,
@@ -346,6 +405,13 @@ function WorldService.new(options: Options)
 			return true
 		end,
 	})
+end
+
+function WorldService.captureNewRun(options: Options): Coordinator.WorldSnapshot
+	assert(options.restore == nil and options.authority == nil, "new Run must start from canonical defaults")
+	local snapshot = WorldService.new(options).snapshot()
+	newRunCaptures[snapshot] = table.freeze(table.clone(options.binding))
+	return snapshot
 end
 
 export type World = typeof(WorldService.new({} :: Options))

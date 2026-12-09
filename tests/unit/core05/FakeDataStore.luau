@@ -10,7 +10,7 @@ function Fake.new(now: () -> number)
 	local values: { [string]: unknown } = {}
 	local controls = {
 		failReads = 0, failWrites = 0, loseResponses = 0, writes = 0, updates = 0, reads = 0,
-		pauseBeforeUpdate = false, retryTransform = false,
+		pauseBeforeUpdate = false, pauseAfterUpdate = false, retryTransform = false,
 	}
 	local port: DataStorePort.Store = {
 		getFresh = function(key)
@@ -40,13 +40,18 @@ function Fake.new(now: () -> number)
 			if nextValue == nil then
 				return nil
 			end
-			values[key] = Value.snapshot(nextValue)
+			local saved = Value.snapshot(nextValue)
+			values[key] = saved
 			controls.writes += 1
+			if controls.pauseAfterUpdate then
+				controls.pauseAfterUpdate = false
+				coroutine.yield()
+			end
 			if controls.loseResponses > 0 then
 				controls.loseResponses -= 1
 				error("injected response loss after commit")
 			end
-			return values[key]
+			return saved
 		end,
 		measure = Codec.jsonBytes,
 	}

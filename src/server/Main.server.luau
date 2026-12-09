@@ -145,9 +145,8 @@ local function start(player: Player)
 	humanoid.Health = rules.world.initialHP
 	humanoid.WalkSpeed = rules.world.initialSpeedStudsPerSec
 	humanoid.Died:Connect(function()
-		if session.transition(session.context(), "DEAD_PENDING") then
-			publish(session)
-		end
+		-- This Studio preview has no writer for a durable death.
+		closeWorld()
 	end)
 	session.transition(session.context(), "ACTIVE")
 	local inventory = Inventory.plan(session, { Inventory.openBag(player.UserId) }, function()

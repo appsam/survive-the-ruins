@@ -7,11 +7,14 @@ local Durable = require("../persistence/DurableOperations")
 local Codec = require("../persistence/Codec")
 local DataStorePort = require("../persistence/DataStorePort")
 
+local WorldService = require("./WorldService")
+
 local SaveService = {}
 local rules = Runtime.rules.save
 local MAX = 9007199254740991
 local RETRY_MS = { 2000, 4000, 8000, 15000 }
 
+export type RuntimeAuthority = "READY" | "PAUSED_STORAGE" | "SESSION_LOST"
 export type Status = "LOADING" | "READY" | "PAUSED_STORAGE" | "SESSION_LOST" | "CLOSED"
 export type Failure = Schema.Error | Durable.Error | "UNAVAILABLE" | "BUSY" | "RETRY_PENDING" | "LOCKED"
 	| "SESSION_LOST" | "NOT_READY" | "CLOSED"
@@ -46,17 +49,49 @@ function SaveService.new(options: Options)
 	local nextSave, nextRenew = 0, 0
 	local sizeBytes: number? = nil
 
+	local stopAt: number? = nil
+	local abandoned = false
+	local authorityObserver: (() -> ())? = nil
+
 	local function health(): Status
 		local saved, attempt = confirmed, pending
 		local now = nowMs()
 		if saved and status ~= "CLOSED" and status ~= "SESSION_LOST" then
-			if not validTime(now) or now >= saved.meta.lease.expiresAtUnixMs then
-				status = "SESSION_LOST"
-			elseif attempt and now - attempt.startedAt >= rules.storageFailurePauseMs then
-				status = "PAUSED_STORAGE"
+			local expires = saved.meta.lease.expiresAtUnixMs
+			local pauseAt = if attempt then attempt.startedAt + rules.storageFailurePauseMs else expires
+			if not validTime(now) then
+				status, stopAt = "SESSION_LOST", nil
+			elseif now >= expires then
+				status, stopAt = "SESSION_LOST", math.min(expires, pauseAt)
+			elseif now >= pauseAt then
+				status, stopAt = "PAUSED_STORAGE", pauseAt
 			end
 		end
 		return status
+	end
+
+	local function runtimeAuthority(): (RuntimeAuthority, number?)
+		local current = health()
+		if current == "READY" then
+			return "READY", nil
+		end
+		local now = nowMs()
+		return if current == "PAUSED_STORAGE" then "PAUSED_STORAGE" else "SESSION_LOST",
+			if stopAt and validTime(now) then math.max(0, now - stopAt) else nil
+	end
+
+	local function checkResponseAuthority(): Status
+		local current = health()
+		local observer = authorityObserver
+		if observer and (current == "PAUSED_STORAGE" or current == "SESSION_LOST") then
+			observer()
+		end
+		return current
+	end
+
+	local function abandon()
+		abandoned = true
+		status = "SESSION_LOST"
 	end
 
 	local function unavailable(): (Schema.Record?, Failure?)
@@ -148,6 +183,7 @@ function SaveService.new(options: Options)
 			staged = nil
 		end
 		status = if attempt.kind == "CLOSE" then "CLOSED" else "READY"
+		stopAt = nil
 		local wire = Codec.pack(record)
 		if wire then
 			local ok, bytes = pcall(store.measure, wire)
@@ -173,15 +209,19 @@ function SaveService.new(options: Options)
 		end
 		inFlight = true
 		local ok, wire = pcall(store.update, key, function(previous, at)
-			return transform(attempt, previous, at)
+			return if abandoned then nil else transform(attempt, previous, at)
 		end)
+		if checkResponseAuthority() == "SESSION_LOST" then
+			inFlight, pending = false, nil
+			return nil, "SESSION_LOST"
+		end
 		local record = if ok and wire ~= nil then Schema.decode(wire, userId) else nil
 		local failure: Failure? = nil
 		if not committed(attempt, record) then
 			record, failure = readFresh()
 		end
 		-- While the network call was suspended, a heartbeat may have revoked this server's authority.
-		if health() == "SESSION_LOST" then
+		if checkResponseAuthority() == "SESSION_LOST" then
 			inFlight, pending = false, nil
 			return nil, "SESSION_LOST"
 		end
@@ -299,7 +339,7 @@ function SaveService.new(options: Options)
 		return pump()
 	end
 
-	local function submit(operation: Durable.Operation): (Schema.Record?, Failure?)
+	local function submit(operation: Durable.Operation, capturedDeath: Schema.RuntimeSnapshot?): (Schema.Record?, Failure?)
 		local currentHealth = health()
 		local queued, saved = pending, confirmed
 		if inFlight then
@@ -308,6 +348,15 @@ function SaveService.new(options: Options)
 			return pump()
 		elseif saved == nil then
 			return nil, "NOT_READY"
+		end
+		local previous = saved.meta.operations[operation.id]
+		if operation.kind == "NEW_RUN" and previous == nil
+			and not WorldService.matchesSaveCapture(operation.nextRun, "NEW_RUN", saved.meta.lease.leaseId, saved.meta.lease.epoch) then
+			return nil, "INVALID_OPERATION"
+		elseif operation.kind == "DEATH" and (capturedDeath == nil or capturedDeath.runId ~= operation.runId
+			or capturedDeath.userId ~= saved.account.userId or capturedDeath.worldId ~= saved.account.worldId
+			or not WorldService.matchesSaveCapture(capturedDeath, "DEATH", saved.meta.lease.leaseId, saved.meta.lease.epoch)) then
+			return nil, "INVALID_OPERATION"
 		end
 		local request = Value.snapshot(operation)
 		if type(request) ~= "table" then
@@ -327,6 +376,14 @@ function SaveService.new(options: Options)
 		local base = if staged then Schema.capture(saved, staged) else saved
 		if base == nil then
 			return nil, "CORRUPT"
+		end
+		if operation.kind == "DEATH" and capturedDeath and previous == nil then
+			local death = operation.death
+			local expected = Schema.makeDeath(capturedDeath, death.deathId, death.cause, death.requiredReviveTier)
+			if not Value.equal(Value.snapshot(Schema.runtime(base)), Value.snapshot(capturedDeath))
+				or not Value.equal(Value.snapshot(expected), Value.snapshot(death)) then
+				return nil, "CORRUPT"
+			end
 		end
 		local candidate, failure = Durable.plan(base, (request :: unknown) :: Durable.Operation)
 		if failure == "ALREADY_APPLIED" then
@@ -370,7 +427,11 @@ function SaveService.new(options: Options)
 
 	return table.freeze({
 		open = open, stage = stage, tick = tick, submit = submit, close = close,
-		status = health,
+		status = health, runtimeAuthority = runtimeAuthority, abandon = abandon,
+		observeAuthority = function(observer: () -> ())
+			assert(authorityObserver == nil, "writer already has a runtime session")
+			authorityObserver = observer
+		end,
 		read = function(): Schema.Record? return confirmed end,
 		isDirty = function(): boolean return staged ~= nil end,
 		transitionPending = function(): boolean return pending ~= nil and pending.kind == "OPERATION" end,

@@ -1,6 +1,7 @@
 --!strict
 
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
+local sha256 = require("./Sha256")
 
 local Codec = {}
 export type Wire = { [string]: string | number | boolean | Wire }
@@ -104,6 +105,37 @@ local function jsonBytes(value: string | number | boolean | Wire): number
 		separator = 1
 	end
 	return bytes
+end
+
+local function serialize(value: string | number | boolean | Wire, parts: { string })
+	if type(value) == "table" then
+		local keys: { string } = {}
+		for key in value do
+			table.insert(keys, key)
+		end
+		table.sort(keys)
+		table.insert(parts, "{")
+		for _, key in keys do
+			serialize(key, parts)
+			serialize(value[key], parts)
+		end
+		table.insert(parts, "}")
+	elseif type(value) == "string" then
+		table.insert(parts, string.format("s%d:", #value))
+		table.insert(parts, value)
+	elseif type(value) == "number" then
+		table.insert(parts, string.format("n%.17g;", if value == 0 then 0 else value))
+	else
+		table.insert(parts, if value then "T" else "F")
+	end
+end
+
+function Codec.fingerprint(input: unknown): string?
+	local wire = Codec.pack(input)
+	if wire == nil then return nil end
+	local parts = { "STR-NEW-RUN-v1:" }
+	serialize(wire, parts)
+	return sha256(table.concat(parts))
 end
 
 Codec.jsonBytes = jsonBytes

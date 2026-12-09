@@ -5,18 +5,20 @@ local WorldService = require("@game/ServerScriptService/Server/services/WorldSer
 local Clock = require("@game/ServerScriptService/Server/simulation/WorldClock")
 local Scheduler = require("@game/ServerScriptService/Server/simulation/SimulationScheduler")
 local PathQueue = require("@game/ServerScriptService/Server/simulation/PathQueue")
+local Coordinator = require("@game/ServerScriptService/Server/state/Coordinator")
 local ChangeSet = require("@game/ServerScriptService/Server/state/ChangeSet")
 
 local origin = { x = 0, y = 0, z = 0 }
 local target = { x = 3, y = 0, z = 4 }
 local route: { PathQueue.Waypoint } = { { point = target, jump = false } }
 
-local function fixture(run: string?, lease: number?)
+local function fixture(run: string?, lease: number?, restore: Coordinator.WorldSnapshot?)
 	local now = 0
 	local completions: { PathQueue.Complete } = {}
 	local world = WorldService.new({
 		binding = { worldId = "world-1", runId = run or "run-1", worldOwnerUserId = 11,
 			sessionNonce = "nonce-1", leaseId = "lease-1", leaseEpoch = lease or 1 },
+		restore = restore,
 		rules = Rules.world,
 		expansion = Rules.expansion,
 		spawn = origin,
@@ -70,19 +72,25 @@ local function phaseGates()
 	assert(world.time().activeTimeMs == 1400)
 	local changed, failure = world.transition(old, "DEAD_PENDING")
 	assert(not changed and failure == "STALE_SESSION")
-	assert(world.transition(world.context(), "DEAD_PENDING"))
-	time(20000000)
-	assert(world.time().activeTimeMs == 1400)
-	assert(not world.transition(world.context(), "ACTIVE"))
-	assert(world.transition(world.context(), "SAVING_TRANSITION"))
-	assert(world.transition(world.context(), "PAUSED_STORAGE"))
-	assert(not world.transition(world.context(), "ACTIVE"))
-	assert(world.transition(world.context(), "SAVING_TRANSITION"))
-	assert(world.transition(world.context(), "DEAD_PENDING"))
-	assert(world.transition(world.context(), "SESSION_LOST"))
-	time(30000000)
-	assert(world.time().activeTimeMs == 1400)
-	assert(not world.transition(world.context(), "ACTIVE"))
+	assert(not world.transition(world.context(), "DEAD_PENDING"))
+	local saved = world.snapshot()
+	local deathWorld, deathTime = fixture(nil, nil, {
+		worldId = saved.worldId, runId = saved.runId, userId = saved.userId, revision = saved.revision,
+		slices = saved.slices, status = "DEAD_PENDING", activeTimeMs = saved.activeTimeMs,
+	})
+	assert(deathWorld.transition(deathWorld.context(), "DEAD_PENDING"))
+	deathTime(20000000)
+	assert(deathWorld.time().activeTimeMs == 1400)
+	assert(not deathWorld.transition(deathWorld.context(), "ACTIVE"))
+	assert(deathWorld.transition(deathWorld.context(), "SAVING_TRANSITION"))
+	assert(deathWorld.transition(deathWorld.context(), "PAUSED_STORAGE"))
+	assert(not deathWorld.transition(deathWorld.context(), "ACTIVE"))
+	assert(deathWorld.transition(deathWorld.context(), "SAVING_TRANSITION"))
+	assert(deathWorld.transition(deathWorld.context(), "DEAD_PENDING"))
+	assert(deathWorld.transition(deathWorld.context(), "SESSION_LOST"))
+	deathTime(30000000)
+	assert(deathWorld.time().activeTimeMs == 1400)
+	assert(not deathWorld.transition(deathWorld.context(), "ACTIVE"))
 
 	local closed, later = fixture()
 	activate(closed)

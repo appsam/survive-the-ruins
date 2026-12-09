@@ -1,14 +1,15 @@
 --!strict
 
 local Schema = require("./SaveSchema")
+local Codec = require("./Codec")
 local State = require("../state/ServerState")
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 local Runtime = require("../config/RuntimeData")
 
 local Durable = {}
 local MAX = 9007199254740991
-export type RunOperation =
-	{ kind: "DEATH", id: string, runId: string, death: State.DeathRecord }
+export type Death = { kind: "DEATH", id: string, runId: string, death: State.DeathRecord }
+export type RunOperation = Death
 	| { kind: "REVIVE", id: string, runId: string, deathId: string, rightId: string }
 	| { kind: "NEW_RUN", id: string, runId: string, deathId: string, nextRun: Schema.RuntimeSnapshot }
 export type Operation = RunOperation | { kind: "RECEIPT", id: string, userId: number, purchaseId: string, productKey: string, tier: number }
@@ -18,14 +19,17 @@ local function asData(stamp: Schema.Stamp): Value.Dictionary
 	return (stamp :: unknown) :: Value.Dictionary
 end
 
-local function identity(operation: Operation): Schema.Stamp
+local function identity(operation: Operation): Schema.Stamp?
 	if operation.kind == "DEATH" then
 		return { kind = "DEATH", runId = operation.runId, deathId = operation.death.deathId, death = operation.death }
 	elseif operation.kind == "REVIVE" then
 		return { kind = "REVIVE", runId = operation.runId, deathId = operation.deathId,
 			key = operation.rightId }
 	elseif operation.kind == "NEW_RUN" then
-		return { kind = "NEW_RUN", runId = operation.runId, deathId = operation.deathId, reference = operation.nextRun.runId }
+		local digest = Codec.fingerprint(Schema.run(operation.nextRun))
+		if digest == nil then return nil end
+		return { kind = "NEW_RUN", runId = operation.runId, deathId = operation.deathId,
+			reference = operation.nextRun.runId, fingerprint = digest }
 	end
 	return { kind = "RECEIPT", key = operation.purchaseId, reference = operation.productKey, amount = operation.tier }
 end
@@ -84,6 +88,9 @@ function Durable.plan(record: Schema.Record, operation: Operation): (Schema.Reco
 		return nil, "INVALID_OPERATION"
 	end
 	local stamp = identity(operation)
+	if stamp == nil then
+		return nil, "INVALID_OPERATION"
+	end
 	local previous = record.meta.operations[operation.id]
 	if previous then
 		return nil, if Value.equal(asData(previous), asData(stamp)) then "ALREADY_APPLIED" else "CONFLICT"
