@@ -24,6 +24,7 @@ local NODE_INTERVAL_MS = 1000
 local PATH_TIMEOUT_MS = 5000 -- Matches the frozen WorldService path expiry.
 local ENDPOINT_TOLERANCE = 2
 local WORK_REACH_STUDS = 4
+local CLEARANCE_OFFSETS = { { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 }, { 1, 1 }, { -1, 1 }, { 1, -1 }, { -1, -1 } }
 
 type Point = SpatialIndex.Point
 type Context = WorldService.WorldContext
@@ -32,7 +33,7 @@ type Read = Coordinator.ReadPort
 type Batch = ChangeSet.Batch
 type Code = Protocol.Code
 type Mode = "HARVEST" | "EXPLORE" | "DEFEND" | "FOLLOW"
-type GoalKind = "NODE" | "STORAGE" | "ENEMY" | "FOLLOW" | "ANCHOR" | "BARRIER" | "CHARGE" | "DOCK"
+type GoalKind = "NODE" | "STORAGE" | "ENEMY" | "FOLLOW" | "ANCHOR" | "BARRIER" | "CHARGE" | "DOCK" | "UNDOCK"
 type Action = { read damage: number, read intervalMs: number }
 type Definition = {
 	read maxHP: number, read maxEnergyE: number, read moveStudsPerSec: number, read moveEPerMin: number,
@@ -306,7 +307,7 @@ local function storageRoom(read: Read, id: string, contentId: string): number
 end
 
 type Goal = {
-	from: Point, to: Point, target: string, generation: number?, dynamic: boolean?,
+	from: Point, to: Point, target: string, generation: number?, dynamic: boolean?, chargingRoute: boolean?,
 	valid: ((Read, Goal) -> boolean)?,
 }
 type Path = { list: { PathQueue.Waypoint }, distance: number }
@@ -333,31 +334,64 @@ local function sameGoals(search: Search, goals: { Goal }): boolean
 	return true
 end
 
-local function validatedPath(goal: Goal, result: PathQueue.Result): Path?
+local function validatedPath(
+	goal: Goal, result: PathQueue.Result, traversable: ((Point, Point, boolean) -> boolean)?
+): Path?
 	if result.status ~= "FOUND" or #result.waypoints == 0 then return nil end
+	local endpoint = result.waypoints[#result.waypoints].point
+	if not validPoint(endpoint) or pointDistance(endpoint, goal.to) > ENDPOINT_TOLERANCE then return nil end
+
 	local last = goal.from
 	local distance = 0
 	local list: { PathQueue.Waypoint } = {}
-	for _, waypoint in result.waypoints do
-		if not validPoint(waypoint.point) then return nil end
-		local segment = pointDistance(last, waypoint.point)
+	local function append(point: Point, jump: boolean)
+		local segment = pointDistance(last, point)
 		if segment > 0 then
-			table.insert(list, waypoint)
+			table.insert(list, { point = point, jump = jump })
 			distance += segment
-			last = waypoint.point
+			last = point
 		end
 	end
-	local gap = pointDistance(last, goal.to)
-	if gap > ENDPOINT_TOLERANCE then return nil end
-	if gap > 0 then
-		table.insert(list, { point = goal.to, jump = false })
-		distance += gap
+
+	for i, waypoint in result.waypoints do
+		local point = waypoint.point
+		if not validPoint(point) then return nil end
+		if traversable and not samePoint(last, point) and not traversable(last, point, waypoint.jump) then
+			if waypoint.jump then return nil end
+			-- Native navmesh corners can clip the robot's footprint. Keep the detour local and on the same height.
+			local nextWaypoint = result.waypoints[i + 1]
+			local nextPoint = if nextWaypoint then nextWaypoint.point else goal.to
+			local nextJump = nextWaypoint ~= nil and nextWaypoint.jump
+			local detour: Point? = nil
+			local fallback: Point? = nil
+			for clearance = 1, 2 do
+				for _, offset in CLEARANCE_OFFSETS do
+					local corner = { x = point.x + offset[1] * clearance, y = point.y, z = point.z + offset[2] * clearance }
+					if traversable(last, corner, false) then
+						if traversable(corner, nextPoint, nextJump) then detour = corner; break end
+						fallback = fallback or corner
+					end
+				end
+				if detour then break end
+			end
+			local adjusted = detour or fallback
+			if not adjusted then return nil end
+			point = adjusted
+		end
+		append(point, waypoint.jump)
+	end
+	if not samePoint(last, goal.to) then
+		if traversable and not traversable(last, goal.to, false) then return nil end
+		append(goal.to, false)
 	end
 	return { list = list, distance = distance }
 end
 
 function Robot.new(world: World, ports: Ports)
 	local searches: { [string]: Search } = {}
+	local function traversable(from: Point, to: Point, jump: boolean): boolean
+		return ports.traversable(world, from, to, jump)
+	end
 
 	local function activeError(context: Context): Code?
 		local err = world.checkAuthority(context)
@@ -441,6 +475,8 @@ function Robot.new(world: World, ports: Ports)
 			searches[channel] = created
 		end
 		local search = assert(current)
+		local saved = Robot.readRobot(world, robotId)
+		local resumingAtBay = saved ~= nil and saved.route ~= nil and saved.route.kind == "UNDOCK"
 		local timedOut = context.activeTimeMs - search.context.activeTimeMs >= PATH_TIMEOUT_MS
 		local ready: { [number]: Path } = {}
 		local pending = false
@@ -454,7 +490,9 @@ function Robot.new(world: World, ports: Ports)
 			if request.submitted and not request.done then
 				local result, waiting = world.takeScopedPath(context, request.id)
 				if result then
-					request.path, request.done = validatedPath(request.goal, result), true
+					local checkCollision = purpose == "charge" or request.goal.chargingRoute or resumingAtBay
+					request.path = validatedPath(request.goal, result, if checkCollision then traversable else nil)
+					request.done = true
 				elseif not waiting and not timedOut then
 					cancelSearch(context, channel, search)
 					return nil
@@ -506,10 +544,22 @@ function Robot.new(world: World, ports: Ports)
 	local function stand(
 		context: Context, robot: Record, writes: { ChangeSet.Write }, activity: State.RobotActivity, energy: ChangeSet.Plan?
 	): Batch?
+		local route = robot.route
 		robot.activity, robot.actionAt, robot.route = activity, nil, nil
+		if route and route.kind == "UNDOCK" and (activity == "NO_PATH" or activity == "DEPLETED") then
+			-- Keep the exit destination in the saved record and discard the failed waypoints.
+			robot.route = { kind = route.kind, target = route.target, destination = route.destination, index = 1, waypoints = {} }
+		end
 		releaseNode(world, writes, robot)
 		robot.barrierSlot = nil
-		if activity == "DEPLETED" then robot.charge = nil end
+		if activity == "DEPLETED" then
+			robot.charge = nil
+		elseif activity == "NO_PATH" and robot.charge then
+			-- Release a blocked approach or dock claim on the next power settlement.
+			local charge = table.clone(robot.charge)
+			charge.arrivedAt, charge.dockedAt = nil, nil
+			robot.charge = charge
+		end
 		return save(context, robot, writes, energy)
 	end
 
@@ -528,7 +578,8 @@ function Robot.new(world: World, ports: Ports)
 		if route == nil or route.kind ~= kind or route.target ~= id or route.index > #route.waypoints
 			or (if dynamic then pointDistance(route.destination, to) > rules.followStopStuds else not samePoint(route.destination, to)) then
 			local found = paths(context, robot.id, "move", {
-				{ from = from, to = to, target = kind .. ":" .. id, generation = generation, dynamic = dynamic, valid = valid },
+				{ from = from, to = to, target = kind .. ":" .. id, generation = generation, dynamic = dynamic, valid = valid,
+					chargingRoute = kind == "CHARGE" or kind == "DOCK" or kind == "UNDOCK" },
 			})
 			if found == nil then return nil, nil end
 			local path = found[1]
@@ -1002,7 +1053,7 @@ function Robot.new(world: World, ports: Ports)
 		local inventory, err = Inventory.plan(world, { operation }, ports.newId)
 		robot.recall = nil
 		if inventory == nil then return save(context, robot, writes, nil), err end
-		robot.position, robot.anchor = nil, nil
+		robot.position, robot.anchor, robot.route = nil, nil, nil
 		local result = assert(save(context, robot, writes, nil))
 		local mismatch = compose(result, inventory)
 		return if mismatch then nil else result, mismatch
@@ -1019,8 +1070,23 @@ function Robot.new(world: World, ports: Ports)
 			return result, chargeErr
 		end
 		if not robot.enabled then return nil, nil end
+		local route = robot.route
+		local exit = if route and route.kind == "UNDOCK" then route else nil
+		local station = if exit then findStation(world, id, exit.target) else nil
+		if exit and station == nil then return stand(context, robot, writes, "IDLE"), nil end
 		if Power.readRobotEnergy(world, id, robot.definitionId) < definitions[robot.definitionId].moveEPerMin then
 			return stand(context, robot, writes, "DEPLETED"), nil
+		end
+		if station then
+			local stationId = station.id
+			if not samePoint(assert(robot.position), station.waitPoint) then
+				return move(context, robot, writes, "UNDOCK", stationId, station.waitPoint,
+					definitions[robot.definitionId].moveStudsPerSec, 0, function(read, goal)
+						local current = findStation(read, id, stationId)
+						return current ~= nil and samePoint(current.waitPoint, goal.to)
+					end)
+			end
+			robot.route = nil
 		end
 		if robot.mode == "HARVEST" then return harvest(context, robot, writes) end
 		local handled, charge, chargeErr = charging(context, robot, writes, true)
@@ -1160,6 +1226,9 @@ function Robot.new(world: World, ports: Ports)
 			local current = Power.readRobotEnergy(world, id, robot.definitionId)
 			if robot.recall or current == spec.maxEnergyE * Power.unitsPerE then return nil, "INVALID_STATE", nil end
 			if robot.charge then return nil, nil, nil end
+			local route = robot.route
+			local station = if route and route.kind == "UNDOCK" then findStation(world, id, route.target) else nil
+			if station and not samePoint(point, station.waitPoint) then return nil, "INVALID_STATE", nil end
 			clearWork(world, writes, robot)
 			robot.charge, robot.activity = { requested = true }, "RETURN_CHARGE"
 		elseif command.command == "Robot.BeginRecall" then
@@ -1266,7 +1335,12 @@ function Robot.new(world: World, ports: Ports)
 			for _, completion in supply.chargeCompleted do
 				local robot = table.clone(assert(Robot.readRobot(world, completion.robotId)))
 				robot.charge, robot.route, robot.actionAt = nil, nil, nil
-				-- Normal planning rechecks the storage, target and access before taking any action.
+				local station = findStation(world, robot.id, completion.stationId)
+				if robot.enabled and station and robot.position and not samePoint(robot.position, station.waitPoint) then
+					-- Exit the bay before computing a work path, which could otherwise cross the charger itself.
+					installRoute(robot, "UNDOCK", station.id, station.waitPoint, { list = {}, distance = 0 })
+				end
+				-- Normal work planning rechecks the storage, target and access after leaving the bay.
 				robot.activity = if robot.enabled then "IDLE" else "MANUAL_STOP"
 				robot.lastStepAt = supply.throughActiveMs
 				robotWrite(world, writes, robot)

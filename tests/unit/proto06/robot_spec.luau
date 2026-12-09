@@ -31,7 +31,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 	local time, serial = if restore then 900000 else 0, 0
 	local controls = {
 		player = point(0), storage = true, nodeVisible = true, barrierVisible = true,
-		enemy = (nil :: Point?), wall = false, terrainVersion = 0, deferPaths = false, longDelivery = false,
+		enemy = (nil :: Point?), wall = false, terrainVersion = 0, failPaths = false, deferPaths = false, longDelivery = false,
 		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?),
 	}
 	local held: { () -> () } = {}
@@ -56,10 +56,10 @@ local function fixture(restore: Coordinator.WorldSnapshot?)
 			end
 			table.insert(route, { point = to, jump = false })
 			if controls.deferPaths then
-				table.insert(held, function() done(route) end)
+				table.insert(held, function() done(if controls.failPaths then nil else route) end)
 				return function() cancellations += 1 end
 			else
-				done(route)
+				done(if controls.failPaths then nil else route)
 			end
 			return nil
 		end,
@@ -997,3 +997,110 @@ concurrentPaths(80)
 scopedQueueContract()
 discardChangedRobotPaths()
 discardDestroyedAndOldSessionPaths()
+
+
+local function undockRetry()
+	local f = fixture()
+	local base = assert((Schema.initial(f.world.snapshot())))
+	local item = f.create("BOT-01", "worker", point(0))
+	configureHarvest(f, "worker")
+	f.commit(f.change("resources", "remaining", 8))
+	local station: Robot.Station = { id = "charger", waitPoint = point(0), dockPoint = point(8), powered = true }
+	local function attach(target: Fixture)
+		table.insert(target.stations, station)
+		table.insert(target.facilities, { id = "battery", definitionId = "FAC-19", hp = 1, x = 0, z = 0, installedAtActiveMs = 0 })
+		table.insert(target.facilities, { id = station.id, definitionId = "FAC-20", hp = 1, x = 8, z = 0, installedAtActiveMs = 0 })
+	end
+	attach(f)
+	f.commit(f.change("power", "battery:battery", E))
+	f.settle()
+	f.useEnergy("worker", 0, 4000)
+	f.send("RequestCharge", { robotId = "worker" })
+	for _ = 1, 30 do
+		f.timeBy(200)
+		f.settle()
+		if f.energy("worker") == 100 * E then break end
+		f.step("worker")
+	end
+	assert(f.energy("worker") == 100 * E and assert(f.read("worker").position).x == 8)
+	assert(f.read("worker").charge == nil and Power.readDock(f.world, station.id) == nil)
+
+	local function waitingForExit(target: Fixture, x: number, energy: number)
+		local bot = target.read("worker")
+		local route = bot.route
+		assert(route and route.kind == "UNDOCK" and route.target == station.id
+			and route.destination.x == 0 and #route.waypoints == 0, "R20: failed path discarded the exit intent")
+		assert(bot.activity == "NO_PATH" and assert(bot.position).x == x and bot.charge == nil and bot.nodeId == nil)
+		assert(target.energy("worker") == energy and Power.readDock(target.world, station.id) == nil)
+	end
+	local requests = f.pathCount()
+	f.controls.failPaths = true
+	f.tick("worker")
+	waitingForExit(f, 8, 100 * E)
+	f.tick("worker")
+	waitingForExit(f, 8, 100 * E)
+	assert(f.pathCount() >= requests + 2, "R20: native failure was not retried")
+
+	local record = table.clone(assert((Schema.capture(base, f.world.snapshot()))))
+	record.meta = table.clone(record.meta)
+	record.meta.lease = table.clone(record.meta.lease)
+	record.meta.storageRevision, record.meta.lease.epoch, record.meta.lastWriteId = 1, 1, "saved-undock"
+	local wire = assert(Codec.pack(assert((Schema.seal(record, 21)))))
+	local snapshot = Schema.runtime(assert((Schema.decode(wire, 21))))
+	local function reconnect(): Fixture
+		local restored = fixture(snapshot)
+		attach(restored)
+		waitingForExit(restored, 8, 100 * E)
+		return restored
+	end
+
+	local resumed = reconnect()
+	resumed.tick("worker") -- Install a fresh route from the saved position.
+	resumed.tick("worker")
+	local progress = assert(resumed.read("worker").position).x
+	assert(progress > 5 and progress < 8)
+	local energy = resumed.energy("worker")
+	resumed.controls.player = point(progress)
+	local duplicate, denied = resumed.command("Robot.RequestCharge", { robotId = "worker" })
+	assert(duplicate == nil and denied == "INVALID_STATE")
+	resumed.controls.wall = true
+	resumed.controls.terrainVersion += 1
+	resumed.tick("worker")
+	waitingForExit(resumed, progress, energy)
+	resumed.tick("worker")
+	waitingForExit(resumed, progress, energy)
+	resumed.controls.wall = false
+	resumed.controls.terrainVersion += 1
+	for _ = 1, 10 do
+		resumed.tick("worker")
+		if assert(resumed.read("worker").position).x == 0 then break end
+	end
+	assert(assert(resumed.read("worker").position).x == 0 and resumed.read("worker").nodeId == nil)
+	assert(resumed.energy("worker") == 100 * E - math.ceil(8 * 1000 / 12) * 4)
+	resumed.tick("worker")
+	assert(resumed.read("worker").nodeId == "lumber" and resumed.read("worker").charge == nil)
+
+	local destroyed = reconnect()
+	table.clear(destroyed.stations)
+	table.remove(destroyed.facilities, 2)
+	destroyed.tick("worker")
+	assert(destroyed.read("worker").route == nil and destroyed.pathCount() == 0 and destroyed.energy("worker") == 100 * E)
+
+	for _, command in { "Stop", "Configure" } do
+		local stopped = reconnect()
+		stopped.controls.player = point(8)
+		local payload: Value.Dictionary = if command == "Stop" then { robotId = "worker" }
+			else { robotId = "worker", mode = "HARVEST", resourceId = "MAT-01", storageId = "box" }
+		stopped.send(command, payload)
+		stopped.tick("worker")
+		assert(stopped.read("worker").activity == "MANUAL_STOP" and stopped.read("worker").route == nil and stopped.pathCount() == 0)
+		assert(stopped.send("BeginRecall", { robotId = "worker" }))
+		stopped.tick("worker", Data.rules.robot.recallHoldMs)
+		local where, carried = Inventory.readRobotLocation(stopped.world, "worker")
+		assert(where == "CARRIED" and carried == item and stopped.read("worker").position == nil)
+		assert(stopped.read("worker").route == nil and stopped.energy("worker") == 100 * E)
+	end
+	print("[R20] Native failure, live collision, saved exit, exact movement energy, station removal and manual cancellation passed")
+end
+
+undockRetry()
