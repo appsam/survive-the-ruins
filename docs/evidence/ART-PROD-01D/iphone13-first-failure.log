@@ -1,0 +1,10 @@
+2026-12-10T19:59:51.915Z,24.915022,6e377000,6,Info [FLog::CreatorOutput] [D-ART-S01] 1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70 OUTSIDE 0 0 0
+2026-12-10T19:59:52.626Z,25.626043,6e377000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] S01-BL01 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.709Z,25.709549,6df5f000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] S01-BL03 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.909Z,25.909388,6e583000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] area:-3:-5 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.910Z,25.910027,6e583000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] area:-3:-4 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.910Z,25.910393,6e583000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] area:-4:-5 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.910Z,25.910690,6e583000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] area:-4:-3 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.910Z,25.910872,6e583000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] area:-5:-5 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.911Z,25.911198,6e583000,6,Warning [FLog::CreatorWarning] Warning: [D-ART-S01-GROUP-ERROR] area:-5:-3 Players.hochoru12.PlayerScripts.S01ArtQAVisual:61: editable mesh budget exhausted
+2026-12-10T19:59:52.911Z,25.911217,6e583000,6,Info [FLog::CreatorOutput] [D-ART-S01] 1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70 PARTIAL 6 12658 8

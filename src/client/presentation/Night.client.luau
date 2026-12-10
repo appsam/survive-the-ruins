@@ -7,6 +7,12 @@ local player=Players.LocalPlayer
 local world=workspace:WaitForChild("WorldView")
 local original={brightness=Lighting.Brightness,ambient=Lighting.Ambient,outdoor=Lighting.OutdoorAmbient,
 	diffuse=Lighting.EnvironmentDiffuseScale,specular=Lighting.EnvironmentSpecularScale,clock=Lighting.ClockTime}
+local grade = Instance.new("ColorCorrectionEffect")
+grade.Name = "DistrictFilm"
+grade.Parent = Lighting
+local sunTint = Color3.fromRGB(255, 246, 225)
+local moonTint = Color3.fromRGB(208, 229, 255)
+local duskTint = Color3.fromRGB(255, 217, 182)
 local lampAnchor=Instance.new("Part")
 lampAnchor.Name="LocalNightVision"
 lampAnchor.Size=Vector3.one*.1
@@ -27,19 +33,21 @@ lampAnchor.Parent=workspace
 
 -- The replicated PointLight.Enabled already represents the conjunction of switch and power.
 -- HP can arrive before removal. Suppress illumination locally during that interval.
-local listeners:{[PointLight]:{conn:RBXScriptConnection,brightness:number,shadows:boolean}}={}
+local listeners:{[PointLight]:{conn:RBXScriptConnection,brightness:number,shadows:boolean,color:Color3}}={}
 local function track(p:Instance)
 	if not p:IsA("PointLight") or listeners[p] then return end
 	local owner=p:FindFirstAncestorWhichIsA("BasePart")
 	if not owner or owner.Name~="FAC-21" or type(owner:GetAttribute("FacilityId"))~="string" then return end
 	local initial=p.Brightness
 	local shadows=p.Shadows
+	local color = p.Color
+	p.Color = Color3.fromRGB(255, 218, 153)
 	local function update()
 		local hp=owner:GetAttribute("HP")
 		p.Brightness=if type(hp)=="number" and hp>0 then initial else 0
 	end
 	p.Shadows=true
-	listeners[p]={conn=owner:GetAttributeChangedSignal("HP"):Connect(update),brightness=initial,shadows=shadows}
+	listeners[p]={conn=owner:GetAttributeChangedSignal("HP"):Connect(update),brightness=initial,shadows=shadows,color=color}
 	update()
 end
 local function forget(p:Instance)
@@ -48,6 +56,7 @@ local function forget(p:Instance)
 	if record then
 		record.conn:Disconnect()
 		p.Brightness=record.brightness;p.Shadows=record.shadows
+		p.Color = record.color
 		listeners[p]=nil
 	end
 end
@@ -62,8 +71,8 @@ local function sample()
 end
 local sync=world:GetAttributeChangedSignal("ActiveSeconds"):Connect(sample)
 local phaseChanged=world:GetAttributeChangedSignal("Phase"):Connect(sample)
-local dayAmbient=Color3.fromRGB(108,115,117)
-local dayOutdoor=Color3.fromRGB(143,150,151)
+local dayAmbient=Color3.fromRGB(101,111,120)
+local dayOutdoor=Color3.fromRGB(157,151,134)
 local nightAmbient=Color3.fromRGB(8,12,18)
 local nightOutdoor=Color3.fromRGB(13,19,27)
 local elapsed=1
@@ -78,11 +87,15 @@ local render=Run.RenderStepped:Connect(function(dt)
 	local t=seconds+(if world:GetAttribute("Phase")=="ACTIVE" then math.min(os.clock()-received,1) else 0)
 	local n=curve.night(t)
 	Lighting.ClockTime=curve.clockHours(t)
+	local twilight = 1 - math.abs(2*n - 1)
+	grade.TintColor = sunTint:Lerp(moonTint, n):Lerp(duskTint, twilight * .65)
+	grade.Saturation = -.07 - n * .06
+	grade.Contrast = .075 - n * .045
 	Lighting.Brightness=2.3*(1-n)+.10*n
 	Lighting.Ambient=dayAmbient:Lerp(nightAmbient,n)
 	Lighting.OutdoorAmbient=dayOutdoor:Lerp(nightOutdoor,n)
 	Lighting.EnvironmentDiffuseScale=.45*(1-n)+.035*n
-	Lighting.EnvironmentSpecularScale=.32*(1-n)+.04*n
+	Lighting.EnvironmentSpecularScale=.40*(1-n)+.04*n
 	lamp.Enabled=n>.001
 	lamp.Brightness=2.4*n
 end)
@@ -90,6 +103,7 @@ script.Destroying:Connect(function()
 	render:Disconnect();sync:Disconnect();phaseChanged:Disconnect();added:Disconnect();removed:Disconnect()
 	for p in listeners do forget(p) end
 	lampAnchor:Destroy()
+	grade:Destroy()
 	Lighting.Brightness=original.brightness;Lighting.Ambient=original.ambient
 	Lighting.OutdoorAmbient=original.outdoor;Lighting.EnvironmentDiffuseScale=original.diffuse
 	Lighting.EnvironmentSpecularScale=original.specular;Lighting.ClockTime=original.clock

@@ -1,0 +1,301 @@
+{
+  "source": "ART-PROD-01C (project-owned authored assets)",
+  "format": "D05 mesh packet, 1 stud = 0.28m, six rigid joints when present",
+  "baseColorSha256": "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b",
+  "sampling": "7 UV samples in linear light per face; weighted median cut up to 255 RGB entries; D05 geometric face normals. Normal/ORM/emissive maps and animation clips remain in author GLB.",
+  "models": {
+    "FAC-01": {
+      "qaSha256": "23c75128778a18545e45e5a21e924061fbead049705e169d46efa43e6d23c146",
+      "authorBlendSha256": "4a38b0149c5531b4648ee747a38e8b98f8ee8e08f56833dee6f47d18a912279a",
+      "legacyBounds": [
+        [
+          -2.599609375,
+          0.0,
+          -1.2998046875
+        ],
+        [
+          2.599609375,
+          5.150390625,
+          1.2998046875
+        ]
+      ],
+      "LOD1": {
+        "glbSha256": "fb56f819691e71ec526c662fe24e8d8cc4822502f767f7aa45eb9335293ba514",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "8684ef7b054d60449e86067c8f05ba9de2ddb81ead8c83d979a321718cc28f3d",
+        "vertices": 956,
+        "sourceTriangles": 1656,
+        "triangles": 1656,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      },
+      "LOD0": {
+        "glbSha256": "626a1811ace03e83d60dac217c6adcee6202ac01ef64c4c705bf7af6a0eb3a30",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "147f3f6ca7b7818f430dc73c7047c1178a4292b53f24f607bf870c848a8e7f20",
+        "vertices": 2348,
+        "sourceTriangles": 4372,
+        "triangles": 4372,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      }
+    },
+    "FAC-17": {
+      "qaSha256": "e994c34a60e5c00a6b40c2d8784bcdc0c70613bf7506429d2eefbbcf18b06a7e",
+      "authorBlendSha256": "180bcda54cb7c823d0b8c97eb7776c2dac3cac459808a1e8eb1e84b28e3b1802",
+      "legacyBounds": [
+        [
+          -2.0322265625,
+          0.0,
+          -1.5703125
+        ],
+        [
+          2.0322265625,
+          3.7451171875,
+          1.5703125
+        ]
+      ],
+      "LOD1": {
+        "glbSha256": "d5cff94bef207b05f046d60b5c0fd26a3014e64e61306e4c953030f5a50c8024",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "3e3ed97e3aaef84a949d0f465fdcac93d86b03f6863e361da8ada93bebf4aa80",
+        "vertices": 808,
+        "sourceTriangles": 1424,
+        "triangles": 1424,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      },
+      "LOD0": {
+        "glbSha256": "527e4d692b2c5f004f4f924774176384fdf3b0673fde9a64a14fce21d2c7c208",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "75df794f8adf5c267aca430dc25a60480c6358cf3b491ae890084aebed12f2f5",
+        "vertices": 2352,
+        "sourceTriangles": 4368,
+        "triangles": 4368,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      }
+    },
+    "FAC-20": {
+      "qaSha256": "a303c70f6a0fcf80fca790ccecc553588b8af33705d08a205bab9532c296e996",
+      "authorBlendSha256": "39641f1841c03640a738ba3ed61647b7fec8844ac666bf080d8a3419fae85578",
+      "legacyBounds": [
+        [
+          -2.0322265625,
+          0.0,
+          -1.5703125
+        ],
+        [
+          2.0322265625,
+          2.6796875,
+          1.5703125
+        ]
+      ],
+      "LOD1": {
+        "glbSha256": "5c77d28c600782428f4a5f3342e0540b73c288ac05d8493af5035bacb67203d3",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "b5e06bd0fe6ff8e719a2e01016bb6e5f477a911ce189dd47e5572fa043a3eee2",
+        "vertices": 366,
+        "sourceTriangles": 580,
+        "triangles": 580,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      },
+      "LOD0": {
+        "glbSha256": "bcc29fd5e861905d95ae8008d7318b81eea55271c09dee45e8188a2bfad84ea9",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "2148c74a78463d11f035798eacee9faaa4b2750eb35a3706d7a4e04e111c7743",
+        "vertices": 1612,
+        "sourceTriangles": 2972,
+        "triangles": 2972,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      }
+    },
+    "FAC-21": {
+      "qaSha256": "eea02fa3976e13b5fc26c44371772ca163efb3c06297b47aeda8f2dea499f906",
+      "authorBlendSha256": "e5f765d3d1a4b45aca995b0e3f1048b07d51dd2954faade074636b79f996ed69",
+      "legacyBounds": [
+        [
+          -1.0,
+          0.0,
+          -1.0
+        ],
+        [
+          1.0,
+          6.775390625,
+          1.5498046875
+        ]
+      ],
+      "LOD1": {
+        "glbSha256": "91a1aea0b4553839ac010ee87e094c7c09e183811980a63ba8fad5aa975b21f0",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "b4080a4cfe6115ed47ac81dc00e2a96c72f52002583e4599de77b53eb7d58d9a",
+        "vertices": 476,
+        "sourceTriangles": 772,
+        "triangles": 772,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      },
+      "LOD0": {
+        "glbSha256": "45d5497a69a5f9c0fb7ed38f757467862c9ad59138e3cff5d2338ad99d545e6d",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "64aade54258e117749b9e78fa8a770421fd6fd45cdf7c90cbcd4c1bc07157870",
+        "vertices": 2125,
+        "sourceTriangles": 3974,
+        "triangles": 3974,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": []
+      }
+    },
+    "BOT-01": {
+      "qaSha256": "b788f82a2417144503091444e8a59f829297b45e26988ef3c07134211cfb1c94",
+      "authorBlendSha256": "bef841a3a682669f4b3c93f6f8fa081209e8e5f7776e92d6e56b0a13a99ccaca",
+      "legacyBounds": [
+        [
+          -2.0595703125,
+          0.009765625,
+          -1.6748046875
+        ],
+        [
+          2.0595703125,
+          4.7001953125,
+          2.33984375
+        ]
+      ],
+      "LOD1": {
+        "glbSha256": "6d04d4e04e8641aa803698c520dd26c8fdd13af3c584bd258d1e402558efa7d8",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "3e317551fb747e1eb261db501124a52fdc28ef3f8a3c7c64f646ce93ddbca3ee",
+        "vertices": 1596,
+        "sourceTriangles": 2760,
+        "triangles": 2760,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0,
+        "boundsDeltaStuds": 0.0,
+        "joints": [
+          [
+            0.0,
+            1.964,
+            0.0
+          ],
+          [
+            0.0,
+            2.3,
+            -0.25
+          ],
+          [
+            -1.5,
+            1.18,
+            0.0
+          ],
+          [
+            1.5,
+            1.18,
+            0.0
+          ],
+          [
+            -1.58,
+            2.0444,
+            1.44
+          ],
+          [
+            1.58,
+            2.0444,
+            1.44
+          ]
+        ]
+      },
+      "LOD0": {
+        "glbSha256": "b926797f7c2e54b8ba0f7aafea6fb3668045297789fc39e287ac433206172951",
+        "embeddedBaseColorSha256": [
+          "d1ab7877354c9ab8cd9d071a4780b164771a5e63fff00f255d0ee1275ff1529b"
+        ],
+        "meshPacketSha256": "f31e699ec1ea3ad300ac690fc6a7378def329542549ec9ec5755dbff67816649",
+        "vertices": 3335,
+        "sourceTriangles": 5670,
+        "triangles": 5670,
+        "degenerateRemoved": 0,
+        "palette": 255,
+        "sourceBoundsDeltaStuds": 0.0048828125,
+        "boundsDeltaStuds": 0.0,
+        "joints": [
+          [
+            0.0,
+            1.964,
+            0.0
+          ],
+          [
+            0.0,
+            2.3,
+            -0.25
+          ],
+          [
+            -1.5,
+            1.18,
+            0.0
+          ],
+          [
+            1.5,
+            1.18,
+            0.0
+          ],
+          [
+            -1.58,
+            2.0444,
+            1.44
+          ],
+          [
+            1.58,
+            2.0444,
+            1.44
+          ]
+        ]
+      }
+    }
+  },
+  "productSha256": "77caacfa77fd93073eaf73aca1298c591559d3de1588f462edc7cf015233dc08"
+}

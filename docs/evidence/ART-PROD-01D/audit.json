@@ -1,0 +1,414 @@
+{
+ "buildingInstances": [
+  {
+   "id": "S01-BL01",
+   "worldXZ": [
+    -256,
+    -276
+   ],
+   "errorStuds": 4.49e-06
+  },
+  {
+   "id": "S01-BL02",
+   "worldXZ": [
+    -144,
+    -276
+   ],
+   "errorStuds": 4.49e-06
+  },
+  {
+   "id": "S01-BL03",
+   "worldXZ": [
+    -256,
+    -200
+   ],
+   "errorStuds": 1.09e-06
+  },
+  {
+   "id": "S01-BL04",
+   "worldXZ": [
+    -144,
+    -200
+   ],
+   "errorStuds": 1.09e-06
+  },
+  {
+   "id": "S01-BL05",
+   "worldXZ": [
+    -256,
+    -124
+   ],
+   "errorStuds": 4.49e-06
+  },
+  {
+   "id": "S01-BL06",
+   "worldXZ": [
+    -144,
+    -124
+   ],
+   "errorStuds": 4.49e-06
+  }
+ ],
+ "nodes": [
+  {
+   "id": "S01-WOOD-01",
+   "worldXZ": [
+    -184,
+    -56
+   ],
+   "errorStuds": 1.96e-06
+  },
+  {
+   "id": "S01-WOOD-02",
+   "worldXZ": [
+    -232,
+    -72
+   ],
+   "errorStuds": 3.31e-06
+  },
+  {
+   "id": "S01-WOOD-03",
+   "worldXZ": [
+    -344,
+    -312
+   ],
+   "errorStuds": 2.44e-06
+  },
+  {
+   "id": "S01-WOOD-04",
+   "worldXZ": [
+    -296,
+    -56
+   ],
+   "errorStuds": 9.87e-06
+  },
+  {
+   "id": "S01-STONE-01",
+   "worldXZ": [
+    -216,
+    -232
+   ],
+   "errorStuds": 3.66e-06
+  },
+  {
+   "id": "S01-STONE-02",
+   "worldXZ": [
+    -296,
+    -296
+   ],
+   "errorStuds": 1.387e-05
+  },
+  {
+   "id": "S01-STONE-03",
+   "worldXZ": [
+    -104,
+    -200
+   ],
+   "errorStuds": 3e-06
+  },
+  {
+   "id": "S01-SCRAP-01",
+   "worldXZ": [
+    -264,
+    -168
+   ],
+   "errorStuds": 7.31e-06
+  },
+  {
+   "id": "S01-SCRAP-02",
+   "worldXZ": [
+    -88,
+    -296
+   ],
+   "errorStuds": 1.005e-05
+  },
+  {
+   "id": "S01-SCRAP-03",
+   "worldXZ": [
+    -344,
+    -184
+   ],
+   "errorStuds": 1.96e-06
+  },
+  {
+   "id": "S01-SCRAP-04",
+   "worldXZ": [
+    -120,
+    -72
+   ],
+   "errorStuds": 5.48e-06
+  },
+  {
+   "id": "S01-SCRAP-05",
+   "worldXZ": [
+    -328,
+    -312
+   ],
+   "errorStuds": 1.326e-05
+  },
+  {
+   "id": "S01-ORE-01",
+   "worldXZ": [
+    -56,
+    -200
+   ],
+   "errorStuds": 1.09e-06
+  },
+  {
+   "id": "S01-ORE-02",
+   "worldXZ": [
+    -232,
+    -232
+   ],
+   "errorStuds": 4.62e-06
+  }
+ ],
+ "lootSites": [
+  {
+   "id": "S01-BL01-FLOOR-01",
+   "worldXZ": [
+    -259,
+    -274
+   ],
+   "errorStuds": 1.276e-05
+  },
+  {
+   "id": "S01-BL01-CONTAINER-01",
+   "worldXZ": [
+    -262,
+    -281
+   ],
+   "errorStuds": 2.44e-06
+  },
+  {
+   "id": "S01-BL01-CONTAINER-02",
+   "worldXZ": [
+    -250,
+    -281
+   ],
+   "errorStuds": 1.09e-06
+  },
+  {
+   "id": "S01-BL02-FLOOR-01",
+   "worldXZ": [
+    -147,
+    -274
+   ],
+   "errorStuds": 4.39e-06
+  },
+  {
+   "id": "S01-BL02-CONTAINER-01",
+   "worldXZ": [
+    -150,
+    -281
+   ],
+   "errorStuds": 1.09e-06
+  },
+  {
+   "id": "S01-BL02-CONTAINER-02",
+   "worldXZ": [
+    -138,
+    -281
+   ],
+   "errorStuds": 2.44e-06
+  },
+  {
+   "id": "S01-BL03-FLOOR-01",
+   "worldXZ": [
+    -253,
+    -202
+   ],
+   "errorStuds": 1.397e-05
+  },
+  {
+   "id": "S01-BL03-CONTAINER-01",
+   "worldXZ": [
+    -250,
+    -195
+   ],
+   "errorStuds": 5.45e-06
+  },
+  {
+   "id": "S01-BL03-CONTAINER-02",
+   "worldXZ": [
+    -262,
+    -195
+   ],
+   "errorStuds": 5.87e-06
+  },
+  {
+   "id": "S01-BL04-FLOOR-01",
+   "worldXZ": [
+    -147,
+    -198
+   ],
+   "errorStuds": 4.93e-06
+  },
+  {
+   "id": "S01-BL04-FLOOR-02",
+   "worldXZ": [
+    -140,
+    -196
+   ],
+   "errorStuds": 4.69e-06
+  },
+  {
+   "id": "S01-BL04-CONTAINER-01",
+   "worldXZ": [
+    -150,
+    -205
+   ],
+   "errorStuds": 5.45e-06
+  },
+  {
+   "id": "S01-BL04-CONTAINER-02",
+   "worldXZ": [
+    -138,
+    -205
+   ],
+   "errorStuds": 5.87e-06
+  },
+  {
+   "id": "S01-BL04-CONTAINER-03",
+   "worldXZ": [
+    -133,
+    -200
+   ],
+   "errorStuds": 5.99e-06
+  },
+  {
+   "id": "S01-BL05-FLOOR-01",
+   "worldXZ": [
+    -259,
+    -122
+   ],
+   "errorStuds": 1.2e-05
+  },
+  {
+   "id": "S01-BL05-FLOOR-02",
+   "worldXZ": [
+    -252,
+    -120
+   ],
+   "errorStuds": 1.028e-05
+  },
+  {
+   "id": "S01-BL05-CONTAINER-01",
+   "worldXZ": [
+    -262,
+    -129
+   ],
+   "errorStuds": 4.39e-06
+  },
+  {
+   "id": "S01-BL05-CONTAINER-02",
+   "worldXZ": [
+    -250,
+    -129
+   ],
+   "errorStuds": 3.81e-06
+  },
+  {
+   "id": "S01-BL05-CONTAINER-03",
+   "worldXZ": [
+    -245,
+    -124
+   ],
+   "errorStuds": 6.98e-06
+  },
+  {
+   "id": "S01-BL05-CONTAINER-04",
+   "worldXZ": [
+    -269,
+    -118
+   ],
+   "errorStuds": 3.45e-06
+  },
+  {
+   "id": "S01-BL05-CONTAINER-05",
+   "worldXZ": [
+    -243,
+    -117
+   ],
+   "errorStuds": 6.83e-06
+  },
+  {
+   "id": "S01-BL06-FLOOR-01",
+   "worldXZ": [
+    -141,
+    -126
+   ],
+   "errorStuds": 4.66e-06
+  },
+  {
+   "id": "S01-BL06-FLOOR-02",
+   "worldXZ": [
+    -148,
+    -128
+   ],
+   "errorStuds": 4.93e-06
+  },
+  {
+   "id": "S01-BL06-CONTAINER-01",
+   "worldXZ": [
+    -138,
+    -119
+   ],
+   "errorStuds": 2.44e-06
+  },
+  {
+   "id": "S01-BL06-CONTAINER-02",
+   "worldXZ": [
+    -150,
+    -119
+   ],
+   "errorStuds": 1.09e-06
+  },
+  {
+   "id": "S01-BL06-CONTAINER-03",
+   "worldXZ": [
+    -155,
+    -124
+   ],
+   "errorStuds": 6.98e-06
+  },
+  {
+   "id": "S01-BL06-CONTAINER-04",
+   "worldXZ": [
+    -131,
+    -130
+   ],
+   "errorStuds": 5.56e-06
+  },
+  {
+   "id": "S01-BL06-CONTAINER-05",
+   "worldXZ": [
+    -157,
+    -131
+   ],
+   "errorStuds": 3.45e-06
+  }
+ ],
+ "sourceSha256": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70",
+ "bHandoffSha256": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70",
+ "packetSha256": "d8fc37208a08544beebc698e49bb402bd374a46ab8db2893ac59d34a3f54539f",
+ "treeHashes": {
+  "S01ArtQAVisual": [
+   "d622ff945abdd9b9ac8da0e4cea25784325e8b832ed68f7ab4bddb2a161a91b2",
+   "d622ff945abdd9b9ac8da0e4cea25784325e8b832ed68f7ab4bddb2a161a91b2"
+  ],
+  "Camera": [
+   "af71bdaa4c7d4cf7e90ae848333259bef0c970b26609b692d834b072228bd049",
+   "af71bdaa4c7d4cf7e90ae848333259bef0c970b26609b692d834b072228bd049"
+  ],
+  "RuinsDistrict": [
+   "933a805971f1e10e972120307906db93cc6dfdfb8b27d85b1fcc74d670a1baf7",
+   "933a805971f1e10e972120307906db93cc6dfdfb8b27d85b1fcc74d670a1baf7"
+  ],
+  "DArtSceneProbe": [
+   "a03b8795ba3cf845add4aa1a7c0539bae0cc8e9873c572ba357a686935374c12",
+   "a03b8795ba3cf845add4aa1a7c0539bae0cc8e9873c572ba357a686935374c12"
+  ]
+ },
+ "scope": "Local QA only. Source GLB material UV and tangent-independent geometry retained; shared BaseColor atlas downsampled, normal and metallic/roughness textures are not bound. Authority collision unchanged."
+}

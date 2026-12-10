@@ -1,0 +1,10 @@
+Require graph: 81 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+749	388	PASS	44	260
+655	300	PASS	44	260
+1200	650	PASS	56	320
+1366	768	PASS	56	320
+1920	1080	PASS	56	320
+PASS stock provenance, instant bag-only shortage, unknown storage and missing caps, authoritative job states
+PASS generator pilot handles missing data and repeated readings without repaint
+R01: active clock, 1300ms boundary, delayed settlement, future/invalid/missing windows, both displays, equal readings and owner reset PASS

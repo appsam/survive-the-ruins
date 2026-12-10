@@ -122,25 +122,47 @@ local function decode(encoded: string, rest: { { number } }): Entry
 	return { part = result, mesh = mesh, references = 0, used = os.clock() }
 end
 
+type ProductPacket = {geometry:string, joints:{{number}}, sourceSha256:string?}
+local productPackets: {[string]: ProductPacket} = {}
+local function productSource(id: string, requestedLevel: string?): (StringValue?, string?)
+	local root = packets.Parent
+	local products = if root then root:FindFirstChild("ProductMeshes") else nil
+	local group = if products then products:FindFirstChild(id) else nil
+	if not group then return nil,nil end
+	local player = game:GetService("Players").LocalPlayer
+	local gui = if player then player:FindFirstChildOfClass("PlayerGui") else nil
+	local high = requestedLevel == "LOD0" or (requestedLevel == nil and gui ~= nil and gui:GetAttribute("Content05Quality") == "High")
+	local lod = if high and not game:GetService("UserInputService").TouchEnabled then "LOD0" else "LOD1"
+	local source = group:FindFirstChild(lod)
+	if source and source:IsA("StringValue") then return source,lod end
+	return nil,nil
+end
+
 -- Scene serializes acquisition so the first frame never uploads an entire catalog.
 local acquire = Instance.new("BindableFunction")
 acquire.Name = "AcquireVisual"
-acquire.OnInvoke = function(id: string, scale: number)
+acquire.OnInvoke = function(id: string, scale: number, requestedLevel: string?)
 	local source = packets:FindFirstChild(id)
 	local template = catalog:FindFirstChild(id)
 	if not source or not source:IsA("StringValue") or not template or not template:IsA("Model") then
 		return nil
 	end
-	local packet = Http:JSONDecode(source.Value)
-	local other = building[id]
+	local product, lod = productSource(id,requestedLevel)
+	local cacheKey = if lod then id .. "/" .. lod else id
+	local packet = productPackets[cacheKey]
+	if not packet then
+		packet = Http:JSONDecode(if product then product.Value else source.Value) :: ProductPacket
+		if product then productPackets[cacheKey] = packet end
+	end
+	local other = building[cacheKey]
 	if other then
 		other.Event:Wait()
 	end
-	local e = cache[id]
+	local e = cache[cacheKey]
 	local now = os.clock()
-	if not e and (unavailable[id] or 0) <= now and (count < budget or evictIdle()) then
+	if not e and (unavailable[cacheKey] or 0) <= now and (count < budget or evictIdle()) then
 		local signal = Instance.new("BindableEvent")
-		building[id] = signal
+		building[cacheKey] = signal
 		count += 1
 		local ok, entry = pcall(decode, packet.geometry, packet.joints)
 		for _ = 1, 3 do
@@ -157,13 +179,13 @@ acquire.OnInvoke = function(id: string, scale: number)
 		end
 		if ok then
 			e = entry
-			cache[id] = entry
+			cache[cacheKey] = entry
 		else
 			count -= 1
-			unavailable[id] = os.clock() + (if entry == memoryLimit then 0.75 else 30)
+			unavailable[cacheKey] = os.clock() + (if entry == memoryLimit then 0.75 else 30)
 			script:SetAttribute("LastMeshError", tostring(entry))
 		end
-		building[id] = nil
+		building[cacheKey] = nil
 		signal:Fire()
 		task.defer(function()
 			signal:Destroy()
@@ -176,6 +198,10 @@ acquire.OnInvoke = function(id: string, scale: number)
 		local copy = shared.part:Clone()
 		copy.Parent = visual
 		visual:SetAttribute("RenderPath", "GLB_MESHPART")
+		if lod then
+			visual:SetAttribute("ProductMeshLOD",lod)
+			visual:SetAttribute("ProductSourceSHA",packet.sourceSha256)
+		end
 		shared.references += 1
 		shared.used = now
 		visual.Destroying:Once(function()

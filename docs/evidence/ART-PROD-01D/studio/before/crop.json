@@ -1,0 +1,82 @@
+{
+ "pc-hud-day.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 52,
+  "y": 390,
+  "width": 2110,
+  "height": 832
+ },
+ "mobile-hud-day.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 508,
+  "y": 529,
+  "width": 1196,
+  "height": 554
+ },
+ "pc-hud-night.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 52,
+  "y": 390,
+  "width": 2110,
+  "height": 832
+ },
+ "mobile-hud-night.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 508,
+  "y": 529,
+  "width": 1196,
+  "height": 554
+ },
+ "pc-bag.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 52,
+  "y": 390,
+  "width": 2110,
+  "height": 832
+ },
+ "mobile-bag.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 508,
+  "y": 529,
+  "width": 1196,
+  "height": 554
+ },
+ "pc-recipes.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 52,
+  "y": 390,
+  "width": 2110,
+  "height": 832
+ },
+ "mobile-recipes.jpg": {
+  "source": [
+   2560,
+   1760
+  ],
+  "x": 508,
+  "y": 529,
+  "width": 1196,
+  "height": 554
+ }
+}

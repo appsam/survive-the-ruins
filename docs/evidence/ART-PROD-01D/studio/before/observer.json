@@ -1,0 +1,990 @@
+[
+ {
+  "time": "2026-12-10T20:03:32.729Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:03:32.730Z",
+  "event": "control",
+  "data": [
+   "Bag",
+   "Bag",
+   531,
+   33,
+   65,
+   44
+  ]
+ },
+ {
+  "time": "2026-12-10T20:03:32.730Z",
+  "event": "perf",
+  "data": {
+   "view": {
+    "items": [
+     [
+      "MELEE-02",
+      1
+     ],
+     [
+      "FOOD-01",
+      1
+     ],
+     [
+      "MED-04",
+      1
+     ],
+     [
+      "MAT-01",
+      20
+     ],
+     [
+      "MAT-03",
+      6
+     ],
+     [
+      "PRC-01",
+      2
+     ],
+     [
+      "MAT-12",
+      1
+     ],
+     [
+      "BOT-03",
+      1
+     ]
+    ],
+    "revision": 10
+   },
+   "camera": {
+    "look": "-0.40557971596717834, -0.8191521763801575, -0.40557971596717834",
+    "fov": 70,
+    "position": "-240.6437530517578, 26.934284210205078, -236.6437530517578"
+   },
+   "scene": "day",
+   "avatar": "-252, 2.9980251789093018, -248",
+   "device": {
+    "preferred": "Enum.PreferredInput.Touch",
+    "touch": true,
+    "height": 388,
+    "inset": "0, 58",
+    "width": 749
+   },
+   "frame": {
+    "p50": 16.660917550325394,
+    "max": 20.741665735840797,
+    "p95": 19.420582801103592,
+    "n": 90
+   },
+   "memory": 4036.78515625,
+   "world": {
+    "phase": "ACTIVE",
+    "seconds": 240,
+    "period": "DAY",
+    "map": "RuinsDistrict"
+   }
+  }
+ },
+ {
+  "time": "2026-12-10T20:03:48.380Z",
+  "event": "pointer",
+  "data": {
+   "y": 172,
+   "kind": "Touch",
+   "x": 233
+  }
+ },
+ {
+  "time": "2026-12-10T20:03:48.895Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:03:50.462Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 684
+  }
+ },
+ {
+  "time": "2026-12-10T20:03:50.978Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     258,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:03:51.395Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 613
+  }
+ },
+ {
+  "time": "2026-12-10T20:03:51.911Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     258,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:22.428Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 684
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:22.944Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:23.728Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 531
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:24.244Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     328,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:25.395Z",
+  "event": "pointer",
+  "data": {
+   "y": 172,
+   "kind": "Touch",
+   "x": 233
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:25.910Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     328,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:28.011Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 684
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:28.527Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:29.311Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 613
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:29.827Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     813,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:30.577Z",
+  "event": "pointer",
+  "data": {
+   "y": 180,
+   "kind": "Touch",
+   "x": 369
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:31.094Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     604,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:47.077Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 684
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:47.593Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:49.077Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 531
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:49.593Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     328,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:51.093Z",
+  "event": "pointer",
+  "data": {
+   "y": 172,
+   "kind": "Touch",
+   "x": 233
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:51.609Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     328,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:55.494Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 684
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:56.009Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:57.459Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 613
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:57.976Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     813,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:59.426Z",
+  "event": "pointer",
+  "data": {
+   "y": 180,
+   "kind": "Touch",
+   "x": 369
+  }
+ },
+ {
+  "time": "2026-12-10T20:04:59.942Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     604,
+     244
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:01.395Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "Touch",
+   "x": 684
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:01.909Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:07.976Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:07.976Z",
+  "event": "control",
+  "data": [
+   "Bag",
+   "Bag",
+   531,
+   33,
+   65,
+   44
+  ]
+ },
+ {
+  "time": "2026-12-10T20:05:07.976Z",
+  "event": "perf",
+  "data": {
+   "view": {
+    "items": [
+     [
+      "MELEE-02",
+      1
+     ],
+     [
+      "FOOD-01",
+      1
+     ],
+     [
+      "MED-04",
+      1
+     ],
+     [
+      "MAT-01",
+      20
+     ],
+     [
+      "MAT-03",
+      6
+     ],
+     [
+      "PRC-01",
+      2
+     ],
+     [
+      "MAT-12",
+      1
+     ],
+     [
+      "BOT-03",
+      1
+     ]
+    ],
+    "revision": 379
+   },
+   "camera": {
+    "look": "-0.40557971596717834, -0.8191521167755127, -0.40557971596717834",
+    "fov": 70,
+    "position": "-240.64376831054688, 26.934284210205078, -236.64376831054688"
+   },
+   "scene": "night",
+   "avatar": "-252, 2.9980251789093018, -248",
+   "device": {
+    "preferred": "Enum.PreferredInput.KeyboardAndMouse",
+    "touch": true,
+    "height": 388,
+    "inset": "0, 58",
+    "width": 749
+   },
+   "frame": {
+    "p50": 16.711125150322914,
+    "max": 21.448874846100807,
+    "p95": 17.68033392727375,
+    "n": 90
+   },
+   "memory": 4107.87890625,
+   "world": {
+    "phase": "ACTIVE",
+    "seconds": 568,
+    "period": "NIGHT",
+    "map": "RuinsDistrict"
+   }
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:21.876Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:21.876Z",
+  "event": "control",
+  "data": [
+   "Bag",
+   "Bag",
+   839,
+   33,
+   65,
+   44
+  ]
+ },
+ {
+  "time": "2026-12-10T20:05:21.876Z",
+  "event": "perf",
+  "data": {
+   "view": {
+    "items": [
+     [
+      "MELEE-02",
+      1
+     ],
+     [
+      "FOOD-01",
+      1
+     ],
+     [
+      "MED-04",
+      1
+     ],
+     [
+      "MAT-01",
+      20
+     ],
+     [
+      "MAT-03",
+      6
+     ],
+     [
+      "PRC-01",
+      2
+     ],
+     [
+      "MAT-12",
+      1
+     ],
+     [
+      "BOT-03",
+      1
+     ]
+    ],
+    "revision": 11
+   },
+   "camera": {
+    "look": "-0.40557971596717834, -0.8191521763801575, -0.40557971596717834",
+    "fov": 70,
+    "position": "-240.6437530517578, 26.934284210205078, -236.6437530517578"
+   },
+   "scene": "day",
+   "avatar": "-252, 2.9980251789093018, -248",
+   "device": {
+    "preferred": "Enum.PreferredInput.KeyboardAndMouse",
+    "touch": false,
+    "height": 417,
+    "inset": "0, 58",
+    "width": 1057
+   },
+   "frame": {
+    "p50": 16.633624210953712,
+    "max": 20.094124600291252,
+    "p95": 19.335582852363586,
+    "n": 90
+   },
+   "memory": 4307.14453125,
+   "world": {
+    "phase": "ACTIVE",
+    "seconds": 240,
+    "period": "DAY",
+    "map": "RuinsDistrict"
+   }
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:38.567Z",
+  "event": "pointer",
+  "data": {
+   "y": 35,
+   "kind": "MouseButton1",
+   "x": 839
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:39.074Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     273,
+     273
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:40.507Z",
+  "event": "pointer",
+  "data": {
+   "y": 172,
+   "kind": "MouseButton1",
+   "x": 310
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:41.024Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     273,
+     273
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:44.894Z",
+  "event": "pointer",
+  "data": {
+   "y": 36,
+   "kind": "MouseButton1",
+   "x": 918
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:45.407Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:46.857Z",
+  "event": "pointer",
+  "data": {
+   "y": 34,
+   "kind": "MouseButton1",
+   "x": 923
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:47.374Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     813,
+     273
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:48.841Z",
+  "event": "pointer",
+  "data": {
+   "y": 177,
+   "kind": "MouseButton1",
+   "x": 522
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:49.357Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [
+    [
+     "Rows",
+     0,
+     604,
+     273
+    ]
+   ],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:53.357Z",
+  "event": "pointer",
+  "data": {
+   "y": 36,
+   "kind": "MouseButton1",
+   "x": 918
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:53.873Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:59.941Z",
+  "event": "art",
+  "data": {
+   "visible": 0,
+   "tri": 42013,
+   "c": 0,
+   "b": "READY",
+   "scroll": [],
+   "slots": [],
+   "mesh": 23,
+   "sha": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+  }
+ },
+ {
+  "time": "2026-12-10T20:05:59.941Z",
+  "event": "control",
+  "data": [
+   "Bag",
+   "Bag",
+   839,
+   33,
+   65,
+   44
+  ]
+ },
+ {
+  "time": "2026-12-10T20:05:59.941Z",
+  "event": "perf",
+  "data": {
+   "view": {
+    "items": [
+     [
+      "MELEE-02",
+      1
+     ],
+     [
+      "FOOD-01",
+      1
+     ],
+     [
+      "MED-04",
+      1
+     ],
+     [
+      "MAT-01",
+      20
+     ],
+     [
+      "MAT-03",
+      6
+     ],
+     [
+      "PRC-01",
+      2
+     ],
+     [
+      "MAT-12",
+      1
+     ],
+     [
+      "BOT-03",
+      1
+     ]
+    ],
+    "revision": 158
+   },
+   "camera": {
+    "look": "-0.40557971596717834, -0.8191521167755127, -0.40557971596717834",
+    "fov": 70,
+    "position": "-240.64376831054688, 26.934284210205078, -236.64376831054688"
+   },
+   "scene": "night",
+   "avatar": "-252, 2.9980251789093018, -248",
+   "device": {
+    "preferred": "Enum.PreferredInput.KeyboardAndMouse",
+    "touch": false,
+    "height": 417,
+    "inset": "0, 58",
+    "width": 1057
+   },
+   "frame": {
+    "p50": 16.684750095009804,
+    "max": 21.873291581869125,
+    "p95": 17.29445904493332,
+    "n": 90
+   },
+   "memory": 4382.72265625,
+   "world": {
+    "phase": "ACTIVE",
+    "seconds": 568,
+    "period": "NIGHT",
+    "map": "RuinsDistrict"
+   }
+  }
+ }
+]

@@ -107,6 +107,7 @@ type Visual = {
 }
 local active: { [BasePart]: Visual } = {}
 local pending: { [BasePart]: string } = {}
+local GeneratorIndicator = require("../presentation/GeneratorIndicator")
 local loading = false
 local playerAction: string? = nil
 local actionAt = -math.huge
@@ -215,6 +216,24 @@ local function scaleFor(source: BasePart, key: string, kind: string): number
 	end
 	return if kind == "hand" then 0.73 else 1
 end
+-- The amber sight glass reflects existing scene light. It cannot illuminate a dark area.
+local function mountPilot(model: Model, id: string)
+    local center, size = model:GetBoundingBox()
+    local glass = Instance.new("Part")
+    glass.Name = "GeneratorPilot"
+    glass.Shape = Enum.PartType.Ball
+    glass.Anchored = true
+    glass.CanCollide, glass.CanTouch, glass.CanQuery, glass.CastShadow = false, false, false, false
+    glass.Material = Enum.Material.SmoothPlastic
+    glass.Size = Vector3.new(.36, .19, .36)
+    glass.CFrame = center * CFrame.new(size.X * .16, size.Y * .5, size.Z * .12)
+    local release = GeneratorIndicator.bind(id, function(on: boolean)
+        glass.Color = if on then Color3.fromRGB(255, 172, 55) else Color3.fromRGB(48, 53, 50)
+    end)
+    glass.Parent = model
+    glass.Destroying:Once(release)
+end
+
 local function make(source: BasePart, key: string, kind: string)
 	if loading or not catalog:FindFirstChild(key) then
 		return
@@ -283,6 +302,10 @@ local function make(source: BasePart, key: string, kind: string)
 		-- Place while detached; never display an actor at the template origin.
 		model:PivotTo(source.CFrame)
 		model.Parent = folder
+		if key == "FAC-17" then
+			local id = source:GetAttribute("FacilityId")
+			if type(id) == "string" then mountPilot(model, id) end
+		end
 		active[source] = v
 		hideOriginal(v)
 	end)

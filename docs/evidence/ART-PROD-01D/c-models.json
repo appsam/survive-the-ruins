@@ -1,0 +1,86 @@
+{
+  "png": 12,
+  "blend": 12,
+  "lod0": 12,
+  "lod1": 12,
+  "rgbaTiles": 12,
+  "meshPackets": 10,
+  "source": "/private/tmp/STR-ART-01D/actors/final/inputs",
+  "mirror": {
+    "root": "/Users/hoc/.codex/worktrees/str-art-prod-01c/survive-the-ruins/assets/source/art-prod-01/product",
+    "resolved": {
+      "BOT-01": {
+        "render": "renders/BOT-01_quarter.png",
+        "blender": "source/BOT-01.blend",
+        "mesh": "game/LOD0/BOT-01.glb",
+        "lod1": "game/LOD1/BOT-01.glb"
+      },
+      "ENEMY-WALKER": {
+        "render": "renders/ENEMY-WALKER_quarter.png",
+        "blender": "source/ENEMY-WALKER.blend",
+        "mesh": "game/LOD0/ENEMY-WALKER.glb",
+        "lod1": "game/LOD1/ENEMY-WALKER.glb"
+      },
+      "FAC-01": {
+        "render": "renders/FAC-01_quarter.png",
+        "blender": "source/FAC-01.blend",
+        "mesh": "game/LOD0/FAC-01.glb",
+        "lod1": "game/LOD1/FAC-01.glb"
+      },
+      "FAC-06": {
+        "render": "renders/FAC-06_quarter.png",
+        "blender": "source/FAC-06.blend",
+        "mesh": "game/LOD0/FAC-06.glb",
+        "lod1": "game/LOD1/FAC-06.glb"
+      },
+      "FAC-14": {
+        "render": "renders/FAC-14_quarter.png",
+        "blender": "source/FAC-14.blend",
+        "mesh": "game/LOD0/FAC-14.glb",
+        "lod1": "game/LOD1/FAC-14.glb"
+      },
+      "FAC-17": {
+        "render": "renders/FAC-17_quarter.png",
+        "blender": "source/FAC-17.blend",
+        "mesh": "game/LOD0/FAC-17.glb",
+        "lod1": "game/LOD1/FAC-17.glb"
+      },
+      "FAC-19": {
+        "render": "renders/FAC-19_quarter.png",
+        "blender": "source/FAC-19.blend",
+        "mesh": "game/LOD0/FAC-19.glb",
+        "lod1": "game/LOD1/FAC-19.glb"
+      },
+      "FAC-20": {
+        "render": "renders/FAC-20_quarter.png",
+        "blender": "source/FAC-20.blend",
+        "mesh": "game/LOD0/FAC-20.glb",
+        "lod1": "game/LOD1/FAC-20.glb"
+      },
+      "FAC-21": {
+        "render": "renders/FAC-21_quarter.png",
+        "blender": "source/FAC-21.blend",
+        "mesh": "game/LOD0/FAC-21.glb",
+        "lod1": "game/LOD1/FAC-21.glb"
+      },
+      "MAT-01": {
+        "render": "icons/MAT-01.png",
+        "blender": "source/MAT-01.blend",
+        "mesh": "game/LOD0/MAT-01.glb",
+        "lod1": "game/LOD1/MAT-01.glb"
+      },
+      "MAT-03": {
+        "render": "icons/MAT-03.png",
+        "blender": "source/MAT-03.blend",
+        "mesh": "game/LOD0/MAT-03.glb",
+        "lod1": "game/LOD1/MAT-03.glb"
+      },
+      "TOOL-07": {
+        "render": "icons/TOOL-07.png",
+        "blender": "source/TOOL-07.blend",
+        "mesh": "game/LOD0/TOOL-07.glb",
+        "lod1": "game/LOD1/TOOL-07.glb"
+      }
+    }
+  }
+}

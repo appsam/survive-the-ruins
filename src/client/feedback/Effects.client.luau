@@ -124,24 +124,62 @@ local effects: {[string]: Effect} = {
     rubble=preset("9C8871",6,v(.42,.27,.37),1.9,.9,.35,false),
 }
 local activeBits = 0
+-- One short, tapered ribbon traces the confirmed swing, with no light source or hit geometry.
+local function swing(at: Vector3, forward: Vector3, low: boolean)
+    local pivot = anchor("BladeSweep")
+    pivot.CFrame = CFrame.lookAt(at, at + forward)
+    local left = Instance.new("Attachment")
+    left.CFrame = CFrame.new(-1.25, -.45, -1.1) * CFrame.Angles(0, math.rad(65), 0)
+    left.Parent = pivot
+    local right = Instance.new("Attachment")
+    right.CFrame = CFrame.new(1.35, .4, -1.25) * CFrame.Angles(0, math.rad(-65), 0)
+    right.Parent = pivot
+    local edge = Instance.new("Beam")
+    edge.Attachment0, edge.Attachment1 = left, right
+    edge.CurveSize0, edge.CurveSize1 = 1.6, 1.4
+    edge.Width0, edge.Width1 = .025, .28
+    edge.FaceCamera, edge.Segments = true, if low then 4 else 8
+    edge.Color = ColorSequence.new(Color3.fromRGB(133, 142, 143), Color3.fromRGB(255, 222, 155))
+    edge.Transparency = NumberSequence.new(.68, .28)
+    edge.LightEmission = .24
+    edge.Parent = pivot
+    activeBits += 1
+    pivot.Destroying:Once(function() activeBits -= 1 end)
+    TweenService:Create(edge, TweenInfo.new(.14), {Width1 = 0}):Play()
+    Debris:AddItem(pivot, .16)
+end
+
 local function burst(name: string, at: Vector3, forward: Vector3)
     local style = effects[name]
     if not style then return end
     local low = gui:GetAttribute("Content05Quality") == "Low"
     local n = if low then math.max(1,math.floor(style.count/2)) else style.count
     local cap = if low then 12 else 30
+    if name == "slash" and activeBits < cap then
+        swing(at, forward, low)
+        return
+    end
     local angle = math.atan2(forward.X,forward.Z)
     for i=1,math.min(n,cap-activeBits) do
         local a = if name == "slash" then angle+(i/n-.5)*1.6 else rng:NextNumber(0,math.pi*2)
         local direction = if name == "muzzle" then forward else v(math.sin(a),0,math.cos(a))
         local start = at
         if name == "slash" or name == "muzzle" then start += direction*1.3 end
+        if name == "servo" or name == "charge" then
+            local radius = if name == "charge" then .58 else .84
+            start += direction * radius
+            direction = if name == "charge" then -direction else v(-direction.Z, 0, direction.X)
+        end
         local target = start + direction * style.spread * rng:NextNumber(.5,1) + Vector3.yAxis * style.rise
         local bit = Instance.new("Part")
         bit.Name = name
         bit.Anchored = true
         bit.CanCollide, bit.CanTouch, bit.CanQuery, bit.CastShadow = false, false, false, false
         bit.Color, bit.Size = style.color, style.scale
+        if name == "charge" or name == "muzzle" then bit.Shape = Enum.PartType.Ball end
+        if name == "sparks" or name == "impact" then
+            bit.Color = style.color:Lerp(Color3.fromRGB(253, 210, 132), rng:NextNumber(0, .5))
+        end
         bit.Material = if style.bright then Enum.Material.Neon else Enum.Material.SmoothPlastic
         bit.Transparency = if style.bright then .2 else .16
         bit.CFrame = CFrame.lookAt(start,start+direction) * CFrame.Angles(0,0,rng:NextNumber(-.5,.5))

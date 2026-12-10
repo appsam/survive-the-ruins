@@ -1,0 +1,11 @@
+{
+ "output": "cta/D-ART-cta.rbxlx",
+ "sourcePlace": "cta-place/D-ART-cta-place.rbxlx",
+ "unchangedTreeHashes": {
+  "ReplicatedStorage": "f2a0aee38c0fbc668f448635bef7a7259e83fca6ed2a8bb12b143d2bf24ff1d7",
+  "ServerScriptService": "888baf91a461038e9cba9c9097114759d6672570a22f9955d8f707709fbbf64f",
+  "ServerStorage": "710efd412f44c9c538df4df12844473d6503bf4c50663b62358309bbfe0a91f8",
+  "Client": "d660ff04430658f17777e9965887f6c19fa771d2a4b9ff5443abe0001dfd49a5"
+ },
+ "overlayRevision": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70"
+}

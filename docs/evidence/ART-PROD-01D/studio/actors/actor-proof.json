@@ -1,0 +1,112 @@
+{
+  "environment": "Unpublished local macOS Roblox Studio Play; ordinary client/server and LOCAL memory store. Isolated grants, placements, enemy relocation and temporary player damage immunity. QA keyboard K invokes product ClientCommands; record is not robot menu touch verification.",
+  "sourcePlace": "03848b6f18a4925bd5f6bbe57d76a8dfee765557f2fc5930fe3c2f91182e3639",
+  "assets": [
+    {
+      "contentId": "FAC-20",
+      "lod": "LOD1",
+      "sourceSha256": "5c77d28c600782428f4a5f3342e0540b73c288ac05d8493af5035bacb67203d3",
+      "renderPath": "GLB_MESHPART",
+      "bindCount": 0
+    },
+    {
+      "contentId": "FAC-21",
+      "lod": "LOD1",
+      "sourceSha256": "91a1aea0b4553839ac010ee87e094c7c09e183811980a63ba8fad5aa975b21f0",
+      "renderPath": "GLB_MESHPART",
+      "bindCount": 0
+    },
+    {
+      "contentId": "FAC-17",
+      "lod": "LOD1",
+      "sourceSha256": "d5cff94bef207b05f046d60b5c0fd26a3014e64e61306e4c953030f5a50c8024",
+      "renderPath": "GLB_MESHPART",
+      "bindCount": 0
+    },
+    {
+      "contentId": "BOT-01",
+      "lod": "LOD1",
+      "sourceSha256": "6d04d4e04e8641aa803698c520dd26c8fdd13af3c584bd258d1e402558efa7d8",
+      "renderPath": "GLB_MESHPART",
+      "bindCount": 6
+    },
+    {
+      "contentId": "FAC-01",
+      "lod": "LOD1",
+      "sourceSha256": "fb56f819691e71ec526c662fe24e8d8cc4822502f767f7aa45eb9335293ba514",
+      "renderPath": "GLB_MESHPART",
+      "bindCount": 0
+    }
+  ],
+  "serverBefore": {
+    "robot": "4e78cd0e-54fa-4968-80b6-0ee3dda64579",
+    "rev": 65,
+    "time": 1432,
+    "flow": "POWERED",
+    "light": true,
+    "activity": "MANUAL_STOP",
+    "energy": 70,
+    "ready": "READY"
+  },
+  "reply": {
+    "ok": true,
+    "revision": 1076,
+    "payload": {
+      "robotId": "4e78cd0e-54fa-4968-80b6-0ee3dda64579"
+    },
+    "command": "Robot.RequestCharge",
+    "seq": 2,
+    "code": "OK"
+  },
+  "serverDocked": {
+    "robot": "4e78cd0e-54fa-4968-80b6-0ee3dda64579",
+    "charge": {
+      "arrivedAt": 51797,
+      "selectedAt": 51297,
+      "requested": true,
+      "dockedAt": 52264,
+      "stationId": "d4b75190-13c7-4916-8a07-f746216bb45b"
+    },
+    "rev": 1259,
+    "docked": "4e78cd0e-54fa-4968-80b6-0ee3dda64579",
+    "time": 59263,
+    "flow": "POWERED",
+    "light": true,
+    "activity": "CHARGING",
+    "energy": 75.78243333333333,
+    "ready": "READY"
+  },
+  "authorityAtCharge": {
+    "robot": "4e78cd0e-54fa-4968-80b6-0ee3dda64579",
+    "charge": {
+      "arrivedAt": 51797,
+      "stationId": "d4b75190-13c7-4916-8a07-f746216bb45b",
+      "selectedAt": 51297,
+      "requested": true
+    },
+    "rev": 1113,
+    "docked": "4e78cd0e-54fa-4968-80b6-0ee3dda64579",
+    "time": 52163,
+    "flow": "POWERED",
+    "light": true,
+    "activity": "RETURN_CHARGE",
+    "energy": 69.95446666666666,
+    "ready": "READY"
+  },
+  "attack": {
+    "ok": false,
+    "revision": 1004,
+    "payload": {
+      "intent": "ATTACK"
+    },
+    "command": "Action.Begin",
+    "seq": 1,
+    "code": "EMPTY_QUICKSLOT"
+  },
+  "capture": {
+    "station-charge.jpg": "dd818c1916444ffa70af098882efdaf237d179096f09bb6f7a3af7c8f38be053",
+    "station-charge.mp4": "bc95956109ae330e21db152312e2198132a8f8960bdf0732f034a829977fbd1f"
+  },
+  "videoSeconds": 9.96,
+  "cleanup": "Play stopped, private place closed without saving."
+}

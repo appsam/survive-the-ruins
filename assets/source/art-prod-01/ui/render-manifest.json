@@ -1,0 +1,122 @@
+{
+  "BOT-01": {
+    "blender": "source/BOT-01.blend",
+    "blenderSha256": "bef841a3a682669f4b3c93f6f8fa081209e8e5f7776e92d6e56b0a13a99ccaca",
+    "lod1": "game/LOD1/BOT-01.glb",
+    "lod1Sha256": "6d04d4e04e8641aa803698c520dd26c8fdd13af3c584bd258d1e402558efa7d8",
+    "mesh": "game/LOD0/BOT-01.glb",
+    "meshSha256": "b926797f7c2e54b8ba0f7aafea6fb3668045297789fc39e287ac433206172951",
+    "render": "renders/BOT-01_quarter.png",
+    "sha256": "329078b8eed1afe12bcff4e8bf58bcc9411e5924eea157ee9e0bdbde37b3a4a6"
+  },
+  "ENEMY-WALKER": {
+    "blender": "source/ENEMY-WALKER.blend",
+    "blenderSha256": "a47a986b469a37252f7f01436d7ce14f6183c4ab78130ccd82692d8209125e7f",
+    "lod1": "game/LOD1/ENEMY-WALKER.glb",
+    "lod1Sha256": "39f21e17caf6d45870b70ab1668c53e06b9c7aa4d50754ca4b5b28efdbf9885d",
+    "mesh": "game/LOD0/ENEMY-WALKER.glb",
+    "meshSha256": "f6aa499313e540440641107d555c889b6caa2bcfb57ef33f2d8c11ca2d53c0f9",
+    "render": "renders/ENEMY-WALKER_quarter.png",
+    "sha256": "5a3faee029d4d47cba4a4d19bd0d0644e1ecfbc64ccfba027c38e1dc8345b290"
+  },
+  "FAC-01": {
+    "blender": "source/FAC-01.blend",
+    "blenderSha256": "4a38b0149c5531b4648ee747a38e8b98f8ee8e08f56833dee6f47d18a912279a",
+    "lod1": "game/LOD1/FAC-01.glb",
+    "lod1Sha256": "fb56f819691e71ec526c662fe24e8d8cc4822502f767f7aa45eb9335293ba514",
+    "mesh": "game/LOD0/FAC-01.glb",
+    "meshSha256": "626a1811ace03e83d60dac217c6adcee6202ac01ef64c4c705bf7af6a0eb3a30",
+    "render": "renders/FAC-01_quarter.png",
+    "sha256": "933cb78b7060dec076695b1dd2d9a4acaf5767f23605611dfa0cd8d8eedfb358"
+  },
+  "FAC-06": {
+    "blender": "source/FAC-06.blend",
+    "blenderSha256": "6f519ae87fb4dcbed2e0bd4d9f950e2085b746c1732aeda5789e35f3a2ecd68b",
+    "lod1": "game/LOD1/FAC-06.glb",
+    "lod1Sha256": "7fc57700688e3e7ca640416abae73f2567a028d2e4fb2cb9e91755399477f8fe",
+    "mesh": "game/LOD0/FAC-06.glb",
+    "meshSha256": "4775f0ab65dc56199907be9e7f8a6ee64d4eb082be81247a821811dc67240e26",
+    "render": "renders/FAC-06_quarter.png",
+    "sha256": "5767a1f7f0bfce9ea51a3547dbc16338171aa2c71b2119cd233ea86cb27a28d7"
+  },
+  "FAC-14": {
+    "blender": "source/FAC-14.blend",
+    "blenderSha256": "f95d758a1e3a6a01f71d76d1e0b689cb8652423982190f00f5c44e6a6eca9c87",
+    "lod1": "game/LOD1/FAC-14.glb",
+    "lod1Sha256": "121579370f85b3f54dd5742e379b8d9f91e3e7bcd0f45d765230579de5f22836",
+    "mesh": "game/LOD0/FAC-14.glb",
+    "meshSha256": "022307974192242579dc7a4bbe12ce94fc03329aa8128efb9ddcff3266b47ee3",
+    "render": "renders/FAC-14_quarter.png",
+    "sha256": "040a31886b2e10e51af09023757c62f6fd4c5e97a369df2fd15fc55fac840f80"
+  },
+  "FAC-17": {
+    "blender": "source/FAC-17.blend",
+    "blenderSha256": "180bcda54cb7c823d0b8c97eb7776c2dac3cac459808a1e8eb1e84b28e3b1802",
+    "lod1": "game/LOD1/FAC-17.glb",
+    "lod1Sha256": "d5cff94bef207b05f046d60b5c0fd26a3014e64e61306e4c953030f5a50c8024",
+    "mesh": "game/LOD0/FAC-17.glb",
+    "meshSha256": "527e4d692b2c5f004f4f924774176384fdf3b0673fde9a64a14fce21d2c7c208",
+    "render": "renders/FAC-17_quarter.png",
+    "sha256": "0ceddb9ae2cdbeb68ceaf3a6c9eea5e022ad72dd261a4431069b5188cadc7eaa"
+  },
+  "FAC-19": {
+    "blender": "source/FAC-19.blend",
+    "blenderSha256": "2dca3e1e247557cc65c06ffc1dc5a304691dab38ee938cea87ec28b115cb2cd0",
+    "lod1": "game/LOD1/FAC-19.glb",
+    "lod1Sha256": "94773cce1b22b12bbef9264f69a62e6ae75d27c4ce38e8aa2c73d1087c578447",
+    "mesh": "game/LOD0/FAC-19.glb",
+    "meshSha256": "d0ef40e184c8ff077d7e115a487b05aa10b4b5ded89a474dd6c8740495e73faf",
+    "render": "renders/FAC-19_quarter.png",
+    "sha256": "fa3a5e5e662a13230b1b239df711ae108aa5e508f8a9a84baff3ee8d7c62ace3"
+  },
+  "FAC-20": {
+    "blender": "source/FAC-20.blend",
+    "blenderSha256": "39641f1841c03640a738ba3ed61647b7fec8844ac666bf080d8a3419fae85578",
+    "lod1": "game/LOD1/FAC-20.glb",
+    "lod1Sha256": "5c77d28c600782428f4a5f3342e0540b73c288ac05d8493af5035bacb67203d3",
+    "mesh": "game/LOD0/FAC-20.glb",
+    "meshSha256": "bcc29fd5e861905d95ae8008d7318b81eea55271c09dee45e8188a2bfad84ea9",
+    "render": "renders/FAC-20_quarter.png",
+    "sha256": "e986ee5ed8948f140645f04760b0494e1ee324c61ac732abc93f2f81a0c102b5"
+  },
+  "FAC-21": {
+    "blender": "source/FAC-21.blend",
+    "blenderSha256": "e5f765d3d1a4b45aca995b0e3f1048b07d51dd2954faade074636b79f996ed69",
+    "lod1": "game/LOD1/FAC-21.glb",
+    "lod1Sha256": "91a1aea0b4553839ac010ee87e094c7c09e183811980a63ba8fad5aa975b21f0",
+    "mesh": "game/LOD0/FAC-21.glb",
+    "meshSha256": "45d5497a69a5f9c0fb7ed38f757467862c9ad59138e3cff5d2338ad99d545e6d",
+    "render": "renders/FAC-21_quarter.png",
+    "sha256": "863242c61aae4647fb3f041edfc1ee28ef97c8e84e76c5966b4fe6bfe1c57e03"
+  },
+  "MAT-01": {
+    "blender": "source/MAT-01.blend",
+    "blenderSha256": "b2e7b7ee898d7f3523152959230b96a70815583604f3cec05fb4e5bcbb827e3c",
+    "lod1": "game/LOD1/MAT-01.glb",
+    "lod1Sha256": "dd64ed803342cbac5081e067da9e6e5855b9f2ede68ea9c0fa06d4a60a012d5b",
+    "mesh": "game/LOD0/MAT-01.glb",
+    "meshSha256": "584fb44c1fca3e83785fc43173df497a066b4fa656cbf945194098d3f2e79d02",
+    "render": "icons/MAT-01.png",
+    "sha256": "2cc1f12bb283557742a21b86b4b557272c6be062f9c12cfe8a4f5fb5d3248245"
+  },
+  "MAT-03": {
+    "blender": "source/MAT-03.blend",
+    "blenderSha256": "dddbc38533185f0c8dfb619ca90471fc5ee1d681e55279894c19b0b7ed6a7ec4",
+    "lod1": "game/LOD1/MAT-03.glb",
+    "lod1Sha256": "af14ba6c1811e1127a2f88be29f2f44c288c9c8b500d3d63dd047c724ace3113",
+    "mesh": "game/LOD0/MAT-03.glb",
+    "meshSha256": "cac54682f85b7c6110bfa28088b444a83d7aa082f7960b85a85e6d644a6cdb0b",
+    "render": "icons/MAT-03.png",
+    "sha256": "a063a07798233a28e713f34282874c60f9cf127415ebe1a79efe6e0e163b2929"
+  },
+  "TOOL-07": {
+    "blender": "source/TOOL-07.blend",
+    "blenderSha256": "b3614992d4e7725cfe4ff96de7e668e41692f23cc9cbac2e13f05058be406388",
+    "lod1": "game/LOD1/TOOL-07.glb",
+    "lod1Sha256": "66767cda0a059e3a0d77292f41eb9973ef758fd7c79cd44277c95fe377d4ffe5",
+    "mesh": "game/LOD0/TOOL-07.glb",
+    "meshSha256": "1fa37b902f565bcc21089b8a77f626cba37f237c369627ab2ad6dba512435033",
+    "render": "icons/TOOL-07.png",
+    "sha256": "51e745fc8de8cf1739697853eb268950f42b60a4608d9cd571add04ac9f05800"
+  }
+}
