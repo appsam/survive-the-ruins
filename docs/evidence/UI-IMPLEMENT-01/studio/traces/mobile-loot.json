@@ -1,0 +1,257 @@
+{
+  "controls": [
+    [
+      "HP",
+      "Health   55 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Hunger   36 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "DAY 1",
+      400,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Day  12:02",
+      400,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1",
+      276,
+      290,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      325,
+      290,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      374,
+      290,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      423,
+      290,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      472,
+      290,
+      true
+    ],
+    [
+      "Notice",
+      "Done",
+      375,
+      195,
+      true
+    ],
+    [
+      "Title",
+      "Loot & salvage",
+      306,
+      35,
+      true
+    ],
+    [
+      "Close",
+      "Close",
+      700,
+      36,
+      true
+    ],
+    [
+      "Back",
+      "Back",
+      633,
+      36,
+      true
+    ],
+    [
+      "TextLabel",
+      "Salvage",
+      189,
+      85,
+      true
+    ],
+    [
+      "TextLabel",
+      "Source",
+      106,
+      112,
+      true
+    ],
+    [
+      "TextLabel",
+      "Outdoor-06",
+      263,
+      112,
+      true
+    ],
+    [
+      "TextLabel",
+      "Bag",
+      106,
+      139,
+      true
+    ],
+    [
+      "TextLabel",
+      "Bag   6 / 12",
+      263,
+      139,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      71,
+      208,
+      true
+    ],
+    [
+      "Name",
+      "Iron ore",
+      534,
+      93,
+      true
+    ],
+    [
+      "Quantity",
+      "×1",
+      678,
+      93,
+      true
+    ],
+    [
+      "Take",
+      "Iron ore ·  Take   ×1",
+      541,
+      148,
+      true
+    ],
+    [
+      "TakeAll",
+      "Take all",
+      541,
+      198,
+      true
+    ]
+  ],
+  "receipts": [
+    {
+      "ok": true,
+      "revision": 1907,
+      "code": "OK",
+      "seq": 1
+    },
+    {
+      "ok": true,
+      "revision": 2526,
+      "code": "OK",
+      "seq": 2
+    },
+    {
+      "ok": true,
+      "revision": 3143,
+      "code": "OK",
+      "seq": 3,
+      "result": {
+        "jobId": "job:3143"
+      }
+    },
+    {
+      "ok": true,
+      "revision": 3402,
+      "code": "OK",
+      "seq": 4,
+      "result": {
+        "acceptedQuantity": 1,
+        "remainingQuantity": 0
+      }
+    },
+    {
+      "ok": true,
+      "revision": 4167,
+      "code": "OK",
+      "seq": 5
+    },
+    {
+      "ok": true,
+      "revision": 4462,
+      "code": "OK",
+      "seq": 6
+    },
+    {
+      "ok": true,
+      "revision": 4473,
+      "code": "OK",
+      "seq": 7
+    },
+    {
+      "ok": true,
+      "revision": 4485,
+      "code": "OK",
+      "seq": 8
+    },
+    {
+      "ok": true,
+      "revision": 4682,
+      "code": "OK",
+      "seq": 9
+    },
+    {
+      "ok": true,
+      "revision": 5136,
+      "code": "OK",
+      "seq": 10
+    },
+    {
+      "ok": true,
+      "revision": 5384,
+      "code": "OK",
+      "seq": 11,
+      "result": {
+        "acceptedQuantity": 2,
+        "remainingQuantity": 0
+      }
+    }
+  ],
+  "hit": {
+    "type": "Touch",
+    "point": "541, 202, 0",
+    "hit": [
+      "TouchControlFrame",
+      "Notice",
+      "Take",
+      "Details",
+      "FieldSpread",
+      "Rows",
+      "Panel"
+    ]
+  }
+}

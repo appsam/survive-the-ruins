@@ -1,0 +1,207 @@
+{
+  "input": "Touch",
+  "samples": [
+    {
+      "robot": {
+        "enabled": false,
+        "cargo": [],
+        "definitionId": "BOT-01",
+        "id": "8606492d-2a3b-4e50-82a6-ea258017678a",
+        "hp": 100,
+        "name": "기본 작업 로봇",
+        "status": "MANUAL_STOP",
+        "mode": "HARVEST",
+        "energy": 70
+      },
+      "revision": 206,
+      "meters": [
+        {
+          "facilityId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+          "chargerSupply": "IDLE",
+          "definitionId": "FAC-20"
+        },
+        {
+          "generationStatus": "RUNNING",
+          "definitionId": "FAC-17",
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "generatedE": 0.08333333333333333,
+          "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+        }
+      ],
+      "windowEndMs": 52824,
+      "windowStartMs": 52774
+    },
+    {
+      "robot": {
+        "enabled": false,
+        "cargo": [],
+        "definitionId": "BOT-01",
+        "id": "8606492d-2a3b-4e50-82a6-ea258017678a",
+        "hp": 100,
+        "chargeStage": "APPROACH",
+        "chargeStationId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+        "name": "기본 작업 로봇",
+        "status": "RETURN_CHARGE",
+        "mode": "HARVEST",
+        "energy": 70
+      },
+      "revision": 208,
+      "meters": [
+        {
+          "facilityId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+          "chargerSupply": "IDLE",
+          "definitionId": "FAC-20"
+        },
+        {
+          "generationStatus": "RUNNING",
+          "definitionId": "FAC-17",
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "generatedE": 0.08333333333333333,
+          "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+        }
+      ],
+      "windowEndMs": 53341,
+      "windowStartMs": 53291
+    },
+    {
+      "robot": {
+        "enabled": false,
+        "cargo": [],
+        "definitionId": "BOT-01",
+        "id": "8606492d-2a3b-4e50-82a6-ea258017678a",
+        "hp": 100,
+        "chargeStage": "QUEUED",
+        "chargeStationId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+        "name": "기본 작업 로봇",
+        "status": "QUEUE_CHARGE",
+        "mode": "HARVEST",
+        "energy": 70
+      },
+      "revision": 210,
+      "meters": [
+        {
+          "facilityId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+          "chargerSupply": "IDLE",
+          "definitionId": "FAC-20"
+        },
+        {
+          "generationStatus": "RUNNING",
+          "definitionId": "FAC-17",
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "generatedE": 0.08333333333333333,
+          "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+        }
+      ],
+      "windowEndMs": 53857,
+      "windowStartMs": 53807
+    },
+    {
+      "robot": {
+        "enabled": false,
+        "cargo": [],
+        "definitionId": "BOT-01",
+        "id": "8606492d-2a3b-4e50-82a6-ea258017678a",
+        "hp": 100,
+        "chargeStage": "QUEUED",
+        "chargeStationId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+        "name": "기본 작업 로봇",
+        "status": "RETURN_CHARGE",
+        "mode": "HARVEST",
+        "energy": 70
+      },
+      "revision": 211,
+      "meters": [
+        {
+          "facilityId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+          "chargerSupply": "IDLE",
+          "definitionId": "FAC-20"
+        },
+        {
+          "generationStatus": "RUNNING",
+          "definitionId": "FAC-17",
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "generatedE": 0.08333333333333333,
+          "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+        }
+      ],
+      "windowEndMs": 54124,
+      "windowStartMs": 54074
+    },
+    {
+      "robot": {
+        "enabled": false,
+        "cargo": [],
+        "definitionId": "BOT-01",
+        "id": "8606492d-2a3b-4e50-82a6-ea258017678a",
+        "hp": 100,
+        "chargeStage": "DOCKED",
+        "chargeStationId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+        "name": "기본 작업 로봇",
+        "status": "CHARGING",
+        "mode": "HARVEST",
+        "energy": 70
+      },
+      "revision": 213,
+      "meters": [
+        {
+          "definitionId": "FAC-20",
+          "facilityId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+          "consumedE": 0.041666666666666664,
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "chargerSupply": "POWERED"
+        },
+        {
+          "generationStatus": "RUNNING",
+          "definitionId": "FAC-17",
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "generatedE": 0.08333333333333333,
+          "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+        }
+      ],
+      "windowEndMs": 54607,
+      "windowStartMs": 54557
+    },
+    {
+      "robot": {
+        "enabled": false,
+        "cargo": [],
+        "definitionId": "BOT-01",
+        "id": "8606492d-2a3b-4e50-82a6-ea258017678a",
+        "hp": 100,
+        "chargeStage": "DOCKED",
+        "chargeStationId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+        "name": "기본 작업 로봇",
+        "status": "CHARGING",
+        "mode": "HARVEST",
+        "energy": 71
+      },
+      "revision": 215,
+      "meters": [
+        {
+          "definitionId": "FAC-20",
+          "facilityId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+          "consumedE": 0.041666666666666664,
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "chargerSupply": "POWERED"
+        },
+        {
+          "generationStatus": "RUNNING",
+          "definitionId": "FAC-17",
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "generatedE": 0.08333333333333333,
+          "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+        }
+      ],
+      "windowEndMs": 55124,
+      "windowStartMs": 55074
+    }
+  ],
+  "receipts": [
+    {
+      "ok": true,
+      "revision": 1074,
+      "code": "OK",
+      "seq": 1
+    }
+  ]
+}

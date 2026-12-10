@@ -1,0 +1,132 @@
+[
+  {
+    "ok": true,
+    "revision": 1907,
+    "payload": {
+      "index": 1,
+      "itemId": "d683719a-a251-4367-b63c-0195df025a47"
+    },
+    "command": "Inventory.SetQuickslot",
+    "seq": 1,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 2526,
+    "payload": {
+      "rotation": 90,
+      "recipeId": "RECIPE-FAC-01",
+      "gridX": -4,
+      "gridZ": 19
+    },
+    "command": "Build.PlaceDirect",
+    "seq": 2,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 3143,
+    "payload": {
+      "stationId": "9d89f237-9730-426f-bc09-be6870c5a876",
+      "recipeId": "RECIPE-MELEE-03"
+    },
+    "command": "Craft.Start",
+    "result": {
+      "jobId": "job:3143"
+    },
+    "seq": 3,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 3402,
+    "payload": {
+      "stationId": "9d89f237-9730-426f-bc09-be6870c5a876",
+      "jobId": "job:3143"
+    },
+    "command": "Craft.Claim",
+    "result": {
+      "acceptedQuantity": 1,
+      "remainingQuantity": 0
+    },
+    "seq": 4,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 4167,
+    "payload": {
+      "robotItemId": "ba791556-3ec6-4c2c-9284-53c6274bd500",
+      "position": [
+        10,
+        2.9980251789093018,
+        85
+      ]
+    },
+    "command": "Robot.Place",
+    "seq": 5,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 4462,
+    "payload": {
+      "robotId": "mobile-guard",
+      "mode": "FOLLOW"
+    },
+    "command": "Robot.Configure",
+    "seq": 6,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 4473,
+    "payload": {
+      "robotId": "mobile-guard"
+    },
+    "command": "Robot.Start",
+    "seq": 7,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 4485,
+    "payload": {
+      "robotId": "mobile-guard"
+    },
+    "command": "Robot.Stop",
+    "seq": 8,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 4682,
+    "payload": {
+      "robotId": "mobile-guard"
+    },
+    "command": "Robot.RequestCharge",
+    "seq": 9,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 5136,
+    "payload": {
+      "lootSiteId": "Outdoor-06"
+    },
+    "command": "Loot.Open",
+    "seq": 10,
+    "code": "OK"
+  },
+  {
+    "ok": true,
+    "revision": 5531,
+    "payload": {
+      "deathId": "4b2e7a81-ce0f-4d88-868c-5a851761ed71",
+      "confirmed": true
+    },
+    "command": "Run.NewGame",
+    "seq": 1,
+    "code": "OK"
+  }
+]

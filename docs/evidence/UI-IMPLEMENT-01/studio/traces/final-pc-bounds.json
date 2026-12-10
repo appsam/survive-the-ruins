@@ -1,0 +1,690 @@
+{
+  "Records": {
+    "es": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "ja": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "fr": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "id": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "zh-Hant": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "vi": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "de": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "zh-Hans": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "en": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "th": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "ko": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "pt-BR": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    }
+  },
+  "Shop": {
+    "es": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "ja": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "fr": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "id": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "zh-Hant": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "vi": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "de": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "zh-Hans": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "en": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "th": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "ko": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    },
+    "pt-BR": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 24
+    }
+  },
+  "Settings": {
+    "es": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "ja": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "fr": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "id": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "zh-Hant": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "vi": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "de": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "zh-Hans": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "en": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "th": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "ko": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "pt-BR": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    }
+  },
+  "Collect": {
+    "es": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "ja": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "fr": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "id": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "zh-Hant": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "vi": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "de": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "zh-Hans": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "en": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "th": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "ko": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "pt-BR": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    }
+  },
+  "Map": {
+    "es": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "ja": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "fr": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "id": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "zh-Hant": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "vi": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "de": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "zh-Hans": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "en": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "th": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "ko": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    },
+    "pt-BR": {
+      "controls": 8,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 33
+    }
+  },
+  "Bag": {
+    "es": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "ja": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "fr": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "id": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "zh-Hant": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "vi": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "de": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "zh-Hans": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "en": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "th": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "ko": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    },
+    "pt-BR": {
+      "controls": 7,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 23
+    }
+  },
+  "Facilities": {
+    "es": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "ja": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "fr": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "id": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "zh-Hant": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "vi": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "de": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "zh-Hans": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "en": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "th": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "ko": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    },
+    "pt-BR": {
+      "controls": 15,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 27
+    }
+  },
+  "HUD": {
+    "es": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "ja": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "fr": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "id": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "zh-Hant": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "vi": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "de": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "zh-Hans": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "en": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "th": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "ko": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    },
+    "pt-BR": {
+      "controls": 9,
+      "edge": [],
+      "small": [],
+      "clip": [],
+      "labels": 19
+    }
+  }
+}

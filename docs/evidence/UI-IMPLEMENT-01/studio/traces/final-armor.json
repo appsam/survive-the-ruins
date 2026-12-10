@@ -1,0 +1,210 @@
+{
+  "hud": 1,
+  "replies": [
+    {
+      "ok": true,
+      "revision": 845,
+      "code": "OK",
+      "seq": 1
+    },
+    {
+      "ok": true,
+      "revision": 590,
+      "code": "OK",
+      "seq": 1
+    }
+  ],
+  "rows": [
+    [
+      "HP",
+      "Health   55 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Hunger   60 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "DAY 1",
+      400,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Day  06:58",
+      400,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1\n—",
+      276,
+      290,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      325,
+      290,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      374,
+      290,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      423,
+      290,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      472,
+      290,
+      true
+    ],
+    [
+      "Title",
+      "Inventory",
+      306,
+      35,
+      true
+    ],
+    [
+      "Close",
+      "Close",
+      700,
+      36,
+      true
+    ],
+    [
+      "Back",
+      "Back",
+      633,
+      36,
+      true
+    ],
+    [
+      "Detail",
+      "Bag   8 / 12",
+      189,
+      84,
+      true
+    ],
+    [
+      "Caption",
+      "Carried items",
+      193,
+      124,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      71,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      133,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      195,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "20",
+      257,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "6",
+      319,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "2",
+      71,
+      247,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      133,
+      247,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      195,
+      247,
+      true
+    ],
+    [
+      "Caption",
+      "Equipment",
+      193,
+      337,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      71,
+      402,
+      true
+    ],
+    [
+      "Name",
+      "Protective vest · durability 180/180",
+      534,
+      93,
+      true
+    ],
+    [
+      "Quantity",
+      "×1",
+      678,
+      93,
+      true
+    ],
+    [
+      "Unequip",
+      "Unequip · Protective vest",
+      541,
+      148,
+      true
+    ]
+  ],
+  "touch": 0,
+  "actual": "Touch"
+}

@@ -1,0 +1,101 @@
+{
+  "viewRevision": 784,
+  "power": {
+    "meters": [],
+    "windowEndMs": 159360,
+    "windowStartMs": 159310
+  },
+  "jobProgress": {
+    "stationId": "9d89f237-9730-426f-bc09-be6870c5a876",
+    "jobId": "job:3143",
+    "status": "RUNNING",
+    "cancelReturn": [
+      {
+        "quantity": 1,
+        "contentId": "MAT-12",
+        "destination": "bag"
+      },
+      {
+        "quantity": 2,
+        "contentId": "PRC-01",
+        "destination": "bag"
+      }
+    ],
+    "remainingSeconds": 10
+  },
+  "facility": {
+    "id": "9d89f237-9730-426f-bc09-be6870c5a876",
+    "role": "CRAFT_STATION",
+    "hp": 200,
+    "definitionId": "FAC-01"
+  },
+  "station": {
+    "definitionId": "FAC-01",
+    "id": "9d89f237-9730-426f-bc09-be6870c5a876",
+    "recipeId": "RECIPE-PRC-01",
+    "light": false,
+    "name": "기본 제작대",
+    "recipeName": "판자",
+    "jobId": "job:3143",
+    "recipes": [
+      {
+        "id": "RECIPE-PRC-01",
+        "name": "판자"
+      },
+      {
+        "id": "RECIPE-PRC-08",
+        "name": "절연 테이프"
+      },
+      {
+        "id": "RECIPE-PRC-10",
+        "name": "합성 섬유"
+      },
+      {
+        "id": "RECIPE-TOOL-02",
+        "name": "도끼"
+      },
+      {
+        "id": "RECIPE-TOOL-03",
+        "name": "곡괭이"
+      },
+      {
+        "id": "RECIPE-TOOL-05",
+        "name": "망치"
+      },
+      {
+        "id": "RECIPE-TOOL-06",
+        "name": "쇠지렛대"
+      },
+      {
+        "id": "RECIPE-MELEE-03",
+        "name": "야구방망이"
+      },
+      {
+        "id": "RECIPE-MELEE-08",
+        "name": "창"
+      },
+      {
+        "id": "RECIPE-FAC-02",
+        "name": "기계 제작대"
+      },
+      {
+        "id": "RECIPE-FAC-03",
+        "name": "무기·장비 제작대"
+      },
+      {
+        "id": "RECIPE-FAC-04",
+        "name": "전자 제작대"
+      },
+      {
+        "id": "RECIPE-FAC-05",
+        "name": "로봇 제작대"
+      }
+    ],
+    "repairItems": [],
+    "ready": false
+  },
+  "rightsStatus": {
+    "state": "CONFIRMED",
+    "revision": 7
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "phase": "ACTIVE",
+  "rows": [
+    [
+      "HP",
+      "Health   100 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Hunger   100 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "DAY 1",
+      554,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Day  06:22",
+      554,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1\n—",
+      430,
+      320,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      479,
+      320,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      528,
+      320,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      577,
+      320,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      626,
+      320,
+      true
+    ],
+    [
+      "Action",
+      "Attack",
+      992,
+      223,
+      true
+    ],
+    [
+      "Bag",
+      "Bag",
+      839,
+      33,
+      true
+    ],
+    [
+      "Facilities",
+      "Workshop",
+      922,
+      33,
+      true
+    ],
+    [
+      "Menu",
+      "Menu",
+      1007,
+      33,
+      true
+    ]
+  ],
+  "receipts": [
+    {
+      "ok": true,
+      "revision": 316,
+      "code": "OK",
+      "seq": 1
+    }
+  ],
+  "view": {
+    "viewRevision": 139,
+    "power": {
+      "meters": [],
+      "windowEndMs": 16744,
+      "windowStartMs": 16694
+    },
+    "rightsStatus": {
+      "state": "CONFIRMED",
+      "revision": 4
+    }
+  }
+}
