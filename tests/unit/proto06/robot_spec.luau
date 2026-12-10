@@ -1441,3 +1441,61 @@ producerRaceAndPartialDelivery()
 reconfigureWithCargo()
 unreachableAdditionalPickup()
 print("[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed")
+
+local function robotRepairs()
+	for _, row in Data.content.definitions do
+		if row.category ~= "ROBOT" then continue end
+		local f = fixture()
+		local id = row.id
+		local item = f.create(id, id)
+		local repair = Robot.newRepairPort(f.world)
+		assert(not repair.readStopped(f.world, id))
+		local spec = (row.stats :: unknown) :: { maxHP: number, cargoUnits: number? }
+		f.send("Place", { robotItemId = item, position = { 1, 0, 2 } })
+		f.send("Configure", { robotId = id, mode = if spec.cargoUnits then "HARVEST" else "FOLLOW",
+			resourceId = if spec.cargoUnits then "MAT-01" else nil, storageId = if spec.cargoUnits then "box" else nil,
+			displayName = "Field test" })
+		if spec.cargoUnits then
+			local grant: Inventory.Grant = { kind = "GRANT", to = "cargo:" .. id, contentId = "MAT-01", quantity = 2 }
+			f.inventory({ grant })
+		end
+		f.useEnergy(id, 1000, 0)
+		local energy, cargo = f.energy(id), Inventory.readContainer(f.world, "cargo:" .. id)
+		local max = spec.maxHP
+		assert(not repair.planRestore(f.world, f.world.context(), id, max, max))
+		f.commit(assert((f.service.planDamage(f.world.context(), id, 7))))
+		if id == "BOT-01" then
+			-- Previously saved stopped robots acquire their first revision on their next owner write.
+			local old = table.clone(f.read(id))
+			old.repairRevision = nil
+			f.commit(f.change("robots", "robot:" .. id, (old :: unknown) :: Value.Data))
+			assert(assert(repair.readStopped(f.world, id)).damageRevision == 0)
+		end
+		local before = f.read(id)
+		local target = assert(repair.readStopped(f.world, id))
+		assert(target.definitionId == id and target.hp == max - 7 and target.position[1] == 1 and target.position[3] == 2)
+		assert(not repair.planRestore(f.world, f.world.context(), id, max - 8, max))
+		assert(not repair.planRestore(f.world, f.world.context(), id, max - 7, max + 1))
+		local staleContext = f.world.context()
+		assert(f.world.transition(staleContext, "PAUSED_STORAGE"))
+		f.resume()
+		assert(not repair.planRestore(f.world, staleContext, id, max - 7, max))
+		local plan = assert((repair.planRestore(f.world, f.world.context(), id, max - 7, max)))
+		assert(plan.owner == "Robot" and #plan.writes == 1 and plan.writes[1].expected == (before :: unknown))
+		f.commit({ expectedRevision = f.world.revision(), plans = { plan } })
+		local after = f.read(id)
+		local expected = table.clone(before)
+		expected.hp, expected.repairRevision = max, after.repairRevision
+		assert(Value.equal((expected :: unknown) :: Value.Data, (after :: unknown) :: Value.Data))
+		assert(assert(after.repairRevision) > target.damageRevision)
+		assert(f.energy(id) == energy and Inventory.readContainer(f.world, "cargo:" .. id) == cargo)
+		assert(select(2, Inventory.readRobotLocation(f.world, id)) == item)
+		f.commit(assert((f.service.planDamage(f.world.context(), id, max))))
+		assert(not repair.readStopped(f.world, id) and not repair.planRestore(f.world, f.world.context(), id, 0, max))
+	end
+end
+
+robotRepairs()
+print("[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected")
+
+return fixture

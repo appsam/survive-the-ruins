@@ -9,3 +9,9 @@
 | 방어시설의 실제 소비 입력 | 기존 Power.Facility 수요 포트에 A의 방어시설 유효 공격 구간을 전달한다. 공격 전 시각까지 기존 공급을 정산하고 공급된 공격만 피해를 발생시킨다. 기준 VerticalWorld의 수요 입력은 조명·생산·제작을 연결한다. Power에서 방어 수요와 충전·생산·조명 경합은 단위 회귀로 검증했다. |
 
 D의 조명 표현은 이미 연결된 `live.power().consumption[facilityId]`와 시설 스위치를 함께 사용한다. FAC-21의 실제 PointLight 범위는 24 studs이며 활성 수요는 2 E/분이다. 조명은 적 AI의 입력과 독립이다.
+
+## A 통합 호스트 · 로봇 현장 수리
+
+CONTENT-02 BuildingService와 C RobotService 통합 시 VerticalWorld에서 같은 Run의 `world`로 `Building.new({ …, robotRepair = Robot.newRepairPort(world) })`를 구성한다. 수리 유지 입력은 기존 Building의 시작·유지·취소 경로로 보내고, 완료 시 반환한 배치 전체를 단일 Coordinator 커밋으로 확정한다. Building이 범위·재료·렌치 내구도를, Robot이 배치 상태·기존 HP·정본 최대 HP를 검사한다. 수리 중 로봇이 움직이거나 피격·회수·재배치되면 재료와 내구도를 보존해야 한다. [B 승인 계약](https://github.com/appsam/survive-the-ruins/blob/122600e7793b3d6bc5b81ce84bcce65425203a48/docs/evidence/CONTENT-02/PATCH_REQUEST.md)
+
+`python3 tests/integration/content03/check_repair_overlay.py /tmp/content03-product.rbxlx`로 재현한다. 검사기는 임시 Place에 B 승인 BuildingService 하나를 겹친 뒤 BOT-01~06의 실제 Robot·Inventory·Building 계획을 실행한다. 플레이어 위치·통행 입력은 fixture가 제공한다. 성공 시 4 studs에서 재료, 렌치 내구도 1, HP가 함께 확정되고, 4.01 studs·수리 중 상태 변경·파괴·중복 완료에서는 지급되지 않는다.

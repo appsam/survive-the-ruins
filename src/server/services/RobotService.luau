@@ -65,7 +65,7 @@ export type Record = {
 	enabled: boolean, activity: State.RobotActivity, name: string?, producerType: string?, resourceId: string?, storageId: string?,
 	unloading: boolean?, barrierId: Ids.RegionId?, barrierSlot: number?, nodeId: string?, enemyId: string?,
 	route: Route?, charge: Charge?, recall: Recall?, lastDamageAt: number?, actionAt: number?,
-	lastStepAt: number, following: boolean?, catchingUp: boolean?,
+	lastStepAt: number, repairRevision: number?, following: boolean?, catchingUp: boolean?,
 }
 type Reservation = { robotId: string, generation: number, progressAt: number }
 
@@ -148,6 +148,8 @@ local function write(read: Read, writes: { ChangeSet.Write }, recordKey: string,
 end
 
 local function robotWrite(read: Read, writes: { ChangeSet.Write }, robot: Record)
+	-- Only commits that write this robot invalidate its repair hold, even within the same active millisecond.
+	robot.repairRevision = read.revision() + 1
 	write(read, writes, key(robot.id), (robot :: unknown) :: Value.Data)
 end
 
@@ -251,7 +253,7 @@ end
 local function ownsInventoryRobot(read: Read, robot: Record, location: State.RobotLocation): boolean
 	local current, itemId = Inventory.readRobotLocation(read, robot.id)
 	local item = if itemId then Inventory.readItem(read, itemId) else nil
-	return current == location and item ~= nil and item.contentId == robot.definitionId
+	return current == location and item ~= nil and item.robotId == robot.id and item.contentId == robot.definitionId
 end
 
 -- Crafting adds this batch to the first Inventory GRANT using the same ID and definition.
@@ -401,6 +403,52 @@ local function validatedPath(
 	return { list = list, distance = distance }
 end
 
+local function activeError(world: World, context: Context): Code?
+	local err = world.checkAuthority(context)
+	if err then return err end
+	if context.phase ~= "ACTIVE" then return "NOT_READY" end
+	return if context.activeTimeMs == world.time().activeTimeMs then nil else "CONFLICT"
+end
+
+-- Building reads the per-robot revision here and combines the returned HP write with its inventory plan.
+function Robot.newRepairPort(world: World)
+	local function stopped(read: Read, id: string): Record?
+		local robot = Robot.readRobot(read, id)
+		if not robot or robot.id ~= id or robot ~= Robot.readRobot(world, id) then return nil end
+		local definition, position = definitions[robot.definitionId], robot.position
+		if not definition or not Value.integer(robot.hp, 1, definition.maxHP) or not position or not validPoint(position)
+			or robot.enabled or robot.charge or robot.route or robot.recall
+			or (robot.activity ~= "MANUAL_STOP" and robot.activity ~= "IDLE" and robot.activity ~= "DEPLETED")
+			or not ownsInventoryRobot(read, robot, "DEPLOYED") then return nil end
+		return robot
+	end
+
+	local function readStopped(read: Read, id: string): { definitionId: string, hp: number, position: State.Position, damageRevision: number }?
+		local robot = stopped(read, id)
+		if not robot then return nil end
+		local point = assert(robot.position)
+		return { definitionId = robot.definitionId, hp = robot.hp, position = { point.x, point.y, point.z },
+			damageRevision = robot.repairRevision or 0 }
+	end
+
+	local function planRestore(read: Read, context: Context, id: string, expectedHP: number, maxHP: number): (ChangeSet.Plan?, Code?)
+		local denied = activeError(world, context)
+		if denied then return nil, denied end
+		if read.revision() ~= world.revision() then return nil, "CONFLICT" end
+		local robot = stopped(read, id)
+		if not robot then return nil, "INVALID_TARGET" end
+		if robot.hp ~= expectedHP then return nil, "CONFLICT" end
+		if maxHP ~= definitions[robot.definitionId].maxHP or robot.hp >= maxHP then return nil, "INVALID_STATE" end
+		local repaired = table.clone(robot)
+		repaired.hp = maxHP
+		local writes: { ChangeSet.Write } = {}
+		robotWrite(read, writes, repaired)
+		return { owner = "Robot", writes = writes }, nil
+	end
+
+	return { readStopped = readStopped, planRestore = planRestore }
+end
+
 function Robot.new(world: World, ports: Ports)
 	local requestPath = ports.requestWalkPath or world.requestScopedPath
 	local searches: { [string]: Search } = {}
@@ -408,15 +456,8 @@ function Robot.new(world: World, ports: Ports)
 		return ports.traversable(world, from, to, jump)
 	end
 
-	local function activeError(context: Context): Code?
-		local err = world.checkAuthority(context)
-		if err then return err end
-		if context.phase ~= "ACTIVE" then return "NOT_READY" end
-		return if context.activeTimeMs == world.time().activeTimeMs then nil else "CONFLICT"
-	end
-
 	local function deployed(context: Context, id: string): (Record?, Code?)
-		local err = activeError(context)
+		local err = activeError(world, context)
 		if err then return nil, err end
 		local saved = Robot.readRobot(world, id)
 		if not saved or saved.hp <= 0 or not saved.position or not ownsInventoryRobot(world, saved, "DEPLOYED") then
@@ -1250,7 +1291,7 @@ function Robot.new(world: World, ports: Ports)
 	end
 
 	local function planCommand(context: Context, command: Protocol.Command): (Batch?, Code?, Protocol.PublicResult?)
-		local denied = activeError(context)
+		local denied = activeError(world, context)
 		if denied then return nil, denied, nil end
 		if command.command == "Robot.Place" then
 			local place = command.payload
@@ -1445,7 +1486,7 @@ function Robot.new(world: World, ports: Ports)
 	-- The host settles this through the command's active timestamp before it changes live power inputs.
 	-- Charging completion and the robot's return intent share the Power revision.
 	local function planPower(context: Context, buildings: Power.BuildingRead): (Batch?, Code?, Power.Supply?)
-		local err = activeError(context)
+		local err = activeError(world, context)
 		if err then return nil, err, nil end
 		local result, failed, supply = Power.planSupply(world, context, buildings, arrivals)
 		if result and supply and #supply.chargeCompleted > 0 then
