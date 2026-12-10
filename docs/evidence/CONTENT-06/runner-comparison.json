@@ -1,0 +1,32 @@
+{
+  "baseline1200": "362 Inventory.SetQuickslot  OK\n694 Action.Begin ATTACK INVALID_TARGET\n2726 ENEMY-RUNNER hit-distance 0.4\n2726 hp 93\n3088 Action.Begin ATTACK OK\n3088 Action.End  OK\n3154 Action.Begin USE OK\n3154 Action.KeepAlive  OK\n2992 ENEMY-WALKER hit-distance 2.1\n2992 hp 83\n3405 Action.KeepAlive  INVALID_TARGET\n3704 Action.KeepAlive  INVALID_TARGET\n3988 Action.KeepAlive  INVALID_TARGET\n3942 ENEMY-RUNNER hit-distance 0.4\n3942 hp 76\n4304 Action.KeepAlive  INVALID_TARGET\n4587 Action.KeepAlive  INVALID_TARGET\n4459 ENEMY-WALKER hit-distance 2.1\n4459 hp 66\n4887 Action.KeepAlive  INVALID_TARGET\n5154 Action.KeepAlive  INVALID_TARGET\n5438 Action.KeepAlive  INVALID_TARGET\n5192 ENEMY-RUNNER hit-distance 6.6\n5192 hp 59\n5738 Action.KeepAlive  INVALID_TARGET\n6054 Action.KeepAlive  INVALID_TARGET\n6354 Action.KeepAlive  INVALID_TARGET\n6605 Action.Begin USE OK\n6605 Action.KeepAlive  OK\n6904 Action.KeepAlive  OK\n7204 Action.KeepAlive  OK\n7471 Action.KeepAlive  OK\n7771 Action.KeepAlive  INVALID_TARGET\n8071 Action.KeepAlive  INVALID_TARGET\n8387 Action.KeepAlive  INVALID_TARGET\n8654 Action.KeepAlive  INVALID_TARGET\n8921 Action.KeepAlive  INVALID_TARGET\n9221 Action.KeepAlive  INVALID_TARGET\nend ACTIVE travel 64 medRemaining 1 foodRemaining 0",
+  "candidate1500": "884 Inventory.SetQuickslot  OK\n1038 Action.Begin ATTACK INVALID_TARGET\n2203 ENEMY-RUNNER hit-distance 0.7\n2203 hp 93\n3087 Action.Begin ATTACK OK\n3087 Action.End  OK\n3153 Action.Begin USE OK\n3153 Action.KeepAlive  OK\n2452 ENEMY-WALKER hit-distance 2.4\n2452 hp 83\n3486 Action.KeepAlive  INVALID_TARGET\n3803 Action.KeepAlive  INVALID_TARGET\n4069 Action.KeepAlive  INVALID_TARGET\n4386 Action.KeepAlive  INVALID_TARGET\n3686 ENEMY-RUNNER hit-distance 0.7\n3686 hp 76\n4703 Action.KeepAlive  INVALID_TARGET\n3885 ENEMY-WALKER hit-distance 2.4\n3885 hp 66\n5002 Action.KeepAlive  INVALID_TARGET\n5303 Action.KeepAlive  INVALID_TARGET\n5586 Action.KeepAlive  INVALID_TARGET\n5852 Action.KeepAlive  INVALID_TARGET\n6153 Action.KeepAlive  INVALID_TARGET\n6470 Action.KeepAlive  INVALID_TARGET\n6786 Action.KeepAlive  INVALID_TARGET\n7053 Action.KeepAlive  INVALID_TARGET\n7103 Action.Begin USE OK\n7336 Action.KeepAlive  OK\n7653 Action.KeepAlive  OK\n7952 Action.KeepAlive  OK\n8236 Action.KeepAlive  INVALID_TARGET\n8536 Action.KeepAlive  INVALID_TARGET\n8836 Action.KeepAlive  INVALID_TARGET\n9119 Action.KeepAlive  INVALID_TARGET\n9386 Action.KeepAlive  INVALID_TARGET\n9686 Action.KeepAlive  INVALID_TARGET\nend ACTIVE travel 64 medRemaining 1 foodRemaining 0",
+  "aim1200": "201 Inventory.SetQuickslot  OK\n385 attack-observation range 10.049840927124023 forwardDot 0.995037853717804\n385 Action.Begin ATTACK INVALID_TARGET\n2900 ENEMY-RUNNER hit-distance 0\n2900 hp 93\n3101 attack-observation range 0.016548458486795425 forwardDot 0.9880832433700562\n3101 Action.Begin ATTACK OK\n3101 Action.End  OK\n3168 Action.Begin USE OK\n3168 Action.KeepAlive  OK\n3084 ENEMY-WALKER hit-distance 2\n3084 hp 83\n3468 Action.KeepAlive  INVALID_TARGET\n4167 ENEMY-RUNNER hit-distance 0\n4167 hp 76\n4534 ENEMY-WALKER hit-distance 2\n4534 hp 66\n6468 Action.Begin USE OK\n6468 Action.KeepAlive  OK\n6734 Action.KeepAlive  OK\n7001 Action.KeepAlive  OK\n7301 Action.KeepAlive  OK\n7568 Action.KeepAlive  INVALID_TARGET\nend ACTIVE travel 64 medRemaining 1 foodRemaining 0",
+  "aim1500": "211 Inventory.SetQuickslot  OK\n395 attack-observation range 10.049824714660645 forwardDot 0.9950379729270935\n395 Action.Begin ATTACK INVALID_TARGET\n2884 ENEMY-RUNNER hit-distance 0.7\n2884 hp 93\n3095 attack-observation range 0.6788282990455627 forwardDot 0.9950339198112488\n3095 Action.Begin ATTACK OK\n3095 Action.End  OK\n3162 Action.Begin USE OK\n3162 Action.KeepAlive  OK\n3117 ENEMY-WALKER hit-distance 2.1\n3117 hp 83\n3445 Action.KeepAlive  INVALID_TARGET\n4400 ENEMY-RUNNER hit-distance 0.7\n4400 hp 76\n4584 ENEMY-WALKER hit-distance 2.1\n4584 hp 66\n6444 Action.Begin USE OK\n6444 Action.KeepAlive  OK\n6711 Action.KeepAlive  OK\n7011 Action.KeepAlive  OK\n7311 Action.KeepAlive  OK\n7611 Action.KeepAlive  INVALID_TARGET\nend ACTIVE travel 64 medRemaining 1 foodRemaining 0",
+  "rejoin": {
+    "sameAccount": true,
+    "positive": true,
+    "sameRun": true,
+    "newNonce": true,
+    "slot": 2,
+    "hp": 100,
+    "time": 44
+  },
+  "farmedItemRejoin": {
+    "samePositiveAccount": true,
+    "sameWorld": true,
+    "sameRun": true,
+    "newSession": true,
+    "identicalItems": true,
+    "content": [
+      [
+        "FOOD-02",
+        1
+      ]
+    ],
+    "slot": 2,
+    "hp": 100,
+    "firstActiveSeconds": 54,
+    "returnActiveSeconds": 74
+  }
+}
