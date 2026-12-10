@@ -1641,6 +1641,9 @@ local function renderPanel()
 		menuGrid.Parent = nil
 		stack.Parent = list
 	end
+	-- Keep the native movement controls available in the world and behind open sheets.
+	local touchGui = playerGui:FindFirstChild("TouchGui")
+	gui.DisplayOrder = if page and touchGui and touchGui:IsA("ScreenGui") then touchGui.DisplayOrder + 1 else 0
 	panel.Visible = page ~= nil
 	close.Visible = page ~= "Death"
 	back.Visible = page ~= "Death" and page ~= "Menu"
