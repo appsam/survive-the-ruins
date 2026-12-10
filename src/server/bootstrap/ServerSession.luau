@@ -341,6 +341,7 @@ function ServerSession.new(options: Options)
 
 	return table.freeze({
 		acquire = acquire,
+		rightsStatus = writer.rightsStatus,
 		world = function(): World? return if session then session.world() else nil end,
 		activate = function(): boolean
 			if session == nil or closing then return false end

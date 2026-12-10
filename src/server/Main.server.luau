@@ -670,7 +670,9 @@ local function publishView(entry: Binding)
 		and not world.checkAuthority(context) and entry.player.Parent == Players then
 		entry.nextPublic = now + 0.25
 		entry.viewSeq += 1
-		gameplayView:FireClient(entry.player, PublicView.read(world, geometry, live, entry.viewSeq))
+		local public = PublicView.read(world, geometry, live, entry.viewSeq)
+		public.rightsStatus = entry.controller.rightsStatus()
+		gameplayView:FireClient(entry.player, public)
 	end
 	local model = entry.model
 	local humanoid = if model then model:FindFirstChildOfClass("Humanoid") else nil

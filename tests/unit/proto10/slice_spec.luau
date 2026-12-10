@@ -118,6 +118,8 @@ assert(input("Loot.TakeAll", { sourceContainerId = display.id }).ok)
 assert(#public(4).items > 0 and public(4).loot == nil and assert(Resource.readSite(world, site)).readyAtMs)
 assert(input("Loot.Open", { lootSiteId = recovery }).ok)
 local recovered = assert(public(5).loot)
+local sample = recovered.items[1]
+assert(sample.contentId == assert(Inventory.readItem(world,sample.id)).contentId and sample.contentId ~= sample.id)
 assert(recovered.siteId == recovery and #recovered.items == 1)
 assert(recovered.items[1].name == "막대기" and recovered.items[1].quantity == 1)
 assert(input("Loot.TakeAll", { sourceContainerId = recovered.id }).ok)
@@ -144,6 +146,15 @@ assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-01", gridX = -2, grid
 assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-14", gridX = 1, gridZ = 24, rotation = 0 }).ok)
 assert(input("Build.PlaceDirect", { recipeId = "RECIPE-FAC-06", gridX = 2, gridZ = 23, rotation = 0 }).ok)
 assert(#Building.ids(world) == 3 and public(5).station ~= nil and public(5).storage ~= nil)
+local bench = assert(public(6).station)
+local extraWood: Inventory.Grant = {kind="GRANT", to=bag, contentId="MAT-01", quantity=2}
+assert(world.commit(world.context(),assert((Inventory.plan(world,{extraWood},newId)))))
+assert(input("Craft.Start",{stationId=bench.id,recipeId="RECIPE-PRC-01"}).ok)
+local job = assert(public(7).jobProgress)
+local refund = assert(job.cancelReturn)
+assert(#refund == 1 and refund[1].contentId == "MAT-01" and refund[1].quantity == 2 and refund[1].destination == bag)
+assert(input("Craft.Cancel",{stationId=bench.id,jobId=job.jobId}).ok)
+assert(public(8).jobProgress == nil)
 assert(server.suspendCharacter())
 assert(world.context().phase == "LOADING" and world.context().runId == run)
 local paused = world.time().activeTimeMs
@@ -194,6 +205,18 @@ reconnect.watchdog()
 local flow = assert(assert(mounted).power())
 assert(flow.generation[solar].units == 60 * 200 and flow.consumption[light].units == 2 * 200)
 assert(Power.readBattery(restored, battery) == (60 - 2) * 200)
+local meters = assert(View.read(restored,map,assert(mounted),11).power)
+assert(meters.windowEndMs - meters.windowStartMs == 200)
+local seen = {}
+for _, row in meters.meters do
+	if row.facilityId == solar then assert(row.generatedE == flow.generation[solar].units / Power.unitsPerE)
+	elseif row.facilityId == light then assert(row.consumedE == flow.consumption[light].units / Power.unitsPerE)
+	elseif row.facilityId == battery then assert(row.storedE == Power.readBattery(restored,battery) / Power.unitsPerE and row.capacityE)
+	else continue end
+	assert(row.gridId == battery)
+	seen[row.facilityId] = true
+end
+assert(seen[solar] and seen[battery] and seen[light])
 print("[PROTO10 FIXTURE] composed solar generation, battery and light demand PASS")
 
 for wave, offset in Data.rules.difficulty.waveOffsetsMs do

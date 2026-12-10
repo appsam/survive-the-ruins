@@ -272,6 +272,18 @@ local function storageRoom(read: Read, id: string, contentId: string): number
 	return room
 end
 
+function Robot.storageWaitReason(read: Read, robot: Record): string?
+	if robot.activity ~= "WAIT_STORAGE" then return nil end
+	if not robot.storageId then return "UNCONFIGURED" end
+	local box = Inventory.readContainer(read,robot.storageId)
+	if not box or box.kind ~= "STORAGE" then return "UNAVAILABLE" end
+	local cargo = firstCargo(read,robot.id)
+	local content = if cargo then cargo.contentId else robot.resourceId
+	if not content then return "UNCONFIGURED" end
+	if box.autoFilter and not box.autoFilter[content] then return "FILTERED" end
+	return if storageRoom(read,robot.storageId,content) == 0 then "FULL" else "WAITING"
+end
+
 type Goal = {
 	from: Point, to: Point, target: string, generation: number?, dynamic: boolean?, chargingRoute: boolean?,
 	valid: ((Read, Goal) -> boolean)?,

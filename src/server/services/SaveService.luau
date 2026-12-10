@@ -442,6 +442,13 @@ function SaveService.new(options: Options)
 			authorityObserver = observer
 		end,
 		read = function(): Schema.Record? return confirmed end,
+		rightsStatus = function(): {state:string, revision:number?}
+			local current = health()
+			local state = if retry > 0 or current == "PAUSED_STORAGE" or current == "SESSION_LOST" or current == "CLOSED" then "UNAVAILABLE"
+				elseif current ~= "READY" or not confirmed or (pending and pending.kind == "OPERATION") then "PENDING"
+				else "CONFIRMED"
+			return {state=state, revision=if confirmed then confirmed.meta.storageRevision else nil}
+		end,
 		isDirty = function(): boolean return staged ~= nil end,
 		transitionPending = function(): boolean return pending ~= nil and pending.kind == "OPERATION" end,
 		size = function(): (number?, "TARGET" | "ABOVE_TARGET" | "WARNING"?)

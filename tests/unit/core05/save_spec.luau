@@ -151,8 +151,10 @@ local function leaseAndReadFailures()
 	local f = fixture()
 	local first, second = f.writer("first"), f.writer("second")
 	f.fake.controls.failReads = 1
+	assert(first.rightsStatus().state == "PENDING")
 	local created = 0
 	local result, failure = first.open(function() created += 1; return f.create() end)
+	assert(first.rightsStatus().state == "UNAVAILABLE" and first.rightsStatus().revision == nil)
 	assert(not result and failure == "UNAVAILABLE" and created == 0 and f.fake.controls.writes == 0)
 	f.time(2000)
 	f.fake.controls.pauseBeforeUpdate = true
@@ -162,6 +164,7 @@ local function leaseAndReadFailures()
 	end)
 	assert(coroutine.resume(acquisition))
 	assert(second.open(f.create) and persisted(f.fake).meta.lease.epoch == 1)
+	assert(second.rightsStatus().state == "CONFIRMED" and second.rightsStatus().revision == persisted(f.fake).meta.storageRevision)
 	assert(coroutine.resume(acquisition) and coroutine.status(acquisition) == "dead")
 	assert(f.fake.controls.writes == 1)
 
