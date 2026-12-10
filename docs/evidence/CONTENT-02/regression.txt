@@ -1,0 +1,61 @@
+B worktree / final Rojo place: 30 checks, 0 failures.
+
+content02-check_economy 0
+core01-check_data 0
+core02-check_place 0
+core03-check_place 0
+core04-check_inventory 0
+core05-check_save 0
+core06-check_base 0
+proto01-check_proto 0
+proto02-check_enemy 0
+proto03-check_resources 0
+proto04-check_crafting 0
+proto05-check_power 0
+proto06-check_robot 0
+proto08-check_client 0
+proto09-check_death 0
+proto10-check_slice 0
+proto_integration-check_integration 0
+proto_ports-check_ports 0
+review_fix01-check_review 0
+review_fix02-check_review 0
+review_fix03-check_review 0
+generated 0
+catalog 0
+world 0
+static-generated 0
+generated-runtime 0
+compile 0
+asset 0
+mobile-client 0
+mobile-trace 0
+
+regressions/content02-check_economy.txt
+
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+106 ordinary IDs, 7 environments, weighted boundary rolls and stale pickups:	1484
+85 recipe success/insufficient/replay, 21 facilities installed and destroyed; fixture robot plans	6
+64 repair success and rejection paths (37 bench, 21 facility, 6 robot owner-port fixtures)
+2 defense facilities: real power admission, target caps, line of sight, interval and commit replay
+Restored active job and unique boss reward; indoor occupancy gates the next generation
+137 economic acquisition paths, 34 materials/fuel, 8 tools; owner admission and recovery
+CONTENT-02 growth PASS	314	ordinary sites opened,	94	pickups,	2478000	active ms; FAC-01/14/02/17/19/20/05, processing, BOT-01/03, battery units	28650000
+
+regressions/generated.txt
+
+{"achievements": 30, "buildingTypes": 7, "buildings": 66, "definitions": 137, "errors": [], "lootEntries": 106, "lootSiteTemplateRefs": 314, "nodes": 188, "products": 23, "recipeCycle": false, "recipes": 85, "repair": 64, "tally": {"A": {"buildings": 21, "nodes": 66, "sites": 101}, "B": {"buildings": 21, "nodes": 66, "sites": 99}, "S": {"buildings": 24, "nodes": 56, "sites": 114}}}
+Generated modules match approved sources
+
+overlay.log
+
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+106 ordinary IDs, 7 environments, weighted boundary rolls and stale pickups:	1484
+85 recipe success/insufficient/replay, 21 facilities installed and destroyed; fixture robot plans	0
+64 repair success and rejection paths (37 bench, 21 facility, 6 robot owner-port fixtures)
+2 defense facilities: real power admission, target caps, line of sight, interval and commit replay
+Restored active job and unique boss reward; indoor occupancy gates the next generation
+137 economic acquisition paths, 34 materials/fuel, 8 tools; owner admission and recovery
+CONTENT-02 growth PASS	314	ordinary sites opened,	94	pickups,	2478000	active ms; FAC-01/14/02/17/19/20/05, processing, BOT-01/03, battery units	28650000

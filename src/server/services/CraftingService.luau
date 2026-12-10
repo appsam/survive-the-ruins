@@ -32,7 +32,7 @@ export type Job = {
 	jobId: string, stationId: string, recipeId: string?, recipeVersion: number,
 	status: Progress, consumed: Materials, consumedFrom: { [string]: Materials },
 	startedAtMs: number, processedAtMs: number, remainingActiveMs: number,
-	output: Output?, repairItemId: string?,
+	output: Output?, repairItemId: string?, pendingRobotId: string?,
 }
 export type Supply = {
 	read fromActiveMs: number,
@@ -47,7 +47,7 @@ export type Ports = {
 	},
 	-- This is the C port RobotService.planCreate, including Power.planInitializeRobot.
 	read planCreateRobot: (Read, string, string) -> (Batch?, Code?),
-	read unlocked: ((Read, Context, string, string?) -> boolean)?,
+	read unlocked: ((Read, Context, string?, string) -> boolean)?,
 }
 
 local definitions: { [string]: Definition } = {}
@@ -74,7 +74,7 @@ end
 
 function Crafting.powerDemand(read: Read, station: string): (number?, number?)
 	local job = Crafting.readJob(read, station)
-	if job == nil or job.status == "READY" then return nil, nil end
+	if job == nil or job.status == "READY" or job.remainingActiveMs == 0 then return nil, nil end
 	return job.startedAtMs, job.processedAtMs + job.remainingActiveMs
 end
 
@@ -186,7 +186,7 @@ function Crafting.new(ports: Ports)
 	end
 
 	local function checkRecipe(read: Read, context: Context, recipe: Recipe): Code?
-		if recipe.blueprintId and (ports.unlocked == nil or not ports.unlocked(read, context, recipe.blueprintId, recipe.unlockBossId)) then
+		if recipe.blueprintId and (ports.unlocked == nil or not ports.unlocked(read, context, recipe.unlockBossId, recipe.blueprintId)) then
 			return "BLOCKED"
 		end
 		return nil
@@ -247,7 +247,16 @@ function Crafting.new(ports: Ports)
 		end
 		local inventory, err = Inventory.plan(read, ops, ports.newId)
 		if inventory == nil then return nil, err or "INTERNAL_ERROR", nil end
-		local job: Job = { jobId = "job:" .. (read.revision() + 1), stationId = f.id,
+		local pendingRobotId: string? = nil
+		if recipe and definitions[recipe.outputId].form == "ROBOT_PORTABLE_OR_DEPLOYED" then
+			local id = ports.newId()
+			if not Value.isId(id) or #id > 110 then return nil, "CONFLICT", nil end
+			-- The owner planner is side-effect free. Reject unsupported definitions before reserving materials.
+			local creation, failure = ports.planCreateRobot(read, id, recipe.outputId)
+			if not creation then return nil, failure or "NOT_READY", nil end
+			pendingRobotId = id
+		end
+		local job: Job = { pendingRobotId = pendingRobotId, jobId = "job:" .. (read.revision() + 1), stationId = f.id,
 			recipeId = if recipe then recipe.id else nil,
 			recipeVersion = if recipe then Runtime.recipes.definitionVersion else Runtime.repair.definitionVersion,
 			status = if powered then "WAIT_POWER" else "RUNNING", remainingActiveMs = durationMs,
@@ -287,7 +296,7 @@ function Crafting.new(ports: Ports)
 		return start(read, context, f, cost, ms, nil, item)
 	end
 
-	local function completion(read: Read, job: Job, effects: typeof(compose(nil :: never))): Code?
+	local function completion(read: Read, job: Job, effects: typeof(compose(nil :: never))): (Code?, boolean?)
 		local outputContainer = outputId(job.stationId)
 		local ops: { Inventory.Operation } = {}
 		if Inventory.readContainer(read, outputContainer) == nil then
@@ -299,11 +308,16 @@ function Crafting.new(ports: Ports)
 			local def = definitions[job.output.contentId]
 			local robotId: string? = nil
 			if def.form == "ROBOT_PORTABLE_OR_DEPLOYED" then
-				robotId = ports.newId()
-				if not Value.isId(robotId) or #robotId > 110 then return "CONFLICT" end
+				robotId = job.pendingRobotId or ports.newId()
+				if not Value.isId(robotId) or #robotId > 110 then return "CONFLICT", nil end
 				local plan, denied = ports.planCreateRobot(read, robotId, job.output.contentId)
-				if plan == nil then return denied or "NOT_READY" end
-				if not effects.add(plan) then return "CONFLICT" end
+				if plan == nil then
+					-- A saved job can outlive its owner adapter. Keep it claim-free and refundable
+					-- while the shared power clock and unrelated stations continue advancing.
+					if denied == nil or denied == "INVALID_TARGET" or denied == "NOT_READY" then return nil, true end
+					return denied, nil
+				end
+				if not effects.add(plan) then return "CONFLICT", nil end
 			end
 			table.insert(ops, outputGrant(outputContainer, job.output, robotId))
 		else
@@ -315,8 +329,8 @@ function Crafting.new(ports: Ports)
 			table.insert(ops, move)
 		end
 		local inventory, err = Inventory.plan(read, ops, ports.newId)
-		if inventory == nil then return err or "INTERNAL_ERROR" end
-		return if effects.add(inventory) then nil else "CONFLICT"
+		if inventory == nil then return err or "INTERNAL_ERROR", nil end
+		return if effects.add(inventory) then nil else "CONFLICT", nil
 	end
 
 	local function advance(effects: typeof(compose(nil :: never)), job: Job, throughMs: number, workedMs: number): Code?
@@ -325,9 +339,9 @@ function Crafting.new(ports: Ports)
 		updated.processedAtMs = throughMs
 		updated.remainingActiveMs = math.max(0, job.remainingActiveMs - workedMs)
 		if updated.remainingActiveMs == 0 then
-			local err = completion(effects.view, job, effects)
+			local err, waitingForOwner = completion(effects.view, job, effects)
 			if err then return err end
-			updated.status = "READY"
+			updated.status = if waitingForOwner then "RUNNING" else "READY"
 		else
 			updated.status = if workedMs > 0 then "RUNNING" else "WAIT_POWER"
 		end

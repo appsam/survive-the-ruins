@@ -53,6 +53,8 @@ export type InitialLoot = { [string]: string }
 export type Options = {
 	recoverySupply: RecoverySupply?,
 	initialLoot: InitialLoot?,
+	-- Only map-approved outdoor floor slots may use the OUTDOOR weight row.
+	outdoorFloorIds: { string }?,
 	newId: () -> string,
 	-- Start the same random stream for every retry of a Run/site/generation.
 	randomForGeneration: (string, string, number) -> Pick,
@@ -61,6 +63,8 @@ export type Options = {
 	actorPosition: (ReadPort, Actor) -> Position?,
 	access: (ReadPort, Actor, Target) -> Code?,
 	spawnClear: (ReadPort, Target, number) -> boolean,
+	-- The map host checks indoor occupancy and facility collisions using the template footprint.
+	indoorRefillClear: ((ReadPort, Target) -> boolean)?,
 	dropPosition: (ReadPort, Context) -> Position?,
 	dropClear: (ReadPort, Position) -> boolean,
 	producer: (ReadPort, string) -> Producer?,
@@ -78,7 +82,7 @@ type Stats = {
 	outputContentIds: { string }?, outputBufferUnits: number?,
 }
 type Node = { rewardId: string, rewardQty: number, maxHP: number }
-type LootSite = { buildingId: string, kind: "CONTAINER" | "FLOOR", buildingType: string }
+type LootSite = { buildingId: string?, kind: "CONTAINER" | "FLOOR", buildingType: string }
 export type Drop = { position: Position, kind: DropKind?, expiresAtMs: number? }
 type Buffer = { lastCycle: number, definitionId: string }
 
@@ -111,17 +115,21 @@ for _, group in loot.groups do
 	groups[group.group] = (group.entries :: unknown) :: { LootEntry }
 end
 
-function Resource.readSite(read: ReadPort, id: string, recoverySupply: RecoverySupply?): Site?
+local function initialSite(read: ReadPort, id: string, known: boolean): Site?
 	local stored = (read.read("resources", "site:" .. id) :: unknown) :: Site?
 	if stored then
 		return stored
 	end
 	local nodeType = nodes[id]
-	if nodeType or lootSites[id] or (recoverySupply and recoverySupply[id]) then
+	if nodeType or known then
 		local site: Site = { generation = 1, status = "AVAILABLE", hp = if nodeType then nodeDefinitions[nodeType].maxHP else nil }
 		return (table.freeze(site) :: unknown) :: Site?
 	end
 	return nil
+end
+
+function Resource.readSite(read: ReadPort, id: string, recoverySupply: RecoverySupply?): Site?
+	return initialSite(read, id, lootSites[id] ~= nil or (recoverySupply ~= nil and recoverySupply[id] ~= nil))
 end
 
 function Resource.readDrop(read: ReadPort, id: string): Drop?
@@ -284,9 +292,19 @@ function Resource.new(options: Options)
 	local recovery: RecoverySupply = options.recoverySupply or {}
 	assert(Value.finite(options.interactionRangeStuds) and options.interactionRangeStuds > 0)
 
+	local sites = table.clone(lootSites)
+	for _, id in options.outdoorFloorIds or {} do
+		assert(Value.isId(id) and #id <= 100 and not (nodes[id] or sites[id] or recovery[id]), "invalid outdoor slot")
+		sites[id] = { kind = "FLOOR", buildingType = "OUTDOOR" }
+	end
+	local function readSite(read: ReadPort, id: string): Site?
+		return initialSite(read, id, sites[id] ~= nil or recovery[id] ~= nil)
+	end
+
 	local function siteTarget(read: ReadPort, id: string): Target?
-		local site = lootSites[id]
+		local site = sites[id]
 		local isLoot = site ~= nil or recovery[id] ~= nil
+		if not isLoot and not nodes[id] then return nil end
 		local position = options.sitePosition(read, id)
 		if not finitePosition(position) then return nil end
 		return { id = id, position = assert(position), kind = if isLoot then "LOOT" else "NODE",
@@ -310,7 +328,7 @@ function Resource.new(options: Options)
 	end
 
 	local function readLootSource(read: ReadPort, id: string): (string?, Inventory.Container?)
-		local site = Resource.readSite(read, id, recovery)
+		local site = readSite(read, id)
 		if site == nil or site.readyAtMs ~= nil then return nil, nil end
 		local container, _, used = Inventory.readContainer(read, sourceId(id))
 		if container == nil or used == 0 then return nil, nil end
@@ -334,7 +352,7 @@ function Resource.new(options: Options)
 				table.insert(operations, lootGrant(entry.contentId, entry.quantity, destination, pick))
 			end
 		else
-			local grants = rollLoot(lootSites[id], destination, pick)
+			local grants = rollLoot(sites[id], destination, pick)
 			local initial = if generation == 1 and options.initialLoot then options.initialLoot[id] else nil
 			if initial then
 				-- Preserve an ordinary roll of this item. Otherwise replace one roll without adding a slot.
@@ -366,12 +384,12 @@ function Resource.new(options: Options)
 	local function planOpen(read: ReadPort, context: Context, id: string): (Batch?, Code?)
 		local denied = active(context)
 		if denied then return nil, denied end
-		if lootSites[id] == nil and recovery[id] == nil then return nil, "INVALID_TARGET" end
+		if sites[id] == nil and recovery[id] == nil then return nil, "INVALID_TARGET" end
 		local target = siteTarget(read, id)
 		if target == nil then return nil, "INVALID_TARGET" end
 		denied = checkAccess(read, player(context), target, options.interactionRangeStuds)
 		if denied then return nil, denied end
-		local site = assert(Resource.readSite(read, id, recovery))
+		local site = assert(readSite(read, id))
 		if site.readyAtMs then return nil, "COOLDOWN" end
 		if readLootSource(read, id) then return nil, nil end
 		return materializeLoot(read, context, id, site.generation)
@@ -380,7 +398,7 @@ function Resource.new(options: Options)
 	local function planRefill(read: ReadPort, context: Context, id: string): (Batch?, Code?)
 		local denied = active(context)
 		if denied then return nil, denied end
-		local site = Resource.readSite(read, id, recovery)
+		local site = readSite(read, id)
 		if site == nil then return nil, "INVALID_TARGET" end
 		local now = context.activeTimeMs
 		if site.readyAtMs == nil or now < site.readyAtMs then return nil, nil end
@@ -389,7 +407,10 @@ function Resource.new(options: Options)
 		local _, _, usage = Inventory.readContainer(read, sourceId(id))
 		if usage and usage > 0 then return nil, "CONFLICT" end
 		local key = "site:" .. id
-		if not options.spawnClear(read, target, rules.refillOutdoorClearanceStuds) then
+		local indoor = options.indoorRefillClear
+		local clear = if target.buildingId and indoor then indoor(read, target)
+			else options.spawnClear(read, target, rules.refillOutdoorClearanceStuds)
+		if not clear then
 			if site.status == "WAIT_CLEARANCE" then return nil, nil end
 			local waiting = table.clone(site)
 			waiting.status = "WAIT_CLEARANCE"
@@ -430,7 +451,7 @@ function Resource.new(options: Options)
 			return combine(read, { write(read, "drop:" .. dropId, nil) }, finished), nil, collected
 		end
 		if siteId then
-			local site = Resource.readSite(read, siteId, recovery)
+			local site = readSite(read, siteId)
 			if site then
 				local refill = if nodes[siteId] then rules.nodeRefillMs else rules.lootRefillMs
 				batch = combine(read, { write(read, "site:" .. siteId, emptied(site, context.activeTimeMs, refill)) }, batch)
@@ -464,7 +485,7 @@ function Resource.new(options: Options)
 
 	local function hitNode(read: ReadPort, context: Context, id: string, generation: number, damage: number,
 		interval: number, cooldownKey: string, destination: string, tool: string?): (Batch?, Code?, Outcome?)
-		local site = assert(Resource.readSite(read, id, recovery))
+		local site = assert(readSite(read, id))
 		if site.generation ~= generation then return nil, "CONFLICT", nil end
 		if site.status ~= "AVAILABLE" then return nil, "INVALID_STATE", nil end
 		local now = context.activeTimeMs
@@ -740,7 +761,7 @@ function Resource.new(options: Options)
 
 	return table.freeze({
 		planCommand = planCommand, planRewards = planRewards,
-		readLootSource = readLootSource,
+		readLootSource = readLootSource, readSite = readSite,
 		planRefill = planRefill,
 		planHarvest = planHarvest,
 		planRobotHarvest = planRobotHarvest,

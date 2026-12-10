@@ -1,0 +1,16 @@
+FAC-01 activeMs=492480 pickups=89
+FAC-14 activeMs=974532 pickups=193
+refills 5 pickups 211
+FAC-02 activeMs=1247567 pickups=239
+MEC-01 activeMs=1259582 pickups=239
+ELE-01 activeMs=1269600 pickups=239
+FAC-17 activeMs=1306620 pickups=239
+FAC-19 activeMs=1333640 pickups=248
+FAC-20 activeMs=1847707 pickups=331
+refills 10 pickups 430
+FAC-05 activeMs=3099873 pickups=557
+refills 15 pickups 648
+BOT-01 activeMs=4126009 pickups=719
+refills 20 pickups 853
+BOT-03 activeMs=5167142 pickups=887
+PASS live router 7 facilities, processing, fuel, BOT-01/03; refills=20 pickups=887

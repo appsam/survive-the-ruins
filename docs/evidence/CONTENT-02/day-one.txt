@@ -1,0 +1,4 @@
+seed=10402 trials=10000 unlocked S slots=114 day=12 min
+12 sites | wood/min 0.254 | scrap/min 0.327 | bench 0.20% | bench+storage 0.00% | any tool 69.75%
+24 sites | wood/min 0.505 | scrap/min 0.654 | bench 3.26% | bench+storage 0.10% | any tool 90.97%
+36 sites | wood/min 0.750 | scrap/min 0.973 | bench 11.90% | bench+storage 0.79% | any tool 97.35%
