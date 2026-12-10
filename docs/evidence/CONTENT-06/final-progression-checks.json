@@ -1,0 +1,96 @@
+{
+  "repairs": {
+    "fromHP": 184,
+    "toHP": 200,
+    "woodConsumed": 1,
+    "wrenchWear": 1,
+    "observedActiveMs": 1050
+  },
+  "door": [
+    "path Success 10 sweep 00001111111111111110000",
+    "grid -38 -36 OK",
+    "grid -37 -36 OK",
+    "grid -36 -36 OK",
+    "grid -35 -36 OK",
+    "path NoPath 0 sweep 00000000000000000000000"
+  ],
+  "preparedHost": {
+    "robotFieldRepairs": 6,
+    "restoredRobots": 6,
+    "productionDelivery": 1,
+    "batteryAndLight": true,
+    "defense": true,
+    "boss": true
+  },
+  "longRunRestore": {
+    "accountProgress": true,
+    "day": 1,
+    "sameTime": true,
+    "scope": {
+      "inventory": {
+        "keys": 53,
+        "equal": true
+      },
+      "player": {
+        "keys": 3,
+        "equal": true
+      },
+      "power": {
+        "keys": 1,
+        "equal": true
+      },
+      "runProgress": {
+        "keys": 0,
+        "equal": true
+      },
+      "robots": {
+        "keys": 0,
+        "equal": true
+      },
+      "facilities": {
+        "keys": 5,
+        "equal": true
+      },
+      "jobs": {
+        "keys": 0,
+        "equal": true
+      }
+    },
+    "sameRun": true,
+    "sameWorld": true,
+    "activeMs": 323550
+  },
+  "identity": {
+    "sameAccount": true,
+    "sameWorld": true,
+    "sameRun": true,
+    "newNonce": true,
+    "day": 1,
+    "active": 344878
+  },
+  "lastRunState": {
+    "profile": "formal/1200",
+    "activeMs": 567619,
+    "day": 1,
+    "phase": "DEAD_PENDING",
+    "hp": 0,
+    "hunger": 94,
+    "facilities": {
+      "FAC-14": 94,
+      "FAC-06": 24
+    }
+  },
+  "seededWorker": {
+    "profile": "formal/1200",
+    "wireCrafts": 2,
+    "batteryCraftedAndInstalled": true,
+    "workerCraftedClaimedPlaced": true,
+    "configuredMode": "HARVEST",
+    "depositedWood": 10,
+    "chargeRequested": true,
+    "energyIncreaseObserved": true,
+    "undockedReturningActivity": "MOVING",
+    "robotEnergyE": 99.99666666666667,
+    "batteryE": 75.84453333333333
+  }
+}
