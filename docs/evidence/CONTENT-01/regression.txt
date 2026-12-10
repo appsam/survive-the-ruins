@@ -1,0 +1,315 @@
+Rejected duplicate ID, invalid reference, recipe cycle, product ID and changed source SHA-256.
+Built Place contains server-only RuntimeData and public-only ContentDisplay at their mapped paths.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+Compiled Rojo server entry point and verified its require targets.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+Compiled Rojo server entry point and verified its require targets.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+[CONTENT-01] 10 melee, 9 ranged, 6 ammo, 8 armor; scatter occlusion, replay and atomic cost passed
+R10 passed: final valid ranged shot, planner failure, commit conflict and broken weapon rejection.
+R11 passed: real lethal damage and starvation plans, hidden previews, lost response, replay, reconnect and revival.
+PROTO-01 passed: 10 scenario groups (CT-04/07, command replay, ownership and durable death).
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+[CONTENT-01] lethal sweep, robot cursor, repeated pending operation and durable death passed
+[CONTENT-01] all five definitions; ranged reach, regional exclusion, DAY 15 breaker facility attack passed
+[CONTENT-01] B independent, ranged dodge/hit, 4+4 summons, no child loot, exit reset, repeat rewards and save passed
+[LAST-SURVIVAL] DAY 1 walker facility override, robot damage, cadence and DAY 2 reset passed
+PROTO-02 passed: 8 scenario groups (CT-04/05/07 and RISK-PATH-01 reproduction).
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[T2-A] LOCAL first stock, unchanged refills, equipment durability, duplicate loot and restore passed
+PROTO-03 passed: 7 scenario groups (CT-02/05/06, real loot durability and atomic DROP cleanup).
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+PROTO-04 passed: 8 scenario groups (CT-02/03/06, actual loot/craft/install path, mocked C power and robot plans).
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[PROTO05] Real Inventory fuel cap, withdrawal, proportional burn, conflict and 500E bound passed
+[PROTO05] Day/night edge, fractional persistence, distance and one-battery generation passed
+[PROTO05] Defense > charge > work > light, FIFO/ID, no pooling, partial charge and blackout passed
+[PROTO05] One reservation, FIFO/ID, dock gate, full-charge return once, cancellation and disconnect passed
+[PROTO05] CT-07 real active clock, pause, restored slice and zero offline production passed
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[R08 PROBE] owner snapshot recovery, rate limit, rejoin, explicit session replacement and stale messages passed
+[R09 PROBE] new commit receipt once, duplicate/failure/conflict/stale suppression and consumer failure isolation passed
+[PROTO05] Real Inventory fuel cap, withdrawal, proportional burn, conflict and 500E bound passed
+[PROTO05] Day/night edge, fractional persistence, distance and one-battery generation passed
+[PROTO05] Defense > charge > work > light, FIFO/ID, no pooling, partial charge and blackout passed
+[PROTO05] One reservation, FIFO/ID, dock gate, full-charge return once, cancellation and disconnect passed
+[PROTO05] CT-07 real active clock, pause, restored slice and zero offline production passed
+[PROTO06] Mock path work/delivery with real reservation, Inventory, Power and revision checks passed
+[PROTO06] BOT-03 defense, obstruction, valid hit energy, follow catch-up and hysteresis passed
+[PROTO06] Max-rate consumption, integrated charging, depleted recall, docking and cargo-preserving destruction passed
+[PROTO06] Actual path-length early return, blackout hold, exact full charge and condition recheck passed
+[PROTO06] Real World barrier permit with heavy E and pickaxe wear, grade gate, recovery and permanent opening passed
+[PROTO06] Late path rejected after stop and stale lease; saved HP/E/ID, position and active time round-trip passed
+[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID
+[R14] The final movement units can reach the dock and start charging at zero
+[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once
+[R16] 240ms paths move both robots and both enemies with 200ms Power settlement
+[R16] 80ms paths move both robots and both enemies with 200ms Power settlement
+[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed
+[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage
+[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves
+[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed
+[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[P08 UNIT] generation, delta gaps, stale view, correlated failures, select-slot and tap/hold PASS
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+R18/R19 passed: delayed, failed and stale preparation, exact immunity, pinned revive position, replay conflict and legacy history.
+PROTO-09 passed: CT-08/09/11 death, durable receipts, revive/reset races, retention, immunity and mock isolation.
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[PROTO10] LOCAL recovery ownership, real loot pickup, cooldown and roaming profile isolation PASS
+[PROTO10] Router, blocked/open canonical loot, owner view, pickup and empty spawn PASS
+[PROTO10 FIXTURE] real compose, build costs, active character loss, save/reacquire, and offline freeze PASS
+[PROTO10 FIXTURE] composed solar generation, battery and light demand PASS
+[PROTO10 FIXTURE] three invasion waves at canonical time boundaries PASS
+[PROTO10] Three LOCAL profiles spawn 8/12/30 actual composed units before the first night PASS
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+[R17] In-memory session: active deadline, both pickup/expiry outcomes, rejoin, HP/E/ID and permanent boss reward passed
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+R11–R13 passed: 6 scenario groups (durable death, initial durability, empty drop ownership).
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 51 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.
+CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.
+CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.
+CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.
+CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.
+CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.
+CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.
+CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.
+R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.
+R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.
+R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.
+[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed
+[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed
+[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed
+[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed
+[R08 PROBE] owner snapshot recovery, rate limit, rejoin, explicit session replacement and stale messages passed
+[R09 PROBE] new commit receipt once, duplicate/failure/conflict/stale suppression and consumer failure isolation passed

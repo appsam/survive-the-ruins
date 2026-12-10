@@ -1,0 +1,66 @@
+{
+  "environment": "macOS, unpublished Roblox Studio Play, server test world with fixture clock, FakeDataStore and test grants",
+  "recording": "wob-20692000010",
+  "result": {
+    "result": {
+      "A": {
+        "core": "BOSS-01",
+        "patterns": {
+          "SLAM": 7,
+          "DASH": 5,
+          "SWEEP": 26
+        },
+        "windupSamples": 169,
+        "remainingPlayerHP": 100,
+        "wear": 62,
+        "fromHP": 4000,
+        "summons": 0,
+        "hitCommands": 62
+      },
+      "shotgun": {
+        "wear": 2,
+        "rounds": 2,
+        "unblockedDamage": 36
+      },
+      "B": {
+        "core": "BOSS-02",
+        "patterns": {
+          "SLAM": 12,
+          "MELEE": 65
+        },
+        "windupSamples": 137,
+        "remainingPlayerHP": 100,
+        "wear": 124,
+        "fromHP": 8000,
+        "summons": 8,
+        "hitCommands": 124
+      },
+      "approach": {
+        "paths": 6,
+        "crossed": 3,
+        "hitTicks": 4,
+        "playerLoss": 60,
+        "samples100ms": 40
+      },
+      "raycasts": 3563,
+      "door": {
+        "hammerWear": 1,
+        "damageOpportunities": 4,
+        "ticksWithDamage": 4,
+        "playerLoss": 40,
+        "reachableCandidates": 3
+      }
+    },
+    "pass": true
+  },
+  "console": [
+    "[CONTENT-01] lethal sweep, robot cursor, repeated pending operation and durable death passed",
+    "[CONTENT-01] all five definitions; ranged reach, regional exclusion, DAY 15 breaker facility attack passed",
+    "[CONTENT-01] B independent, ranged dodge/hit, 4+4 summons, no child loot, exit reset, repeat rewards and save passed",
+    "PROTO-02 passed: 8 scenario groups (CT-04/05/07 and RISK-PATH-01 reproduction).",
+    "[CONTENT-01] 10 melee, 9 ranged, 6 ammo, 8 armor; scatter occlusion, replay and atomic cost passed",
+    "PROTO-01 passed: 10 scenario groups (CT-04/07, command replay, ownership and durable death)."
+  ],
+  "sourceBuildSha256": "d1d2274a37c345792ce879b401a7e6d7d5bdf5bec42912486eaf17b2ff8ed8ff",
+  "originalVideoSha256": "58e017139cabd51be88bffa3002010fda9d45b39ad6552a0ebf792aee21faa77"
+}
