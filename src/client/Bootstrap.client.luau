@@ -182,6 +182,7 @@ local preview = if fixtures then fixtures:WaitForChild("Exchange") :: RemoteEven
 local gameplayView = if not preview then remotes:WaitForChild("GameplayView") :: RemoteEvent else nil
 local world = Workspace:WaitForChild("WorldView")
 local projection: View? = nil
+local meterSource: View? = nil
 local latestViewRevision = 0
 local missingRevision: number? = nil
 local function worldUnavailable(): boolean
@@ -1073,7 +1074,7 @@ local function displaySerial(id: string): string
 end
 local function powerReadings(data: View)
 	local supply = data.power
-	if not supply or supply.windowEndMs <= supply.windowStartMs or #supply.meters == 0 then
+	if not supply then
 		row(tx("ui.power.notMetered"), nil, nil)
 		return
 	end
@@ -1086,7 +1087,7 @@ local function powerReadings(data: View)
 		if grid.generatedE ~= nil then table.insert(text, flow("ui.power.actual.output", grid.generatedE)) end
 		if grid.consumedE ~= nil then table.insert(text, flow("ui.power.actual.draw", grid.consumedE)) end
 		row(tx("ui.power.partial") .. "  ·  " .. displaySerial(grid.id), nil, nil)
-		row(table.concat(text, "   /   "), nil, nil)
+		row(if #text > 0 then table.concat(text, "   /   ") else tx("ui.power.notMetered"), nil, nil)
 	end
 	for _, meter in supply.meters do
 		local values = {}
@@ -1098,7 +1099,7 @@ local function powerReadings(data: View)
 		end
 		local state = meter.generationStatus or meter.chargerSupply
 		if state and WorkshopTelemetry.meterKey[state] then table.insert(values, tx(WorkshopTelemetry.meterKey[state])) end
-		instrument(meter.definitionId, contentName(meter.definitionId) .. " · " .. displaySerial(meter.facilityId), table.concat(values,"   /   "))
+		instrument(meter.definitionId, contentName(meter.definitionId) .. " · " .. displaySerial(meter.facilityId), if #values > 0 then table.concat(values, "   /   ") else tx("ui.power.notMetered"))
 	end
 end
 
@@ -1937,14 +1938,9 @@ local function renderPanel()
 			local stage = robot.chargeStage
 			if stage and WorkshopTelemetry.stageKey[stage] then
 				row(tx(WorkshopTelemetry.stageKey[stage]) .. (if robot.chargeStationId then "   ·   " .. displaySerial(robot.chargeStationId) else ""), nil, nil)
-				local supply = data.power
-				if supply and supply.windowEndMs > supply.windowStartMs then
-					for _, meter in supply.meters do
-						if meter.facilityId == robot.chargeStationId and meter.consumedE ~= nil then
-							row(tx("ui.power.actual.draw") .. "  " .. tx("ui.power.value.e", {value=meter.consumedE}), nil, nil)
-						end
-					end
-				end
+				local draw = ViewChanges.chargeReading(data)
+				row(tx("ui.power.actual.draw") .. "  " .. (if draw ~= nil then tx("ui.power.value.e", {value=draw})
+					else tx("ui.power.notMetered")), nil, nil)
 			end
 			if robot.resourceId then row(tx("ui.common.work.resource") .. " · " .. contentName(robot.resourceId), nil, nil) end
 			if robot.targetId then row(tx("ui.common.work.target") .. " · " .. contentName(robot.targetId), nil, nil) end
@@ -2379,8 +2375,19 @@ local function updatePanelAuthority()
 		setPage(nil)
 	end
 end
+local function applyView(payload: View)
+	local prior = projection
+	local visible, source = ViewChanges.confirmPower(payload, prior, ClientState.read(), ClientState.activeTimeMs())
+	meterSource = source
+	projection = visible :: View
+	if page and ViewChanges.changed(page, workshopFilter, prior, visible) then
+		if next(panelPointers) then deferredPage = page else renderPanel() end
+	end
+end
+
 sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 	local previous = ClientState.read()
+	local previousClock = ClientState.activeTimeMs()
 	local changed, gap = ClientState.receiveWithGap(packet)
 	-- The snapshot responder can resend the same authoritative state after a pause.
 	if not changed and snapshotNeeded and not worldUnavailable() and ClientState.confirms(packet)
@@ -2393,7 +2400,7 @@ sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 	if gap and packet.kind == "DELTA" then
 		snapshotNeeded = true
 		missingRevision = math.max(missingRevision or 0, packet.toRevision)
-		projection, useItem = nil, nil
+		projection, meterSource, useItem = nil, nil, nil
 		stopHold()
 		clearPreview()
 		showHud()
@@ -2406,7 +2413,7 @@ sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 			snapshotNeeded, missingRevision = false, nil
 		end
 		if ownerChanged then
-			projection = nil
+			projection, meterSource = nil, nil
 			latestViewRevision = 0
 			noticeIndex += 1
 			notice.Text, notice.BackgroundTransparency = "", 1
@@ -2426,6 +2433,9 @@ sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 		showHud()
 		if page == "Death" then renderPanel() end
 	end
+	if meterSource and not authorityUnavailable() and ClientState.activeTimeMs() ~= previousClock then
+		applyView(meterSource)
+	end
 end)
 result.OnClientEvent:Connect(requests.receive)
 if gameplayView then
@@ -2434,12 +2444,9 @@ if gameplayView then
 		latestViewRevision = payload.viewRevision
 		if authorityUnavailable() then return end
 		local prior = projection
-		projection = payload
+		applyView(payload)
 		if placement and rejectedPlacement and prior and not Value.equal((prior.items :: unknown) :: Value.Data, (payload.items :: unknown) :: Value.Data) then rejectedPlacement = nil end
 		showHud()
-		if page and ViewChanges.changed(page, workshopFilter, prior, payload) then
-			if next(panelPointers) then deferredPage = page else renderPanel() end
-		end
 	end)
 end
 if preview then
@@ -2447,7 +2454,8 @@ if preview then
 		if kind == "result" then
 			requests.receive(payload)
 		elseif kind == "view" and Projection.accepts(ClientState.read(), projection, payload) then
-			projection = payload
+			if authorityUnavailable() then return end
+			applyView(payload)
 			updatePanelAuthority()
 			showHud()
 			renderPanel()
@@ -2464,7 +2472,7 @@ for _, attribute in { "Day", "Period", "Phase", "ActiveSeconds" } do
 	world:GetAttributeChangedSignal(attribute):Connect(function()
 		if attribute == "Phase" then
 			if authorityUnavailable() then
-				projection = nil
+				projection, meterSource = nil, nil
 				stopHold()
 				clearPreview()
 				useItem = nil

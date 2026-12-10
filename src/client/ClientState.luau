@@ -6,6 +6,7 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 local function new()
 	local latest: Protocol.FullSync? = nil
 	local generation = 0
+	local clockMs: number? = nil
 
 	-- A snapshot request returns a SESSION handshake even if the owner revision is unchanged.
 	local function confirms(message: Protocol.SyncMessage): boolean
@@ -80,10 +81,20 @@ local function new()
 				deathRevision = if current.fullSnapshot.death then current.fullSnapshot.death.revision else nil,
 			}
 			if Protocol.classifySync(cursor, full) ~= "APPLY" then
+				-- The host also publishes a FULL at each active second. Its state
+				-- revision can be unchanged when settlement has not committed.
+				local time = full.fullSnapshot.activeTimeMs
+				if full.runId == current.runId and full.sessionNonce == current.sessionNonce
+					and full.stateRevision == current.stateRevision and Value.integer(time, 0, 9007199254740991) then
+					clockMs = math.max(clockMs or 0, time)
+				end
 				return false, false
 			end
 		end
 		local snapshot = full.fullSnapshot
+		local sameOwner = current ~= nil and full.runId == current.runId and full.sessionNonce == current.sessionNonce
+		clockMs = if Value.integer(snapshot.activeTimeMs, 0, 9007199254740991)
+			then math.max(if sameOwner then clockMs or 0 else 0, snapshot.activeTimeMs) else nil
 		latest = Protocol.fullSync(full.sessionNonce, full.runId, full.stateRevision, {
 			status = snapshot.runStatus,
 			day = snapshot.day,
@@ -95,6 +106,7 @@ local function new()
 	end
 
 	return table.freeze({
+		activeTimeMs = function(): number? return clockMs end,
 		read = function(): Protocol.FullSync?
 			return latest
 		end,
@@ -108,4 +120,4 @@ local function new()
 end
 
 local state = new()
-return table.freeze({ new = new, read = state.read, receive = state.receive, receiveWithGap = state.receiveWithGap, confirms = state.confirms })
+return table.freeze({ new = new, activeTimeMs = state.activeTimeMs, read = state.read, receive = state.receive, receiveWithGap = state.receiveWithGap, confirms = state.confirms })
