@@ -1,0 +1,533 @@
+{
+  "author": "appsam / Session D",
+  "origin": "original procedural modelling for Survive the Ruins",
+  "rights": "Project-authored; no third-party geometry, images, weights or audio.",
+  "robloxAssetId": null,
+  "source": "assets/source/content04/DistrictKit.blend",
+  "pipeline": "Blender 5.2.5 GLB to local Roblox primitive kit, 0.28 m/stud",
+  "pivot": "Authoring origin at floor, +Z front. Map places parts relative to this origin.",
+  "rig": "Walker and worker each have a six-joint rigid-weight GLB; Studio static display uses Parts.",
+  "rigged": {
+    "WALKER": {
+      "path": "assets/source/content04/rigged/WALKER.glb",
+      "sha256": "e08fe1a01715db58e01dacf7190277893c8c74778d184cfe6ad52d9b6ebba094"
+    },
+    "WORKER": {
+      "path": "assets/source/content04/rigged/WORKER.glb",
+      "sha256": "d2ef41ddc7c6986ba053a8a69d1bda7409bd065cfb2832318108a4447b6bb231"
+    }
+  },
+  "importStatus": "Local Rojo kit; ellipsoid proxy replaces faceted crown/mineral only.",
+  "adoption": "Review candidate",
+  "hashes": {
+    "assets/source/content04/kit.py": "28ef322f264142326b95ccf7360d7ccbf52303da663c319084d53101f20f2216",
+    "assets/source/content04/blender_build.py": "2066b586cb73506bfe50d5dda7a683f753d1c6747abb78d450e48323fe43c3bc",
+    "assets/source/content04/DistrictKit.blend": "86943a1cd99c619420984e0327729fa72c9e36f3a2803e8bdcedba826cb19439",
+    "assets/source/content04/import_kit.py": "f4c16d0cc7fcf4f618208ab01a9d77fcd10ab81932d8c47200f502cd6565ae52",
+    "src/server_assets/content04/Kit.rbxmx": "e10b447c43d78e955160d9b68f811304e44b8df707b9c7dd680e4e49a66b44f6",
+    "assets/source/content04/Layout.json": "0fcd26c28efe4d23889a5d1929435a96bccaf7804d81fed848096a1317ee8046",
+    "assets/source/content04/District.luau": "17a2006e2661193c08dee068992e9b1cde6f5fe59444f614ce876f745f07e96d",
+    "src/server_assets/content04/RuinsDistrict.rbxm": "c1fb91630ab45cd8a9396e15b82e981cdad78e21950b780933dc8d367621ef79"
+  },
+  "models": [
+    {
+      "id": "BARRICADE",
+      "export": "assets/source/content04/exports/BARRICADE.glb",
+      "sha256": "ef93aad7c0f6f04f002b11a95b94cf11b56af133959a743fe277701a0aa82cdf",
+      "triangles": 144,
+      "materials": [
+        "iron",
+        "rubber",
+        "signal",
+        "soot"
+      ],
+      "parts": 12,
+      "colliders": 4,
+      "boundsStuds": [
+        [
+          -3.0,
+          0.0,
+          -1.5
+        ],
+        [
+          3.0,
+          3.355,
+          1.5
+        ]
+      ]
+    },
+    {
+      "id": "FURNITURE",
+      "export": "assets/source/content04/exports/FURNITURE.glb",
+      "sha256": "1b82353012dc73908a941c9a679cf5a06774eeafb1b31982b5d845606c50630d",
+      "triangles": 84,
+      "materials": [
+        "iron",
+        "moss",
+        "pine",
+        "wood"
+      ],
+      "parts": 7,
+      "colliders": 1,
+      "boundsStuds": [
+        [
+          -2.6,
+          0.0,
+          -1.3
+        ],
+        [
+          2.6,
+          4.275,
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "GROCERY",
+      "export": "assets/source/content04/exports/GROCERY.glb",
+      "sha256": "f3d0681fc378b7ba231278b7fd44f285dacd73aabde542dfb9c334054fb6cdb9",
+      "triangles": 792,
+      "materials": [
+        "brick",
+        "chalk",
+        "glass",
+        "iron",
+        "moss",
+        "plaster",
+        "slate",
+        "soot",
+        "wood"
+      ],
+      "parts": 66,
+      "colliders": 9,
+      "boundsStuds": [
+        [
+          -20.5,
+          -0.28,
+          -16.5
+        ],
+        [
+          20.625,
+          12.095,
+          18.715
+        ]
+      ]
+    },
+    {
+      "id": "HOUSE",
+      "export": "assets/source/content04/exports/HOUSE.glb",
+      "sha256": "118badbcc98c612c421a15b7f525d7d5d33079a6b5e5d2ed52a3146528baafcd",
+      "triangles": 744,
+      "materials": [
+        "brick",
+        "chalk",
+        "glass",
+        "iron",
+        "oxide",
+        "plaster",
+        "slate",
+        "soot",
+        "wood"
+      ],
+      "parts": 62,
+      "colliders": 9,
+      "boundsStuds": [
+        [
+          -17.0,
+          -0.28,
+          -13.077
+        ],
+        [
+          17.0,
+          13.55,
+          13.077
+        ]
+      ]
+    },
+    {
+      "id": "LAMP",
+      "export": "assets/source/content04/exports/LAMP.glb",
+      "sha256": "b0711d589bc1637ce54caa36b904a20ebb953a920e13d6ad76e61415b160388e",
+      "triangles": 48,
+      "materials": [
+        "iron",
+        "lamp",
+        "signal",
+        "slate"
+      ],
+      "parts": 4,
+      "colliders": 2,
+      "boundsStuds": [
+        [
+          -1.0,
+          0.0,
+          -1.0
+        ],
+        [
+          1.0,
+          6.775,
+          1.55
+        ]
+      ]
+    },
+    {
+      "id": "MEDICAL",
+      "export": "assets/source/content04/exports/MEDICAL.glb",
+      "sha256": "8cf1f34e2ae33dd77cdf52190ac751315d80b7b4cf9c88c950c5cc101dd08e10",
+      "triangles": 768,
+      "materials": [
+        "brick",
+        "chalk",
+        "glass",
+        "iron",
+        "slate",
+        "soot",
+        "wood"
+      ],
+      "parts": 64,
+      "colliders": 9,
+      "boundsStuds": [
+        [
+          -20.5,
+          -0.28,
+          -16.5
+        ],
+        [
+          20.625,
+          12.095,
+          18.715
+        ]
+      ]
+    },
+    {
+      "id": "ORE",
+      "export": "assets/source/content04/exports/ORE.glb",
+      "sha256": "d6f290d9cc0dfff9c6f3d6ad9e99a7e1c3aa0dfcbea904c5a03a391912a955a1",
+      "triangles": 72,
+      "materials": [
+        "glass",
+        "slate"
+      ],
+      "parts": 4,
+      "colliders": 1,
+      "boundsStuds": [
+        [
+          -2.268,
+          0.0,
+          -1.883
+        ],
+        [
+          2.278,
+          3.197,
+          1.883
+        ]
+      ]
+    },
+    {
+      "id": "POLICE",
+      "export": "assets/source/content04/exports/POLICE.glb",
+      "sha256": "899e03423f4153abe782da289ef8136d19f5bc6c3dc39186eaa7fb397b243fb4",
+      "triangles": 780,
+      "materials": [
+        "brick",
+        "chalk",
+        "glass",
+        "iron",
+        "slate",
+        "soot",
+        "wood"
+      ],
+      "parts": 65,
+      "colliders": 9,
+      "boundsStuds": [
+        [
+          -20.5,
+          -0.28,
+          -16.5
+        ],
+        [
+          20.625,
+          12.095,
+          18.715
+        ]
+      ]
+    },
+    {
+      "id": "REPAIR_SHOP",
+      "export": "assets/source/content04/exports/REPAIR_SHOP.glb",
+      "sha256": "5f1fe1c07da93c59a3708c666cd2e2aac6f089685d0367bbecc03bf850083a6d",
+      "triangles": 888,
+      "materials": [
+        "brick",
+        "chalk",
+        "glass",
+        "iron",
+        "signal",
+        "slate",
+        "soot",
+        "wood"
+      ],
+      "parts": 74,
+      "colliders": 9,
+      "boundsStuds": [
+        [
+          -28.5,
+          -0.28,
+          -20.5
+        ],
+        [
+          28.625,
+          13.498,
+          22.715
+        ]
+      ]
+    },
+    {
+      "id": "SALVAGE_PIPE",
+      "export": "assets/source/content04/exports/SALVAGE_PIPE.glb",
+      "sha256": "1a9fac8028362c08c8d0e729175a65e026acfda171c76e27410519c9df2177b6",
+      "triangles": 48,
+      "materials": [
+        "iron",
+        "oxide",
+        "slate",
+        "wood"
+      ],
+      "parts": 4,
+      "colliders": 0,
+      "boundsStuds": [
+        [
+          -0.482,
+          -0.013,
+          -0.285
+        ],
+        [
+          0.985,
+          3.31,
+          0.285
+        ]
+      ]
+    },
+    {
+      "id": "SCRAP",
+      "export": "assets/source/content04/exports/SCRAP.glb",
+      "sha256": "2aad88961c20b655828220e3171d779c2f22a42521251e2e64848f83c7cb7db5",
+      "triangles": 72,
+      "materials": [
+        "iron",
+        "oxide",
+        "slate"
+      ],
+      "parts": 4,
+      "colliders": 1,
+      "boundsStuds": [
+        [
+          -2.268,
+          0.0,
+          -1.883
+        ],
+        [
+          2.278,
+          3.197,
+          1.883
+        ]
+      ]
+    },
+    {
+      "id": "STONE",
+      "export": "assets/source/content04/exports/STONE.glb",
+      "sha256": "cf1e0de70496e4c205b6ceb1bd90cbdc17429f4496d54fada997b5bffd06e477",
+      "triangles": 72,
+      "materials": [
+        "iron",
+        "plaster",
+        "slate"
+      ],
+      "parts": 4,
+      "colliders": 1,
+      "boundsStuds": [
+        [
+          -2.268,
+          0.0,
+          -1.883
+        ],
+        [
+          2.278,
+          3.197,
+          1.883
+        ]
+      ]
+    },
+    {
+      "id": "STORAGE",
+      "export": "assets/source/content04/exports/STORAGE.glb",
+      "sha256": "e8a40843497e3ed6a852886e6589a7666d7a70992332bf4841672a5e9865fa14",
+      "triangles": 48,
+      "materials": [
+        "iron",
+        "signal",
+        "slate"
+      ],
+      "parts": 4,
+      "colliders": 1,
+      "boundsStuds": [
+        [
+          -2.55,
+          0.0,
+          -1.6
+        ],
+        [
+          2.55,
+          3.55,
+          1.7
+        ]
+      ]
+    },
+    {
+      "id": "WALKER",
+      "export": "assets/source/content04/exports/WALKER.glb",
+      "sha256": "76686e33e2273c7bfc97f5e47e9255953fe8997de80d76ba8ee7f2c333822c92",
+      "triangles": 144,
+      "materials": [
+        "fabric",
+        "oxide",
+        "pine",
+        "rubber",
+        "skin",
+        "slate"
+      ],
+      "parts": 12,
+      "colliders": 0,
+      "boundsStuds": [
+        [
+          -2.073,
+          0.005,
+          -0.986
+        ],
+        [
+          2.073,
+          6.193,
+          1.522
+        ]
+      ]
+    },
+    {
+      "id": "WAREHOUSE",
+      "export": "assets/source/content04/exports/WAREHOUSE.glb",
+      "sha256": "4c5b56d8d8196bc0f91a75210eeab4839a204347c63d021d20ec187e7ff37c3c",
+      "triangles": 900,
+      "materials": [
+        "brick",
+        "chalk",
+        "glass",
+        "iron",
+        "oxide",
+        "slate",
+        "soot",
+        "wood"
+      ],
+      "parts": 75,
+      "colliders": 9,
+      "boundsStuds": [
+        [
+          -28.5,
+          -0.28,
+          -20.5
+        ],
+        [
+          28.625,
+          13.498,
+          22.715
+        ]
+      ]
+    },
+    {
+      "id": "WOOD",
+      "export": "assets/source/content04/exports/WOOD.glb",
+      "sha256": "c6fecdb24245746f41fb634cf12e20e7ff0ae0a3fa681ede0a370b6b006756c1",
+      "triangles": 72,
+      "materials": [
+        "moss",
+        "pine",
+        "wood"
+      ],
+      "parts": 4,
+      "colliders": 1,
+      "boundsStuds": [
+        [
+          -3.762,
+          0.0,
+          -2.926
+        ],
+        [
+          4.262,
+          10.808,
+          2.883
+        ]
+      ]
+    },
+    {
+      "id": "WORKBENCH",
+      "export": "assets/source/content04/exports/WORKBENCH.glb",
+      "sha256": "fa86584e9bb7c92983bb440986eb7aeeee6f016eafc3803cfef9abc0ac40d558",
+      "triangles": 132,
+      "materials": [
+        "chalk",
+        "iron",
+        "oxide",
+        "slate",
+        "wood"
+      ],
+      "parts": 11,
+      "colliders": 1,
+      "boundsStuds": [
+        [
+          -2.6,
+          0.0,
+          -1.3
+        ],
+        [
+          2.6,
+          5.15,
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "WORKER",
+      "export": "assets/source/content04/exports/WORKER.glb",
+      "sha256": "66e9d81103ed46a413bef74d07bb667a2fd8ce33dbcf62781a844109d8cbc073",
+      "triangles": 180,
+      "materials": [
+        "iron",
+        "lamp",
+        "oxide",
+        "rubber",
+        "signal",
+        "soot"
+      ],
+      "parts": 15,
+      "colliders": 0,
+      "boundsStuds": [
+        [
+          -2.06,
+          0.01,
+          -1.675
+        ],
+        [
+          2.06,
+          4.7,
+          1.675
+        ]
+      ]
+    }
+  ],
+  "map": {
+    "id": "RuinsDistrict",
+    "template": "src/server_assets/content04/RuinsDistrict.rbxm",
+    "source": "assets/source/content04/District.luau",
+    "placement": "assets/source/content04/Layout.json",
+    "evidence": "docs/evidence/CONTENT-04/studio.json",
+    "robloxAssetId": null
+  }
+}

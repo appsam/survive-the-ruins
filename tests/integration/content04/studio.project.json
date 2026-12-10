@@ -1,0 +1,98 @@
+{
+  "name": "STR-CONTENT-04-D-QA",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "StreamingEnabled": false
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "ClockTime": 14.5,
+        "Brightness": 2.6,
+        "Ambient": [
+          0.46,
+          0.49,
+          0.51
+        ],
+        "OutdoorAmbient": [
+          0.56,
+          0.58,
+          0.59
+        ]
+      }
+    },
+    "ServerStorage": {
+      "$className": "ServerStorage",
+      "DistrictAssets": {
+        "$className": "Folder",
+        "Kit": {
+          "$path": "../../../src/server_assets/content04/Kit.rbxmx"
+        },
+        "District": {
+          "$path": "../../../assets/source/content04/District.luau"
+        },
+        "Layout": {
+          "$path": "../../../assets/source/content04/Layout.json"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Setup": {
+        "$path": "Setup.server.luau"
+      },
+      "Probe": {
+        "$path": "Probe.luau"
+      },
+      "Server": {
+        "$className": "Folder",
+        "bootstrap": {
+          "$path": "../../../src/server/bootstrap"
+        },
+        "config": {
+          "$path": "../../../src/server/config"
+        },
+        "security": {
+          "$path": "../../../src/server/security"
+        },
+        "network": {
+          "$path": "../../../src/server/network"
+        },
+        "simulation": {
+          "$path": "../../../src/server/simulation"
+        },
+        "state": {
+          "$path": "../../../src/server/state"
+        },
+        "persistence": {
+          "$path": "../../../src/server/persistence"
+        },
+        "services": {
+          "$path": "../../../src/server/services"
+        }
+      },
+      "AuthorityProbe": {
+        "$path": "AuthorityProbe.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "View": {
+          "$path": "View.client.luau"
+        }
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Shared": {
+        "$path": "../../../src/shared"
+      }
+    }
+  }
+}

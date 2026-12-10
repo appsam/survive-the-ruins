@@ -1,0 +1,155 @@
+{
+  "environment": "Unpublished Roblox Studio Play, D local disposable server snapshot; desktop GPU, 1057x444. Existing QA process, other Studio instances active.",
+  "initial": {
+    "cases": {
+      "candidate2": 20,
+      "entry2": 66,
+      "node2": 188,
+      "loot3": 314,
+      "closed3": 4,
+      "arena3": 2,
+      "open3": 2,
+      "entry3": 66,
+      "closed2": 4,
+      "candidate3": 20,
+      "node3": 188,
+      "arena2": 2,
+      "open2": 2,
+      "loot2": 314
+    },
+    "failures": [
+      "entry3/S01-BL01",
+      "loot3/S01-BL01-FLOOR-01",
+      "loot3/S01-BL01-CONTAINER-01",
+      "loot3/S01-BL01-CONTAINER-02",
+      "entry3/S02-BL02",
+      "loot3/S02-BL02-FLOOR-01",
+      "loot3/S02-BL02-CONTAINER-01",
+      "loot3/S02-BL02-CONTAINER-02",
+      "entry3/A01-BL01",
+      "loot3/A01-BL01-FLOOR-01",
+      "loot3/A01-BL01-CONTAINER-01",
+      "loot3/A01-BL01-CONTAINER-02",
+      "entry3/A01-BL03",
+      "loot3/A01-BL03-FLOOR-01",
+      "loot3/A01-BL03-CONTAINER-01",
+      "loot3/A01-BL03-CONTAINER-02",
+      "entry3/B01-BL02",
+      "loot3/B01-BL02-FLOOR-01",
+      "loot3/B01-BL02-CONTAINER-01",
+      "loot3/B01-BL02-CONTAINER-02",
+      "node2/A01-SCRAP-07",
+      "node3/A01-SCRAP-07",
+      "node2/A03-SCRAP-05",
+      "node3/A03-SCRAP-05",
+      "node2/B01-SCRAP-05",
+      "node3/B01-SCRAP-05",
+      "node2/B02-SCRAP-03",
+      "node3/B02-SCRAP-03",
+      "node2/B03-WOOD-05",
+      "node3/B03-WOOD-05"
+    ]
+  },
+  "final": {
+    "cases": {
+      "street2": 66,
+      "street3": 66,
+      "node2": 188,
+      "arena3": 2,
+      "open3": 2,
+      "loot3": 314,
+      "closed3": 4,
+      "arena2": 2,
+      "loot2": 314,
+      "entry3": 66,
+      "closed2": 4,
+      "candidate3": 20,
+      "node3": 188,
+      "candidate2": 20,
+      "open2": 2,
+      "entry2": 66
+    },
+    "failures": []
+  },
+  "authority": {
+    "overlap": "BLOCKED",
+    "rotation": 90,
+    "x": 14,
+    "loot": "OK",
+    "z": 20,
+    "facility": "FAC-01",
+    "arena": "BLOCKED",
+    "site": "S01-BL01-FLOOR-01",
+    "build": "OK"
+  },
+  "physics": {
+    "cLocked": true,
+    "openingClear": true,
+    "sideWallHit": "FrontPier",
+    "parts": 6143,
+    "lampRange": 24,
+    "colliders": 877,
+    "defaultEnabled": false
+  },
+  "crowd": {
+    "actor": "three Humanoids",
+    "player": "-255.9921875, 3.078125, -276.5205078125",
+    "entered": {
+      "1": -1.158172607421875,
+      "2": 0.2677001953125,
+      "3": -1.158172607421875
+    },
+    "doorWidth": 15
+  },
+  "enter": {
+    "before": "-256, 2.9980251789093018, -259",
+    "roof": 1,
+    "reached": true,
+    "wall": true,
+    "after": "-256, 3.0780251026153564, -275.197998046875"
+  },
+  "exit": {
+    "outside": 0,
+    "reached": true,
+    "inside": 1
+  },
+  "lights": {
+    "off": true,
+    "source": "QA power presentation toggle",
+    "radius": 24,
+    "destroyed": true,
+    "separation": 16,
+    "overlap": true
+  },
+  "performance": {
+    "memoryMB": 4130.59814453125,
+    "p50ms": 66.62487238645554,
+    "viewport": "1057, 444",
+    "frames": 180,
+    "maxms": 112.49250173568726,
+    "p95ms": 67.43574887514114,
+    "render": {
+      "Children": {
+        "1": {
+          "Name": "Opaque",
+          "Sizes": {
+            "Drawcalls": 10,
+            "Triangles": 35900
+          }
+        },
+        "2": {
+          "Name": "Sky",
+          "Sizes": {
+            "Drawcalls": 6,
+            "Triangles": 56
+          }
+        }
+      },
+      "Sizes": {
+        "Drawcalls": 16,
+        "Triangles": 35956
+      },
+      "Name": "TriangleComposition"
+    }
+  }
+}
