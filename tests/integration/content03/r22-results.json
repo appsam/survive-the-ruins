@@ -1,0 +1,101 @@
+{
+  "r22Harvest": {
+    "mode": "HARVEST",
+    "storage": "storage:5f09b133-2b32-4892-bad5-74c866ff8ecd",
+    "samples": [
+      {
+        "at": {
+          "y": 3,
+          "x": -24.910111865360314,
+          "z": 103.3412922391886
+        },
+        "sources": {
+          "resource:S01-WOOD-03": 0,
+          "resource:S01-WOOD-02": 0,
+          "resource:S01-WOOD-01": 0
+        },
+        "cargo": 8,
+        "delivered": 0,
+        "energy": 5969676
+      },
+      {
+        "at": {
+          "y": 3,
+          "x": -21.89362540018423,
+          "z": 117.71019286875999
+        },
+        "sources": {
+          "resource:S01-WOOD-03": 6,
+          "resource:S01-WOOD-02": 0,
+          "resource:S01-WOOD-01": 0
+        },
+        "cargo": 10,
+        "delivered": 0,
+        "energy": 5934680
+      },
+      {
+        "at": {
+          "y": 3,
+          "x": -21.983122837289176,
+          "z": 100.70642840110004
+        },
+        "sources": {
+          "resource:S01-WOOD-03": 6,
+          "resource:S01-WOOD-02": 0,
+          "resource:S01-WOOD-01": 0
+        },
+        "cargo": 0,
+        "delivered": 10,
+        "energy": 5929012
+      }
+    ]
+  },
+  "r22Collect": {
+    "mode": "COLLECT",
+    "storage": "storage:5f388172-1710-493c-8681-6710a7bf66ea",
+    "samples": [
+      {
+        "at": {
+          "y": 3,
+          "x": -32,
+          "z": 94
+        },
+        "sources": {
+          "production:33847a25-dc5c-4cb8-acbb-b45f78122fb3": 0,
+          "production:52b35c40-0425-4a41-b7c8-6d942895aad7": 1
+        },
+        "cargo": 1,
+        "delivered": 0,
+        "energy": 5995000
+      },
+      {
+        "at": {
+          "y": 3,
+          "x": -36.982278582932,
+          "z": 93.68860937384508
+        },
+        "sources": {
+          "production:33847a25-dc5c-4cb8-acbb-b45f78122fb3": 0,
+          "production:52b35c40-0425-4a41-b7c8-6d942895aad7": 0
+        },
+        "cargo": 2,
+        "delivered": 0,
+        "energy": 5988336
+      },
+      {
+        "at": {
+          "y": 3,
+          "x": -25.387579875522736,
+          "z": 96.63821845153588
+        },
+        "sources": {
+          "production:33847a25-dc5c-4cb8-acbb-b45f78122fb3": 0,
+          "production:52b35c40-0425-4a41-b7c8-6d942895aad7": 0
+        },
+        "cargo": 0,
+        "delivered": 2,
+        "energy": 5984348
+      }
+    ]
+  }
+}

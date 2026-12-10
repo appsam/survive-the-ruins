@@ -50,3 +50,14 @@ assert(fixture:Invoke("fleet"))
 - roblox-luau, roblox-networking, roblox-characters를 따라 엄격 타입과 서버 명령·권위 상태를 사용하고 새 세션에서 캐릭터와 로봇 상태를 재검증했다.
 - roblox-physics, roblox-studio-workflow를 따라 보행 프로필의 경로와 충돌을 실제 미게시 Place에서 검증했다.
 - roblox-simulator-economy와 performance-optimization을 따라 정본 정수 에너지 장부를 기준으로 공급·차감을 검산하고, 실제 부하별 중앙값과 상위 백분위수를 기록했다.
+
+## R22 적재·납품
+
+위 빌더로 생성한 미게시 Place에서 시험마다 새 Play를 시작하고 서버 fixture에 `r22Harvest` 또는 `r22Collect`를 전달한다. 두 시험 모두 5배 활성 시계를 사용한다. 서버가 로봇의 계획을 커밋한 직후 운반량, 지정 보관함 수량, 현장 재고, 좌표 및 에너지를 기록한다. 생산시설 검색은 시험 어댑터가 담당하고, 생산·수거·입고는 실제 서비스가 처리한다. [Studio 측정값](r22-results.json)
+
+| Studio 시험 | 운반량 변화 | 첫 납품 | 현장 재고 |
+| --- | --- | --- | --- |
+| BOT-01 목재 채집 | 8 → 10 → 0 | 지정 보관함에 10개 | 두 번째 채집 노드에 6개 |
+| BOT-01 같은 종류 FAC-12 두 곳 수거 | 1 → 2 → 0 | 지정 보관함에 2개 | 두 생산 버퍼 모두 0개 |
+
+`check_robot.py`는 같은 revision에서 두 로봇이 같은 완료품을 수거하는 경합, 지정 보관함에 1개만 입고한 뒤 재접속·수동 정지를 거쳐 잔여 3개를 먼저 입고하는 순서, 작업 변경 중 운반물 보존 및 추가 대상의 경로 제한도 검증한다.

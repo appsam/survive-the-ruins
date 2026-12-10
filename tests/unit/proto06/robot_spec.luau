@@ -3,6 +3,7 @@
 local Data = require("@game/ServerScriptService/Server/config/RuntimeData")
 local EnemyService = require("@game/ServerScriptService/Server/services/EnemyService")
 local Power = require("@game/ServerScriptService/Server/services/PowerService")
+local Resource = require("@game/ServerScriptService/Server/services/ResourceService")
 local Robot = require("@game/ServerScriptService/Server/services/RobotService")
 local WorldService = require("@game/ServerScriptService/Server/services/WorldService")
 local Inventory = require("@game/ServerScriptService/Server/services/InventoryService")
@@ -27,7 +28,12 @@ local function append(left: Batch, right: Batch)
 	for _, plan in right.plans do table.insert(left.plans, plan) end
 end
 
-local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
+type LogisticsPorts = {
+	resource: Robot.ResourcePlans,
+	sources: (Coordinator.ReadPort, string, string?) -> { Robot.Node },
+}
+
+local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?, logistics: LogisticsPorts?)
 	local time, serial = if restore then 900000 else 0, 0
 	local controls = {
 		player = point(0), storage = true, nodeVisible = true, barrierVisible = true,
@@ -179,6 +185,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 		end else nil,
 		visible = function(_, from, to) return not wallBetween(from, to) end,
 		nodes = function(read, content)
+			if logistics then return logistics.sources(read, content, nil) end
 			if not controls.nodeVisible or content ~= "MAT-01" then return {} end
 			local left = read.read("resources", "remaining")
 			local remainder: Robot.Pickup? = nil
@@ -194,7 +201,8 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 			end
 			return {}
 		end,
-		resource = resource,
+		producers = if logistics then function(read, kind, content) return logistics.sources(read, content, kind) end else nil,
+		resource = if logistics then logistics.resource else resource,
 		storage = function(_, id)
 			return if controls.storage and id == "box" then { containerId = "box", point = controls.boxPoint } else nil
 		end,
@@ -1269,3 +1277,167 @@ end
 fleetContracts()
 independentBarriers()
 savedJump()
+
+-- Real generation, production-buffer and Inventory plans; only map access and navigation are fixture ports.
+local function logisticsFixture(restore: Coordinator.WorldSnapshot?)
+	local trees = { ["S01-WOOD-01"] = 2, ["S01-WOOD-02"] = 7 }
+	local mills = { west = 1, east = 3 }
+	local serial = 0
+	local stock = Resource.new({
+		newId = function() serial += 1; return (if restore then "restored-stock-" else "stock-") .. serial end,
+		interactionRangeStuds = 8, randomForGeneration = function() return math.min end,
+		sitePosition = function(_, id) return if trees[id] then { trees[id], 0, 0 } else nil end,
+		actorPosition = function(read, actor)
+			local row = if actor.robotId then Robot.readRobot(read, actor.robotId) else nil
+			local p = if row then row.position else nil
+			return if p then { p.x, p.y, p.z } else nil
+		end,
+		producer = function(_, id)
+			return if mills[id] then { position = { mills[id], 0, 0 }, definitionId = "FAC-11", contentId = "MAT-01" } else nil
+		end,
+		storagePosition = function(_, id) return if id == "box" then { 0, 0, 0 } else nil end,
+		robotAccess = function() return nil end, access = function() return nil end,
+		spawnClear = function() return true end, dropPosition = function() return nil end, dropClear = function() return true end,
+	})
+	local function sources(read: Coordinator.ReadPort, content: string, kind: string?): { Robot.Node }
+		local out: { Robot.Node } = {}
+		if content ~= "MAT-01" or (kind and kind ~= "FAC-11") then return out end
+		for id, x in (if kind then mills else trees) do
+			local site = if kind then nil else Resource.readSite(read, id)
+			if site and site.readyAtMs then continue end
+			local container
+			if kind then container = stock.readProduction(read, id)
+			else container = select(2, stock.readLootSource(read, id)) end
+			local itemId = if container then container.orderedSlotItemRefs[1] else nil
+			local item = if itemId then Inventory.readItem(read, itemId) else nil
+			if kind and not item then continue end
+			table.insert(out, { id = id, generation = if site then site.generation else 1, point = point(x),
+				contentId = content, remainder = if item then { itemId = item.itemId, quantity = item.quantity } else nil })
+		end
+		return out
+	end
+	local plans: Robot.ResourcePlans = {
+		planRobotTake = stock.planRobotTake, planRobotHarvest = stock.planRobotHarvest, planRobotDeliver = stock.planRobotDeliver,
+		planDrop = function(read, context, kind, pos, items) return stock.planDrop(read, context, kind, pos, items, nil) end,
+	}
+	local f = fixture(restore, true, { resource = plans, sources = sources })
+	local function produce(id: string, cycle: number)
+		f.commit(assert((stock.planProductionCycle(f.world, f.world.context(), id, cycle))))
+	end
+	local function collect(id: string)
+		f.create("BOT-01", id, point(0))
+		f.send("Configure", { robotId = id, mode = "COLLECT", targetId = "FAC-11", storageId = "box", resourceId = "MAT-01" })
+		f.send("Start", { robotId = id })
+	end
+	return f, produce, collect, trees
+end
+
+local function loadAcrossNodes()
+	local f = logisticsFixture()
+	f.create("BOT-01", "worker", point(0))
+	configureHarvest(f, "worker")
+	local peak, firstPickup = 0, false
+	for _ = 1, 100 do
+		f.tick("worker", 1000)
+		local carry = contents(f, "cargo:worker")
+		peak = math.max(peak, carry)
+		if carry == 8 and contents(f, "box") == 0 then firstPickup = true end
+		if contents(f, "box") > 0 then break end
+	end
+	assert(firstPickup and peak == 10 and contents(f, "box") == 10, "R22: first trip must deliver 8 + 2 wood")
+	assert(contents(f, "resource:S01-WOOD-02") == 6 and contents(f, "cargo:worker") == 0)
+	assert(assert(Resource.readSite(f.world, "S01-WOOD-02")).readyAtMs == nil)
+	for _ = 1, 40 do
+		f.tick("worker", 1000)
+		if contents(f, "box") == 16 then break end
+	end
+	assert(contents(f, "box") == 16 and contents(f, "resource:S01-WOOD-02") == 0)
+	assert(assert(Resource.readSite(f.world, "S01-WOOD-02")).readyAtMs ~= nil)
+end
+
+local function producerRaceAndPartialDelivery()
+	local f, produce, collect = logisticsFixture()
+	collect("one")
+	collect("two")
+	produce("west", 1)
+	produce("east", 1)
+	for _, id in { "one", "two" } do f.tick(id); f.tick(id) end
+	f.timeBy(1000)
+	local one = assert((f.service.planStep(f.world.context(), "one")))
+	local two = assert((f.service.planStep(f.world.context(), "two")))
+	local untouched = f.energy("two")
+	f.commit(one)
+	local accepted, conflict = f.world.commit(f.world.context(), two)
+	assert(not accepted and conflict == "CONFLICT" and f.energy("two") == untouched)
+	f.send("Stop", { robotId = "two" })
+	assert(contents(f, "production:west") == 0 and contents(f, "cargo:one") == 2)
+	for _ = 1, 12 do
+		f.tick("one", 1000)
+		assert(contents(f, "box") == 0, "R22: returned before taking completed output from both producers")
+		if contents(f, "cargo:one") == 4 then break end
+	end
+	assert(contents(f, "cargo:one") == 4 and contents(f, "production:east") == 0)
+
+	-- 24 slots of 50. Leave room for exactly one more wood in the assigned box.
+	local filler: Inventory.Grant = { kind = "GRANT", to = "box", contentId = "MAT-02", quantity = 1150 }
+	local wood: Inventory.Grant = { kind = "GRANT", to = "box", contentId = "MAT-01", quantity = 49 }
+	f.inventory({ filler, wood })
+	f.tick("one")
+	assert(contents(f, "box") == 1200 and contents(f, "cargo:one") == 3)
+	f.tick("one")
+	assert(f.read("one").activity == "WAIT_STORAGE")
+	produce("west", 2)
+	f = logisticsFixture(f.world.snapshot())
+	assert(contents(f, "cargo:one") == 3 and f.read("one").storageId == "box")
+	f.send("Stop", { robotId = "one" })
+	local room: Inventory.Operation = { kind = "CONSUME", sources = { "box" }, materials = { ["MAT-02"] = 50 } }
+	f.inventory({ room })
+	f.tick("one")
+	assert(contents(f, "cargo:one") == 3 and contents(f, "production:west") == 2)
+	f.send("Start", { robotId = "one" })
+	f.tick("one")
+	assert(contents(f, "cargo:one") == 0 and contents(f, "box") == 1153 and contents(f, "production:west") == 2)
+end
+
+local function reconfigureWithCargo()
+	local f, produce, collect = logisticsFixture()
+	produce("west", 1)
+	collect("one")
+	for _ = 1, 10 do
+		f.tick("one", 1000)
+		if contents(f, "cargo:one") == 2 then break end
+	end
+	local function cargoRef()
+		return assert((Inventory.readContainer(f.world, "cargo:one"))).orderedSlotItemRefs[1]
+	end
+	local ref = assert(cargoRef())
+	f.send("Configure", { robotId = "one", mode = "HARVEST", resourceId = "MAT-01", storageId = "box" })
+	f.tick("one")
+	assert(f.read("one").activity == "MANUAL_STOP" and cargoRef() == ref and contents(f, "cargo:one") == 2)
+	f.send("Start", { robotId = "one" })
+	f.tick("one")
+	assert(contents(f, "box") == 2 and contents(f, "cargo:one") == 0)
+	assert(assert(Resource.readSite(f.world, "S01-WOOD-01")).hp == 80)
+end
+
+local function unreachableAdditionalPickup()
+	local f, _, _, trees = logisticsFixture()
+	trees["S01-WOOD-02"] = 130 -- Outside the assigned box's radius.
+	f.create("BOT-01", "worker", point(0))
+	configureHarvest(f, "worker")
+	for _ = 1, 16 do
+		f.tick("worker", 1000)
+		if contents(f, "cargo:worker") == 8 then break end
+	end
+	assert(contents(f, "cargo:worker") == 8)
+	trees["S01-WOOD-02"] = 10
+	f.controls.longDelivery = true -- Real path result for source-to-box exceeds 240.
+	f.tick("worker")
+	assert(contents(f, "box") == 8 and assert(Resource.readSite(f.world, "S01-WOOD-02")).hp == 80)
+end
+
+loadAcrossNodes()
+producerRaceAndPartialDelivery()
+reconfigureWithCargo()
+unreachableAdditionalPickup()
+print("[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed")

@@ -54,7 +54,13 @@ def build(product, destination):
     replace(vertical, 'local taskPlan = robot.planStep(context, id)', '''local started = os.clock()
 			local taskPlan = robot.planStep(context, id)
 			fixture.recordStep(os.clock() - started)''')
+    replace(vertical, "if taskPlan then world.commit(context, taskPlan) end",
+            "if taskPlan and world.commit(context, taskPlan) then fixture.afterRobotStep(id) end")
     replace(engine, "local Field = {}", """local Field = {}
+local cargoObserver: ((string) -> ())? = nil
+function Field.afterRobotStep(id: string)
+	if cargoObserver then cargoObserver(id) end
+end
 local samples: { number } = {}
 function Field.recordStep(seconds: number)
 	if #samples < 100000 then table.insert(samples, seconds * 1000) end
@@ -66,8 +72,8 @@ end""")
     replace(engine, '{ [worker] = 100, [guard] = 150 }',
             '{ [worker] = if workerType == "BOT-02" then 200 elseif workerType == "BOT-05" then 400 else 100,'
             ' [guard] = if guardType == "BOT-06" then 300 else 150 }')
-    replace(engine, "local cases = {", (HERE / "Fleet.luau").read_text() + """
-	local cases = { fleet = fleet, followLoad = followLoad, barrierB = barrierB, heavy = function() economy(5, false, "BOT-05", "BOT-06") end,
+    replace(engine, "local cases = {", (HERE / "Fleet.luau").read_text() + (HERE / "Logistics.luau").read_text() + """
+	local cases = { r22Harvest = function() logistics(false) end, r22Collect = function() logistics(true) end, fleet = fleet, followLoad = followLoad, barrierB = barrierB, heavy = function() economy(5, false, "BOT-05", "BOT-06") end,
 		ranged = function() economy(5, false, "BOT-02", "BOT-04") end, """)
     tree.write(destination, encoding="utf-8")
 

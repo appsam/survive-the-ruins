@@ -63,7 +63,7 @@ type Recall = { token: string, dueAt: number, nonce: string, phaseRevision: numb
 export type Record = {
 	id: string, definitionId: string, hp: number, position: Point?, anchor: Point?, mode: Mode,
 	enabled: boolean, activity: State.RobotActivity, name: string?, producerType: string?, resourceId: string?, storageId: string?,
-	barrierId: Ids.RegionId?, barrierSlot: number?, nodeId: string?, enemyId: string?,
+	unloading: boolean?, barrierId: Ids.RegionId?, barrierSlot: number?, nodeId: string?, enemyId: string?,
 	route: Route?, charge: Charge?, recall: Recall?, lastDamageAt: number?, actionAt: number?,
 	lastStepAt: number, following: boolean?, catchingUp: boolean?,
 }
@@ -505,7 +505,7 @@ function Robot.new(world: World, ports: Ports)
 			if request.submitted and not request.done then
 				local result, waiting = world.takeScopedPath(context, request.id)
 				if result then
-					local checkCollision = purpose == "charge" or request.goal.chargingRoute or resumingAtBay
+					local checkCollision = purpose == "charge" or purpose == "additionalPickup" or request.goal.chargingRoute or resumingAtBay
 					request.path = validatedPath(request.goal, result,
 						if checkCollision then traversable else nil)
 					request.done = true
@@ -609,7 +609,7 @@ function Robot.new(world: World, ports: Ports)
 			})
 			if found == nil then return nil, nil end
 			local path = found[1]
-			if path == nil or (kind == "STORAGE" and path.distance > rules.workMaxOneWayPathStuds) then
+			if path == nil or ((kind == "STORAGE" or kind == "NODE") and path.distance > rules.workMaxOneWayPathStuds) then
 				return stand(context, robot, writes, "NO_PATH"), nil
 			end
 			installRoute(robot, kind, id, to, path)
@@ -801,40 +801,56 @@ function Robot.new(world: World, ports: Ports)
 	): (Batch?, Code?)
 		local point = assert(robot.position)
 		local resourceId, storageId = robot.resourceId, robot.storageId
+		local cargo, capacity, used = firstCargo(world, robot.id)
+		if not cargo then
+			robot.unloading = nil
+		elseif robot.activity == "WAIT_STORAGE" or robot.activity == "DELIVERING" or (robot.route and robot.route.kind == "STORAGE") then
+			-- Existing saves can already be on a delivery trip.
+			robot.unloading = true
+		end
 		local box = if storageId then ports.storage(world, storageId) else nil
 		if box == nil or resourceId == nil or box.containerId ~= storageId then
+			if cargo then robot.unloading = true end
 			return stand(context, robot, writes, "WAIT_STORAGE"), nil
 		end
 		local boxId = box.containerId
-		local cargo, capacity, used = firstCargo(world, robot.id)
 		local toStore = if cargo then cargo.contentId else resourceId
-		local room = storageRoom(world, box.containerId, toStore)
-		if room == 0 then return stand(context, robot, writes, "WAIT_STORAGE"), nil end
+		local room = storageRoom(world, boxId, toStore)
+		if room == 0 then
+			if cargo then robot.unloading = true end
+			return stand(context, robot, writes, "WAIT_STORAGE"), nil
+		end
 
 		local chargingHandled, chargeBatch, chargeErr = charging(context, robot, writes, true)
 		if chargingHandled then return chargeBatch, chargeErr end
 		local spec = definitions[robot.definitionId]
-		-- Finish a reserved hit when compatible cargo arrives before impact and still leaves room.
-		local finishing = robot.nodeId ~= nil and robot.actionAt ~= nil and cargo and cargo.contentId == resourceId and used < capacity
-		if cargo and not finishing then
+		local function deliver(item: Inventory.Item): (Batch?, Code?)
+			local returning = robot.unloading
+			robot.unloading, robot.actionAt = true, nil
 			releaseNode(world, writes, robot)
 			if pointDistance(point, box.point) > WORK_REACH_STUDS or not ports.visible(world, point, box.point) then
+				-- Persist a partial load's destination before submitting an asynchronous path.
+				if not returning then return save(context, robot, writes, nil), nil end
 				return move(context, robot, writes, "STORAGE", boxId, box.point, spec.moveStudsPerSec, 0, function(read, goal)
-					return storageCurrent(read, boxId, toStore, goal.to)
+					return storageCurrent(read, boxId, item.contentId, goal.to)
 				end)
 			end
-			local pickup: Pickup = { itemId = cargo.itemId, quantity = math.min(room, cargo.quantity) }
-			local delivery, err = ports.resource.planRobotDeliver(world, context, robot.id, box.containerId, pickup)
+			local pickup: Pickup = { itemId = item.itemId, quantity = math.min(room, item.quantity) }
+			local delivery, err, moved = ports.resource.planRobotDeliver(world, context, robot.id, boxId, pickup)
 			if delivery == nil then
 				if err == "INVENTORY_FULL" or err == "INVALID_TARGET" or err == "BLOCKED" then
 					return stand(context, robot, writes, "WAIT_STORAGE"), nil
 				end
 				return nil, err
 			end
+			if moved and moved.acceptedQuantity == used then robot.unloading = nil end
 			robot.activity, robot.actionAt, robot.route = "DELIVERING", nil, nil
 			local planned = save(context, robot, writes, nil) or batch(world, writes, nil)
 			local mismatch = compose(planned, delivery)
 			return if mismatch then nil else planned, mismatch
+		end
+		if cargo and (robot.unloading or used >= capacity or cargo.contentId ~= resourceId) then
+			return deliver(cargo)
 		end
 
 		local available: { Node } = {}
@@ -853,7 +869,10 @@ function Robot.new(world: World, ports: Ports)
 		end
 
 		if selected == nil then
-			if #available == 0 then return stand(context, robot, writes, "WAIT_RESOURCE"), nil end
+			if #available == 0 then
+				if cargo then return deliver(cargo) end
+				return stand(context, robot, writes, "WAIT_RESOURCE"), nil
+			end
 			table.sort(available, function(a: Node, b: Node) return a.id < b.id end)
 			local goals: { Goal } = {}
 			for _, node in available do
@@ -869,7 +888,7 @@ function Robot.new(world: World, ports: Ports)
 							and storageCurrent(read, boxId, resourceId, goal.to)
 					end })
 			end
-			local found = paths(context, robot.id, "nodes", goals)
+			local found = paths(context, robot.id, if cargo then "additionalPickup" else "nodes", goals)
 			if found == nil then return nil, nil end
 			local selectedPath: Path? = nil
 			for i, node in available do
@@ -879,7 +898,10 @@ function Robot.new(world: World, ports: Ports)
 					selected, selectedPath = node, travel
 				end
 			end
-			if selected == nil or selectedPath == nil then return stand(context, robot, writes, "NO_PATH"), nil end
+			if selected == nil or selectedPath == nil then
+				if cargo then return deliver(cargo) end
+				return stand(context, robot, writes, "NO_PATH"), nil
+			end
 			if robot.nodeId ~= selected.id then releaseNode(world, writes, robot) end
 			if not producerType then
 				local held: Reservation = { robotId = robot.id, generation = selected.generation, progressAt = context.activeTimeMs }
@@ -1310,6 +1332,10 @@ function Robot.new(world: World, ports: Ports)
 			local previous = Robot.readRobot(world, id)
 			if carried and previous and previous.storageId ~= robot.storageId and carried.contentId ~= robot.resourceId then
 				return nil, "BLOCKED", nil
+			end
+			if carried and previous and (previous.resourceId ~= robot.resourceId or previous.producerType ~= robot.producerType
+				or previous.storageId ~= robot.storageId or previous.mode ~= robot.mode) then
+				robot.unloading = true
 			end
 			clearWork(world, writes, robot)
 			if config.displayName ~= nil then robot.name = config.displayName end
