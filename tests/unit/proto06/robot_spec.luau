@@ -3,6 +3,7 @@
 local Data = require("@game/ServerScriptService/Server/config/RuntimeData")
 local EnemyService = require("@game/ServerScriptService/Server/services/EnemyService")
 local Power = require("@game/ServerScriptService/Server/services/PowerService")
+local Resource = require("@game/ServerScriptService/Server/services/ResourceService")
 local Robot = require("@game/ServerScriptService/Server/services/RobotService")
 local WorldService = require("@game/ServerScriptService/Server/services/WorldService")
 local Inventory = require("@game/ServerScriptService/Server/services/InventoryService")
@@ -27,13 +28,19 @@ local function append(left: Batch, right: Batch)
 	for _, plan in right.plans do table.insert(left.plans, plan) end
 end
 
-local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
+type LogisticsPorts = {
+	resource: Robot.ResourcePlans,
+	sources: (Coordinator.ReadPort, string, string?) -> { Robot.Node },
+}
+
+local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?, logistics: LogisticsPorts?)
 	local time, serial = if restore then 900000 else 0, 0
 	local controls = {
 		player = point(0), storage = true, nodeVisible = true, barrierVisible = true,
 		enemy = (nil :: Point?), wall = false, terrainVersion = 0, failPaths = false, deferPaths = false, longDelivery = false,
 		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?), jumpPaths = false, walkRequests = 0,
 	}
+	local group: { Robot.Enemy } = {}
 	local held: { () -> () } = {}
 	local profiles: { string } = {}
 	local paths, cancellations = 0, 0
@@ -178,6 +185,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 		end else nil,
 		visible = function(_, from, to) return not wallBetween(from, to) end,
 		nodes = function(read, content)
+			if logistics then return logistics.sources(read, content, nil) end
 			if not controls.nodeVisible or content ~= "MAT-01" then return {} end
 			local left = read.read("resources", "remaining")
 			local remainder: Robot.Pickup? = nil
@@ -193,11 +201,13 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 			end
 			return {}
 		end,
-		resource = resource,
+		producers = if logistics then function(read, kind, content) return logistics.sources(read, content, kind) end else nil,
+		resource = if logistics then logistics.resource else resource,
 		storage = function(_, id)
 			return if controls.storage and id == "box" then { containerId = "box", point = controls.boxPoint } else nil
 		end,
 		enemies = function(read)
+			if #group > 0 then return group end
 			local hp = read.read("enemies", "zombie")
 			local enemy = controls.enemy
 			return if enemy and type(hp) == "number" and hp > 0 then { { id = "zombie", point = enemy } } else {}
@@ -209,6 +219,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 		end,
 		stations = function() return stations end,
 		barrier = function(_, id)
+			if controls.barrierVisible and id == "B" then return { point = point(-2), workPoints = { point(0), point(0, -2) } } end
 			return if controls.barrierVisible and id == "A" then { point = point(2), workPoints = { point(0), point(0, 2) } } else nil
 		end,
 	}
@@ -280,7 +291,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 	end
 
 	return {
-		world = world, service = service, controls = controls, held = held, profiles = profiles, stations = stations, facilities = facilities,
+		world = world, group = group, service = service, controls = controls, held = held, profiles = profiles, stations = stations, facilities = facilities,
 		inventory = inventory, command = command, send = send, resume = resume, change = change,
 		timeBy = timeBy, tick = tick, step = step, settle = settle, read = read, create = create, commit = commit,
 		useEnergy = useEnergy, pathCount = function() return paths end,
@@ -1152,3 +1163,339 @@ local function walkingChargeRetry()
 end
 
 walkingChargeRetry()
+
+local function fleetContracts()
+	for _, row in Data.content.definitions do
+		if row.category ~= "ROBOT" then continue end
+		local f = fixture()
+		local id = row.id
+		local itemId = f.create(id, id, point(0))
+		local spec = (row.stats :: unknown) :: { maxHP: number, maxEnergyE: number, activeEPerMin: number, cargoUnits: number? }
+		assert(f.read(id).hp == spec.maxHP and f.energy(id) == E * spec.maxEnergyE)
+		f.useEnergy(id, 1000, 1000)
+		local energy = E * spec.maxEnergyE - 1000 * spec.activeEPerMin
+		assert(f.energy(id) == energy)
+		f.commit(assert((f.service.planDamage(f.world.context(), id, 3))))
+		if f.read(id).enabled then f.send("Stop", {robotId = id}) end
+		f.timeBy(Data.rules.robot.recallAfterDamageMs)
+		f.send("BeginRecall", {robotId = id})
+		f.tick(id, Data.rules.robot.recallHoldMs)
+		f.settle()
+		f.send("Place", {robotItemId = itemId, position = {0, 0, 0}})
+		assert(f.read(id).hp == spec.maxHP - 3 and f.energy(id) == energy)
+		if spec.cargoUnits then
+			local _, capacity = Inventory.readContainer(f.world, "cargo:" .. id)
+			assert(capacity == spec.cargoUnits)
+			local grant: Inventory.Grant = { kind = "GRANT", to = "cargo:" .. id, contentId = "MAT-01", quantity = 2 }
+			f.inventory({ grant })
+		end
+		local destruction = assert((f.service.planDamage(f.world.context(), id, spec.maxHP)))
+		f.commit(destruction)
+		assert(Inventory.readRobotLocation(f.world, id) == "DESTROYED" and f.service.planDamage(f.world.context(), id, 1) == nil)
+		if spec.cargoUnits then assert(contents(f, assert(destruction.events)[1].id) == 2) end
+	end
+	local f = fixture()
+	f.create("BOT-06", "heavy", point(0))
+	for _, row in { { "e", 4 }, { "d", 3 }, { "b", 2 }, { "primary", 1 }, { "a", 2 }, { "a", 2 }, { "outside", 7 } } do
+		local id, x = row[1] :: string, row[2] :: number
+		table.insert(f.group, { id = id, point = point(x) })
+		f.commit(f.change("enemies", id, 100))
+	end
+	f.tick("heavy")
+	f.tick("heavy", 1499)
+	assert(f.energy("heavy") == 300 * E)
+	f.tick("heavy", 1)
+	for _, id in { "primary", "a", "b", "d" } do assert(f.world.read("enemies", id) == 65) end
+	assert(f.world.read("enemies", "e") == 100 and f.world.read("enemies", "outside") == 100)
+	assert(f.energy("heavy") == 300 * E - 1500 * 12)
+	f.controls.wall = true
+	table.clear(f.group)
+	for _, row in { { "primary", 1 }, { "occluded", 5 }, { "outside", 7 } } do
+		local id, x = row[1] :: string, row[2] :: number
+		table.insert(f.group, { id = id, point = point(x) })
+	end
+	f.commit(f.change("enemies", "occluded", 100))
+	f.tick("heavy", 1500)
+	assert(f.world.read("enemies", "primary") == 30 and f.world.read("enemies", "occluded") == 100)
+	assert(f.world.read("enemies", "outside") == 100 and f.energy("heavy") == 300 * E - 3000 * 12)
+	print("[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed")
+end
+
+local function independentBarriers()
+	local f = fixture()
+	for _, id in { "a1", "a2", "a3", "b1" } do
+		f.create(if id == "a1" then "BOT-02" else "BOT-05", id, point(0))
+		f.send("Configure", { robotId = id, mode = "EXPLORE", targetId = if id == "b1" then "B" else "A" })
+		f.send("Start", { robotId = id })
+	end
+	for _ = 1, 20 do
+		f.timeBy(200)
+		for _, id in { "a1", "a2", "a3", "b1" } do f.step(id) end
+	end
+	assert(f.read("a1").barrierSlot == 1 and f.read("a2").barrierSlot == 2 and f.read("a3").barrierSlot == nil)
+	assert(f.energy("a3") == 400 * E and f.read("b1").barrierSlot == 1)
+	assert(assert(f.world.region("A").hp) < 18000 and assert(f.world.region("B").hp) < 36000)
+	for _, id in { "a1", "a2", "a3" } do f.send("Stop", { robotId = id }) end
+	for _ = 1, 600 do f.tick("b1", 1000) end
+	assert(f.world.region("B").status == "OPEN" and f.world.region("A").hp == 18000)
+	f.send("Start", { robotId = "a2" })
+	for _ = 1, 305 do f.tick("a2", 1000) end
+	assert(f.world.region("A").status == "OPEN")
+	local restored = fixture(f.world.snapshot())
+	assert(restored.world.region("A").hp == 0 and restored.world.region("B").hp == 0)
+	print("[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed")
+end
+
+local function savedJump()
+	local f = fixture()
+	local base = assert((Schema.initial(f.world.snapshot())))
+	f.create("BOT-05", "exit", point(0))
+	configureHarvest(f, "exit")
+	local saved = table.clone(f.read("exit"))
+	saved.route = { kind = "UNDOCK", target = "station", destination = point(6), index = 1, waypoints = {
+		{ point = point(2), jump = false }, { point = point(4), jump = true }, { point = point(6), jump = false },
+	} }
+	f.commit(f.change("robots", "robot:exit", assert(Value.snapshot(saved))))
+	local rec = table.clone(assert((Schema.capture(base, f.world.snapshot()))))
+	rec.meta = table.clone(rec.meta)
+	rec.meta.lease = table.clone(rec.meta.lease)
+	rec.meta.storageRevision, rec.meta.lease.epoch, rec.meta.lastWriteId = 1, 1, "saved-jump"
+	local wire = assert(Codec.pack(assert((Schema.seal(rec, 21)))))
+	local restored = fixture(Schema.runtime(assert((Schema.decode(wire, 21)))), true)
+	table.insert(restored.stations, { id = "station", waitPoint = point(6), dockPoint = point(0), powered = true })
+	assert(assert(restored.read("exit").route).waypoints[2].jump)
+	restored.tick("exit")
+	local cleared = assert(restored.read("exit").route)
+	assert(cleared.kind == "UNDOCK" and cleared.target == "station" and #cleared.waypoints == 0)
+	assert(assert(restored.read("exit").position).x == 0 and restored.energy("exit") == 400 * E)
+	for _ = 1, 8 do restored.tick("exit") end
+	assert(restored.profiles[1] == "ROBOT_WALK" and assert(restored.read("exit").position).x == 6)
+	assert(restored.energy("exit") == 400 * E - 2000 and restored.read("exit").mode == "HARVEST")
+	print("[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit")
+end
+
+fleetContracts()
+independentBarriers()
+savedJump()
+
+-- Real generation, production-buffer and Inventory plans; only map access and navigation are fixture ports.
+local function logisticsFixture(restore: Coordinator.WorldSnapshot?)
+	local trees = { ["S01-WOOD-01"] = 2, ["S01-WOOD-02"] = 7 }
+	local mills = { west = 1, east = 3 }
+	local serial = 0
+	local stock = Resource.new({
+		newId = function() serial += 1; return (if restore then "restored-stock-" else "stock-") .. serial end,
+		interactionRangeStuds = 8, randomForGeneration = function() return math.min end,
+		sitePosition = function(_, id) return if trees[id] then { trees[id], 0, 0 } else nil end,
+		actorPosition = function(read, actor)
+			local row = if actor.robotId then Robot.readRobot(read, actor.robotId) else nil
+			local p = if row then row.position else nil
+			return if p then { p.x, p.y, p.z } else nil
+		end,
+		producer = function(_, id)
+			return if mills[id] then { position = { mills[id], 0, 0 }, definitionId = "FAC-11", contentId = "MAT-01" } else nil
+		end,
+		storagePosition = function(_, id) return if id == "box" then { 0, 0, 0 } else nil end,
+		robotAccess = function() return nil end, access = function() return nil end,
+		spawnClear = function() return true end, dropPosition = function() return nil end, dropClear = function() return true end,
+	})
+	local function sources(read: Coordinator.ReadPort, content: string, kind: string?): { Robot.Node }
+		local out: { Robot.Node } = {}
+		if content ~= "MAT-01" or (kind and kind ~= "FAC-11") then return out end
+		for id, x in (if kind then mills else trees) do
+			local site = if kind then nil else Resource.readSite(read, id)
+			if site and site.readyAtMs then continue end
+			local container
+			if kind then container = stock.readProduction(read, id)
+			else container = select(2, stock.readLootSource(read, id)) end
+			local itemId = if container then container.orderedSlotItemRefs[1] else nil
+			local item = if itemId then Inventory.readItem(read, itemId) else nil
+			if kind and not item then continue end
+			table.insert(out, { id = id, generation = if site then site.generation else 1, point = point(x),
+				contentId = content, remainder = if item then { itemId = item.itemId, quantity = item.quantity } else nil })
+		end
+		return out
+	end
+	local plans: Robot.ResourcePlans = {
+		planRobotTake = stock.planRobotTake, planRobotHarvest = stock.planRobotHarvest, planRobotDeliver = stock.planRobotDeliver,
+		planDrop = function(read, context, kind, pos, items) return stock.planDrop(read, context, kind, pos, items, nil) end,
+	}
+	local f = fixture(restore, true, { resource = plans, sources = sources })
+	local function produce(id: string, cycle: number)
+		f.commit(assert((stock.planProductionCycle(f.world, f.world.context(), id, cycle))))
+	end
+	local function collect(id: string)
+		f.create("BOT-01", id, point(0))
+		f.send("Configure", { robotId = id, mode = "COLLECT", targetId = "FAC-11", storageId = "box", resourceId = "MAT-01" })
+		f.send("Start", { robotId = id })
+	end
+	return f, produce, collect, trees
+end
+
+local function loadAcrossNodes()
+	local f = logisticsFixture()
+	f.create("BOT-01", "worker", point(0))
+	configureHarvest(f, "worker")
+	local peak, firstPickup = 0, false
+	for _ = 1, 100 do
+		f.tick("worker", 1000)
+		local carry = contents(f, "cargo:worker")
+		peak = math.max(peak, carry)
+		if carry == 8 and contents(f, "box") == 0 then firstPickup = true end
+		if contents(f, "box") > 0 then break end
+	end
+	assert(firstPickup and peak == 10 and contents(f, "box") == 10, "R22: first trip must deliver 8 + 2 wood")
+	assert(contents(f, "resource:S01-WOOD-02") == 6 and contents(f, "cargo:worker") == 0)
+	assert(assert(Resource.readSite(f.world, "S01-WOOD-02")).readyAtMs == nil)
+	for _ = 1, 40 do
+		f.tick("worker", 1000)
+		if contents(f, "box") == 16 then break end
+	end
+	assert(contents(f, "box") == 16 and contents(f, "resource:S01-WOOD-02") == 0)
+	assert(assert(Resource.readSite(f.world, "S01-WOOD-02")).readyAtMs ~= nil)
+end
+
+local function producerRaceAndPartialDelivery()
+	local f, produce, collect = logisticsFixture()
+	collect("one")
+	collect("two")
+	produce("west", 1)
+	produce("east", 1)
+	for _, id in { "one", "two" } do f.tick(id); f.tick(id) end
+	f.timeBy(1000)
+	local one = assert((f.service.planStep(f.world.context(), "one")))
+	local two = assert((f.service.planStep(f.world.context(), "two")))
+	local untouched = f.energy("two")
+	f.commit(one)
+	local accepted, conflict = f.world.commit(f.world.context(), two)
+	assert(not accepted and conflict == "CONFLICT" and f.energy("two") == untouched)
+	f.send("Stop", { robotId = "two" })
+	assert(contents(f, "production:west") == 0 and contents(f, "cargo:one") == 2)
+	for _ = 1, 12 do
+		f.tick("one", 1000)
+		assert(contents(f, "box") == 0, "R22: returned before taking completed output from both producers")
+		if contents(f, "cargo:one") == 4 then break end
+	end
+	assert(contents(f, "cargo:one") == 4 and contents(f, "production:east") == 0)
+
+	-- 24 slots of 50. Leave room for exactly one more wood in the assigned box.
+	local filler: Inventory.Grant = { kind = "GRANT", to = "box", contentId = "MAT-02", quantity = 1150 }
+	local wood: Inventory.Grant = { kind = "GRANT", to = "box", contentId = "MAT-01", quantity = 49 }
+	f.inventory({ filler, wood })
+	f.tick("one")
+	assert(contents(f, "box") == 1200 and contents(f, "cargo:one") == 3)
+	f.tick("one")
+	assert(f.read("one").activity == "WAIT_STORAGE")
+	produce("west", 2)
+	f = logisticsFixture(f.world.snapshot())
+	assert(contents(f, "cargo:one") == 3 and f.read("one").storageId == "box")
+	f.send("Stop", { robotId = "one" })
+	local room: Inventory.Operation = { kind = "CONSUME", sources = { "box" }, materials = { ["MAT-02"] = 50 } }
+	f.inventory({ room })
+	f.tick("one")
+	assert(contents(f, "cargo:one") == 3 and contents(f, "production:west") == 2)
+	f.send("Start", { robotId = "one" })
+	f.tick("one")
+	assert(contents(f, "cargo:one") == 0 and contents(f, "box") == 1153 and contents(f, "production:west") == 2)
+end
+
+local function reconfigureWithCargo()
+	local f, produce, collect = logisticsFixture()
+	produce("west", 1)
+	collect("one")
+	for _ = 1, 10 do
+		f.tick("one", 1000)
+		if contents(f, "cargo:one") == 2 then break end
+	end
+	local function cargoRef()
+		return assert((Inventory.readContainer(f.world, "cargo:one"))).orderedSlotItemRefs[1]
+	end
+	local ref = assert(cargoRef())
+	f.send("Configure", { robotId = "one", mode = "HARVEST", resourceId = "MAT-01", storageId = "box" })
+	f.tick("one")
+	assert(f.read("one").activity == "MANUAL_STOP" and cargoRef() == ref and contents(f, "cargo:one") == 2)
+	f.send("Start", { robotId = "one" })
+	f.tick("one")
+	assert(contents(f, "box") == 2 and contents(f, "cargo:one") == 0)
+	assert(assert(Resource.readSite(f.world, "S01-WOOD-01")).hp == 80)
+end
+
+local function unreachableAdditionalPickup()
+	local f, _, _, trees = logisticsFixture()
+	trees["S01-WOOD-02"] = 130 -- Outside the assigned box's radius.
+	f.create("BOT-01", "worker", point(0))
+	configureHarvest(f, "worker")
+	for _ = 1, 16 do
+		f.tick("worker", 1000)
+		if contents(f, "cargo:worker") == 8 then break end
+	end
+	assert(contents(f, "cargo:worker") == 8)
+	trees["S01-WOOD-02"] = 10
+	f.controls.longDelivery = true -- Real path result for source-to-box exceeds 240.
+	f.tick("worker")
+	assert(contents(f, "box") == 8 and assert(Resource.readSite(f.world, "S01-WOOD-02")).hp == 80)
+end
+
+loadAcrossNodes()
+producerRaceAndPartialDelivery()
+reconfigureWithCargo()
+unreachableAdditionalPickup()
+print("[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed")
+
+local function robotRepairs()
+	for _, row in Data.content.definitions do
+		if row.category ~= "ROBOT" then continue end
+		local f = fixture()
+		local id = row.id
+		local item = f.create(id, id)
+		local repair = Robot.newRepairPort(f.world)
+		assert(not repair.readStopped(f.world, id))
+		local spec = (row.stats :: unknown) :: { maxHP: number, cargoUnits: number? }
+		f.send("Place", { robotItemId = item, position = { 1, 0, 2 } })
+		f.send("Configure", { robotId = id, mode = if spec.cargoUnits then "HARVEST" else "FOLLOW",
+			resourceId = if spec.cargoUnits then "MAT-01" else nil, storageId = if spec.cargoUnits then "box" else nil,
+			displayName = "Field test" })
+		if spec.cargoUnits then
+			local grant: Inventory.Grant = { kind = "GRANT", to = "cargo:" .. id, contentId = "MAT-01", quantity = 2 }
+			f.inventory({ grant })
+		end
+		f.useEnergy(id, 1000, 0)
+		local energy, cargo = f.energy(id), Inventory.readContainer(f.world, "cargo:" .. id)
+		local max = spec.maxHP
+		assert(not repair.planRestore(f.world, f.world.context(), id, max, max))
+		f.commit(assert((f.service.planDamage(f.world.context(), id, 7))))
+		if id == "BOT-01" then
+			-- Previously saved stopped robots acquire their first revision on their next owner write.
+			local old = table.clone(f.read(id))
+			old.repairRevision = nil
+			f.commit(f.change("robots", "robot:" .. id, (old :: unknown) :: Value.Data))
+			assert(assert(repair.readStopped(f.world, id)).damageRevision == 0)
+		end
+		local before = f.read(id)
+		local target = assert(repair.readStopped(f.world, id))
+		assert(target.definitionId == id and target.hp == max - 7 and target.position[1] == 1 and target.position[3] == 2)
+		assert(not repair.planRestore(f.world, f.world.context(), id, max - 8, max))
+		assert(not repair.planRestore(f.world, f.world.context(), id, max - 7, max + 1))
+		local staleContext = f.world.context()
+		assert(f.world.transition(staleContext, "PAUSED_STORAGE"))
+		f.resume()
+		assert(not repair.planRestore(f.world, staleContext, id, max - 7, max))
+		local plan = assert((repair.planRestore(f.world, f.world.context(), id, max - 7, max)))
+		assert(plan.owner == "Robot" and #plan.writes == 1 and plan.writes[1].expected == (before :: unknown))
+		f.commit({ expectedRevision = f.world.revision(), plans = { plan } })
+		local after = f.read(id)
+		local expected = table.clone(before)
+		expected.hp, expected.repairRevision = max, after.repairRevision
+		assert(Value.equal((expected :: unknown) :: Value.Data, (after :: unknown) :: Value.Data))
+		assert(assert(after.repairRevision) > target.damageRevision)
+		assert(f.energy(id) == energy and Inventory.readContainer(f.world, "cargo:" .. id) == cargo)
+		assert(select(2, Inventory.readRobotLocation(f.world, id)) == item)
+		f.commit(assert((f.service.planDamage(f.world.context(), id, max))))
+		assert(not repair.readStopped(f.world, id) and not repair.planRestore(f.world, f.world.context(), id, 0, max))
+	end
+end
+
+robotRepairs()
+print("[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected")
+
+return fixture
