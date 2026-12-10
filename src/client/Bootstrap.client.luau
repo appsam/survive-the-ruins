@@ -336,10 +336,10 @@ outline.Color, outline.Transparency, outline.Thickness, outline.Parent = palette
 local bounds = Instance.new("UISizeConstraint")
 bounds.MaxSize = Vector2.new(880, 640)
 bounds.Parent = panel
-local title = label(panel, "Title", "", UDim2.new(1, -166, 0, 50), UDim2.fromOffset(14, 0))
+local title = label(panel, "Title", "", UDim2.new(1, -202, 0, 50), UDim2.fromOffset(14, 0))
 title.TextXAlignment, title.TextSize, title.Font, title.TextWrapped = Enum.TextXAlignment.Left, 20, Enum.Font.GothamBold, true
-local close = button(panel, "Close", tx("ui.common.close"), UDim2.fromOffset(62, 44), UDim2.new(1, -68, 0, 4))
-local back = button(panel, "Back", tx("ui.common.back"), UDim2.fromOffset(62, 44), UDim2.new(1, -135, 0, 4))
+local close = button(panel, "Close", tx("ui.common.close"), UDim2.fromOffset(88, 44), UDim2.new(1, -94, 0, 4))
+local back = button(panel, "Back", tx("ui.common.back"), UDim2.fromOffset(88, 44), UDim2.new(1, -187, 0, 4))
 panel.ZIndex = 5
 notice.ZIndex = 6
 local list = Instance.new("ScrollingFrame")
@@ -1064,6 +1064,13 @@ local function instrument(definitionId: string?, name: string, detail: string, m
 	value.TextColor3, value.TextWrapped, value.TextXAlignment = palette.amber, true, Enum.TextXAlignment.Left
 end
 
+local function displaySerial(id: string): string
+	local uuid = id:match("([%x%-]+)$")
+	if uuid and #uuid == 36 and uuid:sub(9, 9) == "-" then
+		return uuid:sub(1, 8) .. "…" .. uuid:sub(-4)
+	end
+	return id
+end
 local function powerReadings(data: View)
 	local supply = data.power
 	if not supply or supply.windowEndMs <= supply.windowStartMs or #supply.meters == 0 then
@@ -1078,7 +1085,7 @@ local function powerReadings(data: View)
 		local text = {}
 		if grid.generatedE ~= nil then table.insert(text, flow("ui.power.actual.output", grid.generatedE)) end
 		if grid.consumedE ~= nil then table.insert(text, flow("ui.power.actual.draw", grid.consumedE)) end
-		row(tx("ui.power.partial") .. "  ·  " .. grid.id, nil, nil)
+		row(tx("ui.power.partial") .. "  ·  " .. displaySerial(grid.id), nil, nil)
 		row(table.concat(text, "   /   "), nil, nil)
 	end
 	for _, meter in supply.meters do
@@ -1091,12 +1098,12 @@ local function powerReadings(data: View)
 		end
 		local state = meter.generationStatus or meter.chargerSupply
 		if state and WorkshopTelemetry.meterKey[state] then table.insert(values, tx(WorkshopTelemetry.meterKey[state])) end
-		instrument(meter.definitionId, contentName(meter.definitionId) .. " · " .. meter.facilityId, table.concat(values,"   /   "))
+		instrument(meter.definitionId, contentName(meter.definitionId) .. " · " .. displaySerial(meter.facilityId), table.concat(values,"   /   "))
 	end
 end
 
 local function storageLabel(s: Collection.Storage): string
-	return (if s.definitionId then contentName(s.definitionId) else tr(s.name)) .. "  ·  " .. s.id
+	return (if s.definitionId then contentName(s.definitionId) else tr(s.name)) .. "  ·  " .. displaySerial(s.id)
 end
 
 local function collectionPage(data: View?, redraw: () -> ())
@@ -1929,7 +1936,7 @@ local function renderPanel()
 			end
 			local stage = robot.chargeStage
 			if stage and WorkshopTelemetry.stageKey[stage] then
-				row(tx(WorkshopTelemetry.stageKey[stage]) .. (if robot.chargeStationId then "   ·   " .. robot.chargeStationId else ""), nil, nil)
+				row(tx(WorkshopTelemetry.stageKey[stage]) .. (if robot.chargeStationId then "   ·   " .. displaySerial(robot.chargeStationId) else ""), nil, nil)
 				local supply = data.power
 				if supply and supply.windowEndMs > supply.windowStartMs then
 					for _, meter in supply.meters do
