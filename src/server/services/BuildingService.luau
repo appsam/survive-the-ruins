@@ -25,8 +25,9 @@ type Position = { number }
 type Materials = { [string]: number }
 type MaterialRows = { { string | number } }
 type Grid = { gridX: number, gridZ: number, rotation: number }
-type StorageChoice = { id: string, distance: number }
+type DistanceChoice = { id: string, distance: number }
 type Definition = {
+	damage: number?, intervalMs: number?, rangeStuds: number?, maxTargets: number?,
 	form: string, maxHP: number, gridCells: { number }, role: string, workEPerMin: number?,
 	repairRateOfMaxHpPerSecond: number?, repairRangeStuds: number?, outputContentIds: { string }?,
 }
@@ -43,18 +44,29 @@ export type Facility = Footprint & {
 	id: string, definitionId: string, hp: number, y: number,
 	installedAtActiveMs: number, cost: Materials, storageContainerId: string?, fuelContainerId: string?,
 	lastDamageAtMs: number?, damageRevision: number?,
+	defenseMs: number?, defenseThroughMs: number?,
 	lightEnabled: boolean?, productionId: string?, productionMs: number?, productionCycle: number?,
 }
 type Hold = {
 	token: string, facilityId: string, kind: "DEMOLISH" | "REPAIR", readyAtMs: number,
-	nonce: string, phaseRevision: number, facilityDamage: number?, playerHit: number?, toolId: string?,
+	nonce: string, phaseRevision: number, facilityDamage: number?, robotHp: number?, robotPoint: Position?, robotDefinition: string?, playerHit: number?, toolId: string?,
 }
 export type PowerFacility = {
 	read id: string, read definitionId: string, read hp: number, read x: number, read z: number,
 	read installedAtActiveMs: number, read fuelContainerId: string?,
 	read demandSinceActiveMs: number?, read demandUntilActiveMs: number?,
 }
+export type RepairTarget = {
+	definitionId: string, hp: number, position: Position, damageRevision: number?,
+}
+export type RobotRepair = {
+	-- Return only a live, deployed, stationary robot owned by this world.
+	-- The owner advances damageRevision on damage, movement, recall or deployment changes.
+	readStopped: (Read, string) -> (RepairTarget & { damageRevision: number })?,
+	planRestore: (Read, Context, string, number, number) -> (ChangeSet.Plan?, Code?),
+}
 export type Ports = {
+	read robotRepair: RobotRepair?,
 	read newId: () -> string,
 	read playerPosition: (Read, Context) -> Position?,
 	read access: (Read, Context, Position) -> Code?,
@@ -165,6 +177,62 @@ local function batch(read: Read, writes: { ChangeSet.Write }, extra: Batch?): Ba
 	return { expectedRevision = read.revision(), plans = plans, events = if extra then extra.events else nil }
 end
 
+export type DefenseCandidate = { id: string, position: Position, hp: number }
+export type DefenseView = { targetIds: { string }, damage: number, intervalMs: number, demandSinceActiveMs: number? }
+
+-- The combat owner supplies live enemies and the map owner tests line of sight.
+function Building.readDefense(read: Read, id: string, enemies: { DefenseCandidate },
+	visible: (Position, Position, string) -> boolean): DefenseView?
+	local f = Building.read(read, id)
+	if not f or f.hp <= 0 then return nil end
+	local def = facilities[f.definitionId]
+	if def.role ~= "DEFENSE" then return nil end
+	local origin, range = position(f), assert(def.rangeStuds)
+	local choices: { DistanceChoice } = {}
+	local seen: { [string]: boolean } = {}
+	for _, enemy in enemies do
+		local dist = distanceSquared(origin, enemy.position)
+		if enemy.hp > 0 and not seen[enemy.id] and dist <= range * range and visible(origin, enemy.position, enemy.id) then
+			seen[enemy.id] = true
+			table.insert(choices, { id = enemy.id, distance = dist })
+		end
+	end
+	table.sort(choices, function(a: DistanceChoice, b: DistanceChoice) return if a.distance == b.distance then a.id < b.id else a.distance < b.distance end)
+	local ids: { string } = {}
+	for i = 1, math.min(#choices, assert(def.maxTargets)) do table.insert(ids, choices[i].id) end
+	local last = read.read("power", "lastActiveMs")
+	local since = if type(last) == "number" then math.max(last, f.installedAtActiveMs) else f.installedAtActiveMs
+	return { targetIds = ids, damage = assert(def.damage), intervalMs = assert(def.intervalMs),
+		demandSinceActiveMs = if #ids > 0 then since else nil }
+end
+
+-- Compose with the matching Power.planSupply batch before committing. The attack planner
+-- owns damage/rewards for all targets together, including targets shared by other attackers.
+function Building.planDefenseSlice(read: Read, context: Context, id: string, enemies: { DefenseCandidate },
+	visible: (Position, Position, string) -> boolean, fromMs: number, throughMs: number, poweredMs: number,
+	planAttack: (Read, Context, { string }, number) -> (Batch?, Code?)): (Batch?, Code?)
+	local denied = Building.activeError(context)
+	if denied then return nil, denied end
+	local view = Building.readDefense(read, id, enemies, visible)
+	if not view then return nil, "INVALID_TARGET" end
+	local f = assert(Building.read(read, id))
+	if read.read("power", "lastActiveMs") ~= fromMs or (f.defenseThroughMs or 0) > fromMs
+		or not Value.integer(throughMs, fromMs + 1, context.activeTimeMs)
+		or not Value.integer(poweredMs, 0, math.min(throughMs - fromMs, view.intervalMs)) then return nil, "CONFLICT" end
+	local elapsed = if #view.targetIds > 0 then (f.defenseMs or 0) + poweredMs else 0
+	if elapsed == (f.defenseMs or 0) then return nil, nil end
+	local hit: Batch? = nil
+	if elapsed >= view.intervalMs then
+		local planned, err = planAttack(read, context, view.targetIds, view.damage)
+		if not planned or planned.expectedRevision ~= read.revision() then return nil, err or "CONFLICT" end
+		hit = planned
+		elapsed -= view.intervalMs
+	end
+	local updated = table.clone(f)
+	updated.defenseMs, updated.defenseThroughMs = elapsed, throughMs
+	return batch(read, { write(read, key(id), updated) }, hit), nil
+end
+
 local function overlap(a: Footprint, b: Footprint): boolean
 	return a.gridX < b.gridX + b.width and b.gridX < a.gridX + a.width
 		and a.gridZ < b.gridZ + b.depth and b.gridZ < a.gridZ + a.depth
@@ -191,13 +259,17 @@ function Building.new(ports: Ports)
 	end
 
 	local function checkAccess(read: Read, context: Context, id: string, range: number): Code?
+		-- Inventory and Power pass each container's ownerRef, including the player's carried bag.
+		if id == "player:" .. context.actorUserId then
+			return Building.activeError(context) or Building.bagError(read, context)
+		end
 		local f = Building.read(read, id)
 		if f == nil then return "INVALID_TARGET" end
 		return reachable(read, context, position(f), range)
 	end
 
 	local function nearbyStorage(read: Read, context: Context, station: Facility): { string }
-		local choices: { StorageChoice } = {}
+		local choices: { DistanceChoice } = {}
 		local origin = position(station)
 		local limit = rules.craft.nearbyStorageStuds
 		for _, id in Building.ids(read) do
@@ -211,7 +283,7 @@ function Building.new(ports: Ports)
 				end
 			end
 		end
-		table.sort(choices, function(a: StorageChoice, b: StorageChoice)
+		table.sort(choices, function(a: DistanceChoice, b: DistanceChoice)
 			return if a.distance == b.distance then a.id < b.id else a.distance < b.distance
 		end)
 		local sources: { string } = { BAG }
@@ -390,6 +462,15 @@ function Building.new(ports: Ports)
 		return item, repairTools[item.contentId]
 	end
 
+	local function repairTarget(read: Read, id: string, facility: Facility?): RepairTarget?
+		if facility then
+			return { definitionId = facility.definitionId, hp = facility.hp, position = position(facility),
+				damageRevision = facility.damageRevision }
+		end
+		local port = ports.robotRepair
+		return if port then port.readStopped(read, id) else nil
+	end
+
 	local function begin(read: Read, context: Context, id: string, actionKind: "DEMOLISH" | "REPAIR"): (Batch?, Code?, string?)
 		local denied = Building.activeError(context)
 		if denied then return nil, denied, nil end
@@ -398,26 +479,30 @@ function Building.new(ports: Ports)
 			return nil, "INVALID_STATE", nil
 		end
 		local f = Building.read(read, id)
-		if f == nil then return nil, "INVALID_TARGET", nil end
+		local target = repairTarget(read, id, f)
+		if not target then return nil, "INVALID_TARGET", nil end
 		local duration = rules.building.demolishHoldMs
 		local toolId: string? = nil
 		if actionKind == "DEMOLISH" then
+			if not f then return nil, "INVALID_TARGET", nil end
 			denied = demolitionError(read, context, f)
 		else
 			local item, tool = repairTool(read)
-			local repair = repairs[f.definitionId]
+			local repair = repairs[target.definitionId]
 			if item == nil or tool == nil or repair == nil then return nil, "INVALID_TARGET", nil end
-			if f.hp == repair.maxValue then return nil, "INVALID_STATE", nil end
-			denied = checkAccess(read, context, id, math.min(rules.repair.fieldRangeStuds, assert(tool.repairRangeStuds)))
+			if not Value.integer(target.hp, 1, repair.maxValue - 1) then return nil, "INVALID_STATE", nil end
+			denied = reachable(read, context, target.position, math.min(rules.repair.fieldRangeStuds, assert(tool.repairRangeStuds)))
 			local fullLoss = if item.contentId == "TOOL-07" then repair.fullLossWrenchMs else repair.fullLossPoweredMs
-			duration = math.max(rules.repair.fieldMinMs, 1000 * math.ceil(fullLoss * (repair.maxValue - f.hp) / (repair.maxValue * 1000)))
+			duration = math.max(rules.repair.fieldMinMs, 1000 * math.ceil(fullLoss * (repair.maxValue - target.hp) / (repair.maxValue * 1000)))
 			toolId = item.itemId
 		end
 		if denied then return nil, denied, nil end
 		local token = ports.newId()
 		if not Value.isId(token) then return nil, "CONFLICT", nil end
 		local pending: Hold = { token = token, facilityId = id, kind = actionKind, readyAtMs = context.activeTimeMs + duration,
-			nonce = context.sessionNonce, phaseRevision = context.phaseRevision, facilityDamage = f.damageRevision,
+			nonce = context.sessionNonce, phaseRevision = context.phaseRevision, facilityDamage = target.damageRevision,
+			robotHp = if f then nil else target.hp, robotPoint = if f then nil else target.position,
+			robotDefinition = if f then nil else target.definitionId,
 			playerHit = playerHit(read), toolId = toolId }
 		return batch(read, { write(read, HOLD, pending) }, nil), nil, token
 	end
@@ -437,19 +522,24 @@ function Building.new(ports: Ports)
 		local action = hold(read)
 		if action == nil or action.token ~= token then return nil, "INVALID_TARGET" end
 		local f = Building.read(read, action.facilityId)
+		local target = repairTarget(read, action.facilityId, f)
 		local tool, stats = repairTool(read)
 		if not held or not samePhase(action, context) or action.playerHit ~= playerHit(read)
-			or f == nil or f.damageRevision ~= action.facilityDamage
+			or target == nil or target.damageRevision ~= action.facilityDamage
+			or (f == nil and action.robotHp == nil)
+			or (action.robotHp ~= nil and (f ~= nil or target.hp ~= action.robotHp or target.definitionId ~= action.robotDefinition
+				or not action.robotPoint or distanceSquared(target.position, action.robotPoint) ~= 0))
 			or (action.kind == "REPAIR" and (tool == nil or stats == nil or tool.itemId ~= action.toolId)) then
 			return planCancel(read, context, token)
 		end
 		local distance = if action.kind == "DEMOLISH" then rules.building.demolishRangeStuds
 			else math.min(rules.repair.fieldRangeStuds, assert(assert(stats).repairRangeStuds))
-		if checkAccess(read, context, f.id, distance) then return planCancel(read, context, token) end
+		if reachable(read, context, target.position, distance) then return planCancel(read, context, token) end
 		if context.activeTimeMs < action.readyAtMs then return nil, nil end
 		denied = Building.bagError(read, context)
 		if denied then return nil, denied end
 		if action.kind == "DEMOLISH" then
+			if not f then return planCancel(read, context, token) end
 			denied = demolitionError(read, context, f)
 			if denied then return nil, denied end
 			if not Building.powerSettled(read, context) then return nil, "NOT_READY" end
@@ -468,12 +558,20 @@ function Building.new(ports: Ports)
 			return retire(read, f, inventory, nil, production), nil
 		end
 
-		local repair = assert(repairs[f.definitionId])
-		local materials = Building.materials(repair.fullLossMaterials, repair.maxValue - f.hp, repair.maxValue)
+		local repair = assert(repairs[target.definitionId])
+		local materials = Building.materials(repair.fullLossMaterials, repair.maxValue - target.hp, repair.maxValue)
 		local consume: Inventory.Operation = { kind = "CONSUME", sources = { BAG }, materials = materials }
 		local wear: Inventory.Operation = { kind = "WEAR", itemId = assert(action.toolId), by = 1 }
 		local inventory, err = Inventory.plan(read, { consume, wear }, ports.newId)
+		if err == "INSUFFICIENT_ITEMS" then return planCancel(read, context, token) end
 		if inventory == nil then return nil, err or "INTERNAL_ERROR" end
+		if not f then
+			local robotPlan, failure = assert(ports.robotRepair).planRestore(read, context, action.facilityId, target.hp, repair.maxValue)
+			if not robotPlan then return nil, failure or "INVALID_STATE" end
+			local result = batch(read, { write(read, HOLD, nil) }, inventory)
+			table.insert(result.plans, robotPlan)
+			return result, nil
+		end
 		local repaired = table.clone(f)
 		repaired.hp = repair.maxValue
 		return batch(read, { write(read, HOLD, nil), write(read, key(f.id), repaired) }, inventory), nil
