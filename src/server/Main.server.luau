@@ -44,43 +44,56 @@ local lightRange = 0
 for _, def in Data.content.definitions do
 	if def.id == "FAC-21" then lightRange = tonumber(def.stats.radiusStuds) or 0; break end
 end
-local fixture = script:GetAttribute("Proto09StudioFixture") == true
-local prototype = ServerStorage:WaitForChild("ServerAssets"):WaitForChild("prototype"):WaitForChild("DEV-PROTO-07") :: Model
-local map = prototype:Clone()
-local dayOneRoamers = LocalStart.dayOneRoamers(script:GetAttribute("Proto10DayOneRoamers"))
-local initialLoot, dayOneWalkerFacilityDamage = LocalStart.defenseProfile(script:GetAttribute("Proto10DefenseProfile"))
-local startArea = map:WaitForChild("Start")
-local recoveryMarker = startArea:WaitForChild("RecoverySupply") :: BasePart
-local recoveryId = recoveryMarker:GetAttribute("RecoverySiteId")
-assert(recoveryId == "DEV-P07-RECOVERY-01")
-recoveryMarker:SetAttribute("LootSiteId", recoveryId)
-for id, at in LocalStart.recoveryPoints do
-	local marker = recoveryMarker:Clone()
-	marker.Name, marker.Position = id, Vector3.new(at[1], recoveryMarker.Position.Y, at[2])
-	marker:SetAttribute("RecoverySiteId", id)
-	marker:SetAttribute("LootSiteId", id)
-	marker.Parent = startArea
-end
-local wood: Model? = nil
-for _, instance in map:GetDescendants() do
-	if instance:IsA("Model") and instance:GetAttribute("NodeId") == "S01-WOOD-01" then
-		wood = instance
-		break
+local prototypeMode = script:GetAttribute("MapProfile") == "PROTO10"
+local assets = ServerStorage:WaitForChild("ServerAssets")
+local source = if prototypeMode then assets.prototype["DEV-PROTO-07"] else assets.content04.RuinsDistrict
+local map = source:Clone() :: Model
+local fixture = prototypeMode and script:GetAttribute("Proto09StudioFixture") == true
+local dayOneRoamers = if prototypeMode then LocalStart.dayOneRoamers(script:GetAttribute("Proto10DayOneRoamers")) else nil
+local initialLoot, dayOneWalkerFacilityDamage = LocalStart.defenseProfile(if prototypeMode then script:GetAttribute("Proto10DefenseProfile") else nil)
+local spawnLocation: SpawnLocation
+if prototypeMode then
+	local startArea = map:WaitForChild("Start")
+	local recoveryMarker = startArea:WaitForChild("RecoverySupply") :: BasePart
+	local recoveryId = recoveryMarker:GetAttribute("RecoverySiteId")
+	assert(recoveryId == "DEV-P07-RECOVERY-01")
+	recoveryMarker:SetAttribute("LootSiteId", recoveryId)
+	for id, at in LocalStart.recoveryPoints do
+		local marker = recoveryMarker:Clone()
+		marker.Name, marker.Position = id, Vector3.new(at[1], recoveryMarker.Position.Y, at[2])
+		marker:SetAttribute("RecoverySiteId", id)
+		marker:SetAttribute("LootSiteId", id)
+		marker.Parent = startArea
 	end
+	local wood: Model? = nil
+	for _, instance in map:GetDescendants() do
+		if instance:IsA("Model") and instance:GetAttribute("NodeId") == "S01-WOOD-01" then
+			wood = instance
+			break
+		end
+	end
+	local woodTemplate = assert(wood, "prototype wood marker missing")
+	local pivot = woodTemplate:GetPivot()
+	for id, at in LocalStart.additionalWood do
+		local marker = woodTemplate:Clone()
+		marker.Name = id
+		marker:SetAttribute("NodeId", id)
+		marker:PivotTo(pivot + Vector3.new(at[1] - pivot.X, 0, at[2] - pivot.Z))
+		marker.Parent = woodTemplate.Parent
+	end
+	spawnLocation = map.Start.PlayerSpawn :: SpawnLocation
+else
+	spawnLocation = Instance.new("SpawnLocation")
+	spawnLocation.Name = "PlayerSpawn"
+	spawnLocation.Anchored = true
+	spawnLocation.Transparency = 1
+	spawnLocation.Duration = 0
+	spawnLocation.Position = Vector3.zero
+	spawnLocation.Parent = map
 end
-local woodTemplate = assert(wood, "prototype wood marker missing")
-local pivot = woodTemplate:GetPivot()
-for id, at in LocalStart.additionalWood do
-	local marker = woodTemplate:Clone()
-	marker.Name = id
-	marker:SetAttribute("NodeId", id)
-	marker:PivotTo(pivot + Vector3.new(at[1] - pivot.X, 0, at[2] - pivot.Z))
-	marker.Parent = woodTemplate.Parent
-end
-local arena = map:WaitForChild("BossArena")
-local gate = arena:WaitForChild("ExpansionBarrier")
-local arenaFloor = arena:WaitForChild("ArenaFloor") :: BasePart
-local spawnLocation = map:WaitForChild("Start"):WaitForChild("PlayerSpawn") :: SpawnLocation
+workspace:SetAttribute("ActiveMapName", map.Name)
+local arenaFloor = (if prototypeMode then map.BossArena.ArenaFloor else map.Arenas.A) :: BasePart
+local gate = if prototypeMode then map.BossArena.ExpansionBarrier else map.Gates.A
 local function point(v: Vector3): SpatialIndex.Point return { x = v.X, y = v.Y, z = v.Z } end
 local function vector(p: SpatialIndex.Point): Vector3 return Vector3.new(p.x, p.y, p.z) end
 local spawn = point(spawnLocation.Position + Vector3.new(0, 3, 0))
@@ -192,6 +205,7 @@ actors.Parent = view
 local parts: { [string]: Part } = {}
 local targets: { [string]: Instance } = {}
 local sites: { VerticalWorld.Site } = {}
+local outdoorFloorIds: {string} = {}
 
 local function markedPosition(instance: Model | BasePart): Vector3
 	if instance:IsA("Model") then
@@ -203,6 +217,11 @@ end
 for _, instance in map:GetDescendants() do
 	if not instance:IsA("BasePart") and not instance:IsA("Model") then continue end
 	local loot, node = instance:GetAttribute("LootSiteId"), instance:GetAttribute("NodeId")
+	if not prototypeMode and instance:GetAttribute("CandidateKind")=="Outdoor" then
+		loot=instance.Name
+		instance:SetAttribute("LootSiteId",loot)
+		table.insert(outdoorFloorIds,instance.Name)
+	end
 	local id = loot or node
 	if type(id) == "string" then
 		targets[id] = instance
@@ -218,7 +237,8 @@ end
 table.sort(sites, function(a, b) return a.id < b.id end)
 local gateId = "DEV-P07-BARRIER-A"
 targets[gateId] = gate
-local bulkhead = gate:WaitForChild("Bulkhead") :: BasePart
+if not prototypeMode then targets.A, targets.B = map.Gates.A, map.Gates.B end
+local bulkhead = (if prototypeMode then gate:WaitForChild("Bulkhead") else gate) :: BasePart
 local gateCenter = Vector3.new(bulkhead.Position.X, 3, bulkhead.Position.Z)
 local gateParts: { [BasePart]: { collide: boolean, transparency: number } } = {}
 for _, instance in gate:GetDescendants() do
@@ -227,11 +247,21 @@ for _, instance in gate:GetDescendants() do
 	end
 end
 local function inside(at: Point): boolean
-	return math.abs(at.x) < 123 and math.abs(at.z) < 123 and math.abs(at.y - 3) < 8
+	local boundary = if prototypeMode then 123 else 999
+	return math.abs(at.x) < boundary and math.abs(at.z) < boundary and math.abs(at.y - 3) < 8
 end
 local function inArena(at: Point): boolean
-	local localAt = arenaFloor.CFrame:PointToObjectSpace(vector(at))
-	return math.abs(localAt.X) <= arenaFloor.Size.X / 2 and math.abs(localAt.Z) <= arenaFloor.Size.Z / 2
+	local function contains(floor: BasePart): boolean
+		local offset = floor.CFrame:PointToObjectSpace(vector(at))
+		return math.abs(offset.X) <= floor.Size.X / 2 and math.abs(offset.Z) <= floor.Size.Z / 2
+	end
+	return contains(arenaFloor) or (not prototypeMode and contains(map.Arenas.B))
+end
+local function regionAt(at: Point): "S" | "A" | "B" | "C" | "D"
+	if prototypeMode then return if inArena(at) then "A" else "S" end
+	if math.abs(at.x) <= 400 and math.abs(at.z) <= 400 then return "S" end
+	if at.z < 0 then return if at.x < 0 then "A" else "B" end
+	return if at.x < 0 then "C" else "D"
 end
 local function ignored(target: string?): { Instance }
 	local list: { Instance } = { spawnLocation }
@@ -284,8 +314,30 @@ local function line(from: Point, to: Point, target: string?): RaycastResult?
 	return if (a - b).Magnitude > 0.001 then workspace:Raycast(a, b - a, parameters(target)) else nil
 end
 
+local footprints: {[string]: {center:CFrame,size:Vector3}} = {}
+if not prototypeMode then
+	for _,house in map.Buildings:GetChildren() do
+		if house:IsA("Model") then
+			local center,size=house:GetBoundingBox()
+			footprints[house.Name]={center=center,size=size}
+		end
+	end
+end
 local geometry: VerticalWorld.Geometry = {
-	sites = sites, recoverySupply = LocalStart.supplies, dayOneRoamers = dayOneRoamers, initialLoot = initialLoot,
+	outdoorFloorIds=outdoorFloorIds,
+	buildingContains=if prototypeMode then nil else function(id:string,at:Point)
+		local house=footprints[id]
+		if not house then return false end
+		local pos=house.center:PointToObjectSpace(vector(at))
+		return math.abs(pos.X)<=house.size.X/2 and math.abs(pos.Z)<=house.size.Z/2
+	end,
+	regionAt = regionAt,
+	bArena = if prototypeMode then nil else point(Vector3.new(map.Arenas.B.Position.X,3,map.Arenas.B.Position.Z)),
+	bBarrier = if prototypeMode then nil else { point = {x=map.Gates.B.Position.X,y=3,z=map.Gates.B.Position.Z}, workPoints = {
+		point(map.Gates.B.Position * Vector3.new(1,0,1) + Vector3.new(-3,3,3)),
+		point(map.Gates.B.Position * Vector3.new(1,0,1) + Vector3.new(3,3,3)),
+	} },
+	sites = sites, recoverySupply = if prototypeMode then LocalStart.supplies else nil, dayOneRoamers = dayOneRoamers, initialLoot = initialLoot,
 	dayOneWalkerFacilityDamage = dayOneWalkerFacilityDamage,
 	arenaCenter = point(Vector3.new(arenaFloor.Position.X, 3, arenaFloor.Position.Z)),
 	barrier = { point = point(gateCenter), workPoints = {
@@ -321,6 +373,14 @@ local function projectWorld(world: WorldService.World, live: typeof(VerticalWorl
 	for part, source in gateParts do
 		part.CanCollide = source.collide and not open
 		part.Transparency = if open then 1 else source.transparency
+	end
+	if not prototypeMode then
+		for _, id in {"A","B"} do
+			local opened = world.region(if id == "A" then "A" else "B").status == "OPEN"
+			local barrier = map.Gates[id]
+			barrier.CanCollide, barrier.CanQuery, barrier.Transparency = not opened, not opened, if opened then 1 else 0
+			map:SetAttribute("Region" .. id .. "Open", opened)
+		end
 	end
 	local present: { [string]: boolean } = {}
 	local function render(id: string, kind: string, at: Point, size: Vector3, color: Color3, collides: boolean): Part
@@ -361,7 +421,7 @@ local function projectWorld(world: WorldService.World, live: typeof(VerticalWorl
 			end
 			local power = if live then live.power() else nil
 			local flow = if power then power.consumption[id] else nil
-			light.Enabled = f.lightEnabled == true and flow ~= nil and flow.status == "POWERED"
+			light.Enabled = f.hp > 0 and f.lightEnabled == true and flow ~= nil and flow.status == "POWERED"
 		end
 	end
 	for _, id in Enemy.ids(world) do
@@ -370,6 +430,34 @@ local function projectWorld(world: WorldService.World, live: typeof(VerticalWorl
 		local part = render(id, enemy.definitionId, enemy.position, if boss then Vector3.new(4, 5, 4) else Vector3.new(2.5, 4.5, 2),
 			if boss then Color3.fromRGB(193, 80, 49) else Color3.fromRGB(135, 163, 82), false)
 		part:SetAttribute("HP", enemy.hp)
+		local cast=if boss then Enemy.telegraph(world,id) else nil
+		part:SetAttribute("VisualAction", "ATTACK")
+		part:SetAttribute("ActionSequence", if cast then cast.id else enemy.nextAttackAt)
+		part:SetAttribute("CastPattern",if cast then cast.pattern else nil)
+		part:SetAttribute("CastAim",if cast then vector(cast.aim) else nil)
+		part:SetAttribute("CastRange",if cast then cast.rangeStuds else nil)
+		local warning = part:FindFirstChild("AttackWarning") :: Part?
+		if cast then
+			local marker = warning or Instance.new("Part")
+			marker.Name = "AttackWarning"
+			marker.Anchored, marker.CanCollide, marker.CanTouch, marker.CanQuery = true,false,false,false
+			marker.Material, marker.Color, marker.Transparency = Enum.Material.Neon, Color3.fromRGB(255,163,42), .55
+			local start = Vector3.new(cast.origin.x,.28,cast.origin.z)
+			local aim = Vector3.new(cast.aim.x,.28,cast.aim.z)
+			if cast.pattern == "SLAM" then
+				marker.Shape = Enum.PartType.Cylinder
+				marker.Size = Vector3.new(.08,2*cast.rangeStuds,2*cast.rangeStuds)
+				marker.CFrame = CFrame.new(aim)*CFrame.Angles(0,0,math.pi/2)
+			else
+				marker.Shape = Enum.PartType.Block
+				local delta = aim-start
+				local direction = if delta.Magnitude>.001 then delta.Unit else Vector3.zAxis
+				local length = if cast.pattern=="DASH" then math.max(.1,math.min(delta.Magnitude,cast.rangeStuds)) else cast.rangeStuds
+				marker.Size = Vector3.new(if cast.pattern=="SWEEP" then length else 2,.08,length)
+				marker.CFrame = CFrame.lookAt(start,start+direction)*CFrame.new(0,0,-length/2)
+			end
+			if not warning then marker.Parent=part end
+		elseif warning then warning:Destroy() end
 	end
 	for _, id in Robot.ids(world) do
 		local robot = assert(Robot.readRobot(world, id))
@@ -386,8 +474,18 @@ local function projectWorld(world: WorldService.World, live: typeof(VerticalWorl
 			Vector3.new(1.5, 1.5, 1.5), Color3.fromRGB(227, 188, 69), false)
 		part:SetAttribute("DropId", id)
 	end
+	local terminated = world.takeRenderTerminals()
 	for id, part in parts do
-		if not present[id] then part:Destroy(); parts[id] = nil end
+		if not present[id] then
+			parts[id] = nil
+			if terminated[id] or (part:GetAttribute("FacilityId") and world.read("facilities", "retired:" .. id) == "DESTROYED") then
+				part.CanCollide, part.CanQuery = false, false
+				part:SetAttribute("HP", 0)
+				game:GetService("Debris"):AddItem(part, .65)
+			else
+				part:Destroy()
+			end
+		end
 	end
 end
 
@@ -491,10 +589,10 @@ local function safeRevivePosition(player: Player, position: { number }): { numbe
 	local world = if binding then binding.controller.world() else nil
 	if not world or not inside(originPoint) then return nil end
 	local arenaDeath = inArena(originPoint)
-	if world.region(if arenaDeath then "A" else "S").status ~= "OPEN" then return nil end
+	if world.region(regionAt(originPoint)).status ~= "OPEN" then return nil end
 	local function sameArea(candidate: Vector3): boolean
 		local target = point(candidate)
-		return inside(target) and inArena(target) == arenaDeath
+		return inside(target) and regionAt(target) == regionAt(originPoint) and inArena(target) == arenaDeath
 	end
 	local offsets = { Vector3.zero, Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0), Vector3.new(0, 0, 4), Vector3.new(0, 0, -4) }
 	for _, offset in offsets do
@@ -655,7 +753,7 @@ local function start(player: Player)
 	publishView(entry)
 	if not controller.activate() then close(entry); return end
 	local _, capacity, occupancy = Inventory.readContainer(world, "bag")
-	print("[PROTO10][LOCAL] DAY 1 roaming target", dayOneRoamers)
+	print("[CONTENT06][LOCAL] map", map.Name, "DAY 1 roaming target", dayOneRoamers or rules.difficulty.roamingTargets[1][2])
 	print("[CORE06][LOCAL_FAKE] initialized", world.snapshot().status, "day", world.time().day,
 		"bag", capacity or 0, "occupied", occupancy or 0)
 	publishView(entry)

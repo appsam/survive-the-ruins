@@ -1,4 +1,5 @@
 --!strict
+local Journal = require("../state/AccountJournal")
 
 local Ids = require("@game/ReplicatedStorage/Shared/types/Ids")
 local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
@@ -287,13 +288,22 @@ function WorldService.new(options: Options)
 		return plan
 	end
 
+	local renderTerminals: {[string]: boolean}? = nil
 	local function commitRegions(current: WorldContext, batch: ChangeSet.Batch, updates: { Regions.Region }): (ChangeSet.Receipt?, Code?)
 		local denied = activeError(current)
 		if denied then
 			return nil, denied
 		end
-		local receipt, failure = state.commit(current, batch)
+		local receipt, failure = state.commit(current, Journal.withChanges(state,batch))
 		if receipt then
+			if renderTerminals then
+				for _, event in receipt.events do
+					if event.kind == "ENEMY_DEFEATED" then
+						local id = string.match(event.id, "^[^:]+:(.+)$")
+						if id then renderTerminals[id] = true end
+					end
+				end
+			end
 			for _, nextRegion in updates do
 				scheduler.set(nextRegion.id, nextRegion.nextAtMs)
 			end
@@ -437,6 +447,11 @@ function WorldService.new(options: Options)
 		step = step,
 		checkAuthority = check,
 		commit = commit,
+		takeRenderTerminals = function(): {[string]: boolean}
+			local previous = renderTerminals or {}
+			renderTerminals = {}
+			return previous
+		end,
 		planBarrierHit = planBarrierHit,
 		hitBarrier = function(current: WorldContext, id: Ids.RegionId, damage: number, grade: number): (boolean, Code?)
 			local batch, failure = planBarrierHit(current, id, damage, grade)

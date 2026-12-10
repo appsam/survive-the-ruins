@@ -1,4 +1,5 @@
 --!strict
+local Journal=require("../state/AccountJournal")
 
 local Public = require("@game/ReplicatedStorage/Shared/protocols/GameplayView")
 local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
@@ -7,6 +8,8 @@ local Building = require("../services/BuildingService")
 local Craft = require("../services/CraftingService")
 local Inventory = require("../services/InventoryService")
 local Player = require("../services/PlayerService")
+local Monetization = require("../services/MonetizationService")
+local Combat = require("../services/CombatService")
 local Resource = require("../services/ResourceService")
 local Power = require("../services/PowerService")
 local Robot = require("../services/RobotService")
@@ -20,7 +23,7 @@ type Item = Public.Item
 type Point = Spatial.Point
 type Live = typeof(Vertical.new(nil :: never, nil :: never, nil :: never))
 type Definition = { nameKo: string, category: string, form: string, stats: {
-	role: string?, outputContentIds: { string }?, gridCells: { number }?, equipSlot: State.EquipSlot?, useMs: number?, combat: { magazineCapacity: number? }?,
+	maxDurability:number?, role: string?, outputContentIds: { string }?, gridCells: { number }?, equipSlot: State.EquipSlot?, useMs: number?, combat: { ammoId:string?, magazineCapacity: number? }?,
 } }
 local definitions: { [string]: Definition } = {}
 local repairs: { [string]: string } = {}
@@ -77,9 +80,11 @@ local function read(world: World.World, map: Vertical.Geometry, live: Live, revi
 	local bag, capacity = Inventory.readContainer(world, "bag")
 	local result: View = {
 		version = Protocol.VERSION, runId = context.runId, sessionNonce = context.sessionNonce, viewRevision = revision,
+		journal=Journal.view(world,context.activeTimeMs),
 		items = items(world, bag), equipped = {}, bagCapacity = capacity or 0,
 		quickslots = {}, freeCraft = free, builds = table.clone(builds),
 	}
+	result.wardrobe,result.offers=Monetization.cosmetics(world)
 	for index = 1, Data.rules.inventory.quickslots do
 		result.quickslots[index] = Inventory.readQuickslot(world, index) or ""
 	end
@@ -103,9 +108,29 @@ local function read(world: World.World, map: Vertical.Geometry, live: Live, revi
 			end
 		end
 	end
+	local function counts(container: Inventory.Container?): {[string]:number}
+		local totals: {[string]:number} = {}
+		if container then
+			for _, id in container.orderedSlotItemRefs do
+				local it = Inventory.readItem(world,id)
+				if it then totals[it.contentId] = (totals[it.contentId] or 0) + it.quantity end
+			end
+		end
+		return totals
+	end
+	local available = counts(bag)
+	local caps: {[string]:number} = {}
+	for _, group in {result.items,result.equipped} do
+		for _, it in group do
+			local original = Inventory.readItem(world,it.id)
+			if original then caps[it.id] = definitions[original.contentId].stats.maxDurability end
+		end
+	end
+	result.durabilityCaps = caps
 	local hand = Inventory.activeHand(world)
 	local combat = if hand then definitions[hand.contentId].stats.combat else nil
 	if hand and combat and combat.magazineCapacity then
+		result.weaponDetail = {reserve=available[combat.ammoId or ""] or 0, reloading=Combat.isReloading(world,context)}
 		result.weapon = { id = hand.itemId, loaded = hand.loadedAmmo or 0, capacity = combat.magazineCapacity }
 	end
 	local owner = Player.read(world)
@@ -158,6 +183,7 @@ local function read(world: World.World, map: Vertical.Geometry, live: Live, revi
 		if recipes and length < stationRange then
 			stationRange = length
 			local job = Craft.readJob(world, id)
+			if job then result.jobProgress = {stationId=id,jobId=job.jobId,status=job.status,remainingSeconds=job.remainingActiveMs/1000} end
 			local repairItems: { Item } = {}
 			if bag then
 				for _, itemId in bag.orderedSlotItemRefs do
@@ -178,9 +204,39 @@ local function read(world: World.World, map: Vertical.Geometry, live: Live, revi
 			robotRange = dist(at, p)
 			result.robot = { id = id, name = robot.name or definitions[robot.definitionId].nameKo,
 				hp = robot.hp, mode = robot.mode, status = robot.activity, definitionId = robot.definitionId,
+				resourceId=robot.resourceId,storageId=robot.storageId,targetId=robot.producerType or robot.barrierId, cargo=items(world,Inventory.readContainer(world,"cargo:" .. id)),
 				enabled = robot.enabled, energy = math.round(Power.readRobotEnergy(world, id, robot.definitionId) / Power.unitsPerE) }
 		end
 	end
+	local bot = result.robot
+	if bot then
+		local options = {enabled=bot.definitionId=="BOT-01" or bot.definitionId=="BOT-02" or bot.definitionId=="BOT-05",
+			producers={} :: {{definitionId:string,outputs:{string}}},storages={} :: {{id:string,name:string}}}
+		local seen: {[string]:boolean} = {}
+		for _,id in Building.ids(world) do
+			local f=assert(Building.read(world,id))
+			if f.hp<=0 then continue end
+			if f.storageContainerId then table.insert(options.storages,{id=f.storageContainerId,name=definitions[f.definitionId].nameKo}) end
+			local outputs=definitions[f.definitionId].stats.outputContentIds
+			if outputs and not seen[f.definitionId] then
+				seen[f.definitionId]=true
+				table.insert(options.producers,{definitionId=f.definitionId,outputs=outputs})
+			end
+		end
+		result.collectOptions=options
+	end
+	local book = {}
+	local stored: {[string]:number} = if result.storage then counts(Inventory.readContainer(world,result.storage.id)) else {}
+	for _,recipe in Data.recipes.recipes do
+		local ingredients: {{contentId:string, required:number, bag:number, storage:number?}} = {}
+		for _,pair in recipe.materials do
+			local content = pair[1] :: string
+			table.insert(ingredients,{contentId=content, required=pair[2] :: number, bag=available[content] or 0, storage=stored[content] or 0})
+		end
+		table.insert(book,{id=recipe.id,outputId=recipe.outputId,stationTypeId=if type(recipe.stationTypeId)=="string" then recipe.stationTypeId else nil,
+			durationSeconds=recipe.durationMs/1000,ingredients=ingredients})
+	end
+	result.recipeBook=book
 	return result
 end
 

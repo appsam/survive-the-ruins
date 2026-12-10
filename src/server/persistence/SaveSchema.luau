@@ -320,6 +320,30 @@ function Schema.decode(wire: unknown, userId: number): (Record?, Error?)
 	if record and (record.meta.storageRevision == 0 or record.meta.lease.epoch == 0 or record.meta.lastWriteId == nil) then
 		return nil, "CORRUPT"
 	end
+	if record then
+		local old = record.meta.runtime
+		local version = if old then old.accountRecordVersion else nil
+		if version ~= nil and version ~= 1 then return nil,"UNSUPPORTED_VERSION" end
+		if version == nil then
+			-- All verified v1 records have durable operation identities, including older Runs.
+			local metrics: ChangeSet.Slice = table.clone(old or {})
+			local deaths,revives,best = 0,0,0
+			for _,stamp in record.meta.operations do
+				if stamp.kind=="DEATH" and stamp.death then
+					deaths+=1
+					best=math.max(best,stamp.death.day-1)
+				elseif stamp.kind=="REVIVE" then revives+=1 end
+			end
+			metrics.accountRecordVersion=1
+			metrics.lifetimeDeaths=deaths
+			metrics.successfulRevives=revives
+			metrics.bestCompletedDays=math.max(best, math.floor(record.run.activeTimeMs/Runtime.rules.world.dayDurationMs))
+			local migrated=table.clone(record)
+			migrated.meta=table.clone(record.meta)
+			migrated.meta.runtime=metrics
+			return Schema.seal(migrated,userId)
+		end
+	end
 	return record, failure
 end
 

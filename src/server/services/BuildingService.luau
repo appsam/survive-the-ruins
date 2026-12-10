@@ -408,10 +408,10 @@ function Building.new(ports: Ports)
 		return nil
 	end
 
-	local function retire(read: Read, f: Facility, inventoryOrDrop: Batch?, job: ChangeSet.Plan?, production: ChangeSet.Plan?): Batch
+	local function retire(read: Read, f: Facility, inventoryOrDrop: Batch?, job: ChangeSet.Plan?, production: ChangeSet.Plan?, destroyed: boolean?): Batch
 		local ids = table.clone(Building.ids(read))
 		table.remove(ids, assert(table.find(ids, f.id)))
-		local writes = { write(read, INDEX, ids), write(read, key(f.id), nil), write(read, "retired:" .. f.id, true) }
+		local writes = { write(read, INDEX, ids), write(read, key(f.id), nil), write(read, "retired:" .. f.id, if destroyed then "DESTROYED" else true) }
 		local action = hold(read)
 		if action and action.facilityId == f.id then table.insert(writes, write(read, HOLD, nil)) end
 		local result = batch(read, writes, inventoryOrDrop)
@@ -453,7 +453,7 @@ function Building.new(ports: Ports)
 			if not removal then return nil, err, nil end
 			drop = removal
 		end
-		return retire(read, f, drop, job, production), nil, dropId
+		return retire(read, f, drop, job, production, true), nil, dropId
 	end
 
 	local function repairTool(read: Read): (Inventory.Item?, Definition?)

@@ -1261,17 +1261,20 @@ local function renderPanel()
 		end
 		if robotTab and robot then
 			row(string.format("%s · %s / %s   HP %g  E %g", tr(robot.name), tr(robot.status), tr(robot.mode), robot.hp, robot.energy), nil, nil)
-			if robot.definitionId == "BOT-01" and storage then
+			if (robot.definitionId == "BOT-01" or robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05") and storage then
 				for index, name in { tr("목재"), tr("돌"), tr("고철"), tr("철광석") } do
 					row(tr("채집·입고 · ") .. name, "RobotConfigure", function()
 						requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST",
 							resourceId = "MAT-0" .. index, storageId = storage.id })
 					end)
 				end
-			elseif robot.definitionId == "BOT-02" then
-				row(tr("A 구역 개척"), "RobotConfigure", function()
-					requests.send("Robot.Configure", { robotId = robot.id, mode = "EXPLORE", targetId = "A" })
-				end)
+			end
+			if robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05" then
+				for _, region in {"A","B"} do
+					row(region .. tr(" 구역 개척"),"RobotConfigure",function()
+						requests.send("Robot.Configure",{robotId=robot.id,mode="EXPLORE",targetId=region})
+					end)
+				end
 			elseif robot.definitionId == "BOT-03" or robot.definitionId == "BOT-04" or robot.definitionId == "BOT-06" then
 				local mode = if robot.mode == "FOLLOW" then "DEFEND" else "FOLLOW"
 				row(if mode == "FOLLOW" then tr("동행") else tr("방어"), "RobotConfigure", function()
@@ -1287,6 +1290,7 @@ local function renderPanel()
 				requests.send(if running then "Robot.Stop" else "Robot.Start", { robotId = robot.id })
 			end)
 			if not preview then
+				row(tr("로봇 회수"), "RobotRecall", function() requests.send("Robot.BeginRecall",{robotId=robot.id}) end)
 				row(tr("충전 요청"), "RobotCharge", function()
 					requests.send("Robot.RequestCharge", { robotId = robot.id })
 				end)
@@ -1397,7 +1401,7 @@ local function indexMap(map: Model?, entities: Instance?)
 	if entities then
 		-- WorldView parents each proxy using its stable kind before installing the facility/drop ID.
 		local function addEntity(part: Instance)
-			if not part:IsA("BasePart") or not (part.Name == "Drop" or part.Name:match("^FAC%-%d+$") or part:GetAttribute("DropId") or part:GetAttribute("FacilityId")) then return end
+			if not part:IsA("BasePart") or not (part.Name == "Drop" or part.Name:match("^BOT%-%d+$") or part.Name:match("^FAC%-%d+$") or part:GetAttribute("DropId") or part:GetAttribute("FacilityId")) then return end
 			record(part)
 			movingAnchors[part] = part:GetPropertyChangedSignal("Position"):Connect(function() record(part) end)
 		end
@@ -1426,7 +1430,8 @@ local function nearby(root: BasePart): Interaction?
 		local region = part:GetAttribute("RegionId") or "A"
 		if barrier and (world:GetAttribute("Region" .. region) == "OPEN" or map:GetAttribute("Region" .. region .. "Open") == true) then return end
 		local drop, facility = part:GetAttribute("DropId"), part:GetAttribute("FacilityId")
-		local id = loot or node or barrier or drop or facility
+		local robotId = if part.Name:match("^BOT%-") then part:GetAttribute("EntityId") else nil
+		local id = loot or node or barrier or drop or facility or robotId
 		if type(id) ~= "string" then return end
 		local offset = part:GetPivot().Position - origin
 		local planar = Vector2.new(offset.X, offset.Z).Magnitude
@@ -1434,7 +1439,7 @@ local function nearby(root: BasePart): Interaction?
 		distance = planar
 		local nodeLoot = node and projection and projection.loot and projection.loot.siteId == node
 		best = { kind = if loot then "LOOT" elseif nodeLoot or drop then "DROP" elseif node then "HARVEST"
-			elseif facility then "REPAIR" else "EXPLORE", id = id }
+			elseif facility or robotId then "REPAIR" else "EXPLORE", id = id }
 	end
 	local cx, cz = math.floor(origin.X / 32), math.floor(origin.Z / 32)
 	for x = cx-1, cx+1 do
@@ -1670,6 +1675,10 @@ if gameplayView then
 		local function dataWithoutCursor(data: Projection.View): Value.Data
 			local comparable = table.clone(data)
 			comparable.viewRevision = 0
+			if page ~= "Records" and page ~= "Milestones" then
+				(comparable :: View).journal = nil
+			end
+			if page ~= "Facilities" then (comparable :: View).jobProgress = nil end
 			return (comparable :: unknown) :: Value.Data
 		end
 		if page and page ~= "Map" and page ~= "Menu" and page ~= "Settings" and (not prior or not Value.equal(dataWithoutCursor(prior), dataWithoutCursor(payload))) then

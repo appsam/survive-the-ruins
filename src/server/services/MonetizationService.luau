@@ -9,6 +9,66 @@ export type Purchase = (number, string, number) -> ReceiptPort.Receipt?
 
 local Monetization = {}
 
+local Data = require("../config/RuntimeData")
+local Inventory = require("./InventoryService")
+local Coordinator = require("../state/Coordinator")
+local ChangeSet = require("../state/ChangeSet")
+
+function Monetization.cosmetics(read: Coordinator.ReadPort)
+	local owned: {[string]:boolean} = {}
+	local equipped: {[string]:string} = {}
+	local offers: {[string]:{owned:boolean?}} = {}
+	for _,pass in Data.products.passes do
+		local has = read.read("accountEntitlements",pass.key)
+		offers[pass.key] = {owned=if type(has)=="boolean" then has else nil}
+		local theme=((pass.benefit :: unknown) :: {themeId:string?}).themeId
+		if type(theme)=="string" and has==true then owned[theme]=true end
+	end
+	local selected = read.read("accountPlayer","skins")
+	if type(selected)=="table" then
+		for key,value in selected do
+			if type(key)=="string" and type(value)=="string" and owned[value] then equipped[key]=value end
+		end
+	end
+	return {owned=owned,equipped=equipped,canSelect=next(owned)~=nil}, offers
+end
+
+-- Only trusted provider observations enter here. Missing observations preserve the last verified right.
+function Monetization.planPasses(read: Coordinator.ReadPort, observations: {[string]: boolean}, newId: ()->string): (ChangeSet.Batch?,Protocol.Code?)
+	local writes: {ChangeSet.Write} = {}
+	local function status(key: string): Inventory.Entitlement
+		local owned=observations[key]
+		if owned==nil then
+			local old=read.read("accountEntitlements",key)
+			return if old==true then "OWNED" elseif old==false then "NOT_OWNED" else "UNAVAILABLE"
+		end
+		return if owned then "OWNED" else "NOT_OWNED"
+	end
+	for _,pass in Data.products.passes do
+		local current=read.read("accountEntitlements",pass.key)
+		local nextValue=observations[pass.key]
+		if nextValue~=nil and current~=nextValue then
+			local write: ChangeSet.Write = {scope="accountEntitlements",key=pass.key,expected=current,nextValue=nextValue}; table.insert(writes,write)
+		end
+	end
+	local batch, failure=Inventory.plan(read,{{kind=("ENTITLEMENTS" :: "ENTITLEMENTS"),inventory=status("PASS_INV_06"),storage=status("PASS_STORAGE_12")}},newId)
+	if failure then return nil, failure end
+	if #writes == 0 then return batch, nil end
+	local combined: ChangeSet.Batch = batch or {expectedRevision = read.revision(), plans = {}}
+	local plan: ChangeSet.Plan = {owner="Monetization",writes=writes}; table.insert(combined.plans,plan)
+	return combined,nil
+end
+
+function Monetization.selectSkin(read: Coordinator.ReadPort, target: string, theme: string): (ChangeSet.Batch?,Protocol.Code?)
+	local wardrobe=Monetization.cosmetics(read)
+	if not wardrobe.owned[theme] then return nil,"NOT_OWNER" end
+	local previous=read.read("accountPlayer","skins")
+	local selected = if type(previous)=="table" then table.clone(previous) else {}
+	selected[target]=theme
+	local plan: ChangeSet.Plan={owner="Player",writes={{scope="accountPlayer",key="skins",expected=previous,nextValue=selected}}}
+	return {expectedRevision=read.revision(),plans={plan}},nil
+end
+
 function Monetization.new(writer: SaveService.Writer, newId: () -> string, resolveProduct: (number) -> ReceiptPort.Product?, mockPurchase: Purchase?)
 	local aliases: { [string]: string } = {}
 	local function death(record: Schema.Record): (string?, number?)

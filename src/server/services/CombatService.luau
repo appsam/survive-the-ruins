@@ -450,6 +450,11 @@ function Combat.planStep(ports: Ports, world: Player.Authority, context: Context
 	return changed(world, state, effects, nil).batch, nil
 end
 
+function Combat.isReloading(read: ReadPort, context: Context): boolean
+	local player = Player.read(read)
+	return player ~= nil and heldReload(readState(read),context,read,selection(read,player)) ~= nil
+end
+
 function Combat.isRepairHeld(read: ReadPort, context: Context): boolean
 	local player = Player.read(read)
 	if not player then return false end

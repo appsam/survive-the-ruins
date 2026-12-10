@@ -62,7 +62,7 @@ export type Options = {
 	read world: World.World, read map: Map, read robots: TargetPort, read buildings: TargetPort,
 	read planRewards: (Read, Context, { Reward }) -> (Batch?, Code?),
 	read roll: (string, number) -> number,
-	read activeLimit: number, read dayOneRoamers: number?,
+	read activeLimit: number?, read dayOneRoamers: number?,
 	read dayOneWalkerFacilityDamage: number?,
 }
 
@@ -298,7 +298,7 @@ end
 local function planSpawns(options: Options, context: Context): Batch?
 	local world, map = options.world, options.map
 	local status = Enemy.population(world, context.activeTimeMs, options.dayOneRoamers)
-	local available = options.activeLimit - status.active
+	local available = (options.activeLimit or math.huge) - status.active
 	if available <= 0 then return nil end
 	local commander = bossRecord(world, "B").id
 	if commander then
@@ -734,7 +734,7 @@ local function summon(options: Options, context: Context, unit: Unit, def: BossD
 	local roster = table.clone(ids(world))
 	local used: { Point } = {}
 	for id in roster do table.insert(used, assert(Enemy.read(world, id)).position) end
-	local capacity = options.activeLimit - #used
+	local capacity = (options.activeLimit or math.huge) - #used
 	local row = table.clone(schedule(world))
 	local writes: { ChangeSet.Write } = {}
 	local day = dayAt(context.activeTimeMs)
@@ -1012,7 +1012,7 @@ local function nextInterval(unit: Unit, actor: Target?, brain: Brain): number
 end
 
 function Enemy.new(options: Options)
-	assert(Value.integer(options.activeLimit, 1, 9007199254740991), "prototype active capacity must be supplied")
+	assert(options.activeLimit == nil or Value.integer(options.activeLimit, 1, 9007199254740991), "prototype active capacity must be supplied")
 	local world, map = options.world, options.map
 	local brains: { [string]: Brain } = {}
 	local phaseRevision: number? = nil
@@ -1166,6 +1166,9 @@ function Enemy.new(options: Options)
 	}
 	return table.freeze({
 		step = step, combat = table.freeze(combat),
+		planFacilityHits = function(read: Read, context: Context, actor: Point, hits: { Combat.Hit })
+			return combatDamage(options, read, context, hits, actor, false)
+		end,
 		planRobotHit = function(read: Read, context: Context, actor: Point, targetId: string, amount: number)
 			return combatDamage(options, read, context, { { targetId = targetId, damage = amount } }, actor, false)
 		end,

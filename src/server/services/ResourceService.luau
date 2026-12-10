@@ -1,4 +1,5 @@
 --!strict
+local Journal = require("../state/AccountJournal")
 
 local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
 local State = require("@game/ReplicatedStorage/Shared/types/State")
@@ -525,7 +526,9 @@ function Resource.new(options: Options)
 			if outcome and outcome.remainingQuantity == 0 then nextSite = emptied(nextSite, now, rules.nodeRefillMs) end
 		end
 		if err then return nil, err, nil end
-		return combine(read, { write(read, "site:" .. id, nextSite), write(read, cooldownKey, now + interval) }, inventory), nil, outcome
+		local result = combine(read, { write(read, "site:" .. id, nextSite), write(read, cooldownKey, now + interval) }, inventory)
+		if outcome then Journal.add(read,result,"lifetimeHarvestUnits",outcome.acceptedQuantity) end
+		return result,nil,outcome
 	end
 
 	local function planHarvest(read: ReadPort, context: Context, id: string, generation: number): (Batch?, Code?, Outcome?)

@@ -16,6 +16,13 @@ export type View = {
 	runId: string,
 	sessionNonce: string,
 	viewRevision: number,
+	offers:{[string]:{owned:boolean?}}?, wardrobe:{owned:{[string]:boolean},equipped:{[string]:string},canSelect:boolean}?,
+	journal: {records:{[string]:number}, milestones:{[string]:boolean}}?,
+	collectOptions: { enabled: boolean, producers: {{definitionId: string, outputs: {string}}}, storages: {{id: string, name: string}} }?,
+	weaponDetail: {reserve: number, reloading: boolean}?, durabilityCaps: {[string]: number}?,
+	jobProgress: {stationId:string, jobId:string, remainingSeconds:number,status:string}?,
+	recipeBook: {{id:string, outputId:string, stationTypeId:string?, durationSeconds:number,
+		ingredients:{{contentId:string, required:number, bag:number, storage:number?}}}}?,
 	items: { Item },
 	equipped: { Item },
 	quickslots: { [number]: string },
@@ -26,7 +33,7 @@ export type View = {
 	build: Build?,
 	builds: { Build }?, freeCraft: { Recipe }?, storage: { id: string, facilityId: string, items: { Item } }?,
 	facility: { id: string, role: string, hp: number, battery: number?, fuel: number?, powered: boolean?, lightOn: boolean?, production: { string }? }?,
-	robot: { id: string, name: string, status: string, mode: string, hp: number, energy: number, definitionId: string?, enabled: boolean? }?,
+	robot: { id: string, name: string, status: string, mode: string, resourceId:string?, storageId:string?, targetId:string?, cargo:{Item}?, hp: number, energy: number, definitionId: string?, enabled: boolean? }?,
 	death: { id: string, rightId: string? }?,
 }
 

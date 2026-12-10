@@ -1,4 +1,5 @@
 --!strict
+local Journal = require("../state/AccountJournal")
 
 local Protocol = require("@game/ReplicatedStorage/Shared/protocols/Protocol")
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
@@ -424,6 +425,14 @@ function Crafting.new(ports: Ports)
 		local inventory, err, outcome = Inventory.plan(read, { op }, ports.newId)
 		if inventory == nil or outcome == nil then return nil, err or "INTERNAL_ERROR", nil end
 		local result = if outcome.remainingQuantity == 0 then batch(read, { jobWrite(read, station, nil) }, inventory) else inventory
+		if outcome.acceptedQuantity > 0 and not job.repairItemId and job.output then
+			local content=job.output.contentId
+			Journal.add(read,result,"lifetimeCrafts",outcome.acceptedQuantity)
+			if string.sub(content,1,4)=="BOT-" then Journal.add(read,result,"lifetimeRobotsClaimed",outcome.acceptedQuantity) end
+			if content=="BOSS-03" or content=="BOSS-04" or content=="BOT-05" or content=="BOT-06" then
+				Journal.add(read,result,"specialCraftFirstClaim:"..content,1)
+			end
+		end
 		return result, nil, outcome
 	end
 
@@ -431,6 +440,7 @@ function Crafting.new(ports: Ports)
 		local result: Batch?, denied: Code?, id: string?, outcome: Inventory.Outcome?
 		if command.command == "Craft.Instant" then
 			result, denied = planInstant(read, context, command.payload.recipeId)
+			if result then Journal.add(read,result,"lifetimeCrafts",1) end
 		elseif command.command == "Craft.Start" then
 			result, denied, id = planStart(read, context, command.payload.stationId, command.payload.recipeId)
 		elseif command.command == "Craft.StartRepair" then

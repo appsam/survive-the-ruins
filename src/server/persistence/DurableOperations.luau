@@ -166,6 +166,22 @@ function Durable.plan(record: Schema.Record, operation: Operation): (Schema.Reco
 			meta.deaths[operation.deathId] = { runId = operation.runId, outcome = "NEW_RUN" }
 		end
 	end
+	if operation.kind~="RECEIPT" then
+		local metrics=table.clone(meta.runtime or {})
+		local function numberAt(key:string):number
+			local value=metrics[key]
+			return if type(value)=="number" then value else 0
+		end
+		local days=math.floor(record.run.activeTimeMs/Runtime.rules.world.dayDurationMs)
+		metrics.bestCompletedDays=math.max(numberAt("bestCompletedDays"),days)
+		if operation.kind=="DEATH" then
+			metrics.lifetimeDeaths=numberAt("lifetimeDeaths")+1
+			local progress=record.run.slices.runProgress
+			if not progress or not progress.revivalCount then metrics.bestNoDeathDays=math.max(numberAt("bestNoDeathDays"),days) end
+		elseif operation.kind=="REVIVE" then metrics.successfulRevives=numberAt("successfulRevives")+1
+		else metrics.priorActiveMs=numberAt("priorActiveMs")+record.run.activeTimeMs end
+		meta.runtime=metrics
+	end
 	meta.operations = table.clone(meta.operations)
 	meta.operations[operation.id] = stamp
 	meta.lastDurableOperationId = operation.id

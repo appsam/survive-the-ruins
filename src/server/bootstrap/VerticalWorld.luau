@@ -5,6 +5,7 @@ local State = require("@game/ReplicatedStorage/Shared/types/State")
 local Ids = require("@game/ReplicatedStorage/Shared/types/Ids")
 local Router = require("../network/CommandRouter")
 local Coordinator = require("../state/Coordinator")
+local PlanDraft = require("../state/PlanDraft")
 local ChangeSet = require("../state/ChangeSet")
 local SpatialIndex = require("../simulation/SpatialIndex")
 local Data = require("../config/RuntimeData")
@@ -17,6 +18,7 @@ local Inventory = require("../services/InventoryService")
 local Building = require("../services/BuildingService")
 local Crafting = require("../services/CraftingService")
 local Power = require("../services/PowerService")
+local Monetization = require("../services/MonetizationService")
 local Robot = require("../services/RobotService")
 
 local VerticalWorld = {}
@@ -33,6 +35,8 @@ type Stat = {
 }
 export type Site = { id: string, point: Point, loot: boolean, workPoint: Point? }
 export type Geometry = {
+	read regionAt: ((Point) -> Ids.RegionId)?, read bArena: Point?, read bBarrier: Robot.Barrier?,
+	read outdoorFloorIds: {string}?, read buildingContains: ((string, Point) -> boolean)?,
 	read sites: { Site }, read arenaCenter: Point, read barrier: Robot.Barrier,
 	read recoverySupply: Resource.RecoverySupply?, read dayOneRoamers: number?,
 	read initialLoot: Resource.InitialLoot?, read dayOneWalkerFacilityDamage: number?,
@@ -83,13 +87,14 @@ end
 function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -> string)
 	local sites: { [string]: Site } = {}
 	for _, site in map.sites do
-		assert(Resource.readSite(world, site.id) or (site.loot and map.recoverySupply and map.recoverySupply[site.id]),
+		assert((map.outdoorFloorIds and table.find(map.outdoorFloorIds,site.id)) or Resource.readSite(world, site.id) or (site.loot and map.recoverySupply and map.recoverySupply[site.id]),
 			"prototype marker without a defined site: " .. site.id)
 		assert(sites[site.id] == nil, "duplicate prototype marker: " .. site.id)
 		sites[site.id] = site
 	end
 	local function regionAt(p: Point): Ids.RegionId?
 		if not map.inside(p) then return nil end
+		if map.regionAt then return map.regionAt(p) end
 		return if map.inArena(p) then "A" else "S"
 	end
 	local function open(p: Point): boolean
@@ -134,7 +139,16 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 
 	local resource = Resource.new({
 		newId = newId, interactionRangeStuds = Data.rules.craft.accessStuds, recoverySupply = map.recoverySupply,
-		initialLoot = map.initialLoot,
+		initialLoot = map.initialLoot, outdoorFloorIds=map.outdoorFloorIds,
+		indoorRefillClear=if map.buildingContains then function(read: Read,target: Resource.Target)
+			local contains=assert(map.buildingContains)
+			local buildingId=assert(target.buildingId)
+			local actor=player(read)
+			if actor and contains(buildingId,actor) then return false end
+			for _,id in Robot.ids(read) do local p=robotPosition(read,id); if p and contains(buildingId,p) then return false end end
+			for _,id in Enemy.ids(read) do local u=Enemy.read(read,id); if u and contains(buildingId,u.position) then return false end end
+			return map.floor(point(target.position),1,1) ~= nil
+		end else nil,
 		randomForGeneration = function(run, id, generation) return stream(run .. ":" .. id .. ":" .. generation) end,
 		sitePosition = function(_, id) return if sites[id] then position(sites[id].point) else nil end,
 		actorPosition = function(read, actor)
@@ -146,13 +160,14 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 			return access(from, point(target.position), target.id)
 		end,
 		robotAccess = function(read, robotId) return if robotPosition(read, robotId) then nil else "NOT_OWNER" end,
-		spawnClear = function(read, target, range) return clearNear(read, point(target.position), range) end,
+		spawnClear = function(read, target, range) return clearNear(read, point(target.position), range) and (not map.bArena or map.floor(point(target.position),1,1) ~= nil) end,
 		dropPosition = function(read) local at = player(read); return if at then position(at) else nil end,
 		dropClear = function(_, at) return open(point(at)) end,
 		producer = producer,
 		storagePosition = function(read, id) local box = storage(read, id); return if box then position(box.point) else nil end,
 	})
 	local building = Building.new({
+		robotRepair = Robot.newRepairPort(world),
 		newId = newId,
 		playerPosition = function(read) local at = player(read); return if at then position(at) else nil end,
 		access = function(read, _, at)
@@ -178,12 +193,28 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 		newId = newId, building = building, planCreateRobot = Robot.planCreate,
 		unlocked = function(read, _, _, blueprint) return blueprint == nil or Enemy.hasBlueprint(read, blueprint) end,
 	})
+	local function defenseCandidates(read: Read): { Building.DefenseCandidate }
+		local candidates: { Building.DefenseCandidate } = {}
+		for _, id in Enemy.ids(read) do
+			local unit = Enemy.read(read,id)
+			if unit and not unit.summoner and unit.population ~= "BOSS" and open(unit.position) then
+				table.insert(candidates,{id=id,hp=unit.hp,position=position(unit.position)})
+			end
+		end
+		return candidates
+	end
+	local function defenseVisible(from: Position,to: Position,id: string): boolean
+		return map.clear(point(from),point(to),id)
+	end
 	local function supplyFacilities(read: Read): { Power.Facility }
 		return Building.powerFacilities(read, function(state, id)
 			local f = assert(Building.read(state, id))
 			local stats = definitions[f.definitionId]
 			local last = state.read("power", "lastActiveMs")
-			if stats.role == "LIGHT" and f.lightEnabled then
+			if stats.role == "DEFENSE" then
+				local demand = Building.readDefense(state,id,defenseCandidates(state),defenseVisible)
+				return if demand then demand.demandSinceActiveMs else nil,nil
+			elseif stats.role == "LIGHT" and f.lightEnabled then
 				return if type(last) == "number" then last else f.installedAtActiveMs, nil
 			elseif stats.cycleMs and stats.outputQuantity and stats.outputBufferUnits then
 				local _, _, used = resource.readProduction(state, id)
@@ -220,7 +251,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 	local enemy = Enemy.new({
 		world = world,
 		-- Prototype-only stress case. The release cap stays unset.
-		activeLimit = Data.rules.limits.loadTestCases[2].enemies,
+		activeLimit = if map.dayOneRoamers then Data.rules.limits.loadTestCases[2].enemies else nil,
 		dayOneRoamers = map.dayOneRoamers,
 		dayOneWalkerFacilityDamage = map.dayOneWalkerFacilityDamage,
 		robots = {
@@ -247,13 +278,18 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 			regionAt = function(_, at) return regionAt(at) end,
 			spawnClear = function(_, at) return map.floor(at, 2, 2) ~= nil end,
 			spawn = function(read, spec)
-				if spec.population == "BOSS" then return map.arenaCenter end
+				if spec.population == "BOSS" then return if spec.regionId == "B" then map.bArena else map.arenaCenter end
 				local observer = player(read)
+				local sample = stream(table.concat({spec.population, spec.regionId or "open",
+					tostring(spec.day), tostring(spec.wave or 0), tostring(spec.ordinal)}, ":"))
 				for trial = 0, 30 do
 					local seed = hash(spec.population .. ":" .. spec.day .. ":" .. (spec.wave or 0)
 						.. ":" .. spec.ordinal .. ":" .. trial)
 					local at = { x = (seed % 45 - 22) * 5, y = 3, z = (math.floor(seed / 45) % 45 - 22) * 5 }
-					if spec.population == "ROAM" and spec.regionId == "S" then
+					if map.bArena then
+						local span = if spec.regionId == "S" then 399 else 999
+						at = { x = sample(-span, span), y = 3, z = sample(-span, span) }
+					elseif spec.population == "ROAM" and spec.regionId == "S" then
 						at = { x = (seed % 45 - 22) * 5, y = 3, z = (math.floor(seed / 45) % 34 - 22) * 5 }
 					elseif spec.regionId == "A" then
 						at = { x = 60 + seed % 12 * 4, y = 3, z = -106 + math.floor(seed / 12) % 18 * 4 }
@@ -273,6 +309,19 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 			stepClear = function(_, from, to, jump) return open(from) and open(to) and map.sweep(from, to, jump) end,
 			blockingBarricade = function(_, from, to) return map.barricade(from, to) end,
 			inArena = function(_, at) return map.inArena(at) end,
+			arenaEmptyFor = if map.bArena then function(read, region)
+				local function occupied(at: Point?): boolean
+					return at ~= nil and regionAt(at) == region and map.inArena(at)
+				end
+				if occupied(player(read)) then return false end
+				for _, id in Robot.ids(read) do if occupied(robotPosition(read,id)) then return false end end
+				return true
+			end else nil,
+			summonPoint = if map.bArena then function(read: Read, boss: Enemy.Unit, ordinal: number)
+				local theta = ordinal * math.pi / 4
+				local at = {x=boss.origin.x+12*math.cos(theta), y=boss.origin.y, z=boss.origin.z+12*math.sin(theta)}
+				return if clearNear(read,at,3) and map.floor(at,2,2) then at else nil
+			end else nil,
 			arenaEmpty = function(read)
 				local at = player(read)
 				if at and map.inArena(at) then return false end
@@ -302,8 +351,30 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 		traversable = function(_, from, to, jump) return open(from) and open(to) and map.sweep(from, to, jump) end,
 		pathTerrainVersion = function(_: Read) return map.terrainVersion() end,
 		visible = function(_, from, to)
+			if map.bBarrier and distance(to, map.bBarrier.point) < 0.01 then return map.clear(from,to,"B") end
 			if distance(to, map.barrier.point) < 0.01 then return map.clear(from, to, "DEV-P07-BARRIER-A") end
 			return access(from, to, nil) == nil
+		end,
+		producers = function(read, kind, content)
+			local result: { Robot.Node } = {}
+			for _, id in Building.ids(read) do
+				local f = Building.read(read, id)
+				if not f or f.definitionId ~= kind or f.hp <= 0 or not open(facilityPoint(f)) then continue end
+				local buffer = resource.readProduction(read, id)
+				if not buffer then continue end
+				local slot, pickup = math.huge, nil :: Robot.Pickup?
+				for index, ref in buffer.orderedSlotItemRefs do
+					local item = Inventory.readItem(read, ref)
+					if item and item.contentId == content and index < slot then
+						slot, pickup = index, { itemId = ref, quantity = item.quantity }
+					end
+				end
+				if pickup then
+					table.insert(result, { id = id, contentId = content, generation = f.productionCycle or 1,
+						point = { x = f.x, y = f.y, z = f.z + f.depth * gridStuds / 2 + 1.5 }, remainder = pickup })
+				end
+			end
+			return result
 		end,
 		nodes = function(read, content)
 			local out: { Robot.Node } = {}
@@ -359,7 +430,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 			end
 			return out
 		end,
-		barrier = function(_, id) return if id == "A" then map.barrier else nil end,
+		barrier = function(_, id) return if id == "A" then map.barrier elseif id == "B" then map.bBarrier else nil end,
 	})
 	damageRobot = robot.planDamage
 
@@ -383,10 +454,12 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 			local item = Inventory.activeHand(read)
 			local skill = if item then definitions[item.contentId].explore else nil
 			local from = player(read)
-			if id ~= "DEV-P07-BARRIER-A" or not item or not skill or not from then return nil, "INVALID_TARGET", nil end
-			if distance(from, map.barrier.point) > Data.rules.repair.fieldRangeStuds then return nil, "OUT_OF_RANGE", nil end
-			if not map.clear(from, map.barrier.point, id) then return nil, "BLOCKED", nil end
-			local hit, denied = world.planBarrierHit(context, "A", skill.damage, skill.grade)
+			local region: "A" | "B" = if id == "B" then "B" else "A"
+			local barrier = if id == "DEV-P07-BARRIER-A" or id == "A" then map.barrier elseif id == "B" then map.bBarrier else nil
+			if not barrier or not item or not skill or not from then return nil, "INVALID_TARGET", nil end
+			if distance(from, barrier.point) > Data.rules.repair.fieldRangeStuds then return nil, "OUT_OF_RANGE", nil end
+			if not map.clear(from, barrier.point, id) then return nil, "BLOCKED", nil end
+			local hit, denied = world.planBarrierHit(context, region, skill.damage, skill.grade)
 			if not hit then return nil, denied, nil end
 			if not item.durability or item.durability < 1 then return nil, "DURABILITY_ZERO", nil end
 			local wear, failure = Inventory.plan(read, { { kind = "WEAR", itemId = item.itemId, by = 1 } }, newId)
@@ -396,6 +469,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 		end,
 	}
 	local accessInventory: Inventory.Access = { check = function(context, container)
+		if container.kind == "BAG" then return if container.ownerRef == "player:" .. context.actorUserId then nil else "NOT_OWNER" end
 		return building.checkAccess(world, context, container.ownerRef, Data.rules.craft.accessStuds)
 	end }
 	local planners = Combat.planners(combatPorts)
@@ -418,6 +492,14 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 		return decision(batch, code)
 	end
 
+	planners["Skin.Select"] = function(_: Context,command: Protocol.Command,read: Read): Router.Decision
+		if command.command ~= "Skin.Select" then return {kind="REJECT",code="BAD_REQUEST"} end
+		local payload=command.payload
+		local id=if payload.targetKind=="PLAYER" then "PLAYER" else payload.targetId
+		if not id or (payload.targetKind=="ROBOT" and not Robot.readRobot(read,id)) then return {kind="REJECT",code="INVALID_TARGET"} end
+		local batch,code=Monetization.selectSkin(read,id,payload.themeId)
+		return decision(batch,code)
+	end
 	local function settle()
 		local context = world.context()
 		if context.phase ~= "ACTIVE" then return end
@@ -444,6 +526,24 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 					for _, plan in progress.plans do table.insert(batch.plans, plan) end
 				end
 			end
+			if supplied then
+				local draft = PlanDraft.new(world)
+				for _, id in Building.ids(world) do
+					local f = assert(Building.read(world,id))
+					local flow = supplied.consumption[id]
+					if definitions[f.definitionId].role ~= "DEFENSE" or not flow then continue end
+					local slice, failure = Building.planDefenseSlice(draft.view, context, id, defenseCandidates(draft.view),
+						defenseVisible, supplied.fromActiveMs, supplied.throughActiveMs, flow.poweredMs,
+						function(read, current, ids, damage)
+							local hits: {Combat.Hit} = {}
+							for _, target in ids do table.insert(hits,{targetId=target,damage=damage}) end
+							return enemy.planFacilityHits(read,current,facilityPoint(f),hits)
+						end)
+					if failure or (slice and not draft.add(slice)) then return end
+				end
+				if not draft.add(batch) then return end
+				batch = draft.finish()
+			end
 			if not world.commit(context, batch) then break end
 			powerSupply = supplied
 			if not supplied or supplied.throughActiveMs >= context.activeTimeMs then break end
@@ -452,11 +552,21 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 
 	local nextRefill = 0
 	local nextTick = 0
+	local restoredRights = false
 	local function step(): (Player.DeathPlan?, string?)
 		local context = world.context()
 		local now = context.activeTimeMs
 		if context.phase ~= "ACTIVE" or now < nextTick then return nil, nil end
 		nextTick = now + 50
+		if not restoredRights then
+			local rights,denied=Monetization.planPasses(world,{},newId)
+			if denied then return nil,nil end
+			if rights and #rights.plans>0 then
+				local _,failed=world.commit(context,rights)
+				if failed then return nil,nil end
+			end
+			restoredRights=true
+		end
 		settle()
 		local combat = Combat.planStep(combatPorts, world, context)
 		if combat then world.commit(context, combat) end
