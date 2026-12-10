@@ -12,8 +12,8 @@
       "width": 576,
       "height": 432,
       "rgbaBytes": 995328,
-      "rleBytes": 594712,
-      "base64Bytes": 792952,
+      "rleBytes": 607828,
+      "base64Bytes": 810440,
       "tileCount": 12
     },
     "ConsoleFrame": {
@@ -28,8 +28,8 @@
   "meshPackets": {
     "ProductMeshes": {
       "packetCount": 10,
-      "base64Bytes": 425820,
-      "decodedPacketBytes": 319354,
+      "base64Bytes": 447812,
+      "decodedPacketBytes": 335846,
       "uniqueGeometryHashes": 10
     },
     "MeshPackets": {

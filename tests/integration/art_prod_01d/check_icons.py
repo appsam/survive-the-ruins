@@ -13,7 +13,7 @@ ASSETS = ROOT / "assets/source/art-prod-01/ui"
 REQUIRED = {"MAT-01", "MAT-03", "TOOL-07", "BOT-01", "FAC-01", "FAC-17", "FAC-20", "FAC-21"}
 
 
-def check(place, product):
+def check(place, product, manifest_path=ASSETS / "render-manifest.json"):
     folders = [node for node in ET.parse(place).iter("Item") if node.get("class") == "Folder"
                and node.findtext("Properties/string[@name='Name']") == "ProductIcons"]
     folder, = folders
@@ -25,7 +25,7 @@ def check(place, product):
         assert 0 < count and len(pixels) + count * 4 <= width * height * 4
         pixels.extend(struct.pack("<I", color) * count)
     assert len(pixels) == width * height * 4
-    manifest = json.loads((ASSETS / "render-manifest.json").read_text())
+    manifest = json.loads(manifest_path.read_text())
     assert REQUIRED <= manifest.keys()
     render = runpy.run_path(str(ASSETS / "package_icons.py"))["render"]
     names, origins = set(), set()
@@ -55,5 +55,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("place", type=Path)
     cli.add_argument("--product", type=Path)
+    cli.add_argument("--manifest", type=Path, default=ASSETS / "render-manifest.json")
     args = cli.parse_args()
-    check(args.place, args.product)
+    check(args.place, args.product, args.manifest)
