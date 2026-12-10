@@ -342,10 +342,10 @@ local function harvestAndRestore()
 		local batch, err = hit()
 		assert(batch == nil and err == code)
 	end
-	rejection("INVALID_TARGET")
+	rejection("EMPTY_QUICKSLOT")
 	local tool = equipAxe(f, 146)
 	local _, wrongTool = f.resource.planHarvest(f.world, f.world.context(), STONE, 1)
-	assert(wrongTool == "INVALID_TARGET" and site(f, STONE).hp == 100)
+	assert(wrongTool == "WRONG_EQUIPMENT" and site(f, STONE).hp == 100)
 	f.inventory({ grant("bag", "MAT-01", 48), grant("bag", "TOOL-01", 10) })
 	f.controls.player = { 4.001, 0, 0 }
 	rejection("OUT_OF_RANGE")

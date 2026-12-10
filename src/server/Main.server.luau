@@ -438,25 +438,47 @@ local function projectWorld(world: WorldService.World, live: typeof(VerticalWorl
 		part:SetAttribute("CastRange",if cast then cast.rangeStuds else nil)
 		local warning = part:FindFirstChild("AttackWarning") :: Part?
 		if cast then
-			local marker = warning or Instance.new("Part")
+			if warning and warning:GetAttribute("CastId") == cast.id then continue end
+			if warning then warning:Destroy() end
+			local marker = Instance.new("Part")
 			marker.Name = "AttackWarning"
-			marker.Anchored, marker.CanCollide, marker.CanTouch, marker.CanQuery = true,false,false,false
+			marker:SetAttribute("CastId", cast.id)
+			marker:SetAttribute("ImpactAtActiveMs", cast.impactAtActiveMs)
+			marker.Anchored, marker.CanCollide, marker.CanTouch, marker.CanQuery = true, false, false, false
 			marker.Material, marker.Color, marker.Transparency = Enum.Material.Neon, Color3.fromRGB(255,163,42), .55
-			local start = Vector3.new(cast.origin.x,.28,cast.origin.z)
+			local origin = Vector3.new(cast.origin.x,.28,cast.origin.z)
 			local aim = Vector3.new(cast.aim.x,.28,cast.aim.z)
-			if cast.pattern == "SLAM" then
+			local delta = aim-origin
+			local direction = if delta.Magnitude > .001 then delta.Unit else Vector3.zAxis
+			local range = cast.rangeStuds
+			if cast.pattern == "SLAM" or (cast.pattern == "SWEEP" and delta.Magnitude == 0) then
 				marker.Shape = Enum.PartType.Cylinder
-				marker.Size = Vector3.new(.08,2*cast.rangeStuds,2*cast.rangeStuds)
+				marker.Size = Vector3.new(.08,2*range,2*range)
 				marker.CFrame = CFrame.new(aim)*CFrame.Angles(0,0,math.pi/2)
+			elseif cast.pattern == "SWEEP" then
+				-- The server accepts the entire forward semicircle, including both ends of its diameter.
+				local side = Vector3.new(-direction.Z,0,direction.X)
+				marker.Size = Vector3.new(range*2,.08,.18)
+				marker.CFrame = CFrame.lookAt(origin,origin+direction)
+				local previous = origin-side*range
+				for index=1,16 do
+					local angle = math.pi*index/16
+					local tip = origin + range*(direction*math.sin(angle)-side*math.cos(angle))
+					local segment = Instance.new("Part")
+					segment.Name = "Arc"
+					segment.Anchored, segment.CanCollide, segment.CanTouch, segment.CanQuery = true,false,false,false
+					segment.Material, segment.Color, segment.Transparency = marker.Material, marker.Color, marker.Transparency
+					segment.Size = Vector3.new(.18,.08,(tip-previous).Magnitude)
+					segment.CFrame = CFrame.lookAt((previous+tip)/2,tip)
+					segment.Parent = marker
+					previous = tip
+				end
 			else
-				marker.Shape = Enum.PartType.Block
-				local delta = aim-start
-				local direction = if delta.Magnitude>.001 then delta.Unit else Vector3.zAxis
-				local length = if cast.pattern=="DASH" then math.max(.1,math.min(delta.Magnitude,cast.rangeStuds)) else cast.rangeStuds
-				marker.Size = Vector3.new(if cast.pattern=="SWEEP" then length else 2,.08,length)
-				marker.CFrame = CFrame.lookAt(start,start+direction)*CFrame.new(0,0,-length/2)
+				local length = if cast.pattern=="DASH" then math.max(.1,math.min(delta.Magnitude,range)) else range
+				marker.Size = Vector3.new(2*VerticalWorld.enemyHitRadiusStuds,.08,length)
+				marker.CFrame = CFrame.lookAt(origin,origin+direction)*CFrame.new(0,0,-length/2)
 			end
-			if not warning then marker.Parent=part end
+			marker.Parent=part
 		elseif warning then warning:Destroy() end
 	end
 	for _, id in Robot.ids(world) do

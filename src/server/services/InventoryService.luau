@@ -898,16 +898,18 @@ function Inventory.readQuickslot(read: ReadPort, index: number): Ids.ItemId?
 	return getLoadout(reader(read)).quickslots[index]
 end
 
-function Inventory.activeHand(read: ReadPort): Item?
+function Inventory.selectedItem(read: ReadPort): Item?
 	local state = read.read("player", "state")
 	if type(state) ~= "table" or type(state.selectedSlot) ~= "number" then
 		return nil
 	end
 	local itemId = Inventory.readQuickslot(read, state.selectedSlot)
-	local item = if itemId then Inventory.readItem(read, itemId) else nil
-	if item == nil then
-		return nil
-	end
+	return if itemId then Inventory.readItem(read, itemId) else nil
+end
+
+function Inventory.activeHand(read: ReadPort): Item?
+	local item = Inventory.selectedItem(read)
+	if not item then return nil end
 	local definition = definitions[item.contentId]
 	local stats = definition.stats
 	if definition.form == "INVENTORY_ITEM"

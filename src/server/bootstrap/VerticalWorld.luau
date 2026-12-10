@@ -21,7 +21,7 @@ local Power = require("../services/PowerService")
 local Monetization = require("../services/MonetizationService")
 local Robot = require("../services/RobotService")
 
-local VerticalWorld = {}
+local VerticalWorld = { enemyHitRadiusStuds = 1.7 }
 type Read = Coordinator.ReadPort
 type Context = WorldService.WorldContext
 type Point = SpatialIndex.Point
@@ -331,7 +331,7 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 				end
 				return true
 			end,
-			hitRadius = function() return 1.7 end,
+			hitRadius = function() return VerticalWorld.enemyHitRadiusStuds end,
 		},
 	})
 	local powerSupply: Power.Supply? = nil
@@ -441,9 +441,9 @@ function VerticalWorld.new(world: WorldService.World, map: Geometry, newId: () -
 			local site = if id then Resource.readSite(read, id) else nil
 			local hand = Inventory.activeHand(read)
 			local stats = if hand then definitions[hand.contentId].harvest else nil
-			if not id or not site or not stats then return nil, "INVALID_TARGET", nil end
+			if not id or not site then return nil, "INVALID_TARGET", nil end
 			local plan, denied = resource.planHarvest(read, context, id, site.generation)
-			return plan, denied, if plan then context.activeTimeMs + stats.intervalMs else nil
+			return plan, denied, if plan and stats then context.activeTimeMs + stats.intervalMs else nil
 		end,
 		building = function(context, read, action)
 			local id = action.targetId

@@ -242,6 +242,8 @@ local feedbackText: { [string]: string } = {
 	STALE_RUN = "현재 생존 기록을 확인 중",
 	STALE_REQUEST = "상태를 다시 확인 중",
 	INVALID_TARGET = "대상을 찾을 수 없습니다",
+	EMPTY_QUICKSLOT = "선택한 퀵슬롯이 비었습니다. 가방에서 장비를 지정하세요.",
+	WRONG_EQUIPMENT = "이 행동에 맞는 무기나 도구를 선택하세요.",
 	RATE_LIMITED = "잠시 후 다시 시도하세요",
 	TIMEOUT = "응답 지연 · 다시 시도하세요",
 	INVALID_STATE = "현재 사용할 수 없습니다",
@@ -1145,12 +1147,16 @@ local function renderPanel()
 					requests.send("Inventory.Equip", { itemId = item.id, equipSlot = item.equipSlot })
 				end)
 			end
-			row(tr("선택 퀵슬롯에 지정"), "Assign", function()
+			local state = ClientState.read()
+			local slot = if state then state.fullSnapshot.selectedSlot else 1
+			local assigned = data.quickslots[slot] == item.id
+			local caption = string.format(tr("퀵슬롯 %d · %s"), slot, tr(item.name))
+			row((if assigned then "✓ " else tr("지정 · ")) .. caption, "Assign", function()
 				local current = ClientState.read()
 				if current then
 					requests.send(
 						"Inventory.SetQuickslot",
-						{ index = current.fullSnapshot.selectedSlot, itemId = item.id }
+						{ index = slot, itemId = item.id }
 					)
 				end
 			end)

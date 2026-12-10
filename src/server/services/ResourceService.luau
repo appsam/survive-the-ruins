@@ -537,10 +537,11 @@ function Resource.new(options: Options)
 		denied = bagAccess(read, context)
 		if denied then return nil, denied, nil end
 		if nodes[id] == nil then return nil, "INVALID_TARGET", nil end
-		local item = Inventory.activeHand(read)
-		local harvest = if item then definitions[item.contentId].harvest else nil
-		if item == nil or harvest == nil or harvest.nodeTypesStatus ~= nil or not table.find(harvest.nodeTypes, nodes[id]) then
-			return nil, "INVALID_TARGET", nil
+		local item = Inventory.selectedItem(read)
+		if not item then return nil, "EMPTY_QUICKSLOT", nil end
+		local harvest = definitions[item.contentId].harvest
+		if harvest == nil or harvest.nodeTypesStatus ~= nil or not table.find(harvest.nodeTypes, nodes[id]) then
+			return nil, "WRONG_EQUIPMENT", nil
 		end
 		if item.durability == nil or item.durability <= 0 then return nil, "DURABILITY_ZERO", nil end
 		local target = siteTarget(read, id)

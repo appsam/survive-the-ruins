@@ -178,11 +178,11 @@ local function meleeAndReplay()
 	f.enemy("behind", 0, 0, 2)
 	f.enemy("side", 2, 0, 0)
 	f.enemy("far", 0, 0, -4)
-	assert(f.send("Action.Begin", f.attack()).code == "INVALID_TARGET") -- No free starting weapon.
+	assert(f.send("Action.Begin", f.attack()).code == "EMPTY_QUICKSLOT") -- No free starting weapon.
 	local stick = f.grant("MELEE-01")
 	f.hold(stick)
 	f.wall(1)
-	assert(f.send("Action.Begin", f.attack()).code == "INVALID_TARGET")
+	assert(f.send("Action.Begin", f.attack()).code == "BLOCKED")
 	f.wall(nil)
 	local front = assert(table.remove(f.targets, 1))
 	assert(f.send("Action.Begin", f.attack()).code == "INVALID_TARGET")
