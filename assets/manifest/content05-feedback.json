@@ -1,0 +1,467 @@
+{
+  "creator": "appsam / Session D",
+  "provenance": "Original additive/noise synthesis, deterministic seed per cue",
+  "sampleRate": 24000,
+  "channels": 1,
+  "bits": 16,
+  "robloxAssetId": null,
+  "bank": "assets/source/audio/content05/district-feedback.wav",
+  "bankSha256": "24a0fc18df5206ca0c5a770ed9d071de436e1ac1a218318c370815404ea24f1d",
+  "generator": "assets/source/audio/content05/synthesize.py",
+  "generatorSha256": "200a56ed5bf93e816210a74634ff5a4301d94cdb7cee3f828446795ced6737ca",
+  "rights": "Original project audio. No third-party sample is included in the WAVs.",
+  "engineFallback": "When no authorized bank URI is available, stock rbxasset://sounds files are referenced in-place. No stock audio bytes are redistributed.",
+  "vfx": "Original local primitive burst shapes. No downloaded textures or asset IDs.",
+  "cues": {
+    "ui_open": {
+      "startFrame": 0,
+      "endFrame": 3360,
+      "bus": "UI",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.118,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/ui_open.wav",
+      "sha256": "ad9fcc56b05ed24d4fb3de5ecdb2845d6b2634d318725538a33b80645abf8037"
+    },
+    "ui_close": {
+      "startFrame": 4320,
+      "endFrame": 7440,
+      "bus": "UI",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.072,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/ui_close.wav",
+      "sha256": "d32b4396876f2a0063c72076a6a6588d0452b16b5a85f48352cbf9f331c9a55d"
+    },
+    "ui_switch": {
+      "startFrame": 8400,
+      "endFrame": 10320,
+      "bus": "UI",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.298,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/ui_switch.wav",
+      "sha256": "24a821822eb4b92aaf495b5879029f9c5fe8238e931589e243bf0476efd85a25"
+    },
+    "ui_error": {
+      "startFrame": 11280,
+      "endFrame": 15600,
+      "bus": "UI",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.719,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/ui_error.wav",
+      "sha256": "33fdfb9a21f8f9cd00fbf645cd6d8a6ab33317836d201efcac3f7ec8612542ca"
+    },
+    "equip": {
+      "startFrame": 16560,
+      "endFrame": 21360,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 1.165,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/equip.wav",
+      "sha256": "f95aaf9ee531871372b7dc0d36fb9063fa38535baf7562553bc05bd9fcf501b5"
+    },
+    "slot_tick": {
+      "startFrame": 22320,
+      "endFrame": 23760,
+      "bus": "UI",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.254,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/slot_tick.wav",
+      "sha256": "4da05664e07bedc06088375cc426472647c9978d2bd3c2eed2f41faa9c68f2a6"
+    },
+    "pickup": {
+      "startFrame": 24720,
+      "endFrame": 28800,
+      "bus": "Effects",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.202,
+      "visual": "glint",
+      "source": "assets/source/audio/content05/cues/pickup.wav",
+      "sha256": "4a663b5b2b19bd31c98cf3ae464c75c33a98fafe94409e62be4e5292bc3def26"
+    },
+    "stow": {
+      "startFrame": 29760,
+      "endFrame": 35520,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.86,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/stow.wav",
+      "sha256": "b677ba9a756bf1c3890ecd68f549e2e217c2f2d4b46d283b46441989c424de61"
+    },
+    "drop": {
+      "startFrame": 36480,
+      "endFrame": 41760,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.679,
+      "visual": "dust",
+      "source": "assets/source/audio/content05/cues/drop.wav",
+      "sha256": "85cfdee663d056e2fda78361123890bab5ae0ce8b863a75b5e45bced85b8c46f"
+    },
+    "rummage": {
+      "startFrame": 42720,
+      "endFrame": 53040,
+      "bus": "Effects",
+      "fallback": "action_footsteps_plastic.mp3",
+      "fallbackSpeed": 0.907,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/rummage.wav",
+      "sha256": "c15f5d8214e180830f8f50a822c09872acd2ef0b6a46a7d57bf27ccc9b31c505"
+    },
+    "step_concrete": {
+      "startFrame": 54000,
+      "endFrame": 57120,
+      "bus": "Ambient",
+      "fallback": "action_footsteps_plastic.mp3",
+      "fallbackSpeed": 0.758,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/step_concrete.wav",
+      "sha256": "c602487443024ac12b7b448be12e3919d605a9d0f69d888d540d06d0a760a130"
+    },
+    "step_earth": {
+      "startFrame": 58080,
+      "endFrame": 61920,
+      "bus": "Ambient",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.662,
+      "visual": "dust",
+      "source": "assets/source/audio/content05/cues/step_earth.wav",
+      "sha256": "53d942f9e4b37795785cdb6a765382bfbd6739edbfbe1057b56bc28e8453a0a1"
+    },
+    "wind_day": {
+      "startFrame": 62880,
+      "endFrame": 94080,
+      "bus": "Ambient",
+      "fallback": "action_falling.ogg",
+      "fallbackSpeed": 0.992,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/wind_day.wav",
+      "sha256": "4da6ba5d9c4e2baf02a0da13ae2f3a669680b2b59655e7a8a8bec5aaf426aede"
+    },
+    "wind_night": {
+      "startFrame": 95040,
+      "endFrame": 132960,
+      "bus": "Ambient",
+      "fallback": "action_falling.ogg",
+      "fallbackSpeed": 0.696,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/wind_night.wav",
+      "sha256": "5557d9ddd49ded049c6c084881c9b1faa19cb845d989d9e41aa404de717d6b04"
+    },
+    "metal_creak": {
+      "startFrame": 133920,
+      "endFrame": 149040,
+      "bus": "Ambient",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.935,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/metal_creak.wav",
+      "sha256": "d9f817ac506ebbe36fc69ddae77cb4c406727905a9bad31911d7eeea67e43669"
+    },
+    "melee": {
+      "startFrame": 150000,
+      "endFrame": 155520,
+      "bus": "Effects",
+      "fallback": "action_jump.mp3",
+      "fallbackSpeed": 0.947,
+      "visual": "slash",
+      "source": "assets/source/audio/content05/cues/melee.wav",
+      "sha256": "12e0358ebae1a01631b811f9af655e4f35883ccbe80ccd42c8419c5e78df29a1"
+    },
+    "ranged": {
+      "startFrame": 156480,
+      "endFrame": 161040,
+      "bus": "Effects",
+      "fallback": "impact_explosion_03.mp3",
+      "fallbackSpeed": 0.854,
+      "visual": "muzzle",
+      "source": "assets/source/audio/content05/cues/ranged.wav",
+      "sha256": "88b331ec8851e91b6bbf96a0f07d72df0c9661741dddb51cecd5bdf56f0109c5"
+    },
+    "reload": {
+      "startFrame": 162000,
+      "endFrame": 172320,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 1.102,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/reload.wav",
+      "sha256": "df1b020a24ece10668e6d2b9e314a156c1df7b91887e77ece9d4256cfd74bf4d"
+    },
+    "survivor_hit": {
+      "startFrame": 173280,
+      "endFrame": 178320,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.708,
+      "visual": "impact",
+      "source": "assets/source/audio/content05/cues/survivor_hit.wav",
+      "sha256": "e131a9e82251ae5c8aab91e514ce063d33ebeb87e5fbe8f39263dc3868a6ad6a"
+    },
+    "enemy_hit": {
+      "startFrame": 179280,
+      "endFrame": 183360,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.69,
+      "visual": "impact",
+      "source": "assets/source/audio/content05/cues/enemy_hit.wav",
+      "sha256": "ffbd27180703dc816f79469d3768fb6aa183c9d5c8ad29033781984196cb1623"
+    },
+    "boss_hit": {
+      "startFrame": 184320,
+      "endFrame": 191760,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.606,
+      "visual": "impact",
+      "source": "assets/source/audio/content05/cues/boss_hit.wav",
+      "sha256": "bf5d46655ba3d8642c8bfdd5b438ef54637d532b9f7fc02d8ec9d4e8b3ae8e72"
+    },
+    "collapse": {
+      "startFrame": 192720,
+      "endFrame": 208800,
+      "bus": "Effects",
+      "fallback": "impact_explosion_03.mp3",
+      "fallbackSpeed": 0.749,
+      "visual": "rubble",
+      "source": "assets/source/audio/content05/cues/collapse.wav",
+      "sha256": "12b7cfb44b73f19d39e13924869f2a9e16e85f48d94b7e6520bfdfb7aa066c67"
+    },
+    "wood_cut": {
+      "startFrame": 209760,
+      "endFrame": 215280,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.946,
+      "visual": "splinters",
+      "source": "assets/source/audio/content05/cues/wood_cut.wav",
+      "sha256": "b2f48371272362689804cf831ff1c39c65ade6bd0225f65488319b2d06d61320"
+    },
+    "stone_chip": {
+      "startFrame": 216240,
+      "endFrame": 221280,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 1.248,
+      "visual": "chips",
+      "source": "assets/source/audio/content05/cues/stone_chip.wav",
+      "sha256": "891bb22aa2f1de357db01afc70c8478bdb9d4de604970876d32644f2a335d784"
+    },
+    "scrap_strike": {
+      "startFrame": 222240,
+      "endFrame": 230640,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 1.021,
+      "visual": "sparks",
+      "source": "assets/source/audio/content05/cues/scrap_strike.wav",
+      "sha256": "d70060d833d446f1e3e5aeb72254d1e151c174ded286d6760f96bf0e61a3fb82"
+    },
+    "ore_chip": {
+      "startFrame": 231600,
+      "endFrame": 240720,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 1.383,
+      "visual": "chips",
+      "source": "assets/source/audio/content05/cues/ore_chip.wav",
+      "sha256": "e625ef98118eee88ba0a725b67d6ae2400ef6dfeddf6350ca58a2c38b78418b5"
+    },
+    "craft_start": {
+      "startFrame": 241680,
+      "endFrame": 249120,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.971,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/craft_start.wav",
+      "sha256": "e450e1e98cc218d78a34d57b503b7f991e517b312b31a4849a86af368c40e6a3"
+    },
+    "craft_claim": {
+      "startFrame": 250080,
+      "endFrame": 260160,
+      "bus": "Effects",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.113,
+      "visual": "glint",
+      "source": "assets/source/audio/content05/cues/craft_claim.wav",
+      "sha256": "63051dc855a87425edd2c6dad6560cdb04a063d370e65f64a187e3e36a88296b"
+    },
+    "craft_cancel": {
+      "startFrame": 261120,
+      "endFrame": 264960,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.937,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/craft_cancel.wav",
+      "sha256": "9502577b5a7107e7308aede1acf8522114e98053e4a849912095d19ca1cd8c2c"
+    },
+    "build_ready": {
+      "startFrame": 265920,
+      "endFrame": 276000,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.807,
+      "visual": "rubble",
+      "source": "assets/source/audio/content05/cues/build_ready.wav",
+      "sha256": "39c5c2aa2d9d7b55b67f3a56c05bf3b40777f90931e5f9899e797bac26ae238b"
+    },
+    "repair": {
+      "startFrame": 276960,
+      "endFrame": 285120,
+      "bus": "Effects",
+      "fallback": "action_footsteps_plastic.mp3",
+      "fallbackSpeed": 1.37,
+      "visual": "sparks",
+      "source": "assets/source/audio/content05/cues/repair.wav",
+      "sha256": "328787c7a574e74d55a5f6fe47ae0a2f85e9106d11e39682032e3d1d45e22cd6"
+    },
+    "fuel": {
+      "startFrame": 286080,
+      "endFrame": 297600,
+      "bus": "Effects",
+      "fallback": "impact_water.mp3",
+      "fallbackSpeed": 0.782,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/fuel.wav",
+      "sha256": "578849acb905bdc0b8b53e28c7aa32a0af7f340111464bff62e2e3324b7c0228"
+    },
+    "lamp_on": {
+      "startFrame": 298560,
+      "endFrame": 301440,
+      "bus": "Effects",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.359,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/lamp_on.wav",
+      "sha256": "c08a4ecd7555e06e9c2643f8a2a24056941f132193d4c0dd82a4717cb359e6d7"
+    },
+    "lamp_off": {
+      "startFrame": 302400,
+      "endFrame": 305280,
+      "bus": "Effects",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.026,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/lamp_off.wav",
+      "sha256": "b72975e29a0df2d3d0dc3b4ac7a22ba9791930de2ebddc516135cc16ba71c5d7"
+    },
+    "robot_place": {
+      "startFrame": 306240,
+      "endFrame": 316800,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.766,
+      "visual": "dust",
+      "source": "assets/source/audio/content05/cues/robot_place.wav",
+      "sha256": "828fa6ee5e20e8ecc861cb70c1838e46b58a4efb70ea1178c26224326f6cae1f"
+    },
+    "robot_config": {
+      "startFrame": 317760,
+      "endFrame": 323520,
+      "bus": "Effects",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.182,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/robot_config.wav",
+      "sha256": "035f92d4408e0f658847c8f4ec713a8a9b6a2c21590e7a9f075df0ec1a26602d"
+    },
+    "robot_start": {
+      "startFrame": 324480,
+      "endFrame": 337920,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.76,
+      "visual": "servo",
+      "source": "assets/source/audio/content05/cues/robot_start.wav",
+      "sha256": "06b06b38145a4dc92fcdd1edf82a96e498938ac4855f8206567d63a4dc054825"
+    },
+    "robot_stop": {
+      "startFrame": 338880,
+      "endFrame": 348000,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.794,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/robot_stop.wav",
+      "sha256": "8f645c89dbd373d515f4b17eae27ecb46ae1363770e4faf35ede8814159a3390"
+    },
+    "tread": {
+      "startFrame": 348960,
+      "endFrame": 355200,
+      "bus": "Effects",
+      "fallback": "action_footsteps_plastic.mp3",
+      "fallbackSpeed": 0.719,
+      "visual": "dust",
+      "source": "assets/source/audio/content05/cues/tread.wav",
+      "sha256": "a29223d8f63ccd4f171c2c27239a860d62a1959da3f7124d3cc8458c57d2a1ae"
+    },
+    "drill": {
+      "startFrame": 356160,
+      "endFrame": 368880,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.831,
+      "visual": "chips",
+      "source": "assets/source/audio/content05/cues/drill.wav",
+      "sha256": "8089fe8fa8e8ecafe6d782f63a20bbd1cb02a17c90524fad7d08437fcab905df"
+    },
+    "charge_start": {
+      "startFrame": 369840,
+      "endFrame": 382560,
+      "bus": "Effects",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 0.92,
+      "visual": "charge",
+      "source": "assets/source/audio/content05/cues/charge_start.wav",
+      "sha256": "51bf7c9228611e8d45a0f331b1cf97a4a2ef9baed7a1a4cfe7db2707fec0b6f8"
+    },
+    "charge_end": {
+      "startFrame": 383520,
+      "endFrame": 391200,
+      "bus": "Effects",
+      "fallback": "volume_slider.ogg",
+      "fallbackSpeed": 1.19,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/charge_end.wav",
+      "sha256": "43e2ad3cf30048b6e8e90163766a6d27fdecc168c20290fd6b9170d8f7d80f00"
+    },
+    "cargo": {
+      "startFrame": 392160,
+      "endFrame": 399360,
+      "bus": "Effects",
+      "fallback": "action_get_up.mp3",
+      "fallbackSpeed": 0.955,
+      "visual": "glint",
+      "source": "assets/source/audio/content05/cues/cargo.wav",
+      "sha256": "ce59989917c2a536ea6add7a4ce5c940f21b0d78c165d358094ffa06e486721c"
+    },
+    "gate_open": {
+      "startFrame": 400320,
+      "endFrame": 423120,
+      "bus": "Effects",
+      "fallback": "impact_explosion_03.mp3",
+      "fallbackSpeed": 0.656,
+      "visual": "rubble",
+      "source": "assets/source/audio/content05/cues/gate_open.wav",
+      "sha256": "991132de518e7ab552d899583551f5496ba70321dd68f6017ac2b10d03bc3ddd"
+    },
+    "down": {
+      "startFrame": 424080,
+      "endFrame": 436800,
+      "bus": "Effects",
+      "fallback": "action_jump_land.mp3",
+      "fallbackSpeed": 0.615,
+      "visual": null,
+      "source": "assets/source/audio/content05/cues/down.wav",
+      "sha256": "a8152b2a7f04499a0b507bfcf09ed97051ced837932ea9c097dd76fdf57446fa"
+    }
+  }
+}

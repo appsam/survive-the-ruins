@@ -1,0 +1,418 @@
+{
+  "platform": "macOS 26.6.2 / Apple M5 Max / Roblox Studio unpublished local Play",
+  "base": "68560beacedc66b4ffc7532a41d6fe2556bc4819",
+  "map": "RuinsDistrict.MapVersion=1 (cloned from ServerStorage in isolated Play); D04 Main still uses DEV-PROTO-07",
+  "sample": {
+    "preflight": {
+      "vertices": 360,
+      "source": "WORKER.glb",
+      "meshSize": "4.119999885559082, 4.689999580383301, 3.3499999046325684",
+      "weighted": true,
+      "class": "MeshPart",
+      "faces": 180,
+      "bones": 6
+    },
+    "transform": {
+      "vis": "535.1524658203125, 202.94168090820312, 32.485355377197266",
+      "after": "-2, 3.14802527, 97, 0.712322414, 0, 0.701852381, 0.0627832785, 0.995990992, -0.0637198612, -0.699038625, 0.0894536823, 0.709466696",
+      "before": "-2, 3.14802527, 97, 0.7167781, 0, 0.697301328, 0.198942453, 0.958437264, -0.204499245, -0.668319583, 0.285303414, 0.686986864"
+    },
+    "desktop": {
+      "restored": true,
+      "path": "GLB_MESHPART",
+      "fixture": "local client marker",
+      "motions": {
+        "HIT": 6,
+        "WORK": 13,
+        "DESTROY": 13,
+        "MOVE": 5,
+        "ATTACK": 9
+      },
+      "joints": 6
+    },
+    "iphone13": {
+      "restored": true,
+      "path": "GLB_MESHPART",
+      "fixture": "local client marker",
+      "motions": {
+        "HIT": 5,
+        "WORK": 13,
+        "DESTROY": 13,
+        "MOVE": 5,
+        "ATTACK": 9
+      },
+      "joints": 6
+    },
+    "skins": {
+      "THEME-01": "GLB_MESHPART",
+      "THEME-02": "GLB_MESHPART",
+      "THEME-03": "GLB_MESHPART"
+    },
+    "robots": {
+      "BOT-02": "GLB_MESHPART",
+      "BOT-04": "GLB_MESHPART",
+      "BOT-03": "GLB_MESHPART",
+      "BOT-05": "GLB_MESHPART",
+      "BOT-06": "GLB_MESHPART",
+      "BOT-01": "GLB_MESHPART"
+    },
+    "enemies": {
+      "ENEMY-BRUTE": "GLB_MESHPART",
+      "ENEMY-BOSS-A": "GLB_MESHPART",
+      "ENEMY-BOSS-B": "GLB_MESHPART",
+      "ENEMY-SPITTER": "GLB_MESHPART",
+      "ENEMY-BREAKER": "GLB_MESHPART",
+      "ENEMY-WALKER": "GLB_MESHPART",
+      "ENEMY-RUNNER": "GLB_MESHPART"
+    }
+  },
+  "lighting": {
+    "initialDay": {
+      "enabled": false,
+      "seconds": 56,
+      "ambient": "0.423529, 0.45098, 0.458824",
+      "sight": 24,
+      "clock": 7.251111030578613,
+      "period": "DAY",
+      "strength": 0,
+      "lights": {
+        "1": {
+          "x": -14,
+          "b": 2,
+          "on": false,
+          "fromPlayer": 31.05158233642578,
+          "range": 24,
+          "hp": 100
+        },
+        "2": {
+          "x": -2,
+          "b": 2,
+          "on": false,
+          "fromPlayer": 30.268808364868164,
+          "range": 24,
+          "hp": 100
+        }
+      }
+    },
+    "switchedOnWithoutSupply": {
+      "enabled": true,
+      "seconds": 548,
+      "ambient": "0.0313725, 0.0470588, 0.0705882",
+      "sight": 24,
+      "clock": 18.54777717590332,
+      "period": "NIGHT",
+      "strength": 2.4000000953674316,
+      "lights": {
+        "1": {
+          "x": -14,
+          "b": 2,
+          "on": false,
+          "fromPlayer": 31.05158233642578,
+          "range": 24,
+          "hp": 100
+        },
+        "2": {
+          "x": -2,
+          "b": 2,
+          "on": false,
+          "fromPlayer": 30.268808364868164,
+          "range": 24,
+          "hp": 100
+        }
+      }
+    },
+    "solarAndBattery": {
+      "enabled": true,
+      "seconds": 544,
+      "ambient": "0.0313725, 0.0470588, 0.0705882",
+      "sight": 24,
+      "clock": 18.33333396911621,
+      "period": "NIGHT",
+      "strength": 2.4000000953674316,
+      "lights": {
+        "1": {
+          "x": -14,
+          "b": 2,
+          "on": true,
+          "fromPlayer": 31.05158233642578,
+          "range": 24,
+          "hp": 100
+        },
+        "2": {
+          "x": -2,
+          "b": 2,
+          "on": true,
+          "fromPlayer": 30.268808364868164,
+          "range": 24,
+          "hp": 100
+        }
+      }
+    },
+    "oneSwitchOff": {
+      "enabled": true,
+      "seconds": 560,
+      "ambient": "0.0313725, 0.0470588, 0.0705882",
+      "sight": 24,
+      "clock": 19.399999618530273,
+      "period": "NIGHT",
+      "strength": 2.4000000953674316,
+      "lights": {
+        "1": {
+          "x": -14,
+          "b": 2,
+          "on": true,
+          "fromPlayer": 31.052064895629883,
+          "range": 24,
+          "hp": 60
+        },
+        "2": {
+          "x": -2,
+          "b": 2,
+          "on": false,
+          "fromPlayer": 30.269298553466797,
+          "range": 24,
+          "hp": 44
+        }
+      }
+    },
+    "afterServerDamage": {
+      "phase": "ACTIVE",
+      "seconds": 560.916,
+      "facilities": {
+        "east": {
+          "enabled": false,
+          "x": -2,
+          "z": 82,
+          "id": "6a7741be-54e5-4ea0-81ef-d2cf77a17148",
+          "hp": 44
+        },
+        "solar": {
+          "id": "05fdcfdb-3a59-4481-ad41-01ede3b63141",
+          "x": -16,
+          "hp": 250,
+          "z": 104
+        },
+        "battery": {
+          "id": "f0b3b918-5913-43b7-9e3f-d80a5f0b2fe6",
+          "x": -6,
+          "hp": 300,
+          "z": 98
+        },
+        "west": {
+          "retired": true
+        }
+      }
+    },
+    "dusk": {
+      "1": {
+        "sight": 2.0719261169433594,
+        "sun": 0.4007343053817749,
+        "n": 533
+      },
+      "2": {
+        "sight": 2.373767852783203,
+        "sun": 0.12404608726501465,
+        "n": 539
+      },
+      "3": {
+        "sight": 2.4000000953674316,
+        "sun": 0.10000000149011612,
+        "n": 544
+      },
+      "4": {
+        "sight": 2.4000000953674316,
+        "sun": 0.10000000149011612,
+        "n": 550
+      },
+      "5": {
+        "sight": 2.4000000953674316,
+        "sun": 0.10000000149011612,
+        "n": 556
+      },
+      "6": {
+        "sight": 2.4000000953674316,
+        "sun": 0.10000000149011612,
+        "n": 562
+      }
+    },
+    "dawn": {
+      "1": {
+        "sight": 1.7652028799057007,
+        "sun": 0.6818974018096924,
+        "n": 730
+      },
+      "2": {
+        "sight": 1.3058019876480103,
+        "sun": 1.1030148267745972,
+        "n": 734
+      },
+      "3": {
+        "sight": 0.8236678242683411,
+        "sun": 1.544971227645874,
+        "n": 739
+      },
+      "4": {
+        "sight": 0.4038238525390625,
+        "sun": 1.92982816696167,
+        "n": 743
+      },
+      "5": {
+        "sight": 0.10660251975059509,
+        "sun": 2.2022809982299805,
+        "n": 747
+      },
+      "6": {
+        "sight": 0,
+        "sun": 2.299999952316284,
+        "n": 751
+      },
+      "7": {
+        "sight": 0,
+        "sun": 2.299999952316284,
+        "n": 755
+      }
+    },
+    "zoom": [
+      {
+        "t": 100,
+        "d": 28,
+        "r": 24
+      },
+      {
+        "d": 26,
+        "r": 24
+      }
+    ]
+  },
+  "camera": {
+    "inside": {
+      "visible": {
+        "WindowGlaze": 1,
+        "ShelfBins": 2,
+        "Floor": 1,
+        "InteriorShelf": 2,
+        "WindowMullion": 1,
+        "Watermark": 5,
+        "RearWall": 1,
+        "Lintel": 1,
+        "Doorjamb": 1,
+        "ExposedBrick": 4,
+        "Sill": 1,
+        "SideWall": 2,
+        "BoardedWindow": 2,
+        "FrontPier": 1,
+        "Corner": 1,
+        "WindowRecess": 1
+      },
+      "position": "-244, 3.0780251026153564, -267",
+      "other": 0,
+      "hidden": {
+        "RoofSheet": 2,
+        "FrontPier": 1,
+        "WindowGlaze": 1,
+        "Doorjamb": 1,
+        "RoofPatch": 3,
+        "RoofRidge": 1,
+        "WindowMullion": 1,
+        "RoofSeam": 16,
+        "Sill": 1,
+        "RoofChimney": 1,
+        "ExposedBrick": 4,
+        "RoofChimneyCap": 1,
+        "Corner": 1,
+        "WindowRecess": 1
+      },
+      "hits": {
+        "ray": "FrontPier",
+        "collides": true,
+        "alpha": 1,
+        "query": true
+      }
+    },
+    "outside": {
+      "visible": {
+        "RoofSheet": 2,
+        "ShelfBins": 2,
+        "WindowMullion": 2,
+        "Watermark": 5,
+        "RearWall": 1,
+        "Corner": 2,
+        "SideWall": 2,
+        "RoofSeam": 16,
+        "WindowRecess": 2,
+        "FrontPier": 2,
+        "Floor": 1,
+        "RoofRidge": 1,
+        "RoofPatch": 3,
+        "Lintel": 1,
+        "ExposedBrick": 8,
+        "Doorjamb": 2,
+        "Sill": 2,
+        "RoofChimney": 1,
+        "BoardedWindow": 2,
+        "RoofChimneyCap": 1,
+        "WindowGlaze": 2,
+        "InteriorShelf": 2
+      },
+      "position": "-244, 2.9980251789093018, -258",
+      "other": 0,
+      "hidden": [],
+      "hits": {
+        "ray": "FrontPier",
+        "collides": true,
+        "alpha": 0,
+        "query": true
+      }
+    }
+  },
+  "mobile": {
+    "layout": {
+      "touchCount": 15,
+      "safe": "Enum.ScreenInsets.CoreUISafeInsets",
+      "panelSize": "584, 310",
+      "viewport": "749, 388",
+      "event": "471, 290, 0",
+      "language": "ko",
+      "quality": "Low"
+    },
+    "slot": {
+      "command": "{\"command\":\"Inventory.SelectQuickslot\",\"code\":\"OK\",\"ok\":true,\"payload\":{\"index\":4}}",
+      "touch": "422, 290, 0",
+      "slot": "89ce97"
+    }
+  },
+  "audio": {
+    "tempFile": {
+      "length": 18.24,
+      "selected": "ok",
+      "original": true,
+      "assetType": "rbxtemp",
+      "ready": true
+    },
+    "bundledSound": {
+      "source": "rbxasset",
+      "meters": {
+        "Effects1": [],
+        "Effects2": [],
+        "Ambient2": {
+          "maxPeak": 0.00785976555198431,
+          "maxPosition": 0.563
+        },
+        "UI1": {
+          "maxPeak": 0.11815105378627777,
+          "maxPosition": 0.069
+        },
+        "UI2": [],
+        "Ambient1": {
+          "maxPeak": 0.003033056389540434,
+          "maxPosition": 1.285
+        },
+        "Effects3": [],
+        "Effects4": []
+      },
+      "length": 0.8454166666666667,
+      "screen": "Settings",
+      "ready": true
+    }
+  }
+}
