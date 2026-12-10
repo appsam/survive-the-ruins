@@ -597,6 +597,66 @@ local function lastValidRangedShot()
 	assert(f.item(gun).loadedAmmo == 2 and f.item(gun).durability == 0 and f.world.read("enemies", "front") == 78)
 end
 
+local function contentWeapons()
+	local totals: { [string]: number } = { MELEE = 0, RANGED = 0, AMMO = 0, ARMOR = 0 }
+	for _, definition in Runtime.content.definitions do
+		local id = definition.id
+		local prefix = string.match(id, "^([A-Z]+)-")
+		if not prefix or totals[prefix] == nil then continue end
+		totals[prefix] += 1
+		local f = fixture()
+		local item = f.grant(id)
+		if prefix == "AMMO" then assert(f.item(item).quantity == 1); continue end
+		local stats = (definition.stats :: unknown) :: {
+			maxDurability: number, damageReduction: number?, combat: { ammoId: string?, reloadMs: number?,
+			damage: number?, shotDamageMax: number?, rangeStuds: number }? }
+		if prefix == "ARMOR" then
+			f.inventory({ { kind = ("EQUIP" :: "EQUIP"), itemId = item, slot = "ARMOR" } })
+			f.damage(10)
+			assert(f.player().hp == 100 - math.round(10 * (1 - math.min(0.4, assert(stats.damageReduction)))))
+			assert(f.item(item).durability == stats.maxDurability - 1)
+			continue
+		end
+		f.hold(item)
+		local attack = assert(stats.combat)
+		if attack.ammoId then
+			f.grant(attack.ammoId)
+			assert(f.send("Combat.Reload", { weaponItemId = item }).code == "OK")
+			f.advance(assert(attack.reloadMs))
+			f.tick()
+			assert(f.item(item).loadedAmmo == 1)
+		end
+		f.enemy("near", 0, 0, -1)
+		f.enemy("rear", 0, 0, 1)
+		assert(f.send("Action.Begin", f.attack()).code == "OK", id)
+		assert(f.world.read("enemies", "near") == 100 - assert(attack.shotDamageMax or attack.damage), id)
+		assert(f.item(item).durability == stats.maxDurability - 1 and f.world.read("enemies", "rear") == 100)
+		if attack.ammoId then assert(f.item(item).loadedAmmo == 0) end
+	end
+	assert(totals.MELEE == 10 and totals.RANGED == 9 and totals.AMMO == 6 and totals.ARMOR == 8)
+	local f = fixture()
+	local gun = f.grant("RANGED-06")
+	f.hold(gun)
+	f.grant("AMMO-04", 2)
+	assert(f.send("Combat.Reload", { weaponItemId = gun }).code == "OK")
+	f.advance(2800)
+	f.tick()
+	f.enemy("center", 0, 0, -10)
+	f.enemy("flank", 1.405, 0, -10)
+	f.enemy("behind-center", 0, 0, -14)
+	table.insert(f.targets, f.targets[1])
+	f.damageMode("CONFLICT")
+	assert(f.send("Action.Begin", f.attack()).code == "CONFLICT" and f.item(gun).loadedAmmo == 2)
+	f.damageMode("NORMAL")
+	local reply = f.send("Action.Begin", f.attack())
+	assert(reply.code == "OK" and f.world.read("enemies", "center") == 88 and f.world.read("enemies", "flank") == 88)
+	assert(f.send("Action.Begin", f.attack(), 3).code == "OK" and f.item(gun).loadedAmmo == 1)
+	assert(f.world.read("enemies", "behind-center") == 100 and f.item(gun).durability == 149)
+	print("[CONTENT-01] 10 melee, 9 ranged, 6 ammo, 8 armor; scatter occlusion, replay and atomic cost passed")
+end
+
+contentWeapons()
+
 lastValidRangedShot()
 meleeAndReplay()
 areaAndAtomicConflict()

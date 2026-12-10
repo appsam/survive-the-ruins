@@ -91,7 +91,6 @@ local function weapon(read: ReadPort, id: string?): (Inventory.Item?, Weapon?, C
 	local stats = definitions[item.contentId].combat
 	if stats == nil then return nil, nil, "INVALID_TARGET" end
 	if item.durability == nil or item.durability <= 0 then return nil, nil, "DURABILITY_ZERO" end
-	if stats.projectilesPerShot and stats.projectilesPerShot > 1 then return nil, nil, "NOT_READY" end
 	return item, stats, nil
 end
 
@@ -186,14 +185,24 @@ local function contact(trace: Trace, target: Target): number?
 	return if distance <= trace.rangeStuds then distance else nil
 end
 
-local function traceAttack(ports: Ports, read: ReadPort, player: ServerState.PlayerState, stats: Weapon): ({ Hit }?, Code?)
-	local dir: Point = { math.sin(player.facing), 0, -math.cos(player.facing) }
-	local trace: Trace = { origin = player.position, direction = dir, rangeStuds = stats.rangeStuds }
-	local wall = ports.obstruction(trace)
+local function contacts(ports: Ports, read: ReadPort, trace: Trace, sweep: boolean): { string }
+	local wall = if sweep then nil else ports.obstruction(trace)
 	local ranked: { [string]: number } = {}
 	for _, target in ports.enemy.candidates(read, trace) do
-		local distance = contact(trace, target)
-		if distance ~= nil and (wall == nil or distance < wall) then
+		local distance: number?
+		local barrier = wall
+		if sweep then
+			local x, y, z = target.center[1] - trace.origin[1], target.center[2] - trace.origin[2], target.center[3] - trace.origin[3]
+			local length = math.sqrt(x*x + y*y + z*z)
+			if not Value.finite(length) or not Value.finite(target.radiusStuds) or target.radiusStuds <= 0 then continue end
+			if length <= 0 or x * trace.direction[1] + z * trace.direction[3] <= 0 then continue end
+			distance = math.max(0, length - target.radiusStuds)
+			if distance > trace.rangeStuds then continue end
+			barrier = ports.obstruction({ origin = trace.origin, direction = { x/length, y/length, z/length }, rangeStuds = length })
+		else
+			distance = contact(trace, target)
+		end
+		if distance ~= nil and (barrier == nil or distance < barrier) then
 			ranked[target.id] = math.min(ranked[target.id] or math.huge, distance)
 		end
 	end
@@ -203,10 +212,31 @@ local function traceAttack(ports: Ports, read: ReadPort, player: ServerState.Pla
 		if ranked[a] == ranked[b] then return a < b end
 		return ranked[a] < ranked[b]
 	end)
+	return ids
+end
+
+-- Local collision sampling candidate. The server fixes each ray to the accepted facing.
+local SHOTGUN_HALF_ANGLE = math.rad(8)
+local function traceAttack(ports: Ports, read: ReadPort, player: ServerState.PlayerState, stats: Weapon): ({ Hit }?, Code?)
+	local pellets = stats.projectilesPerShot or 1
 	local hits: { Hit } = {}
-	for index = 1, math.min(#ids, stats.maxTargets or 1) do
-		local id = ids[index]
-		table.insert(hits, { targetId = id, damage = assert(stats.damage or stats.damagePerProjectile) })
+	local hitIndex: { [string]: number } = {}
+	for pellet = 1, pellets do
+		local offset = if pellets == 1 then 0 else SHOTGUN_HALF_ANGLE * (2 * (pellet - 1) / (pellets - 1) - 1)
+		local facing = player.facing + offset
+		local trace: Trace = { origin = player.position, direction = { math.sin(facing), 0, -math.cos(facing) }, rangeStuds = stats.rangeStuds }
+		local targets = contacts(ports, read, trace, (stats.maxTargets or 1) > 1)
+		for index = 1, math.min(#targets, stats.maxTargets or 1) do
+			local id = targets[index]
+			local amount = assert(stats.damage or stats.damagePerProjectile)
+			local existing = hitIndex[id]
+			if existing then
+				hits[existing] = { targetId = id, damage = hits[existing].damage + amount }
+			else
+				table.insert(hits, { targetId = id, damage = amount })
+				hitIndex[id] = #hits
+			end
+		end
 	end
 	if #hits == 0 and stats.ammoId == nil then return nil, "INVALID_TARGET" end
 	return hits, nil
