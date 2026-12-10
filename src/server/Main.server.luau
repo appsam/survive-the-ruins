@@ -686,6 +686,7 @@ local function close(entry: Binding)
 	releaseBinding()
 end
 
+local sessionGeneration = 0
 local function start(player: Player)
 	while binding and binding.closing and not shuttingDown and player.Parent == Players do
 		task.wait(0.1)
@@ -697,6 +698,10 @@ local function start(player: Player)
 	local pendingEntry: Binding? = nil
 	local controller = ServerSession.new({
 		userId = userId, store = store, unixMs = unixMs, activeMs = function() return os.clock() * 1000 end,
+		nextSessionGeneration = function()
+			sessionGeneration += 1
+			return sessionGeneration
+		end,
 		newId = newId, computePath = computePath, spawn = spawn,
 		navigationVersion = function() return navigationRevision end,
 		publish = function(sync) if player.Parent == Players then stateSync:FireClient(player, sync) end end,

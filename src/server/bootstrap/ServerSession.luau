@@ -49,6 +49,7 @@ export type Options = {
 	read mockPurchase: Monetization.Purchase?,
 	read resolveRevivePosition: ((SharedState.Position) -> SharedState.Position?)?,
 	read survival: boolean?,
+	read nextSessionGeneration: (() -> number)?,
 	read gameplay: ((WorldService.World) -> Gameplay)?,
 	read planners: { [string]: CommandRouter.Planner }?,
 	read inventoryAccess: Inventory.Access?,
@@ -257,7 +258,7 @@ function ServerSession.new(options: Options)
 		end
 		preparation = nil
 		bound, router, gameplay = world, nextRouter, live
-		generation += 1
+		generation = if options.nextSessionGeneration then options.nextSessionGeneration() else generation + 1
 		lastSnapshotRequest = nil
 		return publish(world, true)
 	end

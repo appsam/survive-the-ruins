@@ -823,8 +823,20 @@ local collectRobot: string? = nil
 local function collectionPage(data: View?, redraw: () -> ())
 	local robot = if data then data.robot else nil
 	local robotId = if robot and (robot.definitionId == "BOT-01" or robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05") then robot.id else nil
-	if collectRobot ~= robotId then table.clear(collectSelection) collectRobot = robotId end
+	if collectRobot ~= robotId then
+		table.clear(collectSelection)
+		collectRobot = robotId
+		if robot and robotId then
+			collectSelection.producer = robot.targetId
+			collectSelection.output = robot.resourceId
+			collectSelection.storage = robot.storageId
+		end
+	end
 	local authority = if data then data.collectOptions else nil
+	if not preview and (not robotId or not authority) then
+		row(tr("설정할 작업 로봇이 없습니다"), nil, nil)
+		return
+	end
 	local nearStorage = if data then data.storage else nil
 	local options = authority or { enabled = false, producers = Collection.previewProducers,
 		storages = if nearStorage then {{id = nearStorage.id, name = nearStorage.facilityId}} else {{id = "LOCAL-PREVIEW", name = "미리보기 보관함"}} }
@@ -853,6 +865,14 @@ local function collectionPage(data: View?, redraw: () -> ())
 		collectSelection.storage = if nextEntry then nextEntry.id else nil
 		redraw()
 	end)
+	if authority and authority.enabled and robotId and collectSelection.storage then
+		local destination = collectSelection.storage
+		for _, resource in {"MAT-01", "MAT-02", "MAT-03", "MAT-04"} do
+			row(tr("채집·입고 · ") .. contentName(resource), "Harvest", function()
+				requests.send("Robot.Configure", {robotId=robotId, mode="HARVEST", resourceId=resource, storageId=destination})
+			end)
+		end
+	end
 	if Collection.payload(authority, collectSelection, robotId) then
 		row(tr("수거 작업 적용"), "ApplyCollect", function()
 			local live = projection
@@ -1261,6 +1281,20 @@ local function renderPanel()
 		end
 		if robotTab and robot then
 			row(string.format("%s · %s / %s   HP %g  E %g", tr(robot.name), tr(robot.status), tr(robot.mode), robot.hp, robot.energy), nil, nil)
+			if robot.resourceId then row(tr("작업 품목") .. " · " .. contentName(robot.resourceId), nil, nil) end
+			if robot.targetId then row(tr("작업 대상") .. " · " .. contentName(robot.targetId), nil, nil) end
+			if robot.storageId and data.collectOptions then
+				for _, destination in data.collectOptions.storages do
+					if destination.id == robot.storageId then row(tr("지정 보관함") .. " · " .. tr(destination.name), nil, nil) end
+				end
+			end
+			if robot.cargo then
+				local manifest = {}
+				for _, carriedItem in robot.cargo do
+					table.insert(manifest, tr(carriedItem.name) .. " ×" .. carriedItem.quantity)
+				end
+				row(tr("운반물") .. " · " .. (if #manifest > 0 then table.concat(manifest, ", ") else "—"), nil, nil)
+			end
 			if (robot.definitionId == "BOT-01" or robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05") and storage then
 				for index, name in { tr("목재"), tr("돌"), tr("고철"), tr("철광석") } do
 					row(tr("채집·입고 · ") .. name, "RobotConfigure", function()
