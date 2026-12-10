@@ -23,7 +23,7 @@ type Read = Coordinator.ReadPort
 type Owner = ChangeSet.Owner
 type Scope = ChangeSet.Scope
 type SessionPort = typeof(Session.attach(nil :: never))
-type Settings = { persisted: boolean?, roaming: number?, invasion: boolean?, limit: number?, dayOneWalkerFacilityDamage: number? }
+type Settings = { path: PathQueue.Compute?, ray: ((Vec, Vec) -> number?)?, facing: (() -> number)?, twoArenas: boolean?, spawnDraw: number?, spawnRegion: Ids.RegionId?, persisted: boolean?, roaming: number?, invasion: boolean?, limit: number?, dayOneWalkerFacilityDamage: number? }
 type Request = { from: Vec, goal: Vec, finish: PathQueue.Complete, cancelled: boolean }
 
 local USER = 11
@@ -53,7 +53,7 @@ local function fixture(settings: Settings)
 			binding = { worldId = "world", runId = "run", worldOwnerUserId = USER,
 				sessionNonce = "seed", leaseId = "seed", leaseEpoch = 1 },
 			rules = Runtime.rules.world, expansion = Runtime.rules.expansion, spawn = START,
-			nowMs = function() return now end, computePath = computePath,
+			nowMs = function() return now end, computePath = settings.path or computePath,
 		})
 	end
 	local function connect(): SessionPort
@@ -64,7 +64,7 @@ local function fixture(settings: Settings)
 			return createWorld().snapshot()
 		end))
 		return Session.attach({ writer = writer, rules = Runtime.rules.world, expansion = Runtime.rules.expansion,
-			spawn = START, activeClockMs = function() return now end, computePath = computePath,
+			spawn = START, activeClockMs = function() return now end, computePath = settings.path or computePath,
 			newNonce = newId, newDeathId = newId, newRunId = newId })
 	end
 	local session = if settings.persisted then connect() else nil
@@ -72,6 +72,7 @@ local function fixture(settings: Settings)
 	if not session then assert(world.transition(world.context(), "ACTIVE")) end
 
 	local function lineClear(_: Read, from: Vec, to: Vec): boolean
+		if settings.ray then return settings.ray(from, to) == nil end
 		if not wall or (from.x < 35) == (to.x < 35) then return true end
 		local fraction = (35 - from.x) / (to.x - from.x)
 		return math.abs(from.z + (to.z - from.z) * fraction) > 2
@@ -104,10 +105,10 @@ local function fixture(settings: Settings)
 	local map: Enemy.Map = {
 		pathTerrainVersion = function() return terrainVersion end,
 		spawn = function(_, request)
-			if request.population == "BOSS" then return at(110) end
+			if request.population == "BOSS" then return if settings.twoArenas and request.regionId == "B" then at(-110) else at(110) end
 			if request.population == "ROAM" then
-				if request.regionId ~= "S" or request.ordinal > (settings.roaming or 0) then return nil end
-				return at(35 + request.ordinal)
+				if request.regionId ~= (settings.spawnRegion or "S") or request.ordinal > (settings.roaming or 0) then return nil end
+				return at((if settings.spawnRegion == "A" then 110 else 35) + request.ordinal)
 			end
 			if not settings.invasion then return nil end
 			return at(45 + 8 * assert(request.wave), 20 + request.ordinal)
@@ -118,11 +119,18 @@ local function fixture(settings: Settings)
 		lineClear = lineClear,
 		stepClear = function(read, from, to) return lineClear(read, from, to) end,
 		blockingBarricade = function() return barricade end,
-		inArena = function(_, p) return p.x >= 100 and p.x <= 130 and math.abs(p.z) < 10 end,
+		inArena = function(_, p) return ((p.x >= 100 and p.x <= 130) or (settings.twoArenas == true and p.x <= -101 and p.x >= -135)) and math.abs(p.z) < 10 end,
 		arenaEmpty = function(source)
 			local actor = Player.read(source)
 			return not arenaBlocked and (not actor or actor.position[1] < 100)
 		end,
+		arenaEmptyFor = if settings.twoArenas then function(source, region)
+			local actor = assert(Player.read(source))
+			return if region == "A" then actor.position[1] < 100 else actor.position[1] > -101
+		end else nil,
+		summonPoint = if settings.twoArenas then function(_, boss, ordinal)
+			return at(boss.origin.x, ordinal)
+		end else nil,
 		hitRadius = function() return 0.5 end,
 	}
 	local function createEnemy(current: World.World)
@@ -130,7 +138,7 @@ local function fixture(settings: Settings)
 			world = current, map = map, activeLimit = settings.limit or 80,
 			dayOneWalkerFacilityDamage = settings.dayOneWalkerFacilityDamage,
 			robots = targetPort("Robot", "robots", robotIds), buildings = targetPort("Building", "facilities", facilityIds),
-			roll = function() return 0 end,
+			roll = function(id) return if string.sub(id, 1, 6) == "spawn:" then settings.spawnDraw or 0 else 0 end,
 			planRewards = function(read, _, rewards)
 				if denyLoot then return nil, "NOT_READY" end
 				local ops: { Inventory.Operation } = {}
@@ -182,6 +190,7 @@ local function fixture(settings: Settings)
 		obstruction = function(trace)
 			local origin, direction = trace.origin, trace.direction
 			local finish = at(origin[1] + direction[1] * trace.rangeStuds, origin[3] + direction[3] * trace.rangeStuds)
+			if settings.ray then return settings.ray(at(origin[1], origin[3]), finish) end
 			if not lineClear(world, at(origin[1], origin[3]), finish) then return math.abs((35 - origin[1]) / direction[1]) end
 			return nil
 		end,
@@ -197,7 +206,7 @@ local function fixture(settings: Settings)
 		local old = Player.read(world)
 		local nextPlayer = table.clone(assert(old))
 		nextPlayer.position = { x, 0, z or 0 }
-		nextPlayer.facing = math.pi / 2
+		nextPlayer.facing = if settings.facing then settings.facing() else math.pi / 2
 		if hp then nextPlayer.hp = hp end
 		commit(world, { owner = "Player", writes = { { scope = "player", key = "state",
 			expected = world.read("player", "state"), nextValue = (nextPlayer :: unknown) :: Value.Data } } })
@@ -543,7 +552,13 @@ local function bossFightAndRestoration()
 	f.pose(106)
 	f.advance(200)
 	f.step()
-	assert(f.service.bossPhase() == "ENGAGED" and assert(Player.read(world)).hp == 80)
+	assert(f.service.bossPhase() == "ENGAGED" and assert(Player.read(world)).hp == 100)
+	f.advance(200)
+	f.step()
+	assert(assert(unit(world, 1).windup).pattern == "SWEEP")
+	f.advance(800)
+	f.step()
+	assert(assert(Player.read(world)).hp == 80)
 	local hit = assert((f.service.combat.planDamage(world, { { targetId = "enemy:1", damage = 70 } })))
 	assert(world.commit(world.context(), hit) and unit(world, 1).hp == 3930)
 	assert(session.close())
@@ -551,7 +566,7 @@ local function bossFightAndRestoration()
 	local reconnect = f.connect()
 	local nextWorld = reconnect.world()
 	local controller = f.createEnemy(nextWorld)
-	assert(nextWorld.context().activeTimeMs == 600 and controller.bossPhase() == "ENGAGED")
+	assert(nextWorld.context().activeTimeMs == 1600 and controller.bossPhase() == "ENGAGED")
 	assert(unit(nextWorld, 1).hp == 3930 and assert(Player.read(nextWorld)).hp == 80)
 	assert(not (controller.step(nextWorld.context())))
 	assert(assert(Player.read(nextWorld)).hp == 80)
@@ -560,7 +575,11 @@ local function bossFightAndRestoration()
 	f.delay(2000)
 	assert(nextWorld.step())
 	assert(not (controller.step(nextWorld.context())))
-	assert(assert(Player.read(nextWorld)).hp == 60 and unit(nextWorld, 1).nextAttackAt == 4200)
+	assert(assert(Player.read(nextWorld)).hp == 80 and unit(nextWorld, 1).windup)
+	f.delay(800)
+	assert(nextWorld.step())
+	assert(not (controller.step(nextWorld.context())))
+	assert(assert(Player.read(nextWorld)).hp == 60 and unit(nextWorld, 1).nextAttackAt == 6000)
 	local finish = assert((controller.combat.planDamage(nextWorld, {
 		{ targetId = "enemy:1", damage = 1190 }, { targetId = "enemy:1", damage = 1190 },
 	})))
@@ -586,6 +605,161 @@ local function bossFightAndRestoration()
 	assert(controller.bossPhase() == "AVAILABLE" and unit(nextWorld, 2).hp == 4000)
 	assert(nextWorld.read("resources", "loot:defeat:enemy:1") == reward)
 end
+
+local function contentBossB()
+	local f = fixture({ persisted = true, twoArenas = true, limit = 12 })
+	local function unlock(region: "A" | "B")
+		local rule = if region == "A" then Runtime.rules.expansion.A else Runtime.rules.expansion.B
+		assert(f.world.hitBarrier(f.world.context(), region, rule.barrierHP, rule.requiredGrade))
+	end
+	unlock("B")
+	f.step()
+	local world = f.world
+	assert(f.service.bossPhase("A") == "LOCKED" and f.service.bossPhase("B") == "AVAILABLE")
+	assert(unit(world, 1).definitionId == "ENEMY-BOSS-B" and unit(world, 1).hp == 8000)
+	f.pose(-130)
+	local function tick(ms: number) f.advance(ms); f.step() end
+	tick(200); tick(200)
+	assert(assert(unit(world, 1).windup).pattern == "SHOT")
+	f.pose(-130, nil, 5)
+	tick(200)
+	assert(assert(Player.read(world)).hp == 100, "a telegraphed line can be dodged")
+	f.pose(-130)
+	tick(2000); tick(200)
+	assert(assert(Player.read(world)).hp == 70)
+	local function damage(amount: number)
+		local batch = assert((f.service.combat.planDamage(world, { { targetId = "enemy:1", damage = amount } })))
+		assert(world.commit(world.context(), batch))
+		assert(not world.commit(world.context(), batch))
+	end
+	damage(2500)
+	tick(200)
+	assert(unit(world, 1).summonsIssued == 4 and Enemy.population(world, world.context().activeTimeMs).active == 5)
+	damage(2400)
+	tick(200)
+	assert(unit(world, 1).summonsIssued == 8 and Enemy.population(world, world.context().activeTimeMs).active == 9)
+	local child = assert((f.service.combat.planDamage(world, { { targetId = "enemy:2", damage = 10000 } })))
+	assert(#assert(world.commit(world.context(), child)).events == 0 and not world.read("resources", "loot:defeat:enemy:2"))
+	f.pose(0); tick(200)
+	assert(unit(world, 1).hp == 8000 and unit(world, 1).summonsIssued == nil and #Enemy.ids(world) == 1)
+	f.pose(-112)
+	damage(8000)
+	assert(Enemy.hasBlueprint(world, "BP-BOT-06") and Enemy.hasBlueprint(world, "BP-BOSS-04"))
+	assert(not Enemy.hasBlueprint(world, "BP-BOSS-03"))
+	local function core(read: Read, key: string)
+		local reward = read.read("resources", key) :: Value.Dictionary
+		local items = (reward.items :: unknown) :: { {contentId: string, quantity: number} }
+		return #items == 3 and items[1].contentId == "BOSS-02" and items[1].quantity == 1 and reward.expiresAtMs == nil
+	end
+	assert(core(world, "loot:defeat:enemy:1"))
+	f.pose(0)
+	for _ = 1, 24 do f.advance(30000); assert(assert(f.session).tick()) end
+	f.step()
+	local nextId = Enemy.ids(world)[1]
+	assert(nextId ~= "enemy:1")
+	f.pose(-114)
+	local second = assert((f.service.combat.planDamage(world, { { targetId = nextId, damage = 8000 } })))
+	assert(world.commit(world.context(), second))
+	assert(assert(f.session).close())
+	f.delay(900000)
+	local restored = f.connect().world()
+	assert(core(restored, "loot:defeat:enemy:1") and core(restored, "loot:defeat:" .. nextId))
+	assert(f.createEnemy(restored).bossPhase("B") == "DEFEATED_WAIT" and Enemy.hasBlueprint(restored, "BP-BOT-06"))
+	print("[CONTENT-01] B independent, ranged dodge/hit, 4+4 summons, no child loot, exit reset, repeat rewards and save passed")
+end
+
+local function contentEnemyRoles()
+	for _, entry in { { .1, "ENEMY-WALKER" }, { .85, "ENEMY-RUNNER" }, { .995, "ENEMY-BRUTE" } } do
+		local f = fixture({roaming = 1, spawnDraw = entry[1] :: number})
+		f.step()
+		local u = unit(f.world, 1)
+		assert(u.definitionId == entry[2])
+		f.pose(34)
+		f.advance(200); f.step()
+		assert(assert(Player.read(f.world)).hp == 100 - u.damage and u.hp > 0)
+	end
+	local f = fixture({spawnRegion = "A", spawnDraw = .99, roaming = 1})
+	assert(f.world.hitBarrier(f.world.context(), "A", Runtime.rules.expansion.A.barrierHP, Runtime.rules.expansion.A.requiredGrade))
+	f.step()
+	local u = unit(f.world, 2)
+	assert(u.definitionId == "ENEMY-SPITTER")
+	f.pose(94)
+	f.advance(500); f.step()
+	assert(assert(Player.read(f.world)).hp == 90 and unit(f.world, 2).nextAttackAt == 3000)
+	local n = fixture({invasion = true, limit = 4})
+	n.advance(14 * Runtime.rules.world.dayDurationMs + Runtime.rules.world.daylightMs)
+	n.step()
+	local breaker: Enemy.Unit? = nil
+	for _, id in Enemy.ids(n.world) do
+		local enemy = assert(Enemy.read(n.world, id))
+		assert(enemy.definitionId ~= "ENEMY-SPITTER")
+		if enemy.definitionId == "ENEMY-BREAKER" then breaker = enemy end
+	end
+	local b = assert(breaker)
+	n.pose(b.position.x, nil, b.position.z)
+	n.target("FACILITY", "cover", b.position, 100, true)
+	n.advance(200); n.step()
+	assert((n.world.read("facilities", "cover") :: Value.Dictionary).hp ~= 100)
+	assert(assert(Enemy.read(n.world, b.id)).nextAttackAt > n.world.context().activeTimeMs)
+	print("[CONTENT-01] all five definitions; ranged reach, regional exclusion, DAY 15 breaker facility attack passed")
+end
+
+local function lethalBossSweep()
+	local f = fixture({ persisted = true })
+	local w = f.world
+	assert(w.hitBarrier(w.context(), "A", Runtime.rules.expansion.A.barrierHP, Runtime.rules.expansion.A.requiredGrade))
+	f.step()
+	f.pose(106, 10)
+	f.target("ROBOT", "front", at(107, 2), 10)
+	f.target("ROBOT", "rear", at(113, 1), 100)
+	f.advance(200); f.step()
+	f.advance(200); f.step()
+	assert(assert(unit(w, 1).windup).pattern == "SWEEP")
+	f.advance(800)
+	local death, operation = f.step()
+	assert(death and operation)
+	assert((w.read("robots", "front") :: Value.Dictionary).hp == 0)
+	assert((w.read("robots", "rear") :: Value.Dictionary).hp == 100)
+	local revision = w.revision()
+	local replay, sameOperation = f.step()
+	assert(replay and sameOperation == operation and w.revision() == revision)
+	local session = assert(f.session)
+	local saved = assert((Player.dispatchDeath(w, death, operation, session.beginDeath)))
+	assert(saved.run.status == "DEAD_PENDING" and session.world().context().phase == "DEAD_PENDING")
+	print("[CONTENT-01] lethal sweep, robot cursor, repeated pending operation and durable death passed")
+end
+
+local function visibleSweepCadence()
+	local f = fixture({})
+	local w = f.world
+	assert(w.hitBarrier(w.context(), "A", Runtime.rules.expansion.A.barrierHP, Runtime.rules.expansion.A.requiredGrade))
+	f.step()
+	f.pose(106)
+	local hits: { number } = {}
+	local lastHP = assert(Player.read(w)).hp
+	local hint: Enemy.Telegraph? = nil
+	for _ = 1, 20 do
+		f.advance(200); f.step()
+		local telegraph = Enemy.telegraph(w, "enemy:1")
+		if telegraph and not hint then hint = telegraph end
+		local hp = assert(Player.read(w)).hp
+		if hp < lastHP then
+			table.insert(hits, w.context().activeTimeMs)
+			assert(hint and hint.impactAtActiveMs == hits[#hits] and not telegraph)
+			assert(hint.pattern == "SWEEP" and hint.rangeStuds == 6 and hint.aim.x == 106)
+			hint = nil
+		end
+		lastHP = hp
+	end
+	assert(#hits == 2 and hits[2]-hits[1] == 2000)
+end
+
+visibleSweepCadence()
+
+lethalBossSweep()
+
+contentEnemyRoles()
+contentBossB()
 
 attackClockAndWalls()
 offscreenDamageAndCadence(nil)

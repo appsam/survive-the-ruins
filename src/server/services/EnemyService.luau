@@ -48,6 +48,8 @@ export type Map = {
 	read blockingBarricade: (Read, Point, Point) -> string?,
 	read inArena: (Read, Point) -> boolean,
 	read arenaEmpty: (Read) -> boolean,
+	read arenaEmptyFor: ((Read, Region) -> boolean)?,
+	read summonPoint: ((Read, Unit, number) -> Point?)?,
 	read hitRadius: (Read, string) -> number,
 	read roamGoal: ((Read, Unit, number) -> Point?)?,
 	read invasionGoal: ((Read, Point, Spawn) -> Point?)?,
@@ -64,11 +66,19 @@ export type Options = {
 	read dayOneWalkerFacilityDamage: number?,
 }
 
+type BossImpact = { victims: { string }, playerHitAt: number?, amount: number, id: string }
+type Pattern = "SWEEP" | "SLAM" | "DASH" | "SHOT" | "MELEE"
+type Windup = { pattern: Pattern, aim: Point, targetId: string, due: number }
+export type Telegraph = {
+	read id: string, read pattern: Pattern, read origin: Point, read aim: Point, read rangeStuds: number,
+	read impactAtActiveMs: number,
+}
 export type Unit = {
 	id: string, definitionId: string, population: Population, regionId: Region, spawnDay: number,
 	position: Point, origin: Point, slot: string?, rally: Point?, hp: number, maxHp: number,
 	damage: number, facilityDamage: number, nextAttackAt: number,
-	attackedByPlayer: boolean?, lastPlayerHitAt: number?,
+	attackedByPlayer: boolean?, lastPlayerHitAt: number?, summoner: string?, summonsIssued: number?,
+	slamAt: number?, dashAt: number?, windup: Windup?, impact: BossImpact?,
 }
 type UnitIds = { [string]: boolean }
 type Schedule = { serial: number, nightDay: number, waves: { number }, roamSpawned: number }
@@ -87,8 +97,19 @@ type Think = { batch: Batch?, death: Player.DeathPlan?, operationId: string?, re
 
 local data = Runtime.rules
 local walker = data.enemies[1]
-local boss = data.bosses[1] :: typeof({ basicRangeStuds = 0, basicDamage = 0, basicIntervalMs = 0, maxHP = 0,
-	id = "", coreId = "", blueprints = {} :: { string } })
+type BossDef = {
+	id: string, regionId: Region, maxHP: number, basicDamage: number, specialDamage: number,
+	basicRangeStuds: number?, meleeRangeStuds: number?, rangedRangeStuds: number?,
+	basicIntervalMs: number, sweepTelegraphMs: number?, slamRadiusStuds: number,
+	slamTelegraphMs: number, slamCooldownMs: number, dashRangeStuds: number?,
+	dashTelegraphMs: number?, dashCooldownMs: number?, summonHpRatios: { number }?,
+	summonEach: number?, maxSummons: number?, coreId: string, blueprints: { string },
+}
+local bosses = (data.bosses :: unknown) :: { BossDef }
+local bossByRegion: { [string]: BossDef } = {}
+for _, definition in bosses do bossByRegion[definition.regionId] = definition end
+local ordinary: { [string]: typeof(walker) } = {}
+for _, definition in data.enemies do ordinary[definition.id] = definition end
 local distanceTiers = (data.ai.distanceTiers :: unknown) :: { { number } }
 local difficulty = data.difficulty
 local detection = 40 -- Ledger §51 initial detection and roaming leash.
@@ -118,6 +139,20 @@ function Enemy.read(read: Read, id: string): Unit?
 	return (read.read("enemies", unitKey(id)) :: unknown) :: Unit?
 end
 
+-- The map renderer may project this shape with the current Run/nonce/revision fence.
+-- Do not replicate the unit row, target identity, future AI choices or reward state.
+function Enemy.telegraph(read: Read, id: string): Telegraph?
+	local unit = Enemy.read(read, id)
+	if not unit or not unit.windup or unit.population ~= "BOSS" then return nil end
+	local cast, def = unit.windup, bossByRegion[unit.regionId]
+	local range = if cast.pattern == "SLAM" then def.slamRadiusStuds
+		elseif cast.pattern == "DASH" then def.dashRangeStuds
+		elseif cast.pattern == "SHOT" then def.rangedRangeStuds
+		else def.basicRangeStuds or def.meleeRangeStuds
+	return { id = id .. ":" .. cast.due, pattern = cast.pattern, origin = table.clone(unit.position),
+		aim = table.clone(cast.aim), rangeStuds = assert(range), impactAtActiveMs = cast.due }
+end
+
 local function ids(read: Read): UnitIds
 	return (read.read("enemies", "units") :: unknown) :: UnitIds? or {}
 end
@@ -134,8 +169,16 @@ local function schedule(read: Read): Schedule
 		or { serial = 0, nightDay = 0, waves = { 0, 0, 0 }, roamSpawned = 0 }
 end
 
-local function bossRecord(read: Read): BossRecord
-	return (read.read("spawns", "boss-a") :: unknown) :: BossRecord? or { clears = 0 }
+local function bossKey(region: Region): string
+	return "boss-" .. string.lower(region)
+end
+
+local function inArena(map: Map, read: Read, region: Region, at: Point): boolean
+	return map.regionAt(read, at) == region and map.inArena(read, at)
+end
+
+local function bossRecord(read: Read, region: Region): BossRecord
+	return (read.read("spawns", bossKey(region)) :: unknown) :: BossRecord? or { clears = 0 }
 end
 
 local function open(read: Read, id: Region?): boolean
@@ -204,23 +247,52 @@ function Enemy.population(read: Read, activeTimeMs: number, dayOneRoamers: numbe
 end
 
 function Enemy.hasBlueprint(read: Read, id: string): boolean
-	return bossRecord(read).clears > 0 and table.find(boss.blueprints, id) ~= nil
+	for _, definition in bosses do
+		if table.find(definition.blueprints, id) and bossRecord(read, definition.regionId).clears > 0 then return true end
+	end
+	return false
 end
 
-local function stats(day: number, population: Population): (number, number, number, string)
-	if population == "BOSS" then return boss.maxHP, boss.basicDamage, boss.basicDamage, boss.id end
+local roamWeights = (difficulty.ordinaryRoamWeights :: unknown) :: { [string]: { number } }
+local unlockDay = (difficulty.nightTypeUnlockDays :: unknown) :: { [string]: number }
+
+local function chooseEnemy(options: Options, region: Region, population: Population, day: number, serial: number): typeof(walker)
+	if population == "INVASION" then
+		local eligible: { string } = {}
+		for _, id in difficulty.enemyWeightOrder do
+			if day >= unlockDay[string.sub(id, 7)] and (id ~= "ENEMY-SPITTER"
+				or table.find(difficulty.spitterAllowedRegions, region) ~= nil) then table.insert(eligible, id) end
+		end
+		-- Balanced coverage for evaluation while the release night weights are unset.
+		return ordinary[eligible[(serial - 1) % #eligible + 1]]
+	end
+	local weights = roamWeights[region]
+	local total = 0
+	for _, weight in weights do total += weight end
+	local draw = options.roll("spawn:" .. serial, 1)
+	assert(draw >= 0 and draw < 1)
+	local ticket = draw * total
+	for index, id in difficulty.enemyWeightOrder do
+		ticket -= weights[index]
+		if ticket < 0 then return ordinary[id] end
+	end
+	error("empty regional enemy composition")
+end
+
+local function stats(day: number, def: typeof(walker)): (number, number, number)
 	local n = math.clamp(day - difficulty.baseDay, 0, difficulty.maxStatGrowthDays)
 	local damage = 1 + n * difficulty.damageGrowthPerDay
-	return math.round(walker.baseHP * (1 + n * difficulty.hpGrowthPerDay)),
-		math.round(walker.basePlayerOrRobotDamage * damage), math.round(walker.baseFacilityDamageRaw * damage), walker.id
+	return math.round(def.baseHP * (1 + n * difficulty.hpGrowthPerDay)),
+		math.round(def.basePlayerOrRobotDamage * damage), math.round(def.baseFacilityDamageRaw * damage)
 end
 
-local function bossPhase(read: Read, map: Map, now: number): BossPhase
-	if not open(read, "A") then return "LOCKED" end
-	local state = bossRecord(read)
+local function bossPhase(read: Read, map: Map, now: number, region: Region): BossPhase
+	if not bossByRegion[region] or not open(read, region) then return "LOCKED" end
+	local state = bossRecord(read, region)
 	if state.id then return if state.engaged then "ENGAGED" else "AVAILABLE" end
 	if state.nextSpawnAt and now < state.nextSpawnAt then return "DEFEATED_WAIT" end
-	return if map.arenaEmpty(read) then "AVAILABLE" else "WAIT_ARENA_EMPTY"
+	local empty = if map.arenaEmptyFor then map.arenaEmptyFor(read, region) else region == "A" and map.arenaEmpty(read)
+	return if empty then "AVAILABLE" else "WAIT_ARENA_EMPTY"
 end
 
 local function planSpawns(options: Options, context: Context): Batch?
@@ -228,6 +300,16 @@ local function planSpawns(options: Options, context: Context): Batch?
 	local status = Enemy.population(world, context.activeTimeMs, options.dayOneRoamers)
 	local available = options.activeLimit - status.active
 	if available <= 0 then return nil end
+	local commander = bossRecord(world, "B").id
+	if commander then
+		local current = Enemy.read(world, commander)
+		if current and bossRecord(world, "B").engaged and options.map.summonPoint then
+			local def = bossByRegion.B
+			local reserve = math.min(assert(def.maxSummons) - (current.summonsIssued or 0), assert(def.summonEach))
+			available -= math.max(0, reserve)
+			if available <= 0 then return nil end
+		end
+	end
 	local actor = Player.read(world)
 	if not actor or actor.hp <= 0 then return nil end
 	local now = context.activeTimeMs
@@ -238,7 +320,6 @@ local function planSpawns(options: Options, context: Context): Batch?
 	local survivors: { [string]: number } = { S = 0, A = 0, B = 0 }
 	local roaming: { [string]: number } = { S = 0, A = 0, B = 0 }
 	local writes: { ChangeSet.Write } = {}
-	local bossState = bossRecord(world)
 	for id in roster do
 		local unit = assert(Enemy.read(world, id))
 		table.insert(positions, unit.position)
@@ -258,7 +339,7 @@ local function planSpawns(options: Options, context: Context): Batch?
 		local actual = map.regionAt(world, p)
 		if not actual or not open(world, actual) or (regionId and regionId ~= actual) then return nil end
 		if population == "BOSS" then
-			if not map.inArena(world, p) then return nil end
+			if not inArena(map, world, actual, p) then return nil end
 		elseif distance(point(actor.position), p) < difficulty.spawnClearanceStuds or map.inPlayerView(world, p) then
 			return nil
 		end
@@ -273,7 +354,15 @@ local function planSpawns(options: Options, context: Context): Batch?
 		end
 		row.serial += 1
 		local id = "enemy:" .. row.serial
-		local hp, damage, facilityDamage, definition = stats(day, population)
+		local hp, damage, facilityDamage, definition
+		if population == "BOSS" then
+			local def = bossByRegion[actual]
+			hp, damage, facilityDamage, definition = def.maxHP, def.basicDamage, def.basicDamage, def.id
+		else
+			local def = chooseEnemy(options, actual, population, day, row.serial)
+			hp, damage, facilityDamage = stats(day, def)
+			definition = def.id
+		end
 		local unit: Unit = {
 			id = id, definitionId = definition, population = population, regionId = actual, spawnDay = day,
 			position = p, origin = p, slot = slot, rally = rally, hp = hp, maxHp = hp,
@@ -286,10 +375,12 @@ local function planSpawns(options: Options, context: Context): Batch?
 		return id
 	end
 
-	if bossState.id == nil and bossPhase(world, map, now) == "AVAILABLE" then
-		local id = spawn("BOSS", "A", bossState.clears + 1, nil, nil)
-		if id then
-			table.insert(writes, write(world, "spawns", "boss-a", { id = id, clears = bossState.clears }))
+	for _, definition in bosses do
+		local region = definition.regionId
+		local state = bossRecord(world, region)
+		if available > 0 and not state.id and bossPhase(world, map, now, region) == "AVAILABLE" then
+			local id = spawn("BOSS", region, state.clears + 1, nil, nil)
+			if id then table.insert(writes, write(world, "spawns", bossKey(region), { id = id, clears = state.clears })) end
 		end
 	end
 	if elapsed >= data.world.daylightMs then
@@ -354,10 +445,10 @@ end
 local function reward(options: Options, unit: Unit, now: number): Reward?
 	local id = "defeat:" .. unit.id
 	if unit.population == "BOSS" then
-		local items = { { contentId = boss.coreId, quantity = data.bossCommon.coreQuantity } }
+		local items = { { contentId = bossByRegion[unit.regionId].coreId, quantity = data.bossCommon.coreQuantity } }
 		for index = 1, data.bossCommon.bonusLootStacks do table.insert(items, loot(options, id, index * 2)) end
 		return { id = id, enemyId = unit.id, position = unit.position, kind = "BOSS", items = items }
-	elseif roll(options, id, 1) < walker.lootChance then
+	elseif not unit.summoner and roll(options, id, 1) < ordinary[unit.definitionId].lootChance then
 		return { id = id, enemyId = unit.id, position = unit.position, kind = "ENEMY",
 			items = { loot(options, id, 2) }, expiresAtMs = now + data.resources.enemyLootExpiryMs }
 	end
@@ -365,8 +456,20 @@ local function reward(options: Options, unit: Unit, now: number): Reward?
 end
 
 local function bossTargetable(options: Options, read: Read, unit: Unit, actor: Point): boolean
-	return open(read, "A") and options.map.inArena(read, actor) and options.map.inArena(read, unit.position)
-		and bossRecord(read).id == unit.id
+	local player = Player.read(read)
+	return player ~= nil and open(read, unit.regionId) and inArena(options.map, read, unit.regionId, point(player.position))
+		and inArena(options.map, read, unit.regionId, actor) and inArena(options.map, read, unit.regionId, unit.position)
+		and bossRecord(read, unit.regionId).id == unit.id
+end
+
+local function clearSummons(read: Read, bossId: string, roster: UnitIds, writes: { ChangeSet.Write })
+	for id in roster do
+		local child = Enemy.read(read, id)
+		if child and child.summoner == bossId then
+			roster[id] = nil
+			table.insert(writes, write(read, "enemies", unitKey(id), nil))
+		end
+	end
 end
 
 local function combatDamage(options: Options, read: Read, context: Context, hits: { Combat.Hit },
@@ -378,15 +481,28 @@ local function combatDamage(options: Options, read: Read, context: Context, hits
 	local roster = table.clone(ids(read))
 	local seen: UnitIds = {}
 	local writes: { ChangeSet.Write } = {}
-	local rewards: { Reward } = {}
-	local events: { ChangeSet.Event } = {}
+	local deadBosses: UnitIds = {}
+	local validated: { { unit: Unit, damage: number } } = {}
 	for _, hit in hits do
 		if seen[hit.targetId] then continue end
 		seen[hit.targetId] = true
 		local unit = Enemy.read(read, hit.targetId)
 		if not unit or not roster[unit.id] or not Value.integer(hit.damage, 1, 9007199254740991) then return nil, "INVALID_TARGET" end
 		if not open(read, options.map.regionAt(read, unit.position)) then return nil, "REGION_LOCKED" end
-		if unit.population == "BOSS" and not bossTargetable(options, read, unit, actor) then return nil, "BLOCKED" end
+		if unit.population == "BOSS" then
+			if not bossTargetable(options, read, unit, actor) then return nil, "BLOCKED" end
+			if hit.damage >= unit.hp then deadBosses[unit.id] = true end
+		elseif unit.summoner and not inArena(options.map, read, unit.regionId, actor) then
+			return nil, "BLOCKED"
+		end
+		table.insert(validated, { unit = unit, damage = hit.damage })
+	end
+	local rewards: { Reward } = {}
+	local events: { ChangeSet.Event } = {}
+	local rosterChanged = false
+	for _, hit in validated do
+		local unit = hit.unit
+		if unit.summoner and deadBosses[unit.summoner] then continue end
 		local nextUnit = table.clone(unit)
 		nextUnit.hp = math.max(0, unit.hp - hit.damage)
 		if byPlayer then
@@ -394,10 +510,11 @@ local function combatDamage(options: Options, read: Read, context: Context, hits
 			nextUnit.lastPlayerHitAt = context.activeTimeMs
 		end
 		if nextUnit.hp == 0 then
+			rosterChanged = true
 			roster[unit.id] = nil
 			table.insert(writes, write(read, "enemies", unitKey(unit.id), nil))
 			local event: ChangeSet.Event = { id = "defeat:" .. unit.id, kind = "ENEMY_DEFEATED" }
-			table.insert(events, event)
+			if not unit.summoner then table.insert(events, event) end
 			local drop = reward(options, unit, context.activeTimeMs)
 			if drop then table.insert(rewards, drop) end
 			if unit.slot then
@@ -407,14 +524,20 @@ local function combatDamage(options: Options, read: Read, context: Context, hits
 			table.insert(writes, write(read, "enemies", unitKey(unit.id), asData(nextUnit)))
 		end
 		if unit.population == "BOSS" then
-			local previous = bossRecord(read)
+			local previous = bossRecord(read, unit.regionId)
+			if not previous.engaged then
+				local def = bossByRegion[unit.regionId]
+				nextUnit.slamAt = context.activeTimeMs + def.slamCooldownMs
+				nextUnit.dashAt = if def.dashCooldownMs then context.activeTimeMs + def.dashCooldownMs else nil
+			end
 			local next: BossRecord = if nextUnit.hp == 0 then {
 				clears = previous.clears + 1, nextSpawnAt = context.activeTimeMs + data.bossCommon.respawnMs,
 			} else { id = unit.id, clears = previous.clears, engaged = true }
-			table.insert(writes, write(read, "spawns", "boss-a", asData(next)))
+			table.insert(writes, write(read, "spawns", bossKey(unit.regionId), asData(next)))
 		end
 	end
-	if #events > 0 then table.insert(writes, write(read, "enemies", "units", asData(roster))) end
+	for id in deadBosses do clearSummons(read, id, roster, writes) end
+	if rosterChanged then table.insert(writes, write(read, "enemies", "units", asData(roster))) end
 	local batch = ownerBatch(read, writes)
 	batch.events = events
 	if #rewards > 0 then
@@ -447,7 +570,7 @@ end
 
 local function inside(options: Options, unit: Unit, target: Point, invasion: boolean): boolean
 	if not open(options.world, options.map.regionAt(options.world, target)) then return false end
-	if unit.population == "BOSS" then return options.map.inArena(options.world, target) end
+	if unit.population == "BOSS" or unit.summoner then return inArena(options.map, options.world, unit.regionId, target) end
 	return invasion or distance(unit.origin, target) <= leash
 end
 
@@ -494,7 +617,7 @@ local function acquire(
 		if gap > detection then return end
 		if sameTarget(brain.rejectedTarget, ref) and brain.noPathGoal and samePoint(brain.noPathGoal, target.position)
 			and not map.lineClear(read, unit.position, target.position, target.id) then return end
-		local priority = rank(role, target, night)
+		local priority = if unit.definitionId == "ENEMY-BREAKER" and role == "FACILITY" then 0 else rank(role, target, night)
 		if priority < bestRank or (priority == bestRank and (gap < bestDistance
 			or (gap == bestDistance and selected and id < selected.id))) then
 			selected, best, bestRank, bestDistance = ref, target, priority, gap
@@ -502,7 +625,7 @@ local function acquire(
 	end
 	if actor then consider("PLAYER", actor.id) end
 	for _, robot in options.robots.nearby(read, unit.position, detection) do consider("ROBOT", robot.id) end
-	if unit.population ~= "BOSS" then
+	if unit.population ~= "BOSS" and not unit.summoner then
 		for _, facility in options.buildings.nearby(read, unit.position, detection) do consider("FACILITY", facility.id) end
 	end
 	brain.focus = if selected then { ref = selected, seenAt = now } else nil
@@ -551,15 +674,11 @@ end
 local function considerAttack(
 	options: Options, context: Context, unit: Unit, ref: TargetRef, target: Target
 ): (boolean, Think?)
-	local isBoss = unit.population == "BOSS"
-	local range = if isBoss then boss.basicRangeStuds else walker.rangeStuds
+	local def = ordinary[unit.definitionId]
 	local impact = attackPoint(unit.position, target)
-	if distance(unit.position, impact) > range
+	if distance(unit.position, impact) > def.rangeStuds
 		or not options.map.lineClear(options.world, unit.position, impact, target.id) then return false, nil end
-	local interval = if isBoss then boss.basicIntervalMs else walker.attackIntervalMs
-	if isBoss and unit.hp <= unit.maxHp * data.bossCommon.enrageAtHpRatio then
-		interval = math.round(interval * data.bossCommon.enrageIntervalMultiplier)
-	end
+	local interval = def.attackIntervalMs
 	return true, attack(options, context, unit, ref, target, interval)
 end
 
@@ -572,7 +691,8 @@ local function moveAlong(
 ): (Batch?, boolean)
 	local current = unit.position
 	local maxDelta = distanceTiers[#distanceTiers][2] / 1000
-	local budget = walker.speedStudsPerSec * math.clamp((context.activeTimeMs - route.movedAt) / 1000, 0, maxDelta)
+	local movement = ordinary[unit.definitionId] or walker
+	local budget = movement.speedStudsPerSec * math.clamp((context.activeTimeMs - route.movedAt) / 1000, 0, maxDelta)
 	local index = route.index
 	while index <= #route.nodes and budget > 0 do
 		local waypoint = route.nodes[index]
@@ -601,34 +721,199 @@ local function moveAlong(
 	return ownerBatch(options.world, { write(options.world, "enemies", unitKey(unit.id), asData(nextUnit)) }), true
 end
 
-local function planBoss(options: Options, context: Context, unit: Unit, ref: TargetRef?, target: Target?): Think
-	local read = options.world
-	local state = bossRecord(read)
-	local actor = playerTarget(read)
-	if not actor or not open(read, "A") then return {} end
-	local inArena = options.map.inArena(read, actor.position)
-	if not inArena and state.engaged then
-		local reset = table.clone(unit)
-		reset.hp, reset.position, reset.attackedByPlayer, reset.nextAttackAt = unit.maxHp, unit.origin, nil, context.activeTimeMs
-		return { batch = ownerBatch(read, {
-			write(read, "spawns", "boss-a", { id = unit.id, clears = state.clears }),
-			write(read, "enemies", unitKey(unit.id), asData(reset)),
-		}) }
-	elseif inArena then
-		local hit: Think?
-		if ref and target then
-			local _inRange, planned = considerAttack(options, context, unit, ref, target)
-			hit = planned
-		end
-		if hit and hit.death then return hit end
-		if not state.engaged then
-			local marker = ownerBatch(read, { write(read, "spawns", "boss-a", { id = unit.id, clears = state.clears, engaged = true }) })
-			if hit and hit.batch and not append(marker, hit.batch) then return {} end
-			return { batch = marker }
-		end
-		return hit or {}
+local function summon(options: Options, context: Context, unit: Unit, def: BossDef): Batch?
+	local thresholds, each, limit = def.summonHpRatios, def.summonEach, def.maxSummons
+	local locate = options.map.summonPoint
+	if not thresholds or not each or not limit or not locate then return nil end
+	local issued, due = unit.summonsIssued or 0, 0
+	for _, ratio in thresholds do
+		if unit.hp <= unit.maxHp * ratio then due += each end
 	end
-	return {}
+	if issued >= math.min(due, limit) then return nil end
+	local world = options.world
+	local roster = table.clone(ids(world))
+	local used: { Point } = {}
+	for id in roster do table.insert(used, assert(Enemy.read(world, id)).position) end
+	local capacity = options.activeLimit - #used
+	local row = table.clone(schedule(world))
+	local writes: { ChangeSet.Write } = {}
+	local day = dayAt(context.activeTimeMs)
+	while capacity > 0 and issued < math.min(due, limit) do
+		local at = locate(world, unit, issued + 1)
+		if not at or not inArena(options.map, world, unit.regionId, at) or not options.map.spawnClear(world, at) then break end
+		local overlaps = false
+		for _, position in used do if samePoint(position, at) then overlaps = true; break end end
+		if overlaps then break end
+		row.serial += 1
+		issued += 1
+		capacity -= 1
+		local id = "enemy:" .. row.serial
+		local hp, damage, facilityDamage = stats(day, walker)
+		local child: Unit = { id = id, definitionId = walker.id, population = "ROAM", summoner = unit.id,
+			regionId = unit.regionId, spawnDay = day, position = at, origin = at, hp = hp, maxHp = hp,
+			damage = damage, facilityDamage = facilityDamage, nextAttackAt = context.activeTimeMs + walker.attackIntervalMs }
+		roster[id] = true
+		table.insert(used, at)
+		table.insert(writes, write(world, "enemies", unitKey(id), asData(child)))
+	end
+	if #writes == 0 then return nil end
+	local nextUnit = table.clone(unit)
+	nextUnit.summonsIssued = issued
+	table.insert(writes, write(world, "enemies", unitKey(unit.id), asData(nextUnit)))
+	table.insert(writes, write(world, "enemies", "units", asData(roster)))
+	table.insert(writes, write(world, "spawns", "schedule", asData(row)))
+	return ownerBatch(world, writes)
+end
+
+local function aimDistance(from: Point, aim: Point, target: Point, range: number): number
+	local dx, dz = aim.x - from.x, aim.z - from.z
+	local length = math.sqrt(dx * dx + dz * dz)
+	if length == 0 then return distance(from, target) end
+	local t = math.clamp(((target.x - from.x) * dx + (target.z - from.z) * dz) / length, 0, range)
+	return distance({ x = from.x + t * dx / length, y = from.y, z = from.z + t * dz / length }, target)
+end
+
+local function resolvePattern(options: Options, context: Context, unit: Unit, def: BossDef, cast: Windup): Think
+	local world, map = options.world, options.map
+	local nextUnit = table.clone(unit)
+	nextUnit.windup = nil
+	local enraged = unit.hp <= unit.maxHp * data.bossCommon.enrageAtHpRatio
+	nextUnit.nextAttackAt = context.activeTimeMs + math.round(def.basicIntervalMs * (if enraged then data.bossCommon.enrageIntervalMultiplier else 1))
+	local special = cast.pattern == "SLAM" or cast.pattern == "DASH"
+	local amount = if special then def.specialDamage else def.basicDamage
+	local dashLength = math.min(distance(unit.position, cast.aim), def.dashRangeStuds or 0)
+	if cast.pattern == "DASH" and dashLength > 0 then
+		local ratio = dashLength / distance(unit.position, cast.aim)
+		local goal = { x = unit.position.x + (cast.aim.x - unit.position.x) * ratio,
+			y = unit.position.y + (cast.aim.y - unit.position.y) * ratio,
+			z = unit.position.z + (cast.aim.z - unit.position.z) * ratio }
+		if inArena(map, world, unit.regionId, goal) and map.stepClear(world, unit.position, goal, false) then nextUnit.position = goal end
+	end
+	local function touches(target: Target): boolean
+		local p = target.position
+		if target.hp <= 0 or not inArena(map, world, unit.regionId, p) or not map.lineClear(world, unit.position, p, target.id) then return false end
+		if cast.pattern == "SLAM" then return distance(p, cast.aim) <= def.slamRadiusStuds end
+		local radius = map.hitRadius(world, unit.id)
+		if cast.pattern == "DASH" then
+			return not samePoint(nextUnit.position, unit.position) and aimDistance(unit.position, cast.aim, p, dashLength) <= radius
+		end
+		local range = if cast.pattern == "SHOT" then assert(def.rangedRangeStuds) else def.basicRangeStuds or assert(def.meleeRangeStuds)
+		if distance(unit.position, p) > range then return false end
+		if cast.pattern == "SWEEP" then
+			local dx, dz = cast.aim.x - unit.position.x, cast.aim.z - unit.position.z
+			return dx * (p.x - unit.position.x) + dz * (p.z - unit.position.z) >= 0
+		end
+		return target.id == cast.targetId and aimDistance(unit.position, cast.aim, p, range) <= radius
+	end
+	local id = "attack:" .. unit.id .. ":" .. cast.due
+	local victims: { string } = {}
+	local seen: UnitIds = {}
+	for _, robot in options.robots.nearby(world, unit.position, detection) do
+		if not seen[robot.id] and touches(robot) then
+			seen[robot.id] = true
+			table.insert(victims, robot.id)
+		end
+	end
+	table.sort(victims)
+	local actor = playerTarget(world)
+	local playerHitAt = if actor and touches(actor) then context.activeTimeMs else nil
+	if #victims > 0 or playerHitAt then
+		nextUnit.impact = { victims = victims, id = id, amount = amount, playerHitAt = playerHitAt }
+	end
+	return { batch = ownerBatch(world, { write(world, "enemies", unitKey(unit.id), asData(nextUnit)) }) }
+end
+
+-- Each target and its cursor advance together. Two destroyed robots may write the same
+-- inventory index. The lethal player hit stays pending until the durable death transition.
+local function drainImpact(options: Options, context: Context, id: string): (Player.DeathPlan?, string?, Code?)
+	local world = options.world
+	while true do
+		local unit = Enemy.read(world, id)
+		if not unit or not unit.impact then return nil, nil, nil end
+		local impact = unit.impact
+		local nextUnit = table.clone(unit)
+		local effect: Batch?
+		local failure: Code?
+		if #impact.victims > 0 then
+			local remaining = table.clone(impact.victims)
+			local victim = assert(table.remove(remaining, 1))
+			nextUnit.impact = if #remaining > 0 or impact.playerHitAt then {
+				victims = remaining, id = impact.id, amount = impact.amount, playerHitAt = impact.playerHitAt,
+			} else nil
+			local robot = options.robots.get(world, victim)
+			if robot and robot.hp > 0 then
+				effect, failure = options.robots.planDamage(world, context, victim, impact.amount, impact.id .. ":" .. victim)
+				if not effect then return nil, nil, failure or "NOT_READY" end
+			end
+		else
+			nextUnit.impact = nil
+			local actor = Player.read(world)
+			-- A successful revive replaces this life even if the immunity has since elapsed.
+			if actor and impact.playerHitAt and actor.reviveImmunityUntilActiveMs <= impact.playerHitAt then
+				local result, denied = Player.planDamage(world, context, {
+					id = impact.id, cause = unit.definitionId, amount = impact.amount, revision = world.revision(),
+				})
+				if result and result.kind == "DEATH" then return result.death, impact.id, nil end
+				if result and result.kind == "CHANGE" then effect = result.batch
+				elseif denied ~= "BLOCKED" then return nil, nil, denied or "NOT_READY" end
+			end
+		end
+		local batch = ownerBatch(world, { write(world, "enemies", unitKey(unit.id), asData(nextUnit)) })
+		if effect and not append(batch, effect) then return nil, nil, "CONFLICT" end
+		local _, denied = world.commit(context, batch)
+		if denied then return nil, nil, denied end
+	end
+end
+
+local function planBoss(options: Options, context: Context, unit: Unit, ref: TargetRef?, target: Target?): Think?
+	local read, map, now = options.world, options.map, context.activeTimeMs
+	local region = unit.regionId
+	local def, state, actor = bossByRegion[region], bossRecord(read, region), playerTarget(read)
+	if not actor or not open(read, region) then return {} end
+	if not inArena(map, read, region, actor.position) then
+		if not state.engaged then return {} end
+		local reset = table.clone(unit)
+		reset.hp, reset.position, reset.attackedByPlayer, reset.nextAttackAt = unit.maxHp, unit.origin, nil, now
+		reset.windup, reset.slamAt, reset.dashAt, reset.summonsIssued, reset.lastPlayerHitAt = nil, nil, nil, nil, nil
+		local writes = { write(read, "spawns", bossKey(region), { id = unit.id, clears = state.clears }),
+			write(read, "enemies", unitKey(unit.id), asData(reset)) }
+		local roster = table.clone(ids(read))
+		clearSummons(read, unit.id, roster, writes)
+		if #writes > 2 then table.insert(writes, write(read, "enemies", "units", asData(roster))) end
+		return { batch = ownerBatch(read, writes) }
+	end
+	if not state.engaged then
+		local ready = table.clone(unit)
+		ready.slamAt, ready.dashAt = now + def.slamCooldownMs, if def.dashCooldownMs then now + def.dashCooldownMs else nil
+		return { batch = ownerBatch(read, { write(read, "spawns", bossKey(region), { id = unit.id, clears = state.clears, engaged = true }),
+			write(read, "enemies", unitKey(unit.id), asData(ready)) }) }
+	end
+	if unit.windup then return if now >= unit.windup.due then resolvePattern(options, context, unit, def, unit.windup) else {} end
+	local children = summon(options, context, unit, def)
+	if children then return { batch = children } end
+	if not ref or not target then return {} end
+	local gap = distance(unit.position, target.position)
+	if not map.lineClear(read, unit.position, target.position, target.id) then return nil end
+	local ready = table.clone(unit)
+	local aim = target.position
+	local pattern: Pattern
+	local warning: number
+	if now >= (unit.slamAt or now) and gap <= (def.rangedRangeStuds or def.slamRadiusStuds) then
+		pattern, warning = "SLAM", def.slamTelegraphMs
+		aim = if region == "A" then unit.position else target.position
+		ready.slamAt = now + def.slamCooldownMs
+	elseif def.dashRangeStuds and now >= (unit.dashAt or now) and gap <= def.dashRangeStuds then
+		pattern, warning = "DASH", assert(def.dashTelegraphMs)
+		ready.dashAt = now + assert(def.dashCooldownMs)
+	elseif gap <= (def.basicRangeStuds or assert(def.meleeRangeStuds)) then
+		pattern, warning = if region == "A" then "SWEEP" else "MELEE", def.sweepTelegraphMs or data.ai.priorityActiveIntervalMs
+	elseif def.rangedRangeStuds and gap <= def.rangedRangeStuds then
+		pattern, warning = "SHOT", data.ai.priorityActiveIntervalMs
+	else return nil end
+	local due = now + assert(warning)
+	if due < unit.nextAttackAt then return {} end
+	ready.windup = { pattern = pattern, aim = aim, targetId = target.id, due = due }
+	return { batch = ownerBatch(read, { write(read, "enemies", unitKey(unit.id), asData(ready)) }) }
 end
 
 local function approach(from: Point, target: Target): Point
@@ -651,8 +936,10 @@ local function think(options: Options, context: Context, unit: Unit, brain: Brai
 	end
 	local ref, target = acquire(options, unit, brain, now, night, invasion)
 	if target then brain.nextThink = math.min(brain.nextThink, now + data.ai.priorityActiveIntervalMs) end
-	if unit.population == "BOSS" then return planBoss(options, context, unit, ref, target) end
-	if ref and target then
+	if unit.population == "BOSS" then
+		local plan = planBoss(options, context, unit, ref, target)
+		if plan then return plan end
+	elseif ref and target then
 		local inRange, hit = considerAttack(options, context, unit, ref, target)
 		if inRange then
 			if unit.nextAttackAt > now then brain.nextThink = math.min(brain.nextThink, unit.nextAttackAt) end
@@ -706,7 +993,7 @@ local function think(options: Options, context: Context, unit: Unit, brain: Brai
 		if barricadeId then
 			local blocker: TargetRef = { role = "FACILITY", id = barricadeId }
 			local row = get(options, blocker, options.world)
-			if row and row.barricade then
+			if unit.population ~= "BOSS" and row and row.barricade then
 				local inRange, hit = considerAttack(options, context, unit, blocker, row)
 				if inRange then return hit or {} end
 			end
@@ -816,7 +1103,13 @@ function Enemy.new(options: Options)
 		local actor = playerTarget(world)
 		local needs: { RouteNeed } = {}
 		for _, id in Enemy.ids(world) do
-			local unit = assert(Enemy.read(world, id))
+			local unit = Enemy.read(world, id)
+			if not unit then continue end
+			if unit.impact then
+				local death, operation, failure = drainImpact(options, context, id)
+				if death or failure then return death, operation, failure end
+				unit = assert(Enemy.read(world, id))
+			end
 			local brain = brains[id]
 			if not brain then
 				local ready: Brain = { nextThink = 0, retryAt = 0, roamOrdinal = 0 }
@@ -834,6 +1127,10 @@ function Enemy.new(options: Options)
 					if failure then
 						brain.route = previousRoute
 						return nil, nil, failure
+					end
+					if unit.population == "BOSS" then
+						local death, operation, denied = drainImpact(options, context, id)
+						if death or denied then return death, operation, denied end
 					end
 				elseif plan.request then
 					table.insert(needs, plan.request)
@@ -872,7 +1169,7 @@ function Enemy.new(options: Options)
 		planRobotHit = function(read: Read, context: Context, actor: Point, targetId: string, amount: number)
 			return combatDamage(options, read, context, { { targetId = targetId, damage = amount } }, actor, false)
 		end,
-		bossPhase = function(): BossPhase return bossPhase(world, map, world.context().activeTimeMs) end,
+		bossPhase = function(region: Region?): BossPhase return bossPhase(world, map, world.context().activeTimeMs, region or "A") end,
 	})
 end
 
