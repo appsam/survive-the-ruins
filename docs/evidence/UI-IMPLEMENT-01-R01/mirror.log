@@ -1,0 +1,5 @@
+Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+Snapshot confirmation accepts only the current owner, generation, revision and snapshot content
+[UI] visible panel dependencies, revision scopes, charge meter, recipe fallback and visible timer passed
+R01: active clock, 1300ms boundary, delayed settlement, future/invalid/missing windows, both displays, equal readings and owner reset PASS
