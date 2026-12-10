@@ -1,0 +1,11 @@
+{
+ "output": "/private/tmp/STR-ART-02D/world/revision/D02-C02-B02-overlay.rbxlx",
+ "sourcePlace": "/private/tmp/STR-ART-02D/product/D02-C02.rbxlx",
+ "unchangedTreeHashes": {
+  "ReplicatedStorage": "f2a0aee38c0fbc668f448635bef7a7259e83fca6ed2a8bb12b143d2bf24ff1d7",
+  "ServerScriptService": "ec292587ca18e3c99dc79ca77a7c4b6fa3a0ffae981cba989ad48e0de9299edd",
+  "ServerStorage": "710efd412f44c9c538df4df12844473d6503bf4c50663b62358309bbfe0a91f8",
+  "Client": "060c5ba83e36c04355831ad65592f182d40ad898d9a8487450536aea00d809b5"
+ },
+ "overlayRevision": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c"
+}

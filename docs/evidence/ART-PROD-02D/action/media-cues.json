@@ -1,0 +1,62 @@
+{
+  "before": {
+    "swing": {
+      "effect": "BladeSweep",
+      "studioLogUTC": "2026-12-10T21:07:59.038Z",
+      "serverWorldEpoch": 1796936878.3073,
+      "atSeconds": 2.9281036186218263,
+      "frame": "swing-effect.png"
+    },
+    "hit": {
+      "effect": "impact",
+      "studioLogUTC": "2026-12-10T21:07:59.037Z",
+      "serverWorldEpoch": 1796936878.306462,
+      "atSeconds": 2.9272655773162843,
+      "frame": "hit-effect.png"
+    },
+    "harvest": {
+      "effect": "splinters",
+      "studioLogUTC": "2026-12-10T21:08:03.555Z",
+      "serverWorldEpoch": 1796936882.825224,
+      "atSeconds": 7.446027450561523,
+      "frame": "harvest-effect.png"
+    },
+    "acquire": {
+      "effect": "glint",
+      "studioLogUTC": "2026-12-10T21:08:12.703Z",
+      "serverWorldEpoch": 1796936891.973283,
+      "atSeconds": 16.59408658027649,
+      "frame": "acquire-effect.png"
+    }
+  },
+  "after": {
+    "swing": {
+      "effect": "BladeSweep",
+      "studioLogUTC": "2026-12-10T21:09:02.926Z",
+      "serverWorldEpoch": 1796936943.586631,
+      "atSeconds": 2.8851675319671632,
+      "frame": "swing-effect.png"
+    },
+    "hit": {
+      "effect": "impact",
+      "studioLogUTC": "2026-12-10T21:09:02.926Z",
+      "serverWorldEpoch": 1796936943.586048,
+      "atSeconds": 2.884584360122681,
+      "frame": "hit-effect.png"
+    },
+    "harvest": {
+      "effect": "splinters",
+      "studioLogUTC": "2026-12-10T21:09:07.509Z",
+      "serverWorldEpoch": 1796936948.16958,
+      "atSeconds": 7.468116455078125,
+      "frame": "harvest-effect.png"
+    },
+    "acquire": {
+      "effect": "glint",
+      "studioLogUTC": "2026-12-10T21:09:16.475Z",
+      "serverWorldEpoch": 1796936957.135771,
+      "atSeconds": 16.434307508468628,
+      "frame": "acquire-effect.png"
+    }
+  }
+}

@@ -1,0 +1,466 @@
+{
+ "head": "d0272a1070a4bb1c3faf8671b7cd41bc3da80fa0",
+ "source_hash_before": "e5f1f2ecf8e934a889c3b7e82a55f6b8b4737f50083b4d5e7fd301e51591412e",
+ "source_hash_after": "e5f1f2ecf8e934a889c3b7e82a55f6b8b4737f50083b4d5e7fd301e51591412e",
+ "place_sha256": "ca1910b0d75b0179bba4a901821646a9d5a6de5bfca6cbe66a383c1ae90ab2c7",
+ "results": [
+  {
+   "test": "generate-data",
+   "exit": 0,
+   "seconds": 0.13,
+   "command": [
+    "python3",
+    "tools/generate_data.py",
+    "--check"
+   ]
+  },
+  {
+   "test": "rojo-build",
+   "exit": 0,
+   "seconds": 0.36,
+   "command": [
+    "rojo",
+    "build",
+    "default.project.json",
+    "-o",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "compile-sources",
+   "exit": 0,
+   "seconds": 0.05,
+   "command": [
+    "luau-compile",
+    "--null",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/Bootstrap.client.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/ClientCommands.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/ClientState.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/Projection.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/ViewChanges.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/art/Atlas.client.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/art/MeshLibrary.client.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/art/Scene.client.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/feedback/CueRouting.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/feedback/Effects.client.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/Collection.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/English.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/EquipmentSheetModel.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/HudDials.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/ItemNames.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/Journal.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/RecoveryRights.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/WorkshopTelemetry.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/LegacyKeys.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/Localization.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/de.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/en.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/es.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/fr.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/id.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/ja.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/ko.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/pt_BR.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/th.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/vi.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/zh_Hans.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/interface/localization/packs/zh_Hant.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/presentation/Camera.client.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/presentation/GeneratorIndicator.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/presentation/Night.client.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/client/presentation/PresentationMath.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/Main.server.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/bootstrap/Environment.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/bootstrap/LocalReviveMock.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/bootstrap/LocalStart.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/bootstrap/ServerSession.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/bootstrap/VerticalView.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/bootstrap/VerticalWorld.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/config/RuntimeData.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/network/CommandRouter.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/Codec.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/DataStorePort.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/DevDataStore.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/DurableOperations.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/InventorySnapshot.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/MemoryDataStore.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/ReceiptPort.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/SaveCapture.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/SaveSchema.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/Sha256.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/persistence/WorldSession.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/security/CommandSchema.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/BuildingService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/CombatService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/CraftingService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/EnemyService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/InventoryService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/MonetizationService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/PlayerService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/PowerService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/ResourceService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/RobotService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/SaveService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/services/WorldService.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/simulation/DropExpiry.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/simulation/NavigationGeometry.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/simulation/PathQueue.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/simulation/Regions.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/simulation/SimulationScheduler.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/simulation/SpatialIndex.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/simulation/WorldClock.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/state/AccountJournal.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/state/ChangeSet.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/state/Coordinator.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/state/PlanDraft.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/server/state/ServerState.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/shared/definitions/ContentDisplay.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/shared/protocols/GameplayView.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/shared/protocols/Protocol.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/shared/types/Ids.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/shared/types/State.luau",
+    "/Users/hoc/.codex/worktrees/str-parallel-d/survive-the-ruins/src/shared/utils/Value.luau"
+   ]
+  },
+  {
+   "test": "content02-check_economy",
+   "exit": 0,
+   "seconds": 2.1,
+   "command": [
+    "python3",
+    "tests/unit/content02/check_economy.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "core01-check_data",
+   "exit": 0,
+   "seconds": 0.62,
+   "command": [
+    "python3",
+    "tests/unit/core01/check_data.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "core02-check_place",
+   "exit": 0,
+   "seconds": 1.2,
+   "command": [
+    "python3",
+    "tests/unit/core02/check_place.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "core03-check_place",
+   "exit": 0,
+   "seconds": 2.18,
+   "command": [
+    "python3",
+    "tests/unit/core03/check_place.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "core04-check_inventory",
+   "exit": 0,
+   "seconds": 2.21,
+   "command": [
+    "python3",
+    "tests/unit/core04/check_inventory.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "core05-check_save",
+   "exit": 0,
+   "seconds": 3.09,
+   "command": [
+    "python3",
+    "tests/unit/core05/check_save.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "core06-check_base",
+   "exit": 0,
+   "seconds": 5.41,
+   "command": [
+    "python3",
+    "tests/unit/core06/check_base.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto01-check_proto",
+   "exit": 0,
+   "seconds": 2.41,
+   "command": [
+    "python3",
+    "tests/unit/proto01/check_proto.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto02-check_enemy",
+   "exit": 0,
+   "seconds": 2.51,
+   "command": [
+    "python3",
+    "tests/unit/proto02/check_enemy.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto03-check_resources",
+   "exit": 0,
+   "seconds": 5.63,
+   "command": [
+    "python3",
+    "tests/unit/proto03/check_resources.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto04-check_crafting",
+   "exit": 0,
+   "seconds": 1.5,
+   "command": [
+    "python3",
+    "tests/unit/proto04/check_crafting.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto05-check_power",
+   "exit": 0,
+   "seconds": 5.04,
+   "command": [
+    "python3",
+    "tests/unit/proto05/check_power.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto06-check_robot",
+   "exit": 0,
+   "seconds": 4.7,
+   "command": [
+    "python3",
+    "tests/unit/proto06/check_robot.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto08-check_client",
+   "exit": 0,
+   "seconds": 3.56,
+   "command": [
+    "python3",
+    "tests/unit/proto08/check_client.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto09-check_death",
+   "exit": 0,
+   "seconds": 3.69,
+   "command": [
+    "python3",
+    "tests/unit/proto09/check_death.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto10-check_slice",
+   "exit": 0,
+   "seconds": 4.13,
+   "command": [
+    "python3",
+    "tests/unit/proto10/check_slice.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto_integration-check_integration",
+   "exit": 0,
+   "seconds": 1.42,
+   "command": [
+    "python3",
+    "tests/unit/proto_integration/check_integration.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto_ports-check_ports",
+   "exit": 0,
+   "seconds": 1.37,
+   "command": [
+    "python3",
+    "tests/unit/proto_ports/check_ports.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "review_fix01-check_review",
+   "exit": 0,
+   "seconds": 2.62,
+   "command": [
+    "python3",
+    "tests/unit/review_fix01/check_review.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "review_fix02-check_review",
+   "exit": 0,
+   "seconds": 2.8,
+   "command": [
+    "python3",
+    "tests/unit/review_fix02/check_review.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "review_fix03-check_review",
+   "exit": 0,
+   "seconds": 4.2,
+   "command": [
+    "python3",
+    "tests/unit/review_fix03/check_review.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto07-check_asset",
+   "exit": 0,
+   "seconds": 0.58,
+   "command": [
+    "python3",
+    "tests/integration/proto07/check_asset.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "content04-check_map",
+   "exit": 0,
+   "seconds": 0.62,
+   "command": [
+    "python3",
+    "tests/integration/content04/check_map.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "content05-art_cache_check",
+   "exit": 0,
+   "seconds": 0.05,
+   "command": [
+    "python3",
+    "tests/integration/content05/art_cache_check.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "content05-art_check",
+   "exit": 0,
+   "seconds": 0.23,
+   "command": [
+    "python3",
+    "tests/integration/content05/art_check.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "content05-feedback_check",
+   "exit": 0,
+   "seconds": 0.08,
+   "command": [
+    "python3",
+    "tests/integration/content05/feedback_check.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "content05-ui_check",
+   "exit": 0,
+   "seconds": 0.19,
+   "command": [
+    "python3",
+    "tests/integration/content05/ui_check.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "content06-check_host",
+   "exit": 0,
+   "seconds": 1.94,
+   "command": [
+    "python3",
+    "tests/integration/content06/check_host.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto10_mobile-check_client",
+   "exit": 0,
+   "seconds": 3.65,
+   "command": [
+    "python3",
+    "tests/integration/proto10_mobile/check_client.py",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx"
+   ]
+  },
+  {
+   "test": "proto10_mobile-check_trace",
+   "exit": 0,
+   "seconds": 0.03,
+   "command": [
+    "python3",
+    "tests/integration/proto10_mobile/check_trace.py"
+   ]
+  },
+  {
+   "test": "ui_redesign_localization-check_catalog",
+   "exit": 0,
+   "seconds": 0.1,
+   "command": [
+    "python3",
+    "tests/unit/ui_redesign_localization/check_catalog.py"
+   ]
+  },
+  {
+   "test": "ui_implement01-telemetry_spec",
+   "exit": 0,
+   "seconds": 0.01,
+   "command": [
+    "luau",
+    "tests/unit/ui_implement01/telemetry_spec.luau"
+   ]
+  },
+  {
+   "test": "ui_redesign_localization-recovery_spec",
+   "exit": 0,
+   "seconds": 0.01,
+   "command": [
+    "luau",
+    "tests/unit/ui_redesign_localization/recovery_spec.luau"
+   ]
+  },
+  {
+   "test": "ui_implement01-rojo-mirror",
+   "exit": 0,
+   "seconds": 1.33,
+   "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path; import runpy, sys; runpy.run_path(\"tests/unit/core02/check_place.py\")[\"main\"](*(Path(s) for s in sys.argv[1:]))",
+    "/private/tmp/d-ui-implement01-regression/art02d-integrated/product.rbxlx",
+    "tests/unit/ui_implement01/snapshot_confirmation_spec.luau",
+    "tests/unit/ui_implement01/view_changes_spec.luau",
+    "tests/unit/ui_implement01_r01/meter_freshness_spec.luau"
+   ]
+  }
+ ]
+}

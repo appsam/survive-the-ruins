@@ -1,0 +1,766 @@
+{
+ "before": {
+  "path": "/private/tmp/STR-ART-01D/environment/S01-pinned.glb",
+  "sha256": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70",
+  "fileBytes": 10483988,
+  "nodes": 230,
+  "meshDefinitions": 196,
+  "instancedVertices": 172926,
+  "instancedTriangles": 80304,
+  "normalAccessorCount": 856,
+  "uvAccessorCount": 856,
+  "materials": {
+   "cement": {
+    "baseColor": {
+     "sha256": "fd2f9f6ab9f35836226c92b56079dd6c4b55b4fb1910fd280d53749261fa2b2a",
+     "bytes": 68980,
+     "name": "cement_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "8192aa33dd06b8fc540626e0f5ebcbd6a40c7e04de2281a381fcf6ee1de0c179",
+     "bytes": 14893,
+     "name": "cement_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "6ed5088e36cb75ec35cf1b5ae48e6fceab015b621b5fb114660abc457f9c64fc",
+     "bytes": 24300,
+     "name": "cement_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "asphalt": {
+    "baseColor": {
+     "sha256": "08551050ea1a37a6bd828021cea3fa143d47fb24b5f2e0ea3b1118b6061afa25",
+     "bytes": 68753,
+     "name": "asphalt_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "86ea1fdd172e90f08154a07985e477b24b94654472e84decb375dd47793a253b",
+     "bytes": 62928,
+     "name": "asphalt_orm",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "normal": {
+     "sha256": "dac726603c7190305cbccb74b023507bc0019dfb440e829f44b6d79308aa469f",
+     "bytes": 115296,
+     "name": "asphalt_normal",
+     "pixels": [
+      256,
+      256
+     ]
+    }
+   },
+   "steel": {
+    "baseColor": {
+     "sha256": "0673338028a9560ecb701f38b18dd582d65a8568cd02b6f598f729e7829922b1",
+     "bytes": 59735,
+     "name": "steel_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "468b5089070efe7ac95e8b383aae5db8c4f2c545f32361c93dcafa9502fdef16",
+     "bytes": 17014,
+     "name": "steel_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "79248a51a19a756c97b5653968ab8391dce99b256e6fafe5f7d7288c066114bb",
+     "bytes": 23172,
+     "name": "steel_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "oxide": {
+    "baseColor": {
+     "sha256": "86ac778c2c98579d60982aab5613b52c10242b7251ce48b89329bafef694a9f3",
+     "bytes": 61227,
+     "name": "oxide_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "b843e5ebdac82b19271ccc99c85ea17d473097447d98c1da29ab88f244fc4b5f",
+     "bytes": 19840,
+     "name": "oxide_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "439d0628d8a2b6bed8ce2c57c4add3ac2a1a28d94029795676a4a0a57d86eda8",
+     "bytes": 26006,
+     "name": "oxide_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "oil": {
+    "baseColor": {
+     "sha256": "89b6948f07e1c3c92f7681d71557dda7a2c201476573ec82f75648d956d835f2",
+     "bytes": 49823,
+     "name": "oil_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "a0fcc164bed72d117b6f780b5421a775c8a5c26b4b1c917cedf335d527410572",
+     "bytes": 14876,
+     "name": "oil_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "6a1e1fbdd934117c4bffafa6402c5e6edd2c16ff48fa88f9f31628ebf7a8e673",
+     "bytes": 21681,
+     "name": "oil_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "light": {
+    "baseColor": {
+     "sha256": "beef148187a629a1f6540c8082befe0eb9c6e966169922cb76851a044bfdc073",
+     "bytes": 58198,
+     "name": "light_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "80d6b36b12e4e875a9857114f8fd8dc60d5078afec8d7dffbd68877bc0ed722b",
+     "bytes": 14861,
+     "name": "light_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "3535110aa915bea193bd2d972d2b96567809685d0177cccb73480623ad9c4209",
+     "bytes": 21578,
+     "name": "light_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "gold": {
+    "baseColor": {
+     "sha256": "6f6d6f712f5da1bbb11eaf574a133897846d2033311db55018f207b07c90432c",
+     "bytes": 66895,
+     "name": "gold_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "b4d01a8c435684056009edc6e7228163f809ae1f7795e419d984a15f7ed0546e",
+     "bytes": 17771,
+     "name": "gold_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "c676ef006e5685256ed1d22210b04182afed93beb9f9ea0575f4e8299b9087cb",
+     "bytes": 24187,
+     "name": "gold_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "ivory": {
+    "baseColor": {
+     "sha256": "dc5e45b809e636e0181efccab30387de15b28ec97f9deab90c6ec0740dfb5b6c",
+     "bytes": 65701,
+     "name": "ivory_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "df3019db7b8b8b0f19af1e0998289f68708b4baa3501a61bc2d26132ce46b94a",
+     "bytes": 16914,
+     "name": "ivory_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "6404929915e1b45339442515b60fa752239d82b48d9345ed6a4c265c1df53f39",
+     "bytes": 23496,
+     "name": "ivory_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "soil": {
+    "baseColor": {
+     "sha256": "d9569362a81c83ae36dc44d9306f6d591f462e7f31983ff3a73a7b76918598b3",
+     "bytes": 1252030,
+     "name": "soil_color",
+     "pixels": [
+      1024,
+      1024
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "0aae45f307815be4b06d3b53ff94e70dedfa9d67fd4f44c5987cd1de684afced",
+     "bytes": 14866,
+     "name": "soil_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "816208abcb36ec18b24b9d82230d398426167de74475d98535508c7a9f9ed126",
+     "bytes": 23850,
+     "name": "soil_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "slate": {
+    "baseColor": {
+     "sha256": "b559dd48b9919b98c1061f541934cf6a1623b1b07353de8f6cc97c143a040ee3",
+     "bytes": 66852,
+     "name": "slate_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "265d09030f17a664bae65aed64cdc6491265f3e6cdc7d2caef6095adc6ac6b63",
+     "bytes": 18104,
+     "name": "slate_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "a45b364ffdb1f2f05d12d02863164c61204b5e1bb6853f1e5198c604b45ce1b4",
+     "bytes": 24412,
+     "name": "slate_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "enamel": {
+    "baseColor": {
+     "sha256": "1d94a449d326c89755f10037b5f86043c6857dbe955c7cb9c96aec8dc82739d5",
+     "bytes": 65608,
+     "name": "enamel_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "7c124aaf9603c8686119a4fc0fea23af9c2107713e5a3ea38e15054684942338",
+     "bytes": 17316,
+     "name": "enamel_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "94b8a56414a3d76f1053225624a91310fbefbfa69a946736c158564f75c6da14",
+     "bytes": 23656,
+     "name": "enamel_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "wood": {
+    "baseColor": {
+     "sha256": "8009e2b6f60553290f6edf5461fabe564b2f8c53f8f802ca86cc0899f028ed5f",
+     "bytes": 55277,
+     "name": "wood_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "50d433a08b4f8e125b81ef9b5888535b5a1f457072a64f636b6e6f5ba211c5ed",
+     "bytes": 62936,
+     "name": "wood_orm",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "normal": {
+     "sha256": "2e6f840402dc3d1c53c8bd9d7aa9019ac844d26f805df4ff8ebffe2234a1e915",
+     "bytes": 115624,
+     "name": "wood_normal",
+     "pixels": [
+      256,
+      256
+     ]
+    }
+   },
+   "plaster": {
+    "baseColor": {
+     "sha256": "25f09f6c7c1b4e05fa00c5a8cc02769e15ae78d04311b41f5804f532c2b2ab5a",
+     "bytes": 78403,
+     "name": "plaster_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "75021db079f0af57fc358c1ee4133619a1c77809ff01d0dd098da1a8103e8341",
+     "bytes": 63020,
+     "name": "plaster_orm",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "normal": {
+     "sha256": "a18e69bac17f7cfcce1dea6d484d1864da17a756a75cd626858ef762be1137a7",
+     "bytes": 121083,
+     "name": "plaster_normal",
+     "pixels": [
+      256,
+      256
+     ]
+    }
+   },
+   "brick": {
+    "baseColor": {
+     "sha256": "020cf7edfec068b13f21fb88a53e69a90dec7f31a5b13e664ada09e8cd56c74c",
+     "bytes": 80767,
+     "name": "brick_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "a96a78c988b2b2886b92fe61ebc4cc9c0ea76ee8eabc8cd40bb53b0f1501466e",
+     "bytes": 63043,
+     "name": "brick_orm",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "normal": {
+     "sha256": "c4b03a514bfae60d37487ab3a494693a5a0fc19363052407751d442f3daf5051",
+     "bytes": 120252,
+     "name": "brick_normal",
+     "pixels": [
+      256,
+      256
+     ]
+    }
+   },
+   "glass": {
+    "baseColor": {
+     "sha256": "355e1ac575a39d0e67609e829d58e59e786feb210ab80e809a580aeb1718523d",
+     "bytes": 50321,
+     "name": "glass_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "866643cebf76b638297c5046d00b1f95c425b0d8e4165a0bcd65a1eca13d24a0",
+     "bytes": 11761,
+     "name": "glass_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "8bf41118226d296bbf41334d480b8b34888b893e2ec811b6508b8a87a38302d0",
+     "bytes": 21612,
+     "name": "glass_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "red": {
+    "baseColor": {
+     "sha256": "0f0e02c033769812211161ada6778888a331602cfc6f440c2a2b777dbd75e02b",
+     "bytes": 67186,
+     "name": "red_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "28a7f72ddac8aaecce32b62b307ecc9c600219bc5c2a8eff777cac883b9f84c1",
+     "bytes": 18892,
+     "name": "red_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "e36ce3e59cc2a140df44b5ca5c9f32a4523c427e8e0deb4547c99aade284393c",
+     "bytes": 25048,
+     "name": "red_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "leaf": {
+    "baseColor": {
+     "sha256": "6e9c2edac35df3c51af92134f48e4f2afc5c1bafd91ae3bbf026b9b5429f255e",
+     "bytes": 50625,
+     "name": "leaf_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "349e3b34ab76c2cab15dc1a5bd2fa0a696d601d83c9d2a179c0a5d89fabc1fd3",
+     "bytes": 14941,
+     "name": "leaf_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "9babfa939fc967b942422233025414302fc6f539a00aadce1e915d7883f9901c",
+     "bytes": 21684,
+     "name": "leaf_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "grass": {
+    "baseColor": {
+     "sha256": "3bb111e77f5ca9fe9cdfa84e7f6de53cde6b20828e98a274de2efeadcdee18f5",
+     "bytes": 50917,
+     "name": "grass_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "8a937dfcf4d943193592c48c869a446f8d38ef351a1586d7bed86f977ab09ed1",
+     "bytes": 14886,
+     "name": "grass_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "67dd97ed58738dfe61edc8d67a8e448563b08d56081d90e8fb87501dfdab76d3",
+     "bytes": 21697,
+     "name": "grass_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "tile": {
+    "baseColor": {
+     "sha256": "2ffb1c7e11d5b84ed6224b9cf6f3a2c7f1aa5b8df00939312054e658c96b0ce7",
+     "bytes": 52637,
+     "name": "tile_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "10b696dd526eb82ec8053a43f92d282b13a6be256a0fb123eecd356076a3af74",
+     "bytes": 14911,
+     "name": "tile_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "97a9d53b61add2029d82ee969a5f476673a2c1eda4ad33aa7db32d5fd5eee7ab",
+     "bytes": 21688,
+     "name": "tile_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "rubber": {
+    "baseColor": {
+     "sha256": "e24d7e56532119dd5af700e50faf60a874515ba457caf4b81bb686f37b022453",
+     "bytes": 49725,
+     "name": "rubber_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "f25b9b2bfdd40bbca53871abd4b9b81fcc13f702d3c6418f71426b4066936be6",
+     "bytes": 14876,
+     "name": "rubber_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "568f93aa1f1d066da1712586d0136ce9feed3d494244f464a13c1e9302ef2540",
+     "bytes": 21666,
+     "name": "rubber_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "ore": {
+    "baseColor": {
+     "sha256": "7e35fde4f2041de46d98835119016f9b1d0cbdae63e07c50c5924d192302ef30",
+     "bytes": 68008,
+     "name": "ore_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "9cac5baf62e6bd9b5bc3eb2a760c0b0fbe56123013a5fbe292737b49fdfd3daf",
+     "bytes": 14801,
+     "name": "ore_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "a853bdda34083811eb60b22f5f695cda7a4b8e108d183194506d47ce2e06be7f",
+     "bytes": 23367,
+     "name": "ore_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "rock": {
+    "baseColor": {
+     "sha256": "354be45b99d94e039bf541f608f911964c8e67a52f1284290a6b75aaffc5da60",
+     "bytes": 67875,
+     "name": "rock_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "e554a809584db8b52d2d5b9e45b4af53e900a9f631151159112e5e3a7cd809ee",
+     "bytes": 14816,
+     "name": "rock_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "dceef37e21b0c5028a122f9b9c3854fe443c52ec54b6a8cbf5f6369598cfed9c",
+     "bytes": 23282,
+     "name": "rock_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   }
+  },
+  "visibilityGroups": {
+   "None": 230
+  }
+ },
+ "after": {
+  "path": "revision/S01-pinned.glb",
+  "sha256": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+  "fileBytes": 16017312,
+  "nodes": 197,
+  "meshDefinitions": 163,
+  "instancedVertices": 347952,
+  "instancedTriangles": 162591,
+  "normalAccessorCount": 163,
+  "uvAccessorCount": 163,
+  "materials": {
+   "District shared PBR": {
+    "baseColor": {
+     "sha256": "683956397b14a66d9efbaedcc11547180507fdcdcf9033243b3b297c601a6018",
+     "bytes": 1674269,
+     "name": "S01-atlas-color",
+     "pixels": [
+      2048,
+      2048
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "09f2c5bb525c18b9d21fbdaf012491a3023c06d962e2dde1e642956441f034e5",
+     "bytes": 372584,
+     "name": "S01-atlas-orm",
+     "pixels": [
+      1024,
+      1024
+     ]
+    },
+    "normal": {
+     "sha256": "b60d924e8c330f7fc28ff87dc75a35361ac7473454b287077553efb70bcd0d9c",
+     "bytes": 500999,
+     "name": "S01-atlas-normal",
+     "pixels": [
+      1024,
+      1024
+     ]
+    }
+   },
+   "light": {
+    "baseColor": {
+     "sha256": "beef148187a629a1f6540c8082befe0eb9c6e966169922cb76851a044bfdc073",
+     "bytes": 58198,
+     "name": "light_color",
+     "pixels": [
+      256,
+      256
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "80d6b36b12e4e875a9857114f8fd8dc60d5078afec8d7dffbd68877bc0ed722b",
+     "bytes": 14861,
+     "name": "light_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "3535110aa915bea193bd2d972d2b96567809685d0177cccb73480623ad9c4209",
+     "bytes": 21578,
+     "name": "light_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   },
+   "soil": {
+    "baseColor": {
+     "sha256": "1dd08f5ebc56f0bc80cb6d86967e034a7329883e51f30ed94edd1d285b31e0ca",
+     "bytes": 1097391,
+     "name": "soil_color",
+     "pixels": [
+      1024,
+      1024
+     ]
+    },
+    "metallicRoughness": {
+     "sha256": "0aae45f307815be4b06d3b53ff94e70dedfa9d67fd4f44c5987cd1de684afced",
+     "bytes": 14866,
+     "name": "soil_orm",
+     "pixels": [
+      128,
+      128
+     ]
+    },
+    "normal": {
+     "sha256": "816208abcb36ec18b24b9d82230d398426167de74475d98535508c7a9f9ed126",
+     "bytes": 23850,
+     "name": "soil_normal",
+     "pixels": [
+      128,
+      128
+     ]
+    }
+   }
+  },
+  "visibilityGroups": {
+   "None": 154,
+   "EastWall": 6,
+   "Floor": 6,
+   "FrontWall": 7,
+   "Interior": 6,
+   "RearWall": 6,
+   "Roof": 6,
+   "WestWall": 6
+  }
+ }
+}

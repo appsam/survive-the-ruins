@@ -1,0 +1,784 @@
+[
+ [
+  "2026-12-10T21:00:43.253Z",
+  "frames",
+  {
+   "p50": 16.644708812236786,
+   "p95": 17.328791320323944,
+   "label": "cold",
+   "max": 17.792291939258575,
+   "t": 5.571333250030875,
+   "n": 90
+  }
+ ],
+ [
+  "2026-12-10T21:00:43.254Z",
+  "mem",
+  {
+   "total": 4162.83203125,
+   "tags": {
+    "LuaHeap": 865.81,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.08,
+    "Internal": 1380.49,
+    "GraphicsParts": 6.53,
+    "Sounds": 4.44,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.14,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.07,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.71,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.34,
+    "Signals": 15,
+    "GraphicsSpatialHash": 1.21,
+    "GraphicsTexture": 23.57
+   },
+   "label": "cold",
+   "touches": 0,
+   "t": 5.571811374742538,
+   "heap": 7227,
+   "instances": 73553
+  }
+ ],
+ [
+  "2026-12-10T21:00:43.254Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "cold",
+   "ui": {
+    "Bag": [
+     542,
+     34,
+     "Bag"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 0,
+    "viewport": 0,
+    "labels": 1,
+    "mesh": 0,
+    "gui": 193
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ],
+ [
+  "2026-12-10T21:00:43.772Z",
+  "input",
+  {
+   "y": 34,
+   "x": 542,
+   "label": "touch1"
+  }
+ ],
+ [
+  "2026-12-10T21:00:44.020Z",
+  "frames",
+  {
+   "p50": 16.689125448465347,
+   "p95": 19.753582775592804,
+   "label": "touch1",
+   "max": 19.753582775592804,
+   "t": 6.338017708156258,
+   "n": 16
+  }
+ ],
+ [
+  "2026-12-10T21:00:44.337Z",
+  "mem",
+  {
+   "total": 4173.44140625,
+   "tags": {
+    "LuaHeap": 846.41,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.16,
+    "Internal": 1375.79,
+    "GraphicsParts": 6.95,
+    "Sounds": 4.44,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.51,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.07,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.47,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.3,
+    "Signals": 15.18,
+    "GraphicsSpatialHash": 1.22,
+    "GraphicsTexture": 23.57
+   },
+   "label": "touch1",
+   "touches": 1,
+   "t": 6.655113250017166,
+   "heap": 8183,
+   "instances": 73654
+  }
+ ],
+ [
+  "2026-12-10T21:00:44.337Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "touch1",
+   "ui": {
+    "Title": [
+     288,
+     35,
+     "Inventory"
+    ],
+    "Close": [
+     687,
+     36,
+     "Close"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 2,
+    "viewport": 0,
+    "labels": 10,
+    "mesh": 0,
+    "gui": 260
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ],
+ [
+  "2026-12-10T21:00:45.470Z",
+  "input",
+  {
+   "y": 36,
+   "x": 687,
+   "label": "touch2"
+  }
+ ],
+ [
+  "2026-12-10T21:00:45.720Z",
+  "frames",
+  {
+   "p50": 16.690416261553764,
+   "p95": 17.17083342373371,
+   "label": "touch2",
+   "max": 17.17083342373371,
+   "t": 8.03803945844993,
+   "n": 16
+  }
+ ],
+ [
+  "2026-12-10T21:00:46.036Z",
+  "mem",
+  {
+   "total": 4170.31640625,
+   "tags": {
+    "LuaHeap": 846.41,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.16,
+    "Internal": 1372.05,
+    "GraphicsParts": 6.95,
+    "Sounds": 4.44,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.51,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.07,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.47,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.3,
+    "Signals": 15.18,
+    "GraphicsSpatialHash": 1.22,
+    "GraphicsTexture": 23.57
+   },
+   "label": "touch2",
+   "touches": 2,
+   "t": 8.354486874770373,
+   "heap": 5036,
+   "instances": 73556
+  }
+ ],
+ [
+  "2026-12-10T21:00:46.036Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "touch2",
+   "ui": {
+    "Bag": [
+     542,
+     34,
+     "Bag"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 0,
+    "viewport": 0,
+    "labels": 1,
+    "mesh": 0,
+    "gui": 193
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ],
+ [
+  "2026-12-10T21:00:47.155Z",
+  "input",
+  {
+   "y": 34,
+   "x": 542,
+   "label": "touch3"
+  }
+ ],
+ [
+  "2026-12-10T21:00:47.403Z",
+  "frames",
+  {
+   "p50": 16.60545915365219,
+   "p95": 17.28241704404354,
+   "label": "touch3",
+   "max": 17.28241704404354,
+   "t": 9.721064374782145,
+   "n": 16
+  }
+ ],
+ [
+  "2026-12-10T21:00:47.720Z",
+  "mem",
+  {
+   "total": 4177.97265625,
+   "tags": {
+    "LuaHeap": 840.99,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.15,
+    "Internal": 1376.97,
+    "GraphicsParts": 6.95,
+    "Sounds": 4.67,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.5,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.06,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.6,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.31,
+    "Signals": 15.23,
+    "GraphicsSpatialHash": 1.17,
+    "GraphicsTexture": 23.57
+   },
+   "label": "touch3",
+   "touches": 3,
+   "t": 10.03795470809564,
+   "heap": 4552,
+   "instances": 73654
+  }
+ ],
+ [
+  "2026-12-10T21:00:47.720Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "touch3",
+   "ui": {
+    "Title": [
+     288,
+     35,
+     "Inventory"
+    ],
+    "Close": [
+     687,
+     36,
+     "Close"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 2,
+    "viewport": 0,
+    "labels": 10,
+    "mesh": 0,
+    "gui": 260
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ],
+ [
+  "2026-12-10T21:00:48.853Z",
+  "input",
+  {
+   "y": 36,
+   "x": 687,
+   "label": "touch4"
+  }
+ ],
+ [
+  "2026-12-10T21:00:49.102Z",
+  "frames",
+  {
+   "p50": 16.71970821917057,
+   "p95": 17.404666170477867,
+   "label": "touch4",
+   "max": 17.404666170477867,
+   "t": 11.420791999902576,
+   "n": 16
+  }
+ ],
+ [
+  "2026-12-10T21:00:49.420Z",
+  "mem",
+  {
+   "total": 4196.45703125,
+   "tags": {
+    "LuaHeap": 840.99,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.15,
+    "Internal": 1373.22,
+    "GraphicsParts": 6.95,
+    "Sounds": 4.67,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.5,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.06,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.6,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.31,
+    "Signals": 15.23,
+    "GraphicsSpatialHash": 1.17,
+    "GraphicsTexture": 23.57
+   },
+   "label": "touch4",
+   "touches": 4,
+   "t": 11.737746499944478,
+   "heap": 5245,
+   "instances": 73556
+  }
+ ],
+ [
+  "2026-12-10T21:00:49.420Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "touch4",
+   "ui": {
+    "Bag": [
+     542,
+     34,
+     "Bag"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 0,
+    "viewport": 0,
+    "labels": 1,
+    "mesh": 0,
+    "gui": 193
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ],
+ [
+  "2026-12-10T21:00:50.536Z",
+  "input",
+  {
+   "y": 34,
+   "x": 542,
+   "label": "touch5"
+  }
+ ],
+ [
+  "2026-12-10T21:00:50.786Z",
+  "frames",
+  {
+   "p50": 16.60425029695034,
+   "p95": 17.400166019797325,
+   "label": "touch5",
+   "max": 17.400166019797325,
+   "t": 13.104255333077163,
+   "n": 16
+  }
+ ],
+ [
+  "2026-12-10T21:00:51.103Z",
+  "mem",
+  {
+   "total": 4152.03515625,
+   "tags": {
+    "LuaHeap": 843.08,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.15,
+    "Internal": 1341.57,
+    "GraphicsParts": 6.95,
+    "Sounds": 4.67,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.5,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.06,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.56,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.31,
+    "Signals": 15.2,
+    "GraphicsSpatialHash": 1.17,
+    "GraphicsTexture": 23.57
+   },
+   "label": "touch5",
+   "touches": 5,
+   "t": 13.420978291425854,
+   "heap": 4210,
+   "instances": 73654
+  }
+ ],
+ [
+  "2026-12-10T21:00:51.103Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "touch5",
+   "ui": {
+    "Title": [
+     288,
+     35,
+     "Inventory"
+    ],
+    "Close": [
+     687,
+     36,
+     "Close"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 2,
+    "viewport": 0,
+    "labels": 10,
+    "mesh": 0,
+    "gui": 260
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ],
+ [
+  "2026-12-10T21:00:51.270Z",
+  "mem",
+  {
+   "total": 4152.45703125,
+   "tags": {
+    "LuaHeap": 843.08,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.15,
+    "Internal": 1341.57,
+    "GraphicsParts": 6.95,
+    "Sounds": 4.67,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.5,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.06,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.56,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.31,
+    "Signals": 15.2,
+    "GraphicsSpatialHash": 1.17,
+    "GraphicsTexture": 23.57
+   },
+   "label": "idle+8",
+   "touches": 5,
+   "t": 13.587958124931902,
+   "heap": 4148,
+   "instances": 73654
+  }
+ ],
+ [
+  "2026-12-10T21:00:51.270Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "idle+8",
+   "ui": {
+    "Title": [
+     288,
+     35,
+     "Inventory"
+    ],
+    "Close": [
+     687,
+     36,
+     "Close"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 2,
+    "viewport": 0,
+    "labels": 10,
+    "mesh": 0,
+    "gui": 260
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ],
+ [
+  "2026-12-10T21:00:52.236Z",
+  "input",
+  {
+   "y": 36,
+   "x": 687,
+   "label": "touch6"
+  }
+ ],
+ [
+  "2026-12-10T21:00:52.486Z",
+  "frames",
+  {
+   "p50": 16.58829115331173,
+   "p95": 17.195207998156548,
+   "label": "touch6",
+   "max": 17.195207998156548,
+   "t": 14.804140999913216,
+   "n": 16
+  }
+ ],
+ [
+  "2026-12-10T21:00:52.803Z",
+  "mem",
+  {
+   "total": 4152.53515625,
+   "tags": {
+    "LuaHeap": 842.66,
+    "GraphicsTextureCharacter": 4,
+    "BaseParts": 46.15,
+    "Internal": 1339.39,
+    "GraphicsParts": 6.95,
+    "Sounds": 4.67,
+    "StreamingSounds": 0,
+    "GraphicsSlimModels": 0,
+    "GraphicsTerrain": 0,
+    "GraphicsMeshParts": 3.5,
+    "GraphicsSolidModels": 0,
+    "Script": 256.87,
+    "Animation": 6.12,
+    "HttpCache": 0.03,
+    "GeometryCSG": 0,
+    "Navigation": 0,
+    "Gui": 31.59,
+    "TerrainVoxels": 0,
+    "PhysicsCollision": 0,
+    "GraphicsParticles": 0,
+    "Instances": 106.31,
+    "Signals": 15.26,
+    "GraphicsSpatialHash": 1.17,
+    "GraphicsTexture": 23.57
+   },
+   "label": "touch6",
+   "touches": 6,
+   "t": 15.120839625131339,
+   "heap": 5266,
+   "instances": 73556
+  }
+ ],
+ [
+  "2026-12-10T21:00:52.803Z",
+  "view",
+  {
+   "cache": {
+    "idle": 0,
+    "used": 0,
+    "entries": 0,
+    "keys": [],
+    "refs": 0
+   },
+   "seconds": 240,
+   "b": [
+    "READY",
+    23,
+    42013
+   ],
+   "label": "touch6",
+   "ui": {
+    "Bag": [
+     542,
+     34,
+     "Bag"
+    ]
+   },
+   "avatar": "-252, 2.9980251789093018, -248",
+   "counts": {
+    "C": 0,
+    "viewport": 0,
+    "labels": 1,
+    "mesh": 0,
+    "gui": 193
+   },
+   "device": [
+    749,
+    388,
+    true
+   ]
+  }
+ ]
+]

@@ -1,0 +1,10 @@
+Compiled Rojo server entry point and verified its require targets.
+R04 passed: built WorldService uses the canonical spatial cell setting.
+Require graph: 81 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).
+R01 passed: drill and hammer are active; both cores are excluded.
+R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.
+R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.
+R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.

@@ -1,0 +1,1370 @@
+{
+  "scenePerformance": [
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4164,
+      "frames": 90,
+      "trial": 0,
+      "period": "DAY",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "day",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 67.45,
+      "activeSeconds": 240,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 66.65,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4161.11,
+      "frames": 90,
+      "trial": 0,
+      "period": "DAY",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "sunset",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.38,
+      "activeSeconds": 525,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.68,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4187.36,
+      "frames": 90,
+      "trial": 0,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 67.29,
+      "activeSeconds": 568,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 66.63,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4211,
+      "frames": 90,
+      "trial": 0,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 67.23,
+      "activeSeconds": 568,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 66.62,
+      "light": false
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4214.96,
+      "frames": 90,
+      "trial": 0,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 67.54,
+      "activeSeconds": 568,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 66.62,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4247.24,
+      "frames": 90,
+      "trial": 0,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.4,
+      "activeSeconds": 572,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "CHARGING",
+      "p50ms": 16.65,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4317.07,
+      "frames": 90,
+      "trial": 1,
+      "period": "DAY",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "day",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.33,
+      "activeSeconds": 960,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.7,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4305.57,
+      "frames": 90,
+      "trial": 2,
+      "period": "DAY",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "sunset",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.3,
+      "activeSeconds": 1245,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.69,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4308.52,
+      "frames": 90,
+      "trial": 2,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.18,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.71,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4306.57,
+      "frames": 90,
+      "trial": 3,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.36,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.69,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4311.68,
+      "frames": 90,
+      "trial": 3,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64378356933594,
+        26.934284210205078,
+        -231.64378356933594,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "p95ms": 17.38,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.67,
+      "light": false
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4312.47,
+      "frames": 90,
+      "trial": 4,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64378356933594,
+        26.934284210205078,
+        -231.64378356933594,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "p95ms": 17.31,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.67,
+      "light": false
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4311.99,
+      "frames": 90,
+      "trial": 4,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64378356933594,
+        26.934284210205078,
+        -231.64378356933594,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "p95ms": 17.42,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.7,
+      "light": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4312.3,
+      "frames": 90,
+      "trial": 5,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64378356933594,
+        26.934284210205078,
+        -231.64378356933594,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "p95ms": 17.25,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.68,
+      "light": true
+    }
+  ],
+  "assembly": {
+    "output": "/private/tmp/STR-ART-02D/world/revision/D-World.rbxlx",
+    "sourcePlace": "/private/tmp/STR-ART-02D/world/tmpvvfw9ymy/prepared.rbxlx",
+    "unchangedTreeHashes": {
+      "ReplicatedStorage": "f2a0aee38c0fbc668f448635bef7a7259e83fca6ed2a8bb12b143d2bf24ff1d7",
+      "ServerScriptService": "b1bb806919f0177873d962b3da0b507cc586d58b646ee4080776f41857d86d63",
+      "ServerStorage": "710efd412f44c9c538df4df12844473d6503bf4c50663b62358309bbfe0a91f8",
+      "Client": "24400bb55b483c1c7e8287949e9dd0c67eb301b63891f412ce0e0969eda16bee"
+    },
+    "overlayRevision": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+    "productSha256": "ca1910b0d75b0179bba4a901821646a9d5a6de5bfca6cbe66a383c1ae90ab2c7",
+    "product": "/private/tmp/STR-ART-02D/product/D02-C02.rbxlx",
+    "fixtureSha256": "a4882e078014dedaa0c2e25350da5654e80ae0b0ba2c5bdf63ab6ad8cd3b2d28",
+    "studioOnly": true
+  },
+  "phases": {
+    "day": {
+      "seconds": 240,
+      "scene": "READY",
+      "phase": "day",
+      "grade": 0.07500000298023224,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "DAY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": false,
+      "clock": 11.353888511657715,
+      "brightness": 2.299999952316284,
+      "radius": 24,
+      "triangles": 54497
+    },
+    "sunset": {
+      "seconds": 525,
+      "scene": "READY",
+      "phase": "sunset",
+      "grade": 0.050253331661224365,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "DAY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 17.688888549804688,
+      "brightness": 1.090162992477417,
+      "radius": 24,
+      "triangles": 54497
+    },
+    "night": {
+      "seconds": 568,
+      "scene": "READY",
+      "phase": "night",
+      "grade": 0.029999999329447746,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "NIGHT",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 19.8799991607666,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "triangles": 54497
+    }
+  },
+  "nightSwitch": [
+    {
+      "enabled": true,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 568,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "scene": "READY"
+    },
+    {
+      "enabled": false,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 568,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -253.64376831054688,
+        26.934284210205078,
+        -234.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "scene": "READY"
+    },
+    {
+      "enabled": true,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 568,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -253.64376831054688,
+        26.934284210205078,
+        -234.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "scene": "READY"
+    },
+    {
+      "enabled": false,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 1288,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -253.64373779296875,
+        26.934284210205078,
+        -234.6437530517578,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "scene": "READY"
+    },
+    {
+      "enabled": true,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 1288,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -253.64373779296875,
+        26.934284210205078,
+        -234.6437530517578,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "scene": "READY"
+    }
+  ],
+  "setup": [
+    "Robot setup READY"
+  ],
+  "commands": [
+    {
+      "ok": true,
+      "revision": 3113,
+      "payload": {
+        "robotId": "fb59f756-48a7-495d-b5e1-15a148d3fef6"
+      },
+      "command": "Robot.RequestCharge",
+      "seq": 3,
+      "code": "OK"
+    }
+  ],
+  "lights": [
+    {
+      "ok": true,
+      "revision": 3069,
+      "enabled": false,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 3074,
+      "enabled": true,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 7299,
+      "enabled": false,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 7304,
+      "enabled": true,
+      "code": "OK"
+    }
+  ],
+  "charges": [
+    {
+      "ok": true,
+      "revision": 3113,
+      "seq": 3,
+      "code": "OK"
+    }
+  ],
+  "phasesAtSeconds": {
+    "day": 240,
+    "sunset": 525,
+    "night": 568
+  },
+  "robotPoses": [
+    "IDLE",
+    "MOVE"
+  ],
+  "robotEffects": {
+    "charge": 5,
+    "servo": 0
+  },
+  "authorityActiveStates": [
+    "CHARGING",
+    "MANUAL_STOP",
+    "RETURN_CHARGE"
+  ],
+  "chargeEnergy": [
+    70.15706666666667,
+    71.0054,
+    71.86623333333333,
+    72.71373333333334,
+    73.54623333333333,
+    74.37956666666666,
+    75.2129,
+    76.07373333333334,
+    76.90706666666667,
+    77.78206666666667,
+    78.60206666666667,
+    79.46206666666667,
+    80.32373333333334,
+    81.15706666666667,
+    81.9904,
+    82.85123333333334,
+    83.68456666666667,
+    84.5179,
+    85.3929,
+    86.22623333333334,
+    87.05956666666667,
+    87.8929
+  ],
+  "visibleCModels": {
+    "FAC-20": [
+      "LOD1",
+      "2ab5f26508b1c93664149014c80bd6824d3f8c3bd293fd40bca3a67ca2841175",
+      0
+    ],
+    "FAC-17": [
+      "LOD1",
+      "629b892fd0871f8b345c3a1c5564c92e6f31b91f5a7021526afb60c126c897a7",
+      0
+    ],
+    "BOT-01": [
+      "LOD1",
+      "768add514c4b46cf800df11b626d4cfc7cfe91db50cd4e82f1f2eaa7b22de3d0",
+      6
+    ],
+    "FAC-01": [
+      "LOD1",
+      "57f0066ed58da4d64b18cc9ce8b2394555583745f10350a229e540aef8fc30dd",
+      0
+    ],
+    "FAC-21": [
+      "LOD1",
+      "d1982ae5274c6dba9dd5dbe5f32d06e28125e41844cc9beb37bc6d2aa083e5b3",
+      0
+    ]
+  },
+  "artState": [
+    "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c OUTSIDE 0 0 0",
+    "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c READY 33 54497 0"
+  ],
+  "errors": [],
+  "captures": {
+    "day-preview.jpg": "97965b4e9d03506a5b2b6e950900d493736149a744d754ca3e197716668e3312",
+    "day.jpg": "d0d6303f35ddfe025a5091cb87d5d4760eeadb62fe8c00dab57b19de22df1250",
+    "light-off.jpg": "1803c08191ef5e16af6d404c7b2041c2586a00b53d0a13fb9907cf11704fb565",
+    "light-on.jpg": "e317c529867fc00511282346dbb9e7a8254ff24e5a2dab610094c299be82fcc2",
+    "robot-charging.jpg": "6d2b7f0a06f26cd3ab9d5c3c5f921d62092054719e93ec61fa012865b55fd1bc",
+    "night.jpg": "f5a7e87db82f00205b5f636932cc6270fb4247fbbcd39b6ff38d7caa3569c56f",
+    "sunset.jpg": "e245f1115a145d0a4f23b5683c100fa16617a769d593c81f19bfd946cc3a7e06",
+    "cycle.mp4": "d57cb5ab92566ef8c1dc64387da817dab67bcec339ac889762e290ca15cbc95e",
+    "lighting.mp4": "fc8ab29828fcffbfc122b582318168438e8c7f575171d0b021ace2d6f74a3015",
+    "charge.mp4": "1327d1856a9fa2c330883ef2189cf3dab3bab92fb64dfcd6edac08ed657b98da"
+  },
+  "screenshotSamples": {
+    "day": {
+      "offsetSeconds": -0.45,
+      "seconds": 240,
+      "scene": "READY",
+      "phase": "day",
+      "grade": 0.07500000298023224,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "DAY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": false,
+      "clock": 11.355555534362793,
+      "brightness": 2.299999952316284,
+      "radius": 24,
+      "triangles": 54497
+    },
+    "sunset": {
+      "offsetSeconds": 0.22,
+      "seconds": 525,
+      "scene": "READY",
+      "phase": "sunset",
+      "grade": 0.050253331661224365,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "DAY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 17.688888549804688,
+      "brightness": 1.090162992477417,
+      "radius": 24,
+      "triangles": 54497
+    },
+    "night": {
+      "offsetSeconds": 0.45,
+      "seconds": 568,
+      "scene": "READY",
+      "phase": "night",
+      "grade": 0.029999999329447746,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "NIGHT",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 19.933332443237305,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "triangles": 54497
+    },
+    "light-off": {
+      "offsetSeconds": -0.08,
+      "seconds": 568,
+      "scene": "READY",
+      "phase": "night",
+      "grade": 0.029999999329447746,
+      "light": {
+        "enabled": false,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "NIGHT",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 19.933332443237305,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "triangles": 54497
+    },
+    "light-on": {
+      "offsetSeconds": 0.05,
+      "seconds": 568,
+      "scene": "READY",
+      "phase": "night",
+      "grade": 0.029999999329447746,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "NIGHT",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 19.933332443237305,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "triangles": 54497
+    },
+    "robot-charging": {
+      "offsetSeconds": -0.33,
+      "seconds": 575,
+      "scene": "READY",
+      "phase": "night",
+      "grade": 0.029999999329447746,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "NIGHT",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 20.341110229492188,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "triangles": 54497
+    }
+  },
+  "videos": {
+    "cycle.mp4": {
+      "streams": [
+        {
+          "width": 1280,
+          "height": 880,
+          "side_data_list": [
+            {}
+          ]
+        }
+      ],
+      "format": {
+        "duration": "30.000000"
+      }
+    },
+    "lighting.mp4": {
+      "streams": [
+        {
+          "width": 1280,
+          "height": 880,
+          "side_data_list": [
+            {}
+          ]
+        }
+      ],
+      "format": {
+        "duration": "24.960000"
+      }
+    },
+    "charge.mp4": {
+      "streams": [
+        {
+          "width": 1280,
+          "height": 880,
+          "side_data_list": [
+            {}
+          ]
+        }
+      ],
+      "format": {
+        "duration": "14.000000"
+      }
+    }
+  },
+  "unrecordedMetrics": [
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4317.07,
+      "frames": 90,
+      "trial": 1,
+      "period": "DAY",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "day",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.33,
+      "activeSeconds": 960,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.7,
+      "light": true,
+      "foregroundBefore": true,
+      "foregroundAfter": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4305.57,
+      "frames": 90,
+      "trial": 2,
+      "period": "DAY",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "sunset",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.3,
+      "activeSeconds": 1245,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.69,
+      "light": true,
+      "foregroundBefore": true,
+      "foregroundAfter": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4306.57,
+      "frames": 90,
+      "trial": 3,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "p95ms": 17.36,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.69,
+      "light": true,
+      "foregroundBefore": true,
+      "foregroundAfter": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4312.47,
+      "frames": 90,
+      "trial": 4,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64378356933594,
+        26.934284210205078,
+        -231.64378356933594,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "p95ms": 17.31,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.67,
+      "light": false,
+      "foregroundBefore": true,
+      "foregroundAfter": true
+    },
+    {
+      "source": "240fd4865b14e23ebe359e4b94e23131e69e2b4ae3fafaebdef1db2e834a5e9c",
+      "meshCount": 33,
+      "totalMemoryMb": 4312.3,
+      "frames": 90,
+      "trial": 5,
+      "period": "NIGHT",
+      "lightId": "fd397dd2-119d-4e6b-98ce-51ce0654c3d8",
+      "triangles": 54497,
+      "touch": false,
+      "phase": "night",
+      "state": "READY",
+      "camera": [
+        -238.64378356933594,
+        26.934284210205078,
+        -231.64378356933594,
+        0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521763801575,
+        -0.7071067690849304,
+        -0.5792280435562134,
+        0.40557971596717834
+      ],
+      "p95ms": 17.25,
+      "activeSeconds": 1288,
+      "viewport": [
+        1057,
+        610
+      ],
+      "activity": "MANUAL_STOP",
+      "p50ms": 16.68,
+      "light": true,
+      "foregroundBefore": true,
+      "foregroundAfter": true
+    }
+  ]
+}

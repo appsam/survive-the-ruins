@@ -1,0 +1,9 @@
+Require graph: 81 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+106 ordinary IDs, 7 environments, weighted boundary rolls and stale pickups:	1484
+85 recipe success/insufficient/replay, 21 facilities installed and destroyed; fixture robot plans	0
+64 repair success and rejection paths (37 bench, 21 facility, 6 robot owner-port fixtures)
+2 defense facilities: real power admission, target caps, line of sight, interval and commit replay
+Restored active job and unique boss reward; indoor occupancy gates the next generation
+137 economic acquisition paths, 34 materials/fuel, 8 tools; owner admission and recovery
+CONTENT-02 growth PASS	314	ordinary sites opened,	94	pickups,	2478000	active ms; FAC-01/14/02/17/19/20/05, processing, BOT-01/03, battery units	28650000

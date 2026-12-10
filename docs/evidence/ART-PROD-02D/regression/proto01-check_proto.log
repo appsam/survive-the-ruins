@@ -1,0 +1,6 @@
+Require graph: 81 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+[CONTENT-01] 10 melee, 9 ranged, 6 ammo, 8 armor; scatter occlusion, replay and atomic cost passed
+R10 passed: final valid ranged shot, planner failure, commit conflict and broken weapon rejection.
+R11 passed: real lethal damage and starvation plans, hidden previews, lost response, replay, reconnect and revival.
+PROTO-01 passed: 10 scenario groups (CT-04/07, command replay, ownership and durable death).

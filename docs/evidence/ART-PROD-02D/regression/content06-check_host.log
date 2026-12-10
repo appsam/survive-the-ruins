@@ -1,0 +1,46 @@
+Require graph: 81 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+[PROTO06] Mock path work/delivery with real reservation, Inventory, Power and revision checks passed
+[PROTO06] BOT-03 defense, obstruction, valid hit energy, follow catch-up and hysteresis passed
+[PROTO06] Max-rate consumption, integrated charging, depleted recall, docking and cargo-preserving destruction passed
+[PROTO06] Actual path-length early return, blackout hold, exact full charge and condition recheck passed
+[PROTO06] Real World barrier permit with heavy E and pickaxe wear, grade gate, recovery and permanent opening passed
+[PROTO06] Late path rejected after stop and stale lease; saved HP/E/ID, position and active time round-trip passed
+[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID
+[R14] The final movement units can reach the dock and start charging at zero
+[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once
+[R16] 240ms paths move both robots and both enemies with 200ms Power settlement
+[R16] 80ms paths move both robots and both enemies with 200ms Power settlement
+[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed
+[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage
+[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves
+[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed
+[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed
+[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed
+[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed
+[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit
+[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed
+[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected
+[PROTO06] Mock path work/delivery with real reservation, Inventory, Power and revision checks passed
+[PROTO06] BOT-03 defense, obstruction, valid hit energy, follow catch-up and hysteresis passed
+[PROTO06] Max-rate consumption, integrated charging, depleted recall, docking and cargo-preserving destruction passed
+[PROTO06] Actual path-length early return, blackout hold, exact full charge and condition recheck passed
+[PROTO06] Real World barrier permit with heavy E and pickaxe wear, grade gate, recovery and permanent opening passed
+[PROTO06] Late path rejected after stop and stale lease; saved HP/E/ID, position and active time round-trip passed
+[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID
+[R14] The final movement units can reach the dock and start charging at zero
+[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once
+[R16] 240ms paths move both robots and both enemies with 200ms Power settlement
+[R16] 80ms paths move both robots and both enemies with 200ms Power settlement
+[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed
+[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage
+[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves
+[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed
+[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed
+[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed
+[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed
+[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit
+[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed
+[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected
+[RobotRepair overlay] 6/6 real Building, Robot and Inventory plans: 4-stud range, holds, interruption, atomic payment/wear/HP and replay passed
+CONTENT-06: 30 milestones, automated kills, summon exclusion, stale replay, skin entitlement and unavailable lookup passed

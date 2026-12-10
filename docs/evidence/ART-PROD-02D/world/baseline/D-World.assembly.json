@@ -1,0 +1,15 @@
+{
+  "output": "/private/tmp/STR-ART-02D/world/baseline/D-World.rbxlx",
+  "sourcePlace": "/private/tmp/STR-ART-02D/world/tmp35gxl3qv/prepared.rbxlx",
+  "unchangedTreeHashes": {
+    "ReplicatedStorage": "f2a0aee38c0fbc668f448635bef7a7259e83fca6ed2a8bb12b143d2bf24ff1d7",
+    "ServerScriptService": "26bc9c08dc02381d2cf9c32f80a4c513c7ec309caa5d757bcb21ffda39c3c827",
+    "ServerStorage": "710efd412f44c9c538df4df12844473d6503bf4c50663b62358309bbfe0a91f8",
+    "Client": "db24cf7ded6b1c7f1175145cdcd30223291e55f14459e3a6587876d1cab88e49"
+  },
+  "overlayRevision": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70",
+  "productSha256": "54b0946ac942a4433cdb8319fd3751b6d3a8af789d1dec87ea7e52cf4dea6626",
+  "product": "/private/tmp/STR-ART-02D/product/D02-code.rbxlx",
+  "fixtureSha256": "ad21d07b63807d84c73835b3d71e52d88727001c1642ebac8d59fd290eb457cd",
+  "studioOnly": true
+}

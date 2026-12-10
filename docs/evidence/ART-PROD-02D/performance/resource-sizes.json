@@ -1,0 +1,84 @@
+{
+  "01D": {
+    "sha256": "03848b6f18a4925bd5f6bbe57d76a8dfee765557f2fc5930fe3c2f91182e3639",
+    "images": {
+      "Icons": {
+        "pixels": [
+          768,
+          528
+        ],
+        "decodedRGBABytes": 1622016,
+        "storedBase64Chars": 341008
+      },
+      "ProductIcons": {
+        "pixels": [
+          576,
+          432
+        ],
+        "decodedRGBABytes": 995328,
+        "storedBase64Chars": 792952
+      },
+      "ConsoleFrame": {
+        "pixels": [
+          144,
+          144
+        ],
+        "decodedRGBABytes": 82944,
+        "storedBase64Chars": 10808
+      }
+    },
+    "geometryBase64Chars": {
+      "FAC-01/LOD1": 25408,
+      "FAC-01/LOD0": 63748,
+      "FAC-17/LOD1": 21860,
+      "FAC-17/LOD0": 63748,
+      "FAC-20/LOD1": 9856,
+      "FAC-20/LOD0": 43812,
+      "FAC-21/LOD1": 12676,
+      "FAC-21/LOD0": 57952,
+      "BOT-01/LOD1": 41684,
+      "BOT-01/LOD0": 85076
+    }
+  },
+  "02D": {
+    "sha256": "ca1910b0d75b0179bba4a901821646a9d5a6de5bfca6cbe66a383c1ae90ab2c7",
+    "images": {
+      "Icons": {
+        "pixels": [
+          768,
+          528
+        ],
+        "decodedRGBABytes": 1622016,
+        "storedBase64Chars": 341008
+      },
+      "ProductIcons": {
+        "pixels": [
+          576,
+          432
+        ],
+        "decodedRGBABytes": 995328,
+        "storedBase64Chars": 810440
+      },
+      "ConsoleFrame": {
+        "pixels": [
+          144,
+          144
+        ],
+        "decodedRGBABytes": 82944,
+        "storedBase64Chars": 10808
+      }
+    },
+    "geometryBase64Chars": {
+      "FAC-01/LOD1": 28208,
+      "FAC-01/LOD0": 69236,
+      "FAC-17/LOD1": 23240,
+      "FAC-17/LOD0": 67592,
+      "FAC-20/LOD1": 10604,
+      "FAC-20/LOD0": 46352,
+      "FAC-21/LOD1": 13424,
+      "FAC-21/LOD0": 60492,
+      "BOT-01/LOD1": 43476,
+      "BOT-01/LOD0": 85188
+    }
+  }
+}

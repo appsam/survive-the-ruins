@@ -1,0 +1,5 @@
+Compiled Rojo server entry point and verified its require targets.
+Require graph: 81 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).
+CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).

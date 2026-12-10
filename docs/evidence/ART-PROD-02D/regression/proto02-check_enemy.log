@@ -1,0 +1,7 @@
+Require graph: 81 ModuleScripts, 0 unresolved edges, 0 cycles.
+CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).
+[CONTENT-01] lethal sweep, robot cursor, repeated pending operation and durable death passed
+[CONTENT-01] all five definitions; ranged reach, regional exclusion, DAY 15 breaker facility attack passed
+[CONTENT-01] B independent, ranged dodge/hit, 4+4 summons, no child loot, exit reset, repeat rewards and save passed
+[LAST-SURVIVAL] DAY 1 walker facility override, robot damage, cadence and DAY 2 reset passed
+PROTO-02 passed: 8 scenario groups (CT-04/05/07 and RISK-PATH-01 reproduction).

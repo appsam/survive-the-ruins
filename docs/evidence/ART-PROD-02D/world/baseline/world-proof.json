@@ -1,0 +1,347 @@
+{
+  "scenePerformance": [],
+  "assembly": {
+    "output": "/private/tmp/STR-ART-02D/world/baseline/D-World.rbxlx",
+    "sourcePlace": "/private/tmp/STR-ART-02D/world/tmp35gxl3qv/prepared.rbxlx",
+    "unchangedTreeHashes": {
+      "ReplicatedStorage": "f2a0aee38c0fbc668f448635bef7a7259e83fca6ed2a8bb12b143d2bf24ff1d7",
+      "ServerScriptService": "26bc9c08dc02381d2cf9c32f80a4c513c7ec309caa5d757bcb21ffda39c3c827",
+      "ServerStorage": "710efd412f44c9c538df4df12844473d6503bf4c50663b62358309bbfe0a91f8",
+      "Client": "db24cf7ded6b1c7f1175145cdcd30223291e55f14459e3a6587876d1cab88e49"
+    },
+    "overlayRevision": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70",
+    "productSha256": "54b0946ac942a4433cdb8319fd3751b6d3a8af789d1dec87ea7e52cf4dea6626",
+    "product": "/private/tmp/STR-ART-02D/product/D02-code.rbxlx",
+    "fixtureSha256": "ad21d07b63807d84c73835b3d71e52d88727001c1642ebac8d59fd290eb457cd",
+    "studioOnly": true
+  },
+  "phases": {
+    "day": {
+      "seconds": 240,
+      "scene": "PARTIAL",
+      "phase": "day",
+      "grade": 0.07500000298023224,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "DAY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": false,
+      "clock": 11.343610763549805,
+      "brightness": 2.299999952316284,
+      "radius": 24,
+      "triangles": 25253
+    },
+    "sunset": {
+      "seconds": 525,
+      "scene": "PARTIAL",
+      "phase": "sunset",
+      "grade": 0.05100063979625702,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "DAY",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 17.68138885498047,
+      "brightness": 1.1266980171203613,
+      "radius": 24,
+      "triangles": 25253
+    },
+    "night": {
+      "seconds": 568,
+      "scene": "PARTIAL",
+      "phase": "night",
+      "grade": 0.029999999329447746,
+      "light": {
+        "enabled": true,
+        "range": 24,
+        "pos": [
+          -262,
+          1.5,
+          -246
+        ]
+      },
+      "period": "NIGHT",
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "day": 1,
+      "sight": true,
+      "clock": 19.915555953979492,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "triangles": 25253
+    }
+  },
+  "nightSwitch": [
+    {
+      "enabled": true,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 568,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -238.64376831054688,
+        26.934284210205078,
+        -231.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "scene": "PARTIAL"
+    },
+    {
+      "enabled": false,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 640,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -253.64376831054688,
+        26.934284210205078,
+        -234.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "scene": "PARTIAL"
+    },
+    {
+      "enabled": true,
+      "range": 24,
+      "pos": [
+        -262,
+        1.5,
+        -246
+      ],
+      "period": "NIGHT",
+      "seconds": 652,
+      "brightness": 0.10000000149011612,
+      "radius": 24,
+      "camera": [
+        -253.64376831054688,
+        26.934284210205078,
+        -234.64376831054688,
+        0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834,
+        0,
+        0.5735763311386108,
+        0.8191521167755127,
+        -0.7071067690849304,
+        -0.5792279839515686,
+        0.40557971596717834
+      ],
+      "scene": "PARTIAL"
+    }
+  ],
+  "setup": [
+    "Robot setup READY"
+  ],
+  "commands": [
+    {
+      "ok": true,
+      "revision": 715,
+      "payload": {
+        "robotId": "bae9bd9f-f514-4f97-a9e6-24249faabd5b"
+      },
+      "command": "Robot.RequestCharge",
+      "seq": 3,
+      "code": "OK"
+    }
+  ],
+  "lights": [
+    {
+      "ok": false,
+      "revision": 475,
+      "enabled": false,
+      "code": "NOT_READY"
+    },
+    {
+      "ok": false,
+      "revision": 485,
+      "enabled": true,
+      "code": "NOT_READY"
+    },
+    {
+      "ok": true,
+      "revision": 4998,
+      "enabled": false,
+      "code": "OK"
+    },
+    {
+      "ok": true,
+      "revision": 5404,
+      "enabled": true,
+      "code": "OK"
+    }
+  ],
+  "charges": [
+    {
+      "ok": true,
+      "revision": 715,
+      "seq": 3,
+      "code": "OK"
+    }
+  ],
+  "phasesAtSeconds": {
+    "day": 240,
+    "sunset": 525,
+    "night": 568
+  },
+  "robotPoses": [
+    "HIT",
+    "IDLE",
+    "MOVE"
+  ],
+  "robotEffects": {
+    "charge": 5,
+    "servo": 0
+  },
+  "authorityActiveStates": [
+    "CHARGING",
+    "IDLE",
+    "MANUAL_STOP",
+    "NO_PATH",
+    "QUEUE_CHARGE",
+    "RETURN_CHARGE"
+  ],
+  "chargeEnergy": [
+    70.72623333333334,
+    71.60123333333334,
+    72.44873333333334,
+    73.28206666666667,
+    74.12873333333333,
+    74.96206666666667,
+    75.8104,
+    76.68456666666667,
+    77.50456666666666,
+    78.33706666666667,
+    79.18456666666667,
+    80.03123333333333,
+    80.87873333333333,
+    81.75373333333333,
+    82.55956666666667
+  ],
+  "visibleCModels": {
+    "FAC-21": [
+      "LOD1",
+      "91a1aea0b4553839ac010ee87e094c7c09e183811980a63ba8fad5aa975b21f0",
+      0
+    ],
+    "BOT-01": [
+      "LOD1",
+      "6d04d4e04e8641aa803698c520dd26c8fdd13af3c584bd258d1e402558efa7d8",
+      6
+    ],
+    "FAC-01": [
+      "LOD1",
+      "fb56f819691e71ec526c662fe24e8d8cc4822502f767f7aa45eb9335293ba514",
+      0
+    ],
+    "FAC-17": [
+      "LOD1",
+      "d5cff94bef207b05f046d60b5c0fd26a3014e64e61306e4c953030f5a50c8024",
+      0
+    ]
+  },
+  "artState": [
+    "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70 OUTSIDE 0 0 0",
+    "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70 PARTIAL 18 25253 5"
+  ],
+  "errors": [
+    "S01-ORE-02 Players.QA.PlayerScripts.S01ArtQAVisual:71: editable mesh budget exhausted",
+    "S01-STONE-01 Players.QA.PlayerScripts.S01ArtQAVisual:71: editable mesh budget exhausted",
+    "area:-3:-3 Players.QA.PlayerScripts.S01ArtQAVisual:71: editable mesh budget exhausted",
+    "area:-5:-4 Players.QA.PlayerScripts.S01ArtQAVisual:71: editable mesh budget exhausted",
+    "area:-3:-4 Players.QA.PlayerScripts.S01ArtQAVisual:71: editable mesh budget exhausted"
+  ],
+  "captures": {
+    "day.jpg": "e13fc094d44611a2b3e0a6499d11fb3667b9915ac061b91fc65936cf3b014248",
+    "light-off.jpg": "53b5ea87d37e1f2e5b9c10e866ea44d1d931c2a709e3874ad1a8e47505803ea5",
+    "light-on.jpg": "95bfd57b38764cc16b79dde89a0b9240533847b74a667455749d43a8d84bbe98",
+    "night-preview.jpg": "eb51498d2ccb06791fbb4b09e7cebb075aa4fbfc622efc82221c87271e196314",
+    "robot-charging.jpg": "362ca596573931a96144d46319f281852ca921f7df827f4efd5b4758bb54356d",
+    "night.jpg": "81e57815600e500447ddd69294df3092a415f99efc1427da24070d1a650937a0",
+    "sunset.jpg": "c8b2c6d797e3eaa5ce95db9a650745efad0f1e9789945442a4579130a4ab691f",
+    "cycle.mp4": "8e0f654a3e2013362d91afa9f8ff1fc8e9844bf0c82ce5d2ab123d17e6bb65f5",
+    "lighting.mp4": "348a023f5aa0083aa1045571c1a6db18a2bf5d2fcbddf33fd87c7d40bfa0f764",
+    "charge.mp4": "3fa1a0a683f56f13fbf1d4d65d9c29d0c0e8a327c16d2bd5ab565c44e4589b6f"
+  }
+}
