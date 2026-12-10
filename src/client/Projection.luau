@@ -8,6 +8,14 @@ export type Item = GameplayView.Item
 export type Build = GameplayView.Build
 export type View = GameplayView.View
 
+local ItemNames = require("./interface/ItemNames")
+
+local function itemContentId(item: Item): string?
+	if item.contentId then return item.contentId end
+	local legacy = ItemNames[item.name]
+	return if legacy then legacy.id else nil
+end
+
 local function accepts(current: Protocol.FullSync?, last: View?, nextView: View): boolean
 	return current ~= nil
 		and nextView.version == Protocol.VERSION
@@ -17,4 +25,4 @@ local function accepts(current: Protocol.FullSync?, last: View?, nextView: View)
 		and (last == nil or nextView.viewRevision > last.viewRevision)
 end
 
-return table.freeze({ accepts = accepts })
+return table.freeze({ accepts = accepts, itemContentId = itemContentId })

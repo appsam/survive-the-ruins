@@ -7,6 +7,21 @@ local function new()
 	local latest: Protocol.FullSync? = nil
 	local generation = 0
 
+	-- A snapshot request returns a SESSION handshake even if the owner revision is unchanged.
+	local function confirms(message: Protocol.SyncMessage): boolean
+		if not latest or message.v ~= Protocol.VERSION or message.kind == "DELTA" then
+			return false
+		end
+		local full: Protocol.FullSync
+		if message.kind == "SESSION" then
+			if message.generation ~= generation then return false end
+			full = message.snapshot
+		else
+			full = message
+		end
+		return Value.equal((full :: unknown) :: Value.Data, (latest :: unknown) :: Value.Data)
+	end
+
 	local function receiveWithGap(message: Protocol.SyncMessage): (boolean, boolean)
 		if message.v ~= Protocol.VERSION then
 			return false, false
@@ -88,8 +103,9 @@ local function new()
 			return accepted
 		end,
 		receiveWithGap = receiveWithGap,
+		confirms = confirms,
 	})
 end
 
 local state = new()
-return table.freeze({ new = new, read = state.read, receive = state.receive, receiveWithGap = state.receiveWithGap })
+return table.freeze({ new = new, read = state.read, receive = state.receive, receiveWithGap = state.receiveWithGap, confirms = state.confirms })

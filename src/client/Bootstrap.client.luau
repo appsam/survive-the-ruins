@@ -11,45 +11,53 @@ local ClientState = require("./ClientState")
 local ClientCommands = require("./ClientCommands")
 local Projection = require("./Projection")
 local PresentationMath = require("./presentation/PresentationMath")
+local ViewChanges = require("./ViewChanges")
 local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 
 if not RunService:IsStudio() or game.GameId ~= 0 or game.PlaceId ~= 0 then
 	return
 end
-local English = require("./interface/English")
+local Localization = require("./interface/localization/Localization")
+local LegacyKeys = require("./interface/localization/LegacyKeys")
+local LocalizationService = game:GetService("LocalizationService")
 local ItemNames = require("./interface/ItemNames")
 local Journal = require("./interface/Journal")
 local Collection = require("./interface/Collection")
-local namesById: {[string]: string} = {}
-for korean, entry in ItemNames do namesById[entry.id] = korean end
+local WorkshopTelemetry = require("./interface/WorkshopTelemetry")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local function defaultPreference(key: string, value: string | number)
 	if playerGui:GetAttribute("Content05" .. key) == nil then playerGui:SetAttribute("Content05" .. key, value) end
 end
-defaultPreference("Language", if string.sub(player.LocaleId:lower(), 1, 2) == "ko" then "ko" else "en")
+defaultPreference("Language", "auto")
 defaultPreference("Quality", "Auto")
 for _, key in { "MasterVolume", "EffectsVolume", "AmbientVolume" } do defaultPreference(key, 1) end
-local statusNames: {[string]: string} = {
-	IDLE="대기 중", MOVING="이동 중", WORKING="작업 중", DELIVERING="운반 중", WAIT_RESOURCE="자원 대기",
-	WAIT_STORAGE="보관함 대기", NO_PATH="경로 없음", MANUAL_STOP="수동 정지", RETURN_CHARGE="귀환 중",
-	QUEUE_CHARGE="충전 대기", CHARGING="충전 중", LOW_ENERGY="전력 부족", DEPLETED="방전",
-	FOLLOW="동행", DEFEND="방어", EXPLORE="개척", HARVEST="채집", COLLECT="수거", HARVEST_CARRY="채집",
-}
-local function tr(source: string): string
-	source = statusNames[source] or source
-	if playerGui:GetAttribute("Content05Language") == "ko" then return source end
-	local item = ItemNames[source]
-	return English[source] or (if item then item.en else source)
+local function resolvedLocale(): string
+	local preference = playerGui:GetAttribute("Content05Language")
+	return Localization.resolve(if type(preference) == "string" then preference else nil, LocalizationService.RobloxLocaleId)
+end
+local locale = resolvedLocale()
+local function tx(key: string, args: Localization.Arguments?): string
+	return Localization.text(locale, key, args)
+end
+local function formatNumber(value: number): string
+	return Localization.number(value, locale)
 end
 local function contentName(id: string): string
-	return tr(namesById[id] or id)
+	return Localization.content(locale, id)
+end
+local function tr(source: string): string
+	if Localization.has(source) then return tx(source) end
+	local key = LegacyKeys[source]
+	if key then return tx(key) end
+	if Localization.has("status." .. source) then return tx("status." .. source) end
+	local item = ItemNames[source]
+	return if item then contentName(item.id) else source
 end
 type RecipeInfo = { id: string, outputId: string, stationTypeId: string?, durationSeconds: number?,
 	ingredients: {{contentId: string, required: number, bag: number, storage: number?}}?, canStart: boolean?, reason: string? }
 type AccountView = {
 	recipeBook: {RecipeInfo}?,
-	jobProgress: {stationId: string, jobId: string, remainingSeconds: number, status: string}?,
 	weaponDetail: { reserve: number?, reloading: boolean? }?,
 	durabilityCaps: {[string]: number}?,
 	collectOptions: Collection.Options?,
@@ -58,6 +66,113 @@ type AccountView = {
 	offers: { [string]: { price: number?, owned: boolean? } }?,
 }
 type View = Projection.View & AccountView
+local Instrument = (function()
+	-- Native HUD instruments share a small set of materials with the equipment sheets.
+	local Instrument = {}
+	local ink = Color3.fromRGB(20, 31, 28)
+	local bone = Color3.fromRGB(245, 237, 214)
+	local brass = Color3.fromRGB(238, 177, 91)
+	local steel = Color3.fromRGB(102, 125, 111)
+	local cyan = Color3.fromRGB(143, 210, 193)
+
+	local function plate(parent: Instance, name: string, size: UDim2, position: UDim2, color: Color3): Frame
+		local part = Instance.new("Frame")
+		part.Name, part.Size, part.Position = name, size, position
+		part.BorderSizePixel, part.BackgroundColor3, part.Parent = 0, color, parent
+		return part
+	end
+
+	function Instrument.edge(parent: GuiObject, color: Color3, transparency: number): UIStroke
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color, edge.Thickness, edge.Transparency, edge.Parent = color, 1, transparency, parent
+		return edge
+	end
+
+	local function lettering(parent: Instance, name: string, text: string, size: UDim2, pos: UDim2, fontSize: number): TextLabel
+		local caption = Instance.new("TextLabel")
+		caption.Name, caption.Text = name, text
+		caption.Size, caption.Position = size, pos
+		caption.Font, caption.TextSize, caption.TextColor3 = Enum.Font.GothamBold, fontSize, bone
+		caption.TextXAlignment, caption.TextWrapped = Enum.TextXAlignment.Left, true
+		caption.BackgroundTransparency, caption.Parent = 1, parent
+		return caption
+	end
+
+	function Instrument.startup(playerGui: Instance, title: string, message: string)
+		local screen = Instance.new("ScreenGui")
+		screen.Name, screen.ResetOnSpawn, screen.DisplayOrder = "RunEntry", false, 8
+		screen.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+		screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		local panel = plate(screen, "LoadingCard", UDim2.new(.78, 0, 0, 108), UDim2.fromScale(.5,.52), ink)
+		panel.AnchorPoint = Vector2.new(.5,.5)
+		local limit = Instance.new("UISizeConstraint")
+		limit.MaxSize, limit.Parent = Vector2.new(486,108), panel
+		Instrument.edge(panel, steel, .12)
+		plate(panel, "Stripe", UDim2.fromOffset(5,108), UDim2.fromOffset(0,0), brass)
+		local heading = lettering(panel,"Title",title,UDim2.new(1,-42,0,49),UDim2.fromOffset(22,12),27)
+		local detail = lettering(panel,"State",message,UDim2.new(1,-42,0,38),UDim2.fromOffset(22,60),16)
+		detail.TextColor3 = cyan
+		screen.Parent = playerGui
+		return function(ready: boolean, nextTitle: string, phase: string)
+			screen.Enabled = not ready
+			if not ready then heading.Text, detail.Text = nextTitle, phase end
+		end
+	end
+
+	function Instrument.vitals(parent: Frame)
+		local cross = plate(parent,"HealthMark",UDim2.fromOffset(13,4),UDim2.fromOffset(10,17),cyan)
+		plate(cross,"Vertical",UDim2.fromOffset(4,13),UDim2.fromOffset(5,-4),cyan)
+		local ration = plate(parent,"RationMark",UDim2.fromOffset(11,9),UDim2.fromOffset(11,44),brass)
+		ration.Rotation = -25
+		plate(ration,"Wrap",UDim2.fromOffset(3,9),UDim2.fromOffset(4,0),ink)
+	end
+
+	function Instrument.dial(parent: Frame): Frame
+		local face = plate(parent,"Dial",UDim2.fromOffset(42,42),UDim2.fromOffset(8,12),ink)
+		local rim = Instance.new("UICorner")
+		rim.CornerRadius, rim.Parent = UDim.new(1,0), face
+		Instrument.edge(face,steel,.15)
+		-- Nine daylight divisions and three night divisions represent the world cycle.
+		for tick = 0,11 do
+			local angle = math.rad(30*tick-90)
+			local mark = plate(face,"Tick",UDim2.fromOffset(2,4),
+				UDim2.fromOffset(21 + 17*math.cos(angle),21 + 17*math.sin(angle)), if tick < 9 then brass else cyan)
+			mark.AnchorPoint, mark.Rotation = Vector2.new(.5,.5), 30*tick
+		end
+		local hand = plate(face,"Pointer",UDim2.fromOffset(2,28),UDim2.fromScale(.5,.5),ink)
+		hand.BackgroundTransparency, hand.AnchorPoint = 1, Vector2.new(.5,.5)
+		plate(hand,"Needle",UDim2.fromOffset(2,14),UDim2.fromOffset(0,0),bone)
+		return hand
+	end
+
+	function Instrument.band(parent: GuiObject, name: string, size: UDim2, pos: UDim2): TextLabel
+		local band = lettering(parent,name,"",size,pos,14)
+		band.TextXAlignment = Enum.TextXAlignment.Center
+		band.BackgroundColor3, band.BackgroundTransparency = ink, 0
+		Instrument.edge(band,steel,.32)
+		band.Visible = false
+		return band
+	end
+
+	function Instrument.sheet(panel: Frame)
+		plate(panel,"BrassEdge",UDim2.new(0,58,0,3),UDim2.fromOffset(0,0),brass)
+		plate(panel,"Seam",UDim2.new(1,-24,0,1),UDim2.fromOffset(12,51),steel)
+	end
+
+	function Instrument.paperRow(frame: TextLabel)
+		frame.BackgroundColor3, frame.BackgroundTransparency = Color3.fromRGB(238,229,205), 0
+		frame.TextColor3, frame.TextXAlignment = Color3.fromRGB(35,48,40), Enum.TextXAlignment.Left
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0,12), UDim.new(0,12)
+		pad.PaddingTop, pad.PaddingBottom = UDim.new(0,5), UDim.new(0,5)
+		pad.Parent = frame
+		frame.AutomaticSize = Enum.AutomaticSize.Y
+	end
+
+	return table.freeze(Instrument)
+end)()
+local entryDisplay = Instrument.startup(playerGui, tx("ui.start.survive.the.ruins"), tx("ui.load.preparing.world"))
 local remotes = ReplicatedStorage:WaitForChild("CoreRemotes")
 local sync = remotes:WaitForChild("StateSync") :: RemoteEvent
 local command = remotes:WaitForChild("Command") :: RemoteEvent
@@ -67,14 +182,23 @@ local preview = if fixtures then fixtures:WaitForChild("Exchange") :: RemoteEven
 local gameplayView = if not preview then remotes:WaitForChild("GameplayView") :: RemoteEvent else nil
 local world = Workspace:WaitForChild("WorldView")
 local projection: View? = nil
+local latestViewRevision = 0
+local missingRevision: number? = nil
+local function worldUnavailable(): boolean
+	local phase = world:GetAttribute("Phase")
+	return phase == "LOAD_FAILED" or phase == "PAUSED_STORAGE" or phase == "SESSION_LOST"
+end
+local function authorityUnavailable(): boolean
+	return missingRevision ~= nil or worldUnavailable()
+end
 
 local palette = {
-	ink = Color3.fromRGB(24, 34, 33),
+	ink = Color3.fromRGB(20, 31, 28),
 	panel = Color3.fromRGB(34, 48, 44),
-	control = Color3.fromRGB(57, 74, 67),
+	control = Color3.fromRGB(49, 68, 59),
 	paper = Color3.fromRGB(241, 240, 222),
 	muted = Color3.fromRGB(180, 198, 181),
-	green = Color3.fromRGB(137, 206, 151),
+	green = Color3.fromRGB(156, 213, 187),
 	amber = Color3.fromRGB(248, 197, 110),
 	red = Color3.fromRGB(238, 148, 123),
 }
@@ -90,7 +214,7 @@ local function box(parent: Instance, name: string, size: UDim2, position: UDim2)
 	frame.BackgroundColor3 = palette.ink
 	frame.BorderSizePixel = 0
 	frame.Parent = parent
-	round(frame, 8)
+	round(frame, 2)
 	return frame
 end
 local function label(parent: Instance, name: string, text: string, size: UDim2, position: UDim2): TextLabel
@@ -112,7 +236,8 @@ local function button(parent: Instance, name: string, text: string, size: UDim2,
 	node.BorderSizePixel = 0
 	node.TextWrapped = true
 	node.Parent = parent
-	round(node, 7)
+	round(node, 3)
+	Instrument.edge(node, palette.muted, .68)
 	return node
 end
 
@@ -141,40 +266,48 @@ task.spawn(function()
 	end
 end)
 
-local status = box(gui, "Vitals", UDim2.fromOffset(176, 67), UDim2.fromOffset(12, 8))
-local hp = label(status, "HP", tr("체력  —"), UDim2.new(1, -20, 0, 29), UDim2.fromOffset(10, 3))
-local hunger = label(status, "Hunger", tr("포만감  —"), UDim2.new(1, -20, 0, 29), UDim2.fromOffset(10, 32))
+local status = box(gui, "Vitals", UDim2.fromOffset(193, 67), UDim2.fromOffset(12, 8))
+Instrument.edge(status, palette.muted, .52)
+Instrument.vitals(status)
+local hp = label(status, "HP", tx("ui.common.hp.2"), UDim2.new(1, -37, 0, 29), UDim2.fromOffset(29, 3))
+local hunger = label(status, "Hunger", tx("ui.common.hunger.2"), UDim2.new(1, -37, 0, 29), UDim2.fromOffset(29, 32))
+local armorBand = Instrument.band(status, "Armor", UDim2.new(1,0,0,26), UDim2.new(0,0,1,4))
 hp.TextColor3, hunger.TextColor3 = palette.green, palette.amber
 hp.TextXAlignment, hunger.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Left
 local reload = button(gui, "Reload", "", UDim2.fromOffset(103, 44), UDim2.new(1, -12, 0, 82))
 reload.AnchorPoint, reload.Visible = Vector2.new(1, 0), false
-local clock = box(gui, "Clock", UDim2.fromOffset(129, 67), UDim2.new(1, -12, 0, 8))
+local clock = box(gui, "Clock", UDim2.fromOffset(136, 67), UDim2.new(1, -12, 0, 8))
 clock.AnchorPoint = Vector2.new(1, 0)
-local day = label(clock, "Day", tr("연결 대기"), UDim2.fromScale(1, 0.53), UDim2.fromOffset(0, 3))
+local clockHand = Instrument.dial(clock)
+local day = label(clock, "Day", tx("ui.common.connecting"), UDim2.new(1,-56,.48,0), UDim2.fromOffset(53, 3))
 day.Font = Enum.Font.GothamBold
-local phase = label(clock, "Phase", "—", UDim2.fromScale(1, 0.40), UDim2.fromScale(0, 0.53))
-phase.TextColor3, phase.TextSize = palette.muted, 12
+local phase = label(clock, "Phase", "—", UDim2.new(1,-56,.44,0), UDim2.new(0,53,.50,0))
+phase.TextColor3, phase.TextSize = palette.paper, 14
+day.TextWrapped, phase.TextWrapped = true, true
 
 local bar = box(gui, "Quickslots", UDim2.fromOffset(252, 56), UDim2.new(0.5, 0, 1, -12))
 bar.AnchorPoint = Vector2.new(0.5, 1)
+local weaponBand = Instrument.band(bar, "WeaponReadout", UDim2.fromOffset(282,40), UDim2.new(.5,0,0,-3))
+weaponBand.AnchorPoint = Vector2.new(.5,1)
+Instrument.edge(bar,palette.amber,.42)
 local slots: { TextButton } = {}
-local action = button(gui, "Action", tr("공격"), UDim2.fromOffset(103, 54), UDim2.new(1, -14, 1, -110))
+local action = button(gui, "Action", tx("ui.common.attack"), UDim2.fromOffset(103, 54), UDim2.new(1, -14, 1, -110))
 action.AnchorPoint = Vector2.new(1, 1)
 action.BackgroundColor3 = palette.amber
 action.TextColor3 = palette.ink
 local interact = button(gui, "Interact", "", UDim2.fromOffset(103, 48), UDim2.new(1, -14, 1, -170))
 interact.AnchorPoint, interact.Visible = Vector2.new(1, 1), false
-local notice = label(gui, "Notice", "", UDim2.new(0.8, 0, 0, 34), UDim2.new(0.5, 0, 1, -71))
+local notice = label(gui, "Notice", "", UDim2.new(0.8, 0, 0, 34), UDim2.new(0.5, 0, 1, -118))
 notice.AnchorPoint = Vector2.new(0.5, 1)
 notice.TextWrapped, notice.BackgroundColor3 = true, palette.ink
 notice.TextColor3 = palette.paper
 local toolbar = box(gui, "Tools", UDim2.fromOffset(242, 50), UDim2.fromOffset(12, 82))
-local openBag = button(toolbar, "Bag", tr("가방"), UDim2.fromOffset(65, 44), UDim2.fromOffset(3, 3))
+local openBag = button(toolbar, "Bag", tx("ui.common.bag"), UDim2.fromOffset(65, 44), UDim2.fromOffset(3, 3))
 local openFacilities =
-	button(toolbar, "Facilities", tr("제작·로봇"), UDim2.fromOffset(93, 44), UDim2.fromOffset(72, 3))
+	button(toolbar, "Facilities", tx("ui.common.workshop.2"), UDim2.fromOffset(93, 44), UDim2.fromOffset(72, 3))
 
-local openMenu = button(toolbar, "Menu", tr("메뉴"), UDim2.fromOffset(70, 44), UDim2.fromOffset(169, 3))
-openMenu.BackgroundColor3 = palette.green
+local openMenu = button(toolbar, "Menu", tx("ui.common.menu"), UDim2.fromOffset(70, 44), UDim2.fromOffset(169, 3))
+openMenu.BackgroundColor3 = palette.amber
 openMenu.TextColor3 = palette.ink
 local function arrangeHud()
 	local wide = gui.AbsoluteSize.X >= 652
@@ -188,7 +321,7 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeHud)
 arrangeHud()
 if preview then
 	local badge =
-		label(gui, "FixtureIndicator", tr("세부 기능 · 모의"), UDim2.fromOffset(126, 26), UDim2.fromOffset(12, 133))
+		label(gui, "FixtureIndicator", tx("ui.common.simulated.controls"), UDim2.fromOffset(126, 26), UDim2.fromOffset(12, 133))
 	badge.BackgroundColor3, badge.BackgroundTransparency = palette.ink, 0.12
 	badge.TextColor3, badge.TextSize = palette.amber, 12
 	round(badge, 6)
@@ -197,15 +330,16 @@ end
 local panel = box(gui, "Panel", UDim2.new(1, -24, 1, -20), UDim2.fromScale(0.5, 0.50))
 panel.AnchorPoint, panel.Visible, panel.Active = Vector2.new(0.5, 0.5), false, true
 panel.BackgroundColor3 = palette.panel
+Instrument.sheet(panel)
 local outline = Instance.new("UIStroke")
 outline.Color, outline.Transparency, outline.Thickness, outline.Parent = palette.green, .55, 1, panel
 local bounds = Instance.new("UISizeConstraint")
-bounds.MaxSize = Vector2.new(584, 612)
+bounds.MaxSize = Vector2.new(880, 640)
 bounds.Parent = panel
 local title = label(panel, "Title", "", UDim2.new(1, -166, 0, 50), UDim2.fromOffset(14, 0))
-title.TextXAlignment, title.TextSize = Enum.TextXAlignment.Left, 19
-local close = button(panel, "Close", tr("닫기"), UDim2.fromOffset(62, 44), UDim2.new(1, -68, 0, 4))
-local back = button(panel, "Back", tr("뒤로"), UDim2.fromOffset(62, 44), UDim2.new(1, -135, 0, 4))
+title.TextXAlignment, title.TextSize, title.Font, title.TextWrapped = Enum.TextXAlignment.Left, 20, Enum.Font.GothamBold, true
+local close = button(panel, "Close", tx("ui.common.close"), UDim2.fromOffset(62, 44), UDim2.new(1, -68, 0, 4))
+local back = button(panel, "Back", tx("ui.common.back"), UDim2.fromOffset(62, 44), UDim2.new(1, -135, 0, 4))
 panel.ZIndex = 5
 notice.ZIndex = 6
 local list = Instance.new("ScrollingFrame")
@@ -226,31 +360,6 @@ stack.Padding = UDim.new(0, 6)
 stack.SortOrder = Enum.SortOrder.LayoutOrder
 stack.Parent = list
 
-local feedbackText: { [string]: string } = {
-	NOT_OWNER = "권한이 없습니다", COOLDOWN = "재사용 대기 중", POWER_UNAVAILABLE = "전력 공급이 필요합니다",
-	DURABILITY_ZERO = "내구도가 부족합니다", STATION_BUSY = "작업대 사용 중", AMMO_EMPTY = "탄약이 없습니다",
-	REGION_LOCKED = "구역이 잠겨 있습니다", PAYMENT_PENDING = "부활 요청 처리 중", ENTITLEMENT_REQUIRED = "사용 권리가 필요합니다",
-	LIMIT_REACHED = "요청 한도 도달", CONFLICT = "다시 동기화해 주세요", STORAGE_UNAVAILABLE = "저장 연결 대기",
-	OK = "처리 완료",
-	PARTIAL = "일부만 옮겼습니다",
-	NOT_READY = "서버 동기화 대기 중",
-	OUT_OF_RANGE = "대상에 더 가까이 이동하세요",
-	BLOCKED = "경로가 막혀 있습니다",
-	INVENTORY_FULL = "가방에 빈 슬롯이 없습니다",
-	INSUFFICIENT_ITEMS = "재료가 부족합니다",
-	STALE_SESSION = "세션 다시 연결 중",
-	STALE_RUN = "현재 생존 기록을 확인 중",
-	STALE_REQUEST = "상태를 다시 확인 중",
-	INVALID_TARGET = "대상을 찾을 수 없습니다",
-	EMPTY_QUICKSLOT = "선택한 퀵슬롯이 비었습니다. 가방에서 장비를 지정하세요.",
-	WRONG_EQUIPMENT = "이 행동에 맞는 무기나 도구를 선택하세요.",
-	RATE_LIMITED = "잠시 후 다시 시도하세요",
-	TIMEOUT = "응답 지연 · 다시 시도하세요",
-	INVALID_STATE = "현재 사용할 수 없습니다",
-	BAD_REQUEST = "사용할 수 없는 요청입니다",
-	DEAD_PENDING = "사망 선택 화면을 확인하세요",
-	PRICE_UNAVAILABLE = "가격 정보를 불러올 수 없습니다",
-}
 local noticeIndex = 0
 local function message(text: string)
 	noticeIndex += 1
@@ -262,8 +371,17 @@ local function message(text: string)
 		end
 	end)
 end
+local unavailableSnapshot: Protocol.FullSync? = nil
+local function activeSnapshot(): boolean
+	local current = ClientState.read()
+	return current ~= nil and current ~= unavailableSnapshot and not authorityUnavailable() and current.fullSnapshot.runStatus == "ACTIVE"
+		and world:GetAttribute("Phase") == "ACTIVE"
+end
+
 local snapshotNeeded = true
-local requests = ClientCommands.new(ClientState.read, function(request)
+local requests = ClientCommands.new(function()
+		return if authorityUnavailable() then nil else ClientState.read()
+	end, function(request)
 	if preview and request.command ~= "Inventory.SelectQuickslot" then
 		preview:FireServer("command", request)
 	else
@@ -273,8 +391,13 @@ end, function(code)
 	if code == "STALE_SESSION" or code == "STALE_RUN" or code == "STALE_REQUEST" then
 		snapshotNeeded = true
 	end
-	message(if feedbackText[code] then tr(feedbackText[code]) else tr("요청 실패 · ") .. code)
+	message(tx("error." .. code))
 end, os.clock, function(commandName, payload, reply)
+	local receipt = reply.result
+	if commandName == "Craft.Claim" and reply.ok and receipt
+		and receipt.acceptedQuantity ~= nil and receipt.remainingQuantity ~= nil then
+		message(tx("ui.crafting.claimResult", {accepted = receipt.acceptedQuantity, remaining = receipt.remainingQuantity}))
+	end
 	cue:Fire(commandName, payload, reply.ok, reply.code, projection ~= nil and projection.weapon ~= nil)
 end)
 local hold = ClientCommands.hold(requests, os.clock)
@@ -293,9 +416,10 @@ end
 reload.Activated:Connect(reloadWeapon)
 local heldInput: InputObject? = nil
 
-type Sheet = "Bag" | "Loot" | "Facilities" | "Death" | "Menu" | "Map" | "Records" | "Milestones" | "Shop" | "Settings" | "Collect" | "Recipes"
+type Sheet = "Bag" | "Loot" | "Facilities" | "Death" | "Menu" | "Map" | "Records" | "Milestones" | "Shop" | "Settings" | "Collect" | "Destination" | "Recipes"
 local page: Sheet? = nil
 local confirmReset = false
+local recovery = { identity = "", pending = false, failed = false, asked = false }
 local useItem: string? = nil
 local placement: Projection.Build? = nil
 local ghost: Part? = nil
@@ -331,8 +455,7 @@ end
 local function selectSlot(index: number)
 	if page then return end
 	if placement then clearPreview() end
-	local current = ClientState.read()
-	if current and current.fullSnapshot.runStatus == "ACTIVE" then
+	if activeSnapshot() then
 		requests.send("Inventory.SelectQuickslot", { index = index }, nil, true)
 	end
 end
@@ -344,7 +467,7 @@ for index = 1, 5 do
 		UDim2.fromOffset(44, 46),
 		UDim2.fromOffset(5 + (index - 1) * 49, 5)
 	)
-	cell.TextWrapped, cell.TextSize = true, 11
+	cell.TextWrapped, cell.TextSize = true, 12
 	cell.Activated:Connect(function()
 		selectSlot(index)
 	end)
@@ -352,14 +475,14 @@ for index = 1, 5 do
 end
 
 local phaseLabels: { [string]: string } = {
-	AWAITING_AUTHORITY = "동기화 중",
-	LOADING = "불러오는 중",
-	LOAD_FAILED = "불러오기 실패",
-	PAUSED_STORAGE = "저장 연결 대기",
-	SAVING_TRANSITION = "저장 중",
-	SESSION_LOST = "세션 연결 끊김",
-	DEAD_PENDING = "사망",
-	CLOSING = "종료 중",
+	AWAITING_AUTHORITY = "ui.common.synchronizing",
+	LOADING = "ui.common.loading",
+	LOAD_FAILED = "ui.common.load.failed",
+	PAUSED_STORAGE = "error.STORAGE_UNAVAILABLE",
+	SAVING_TRANSITION = "ui.common.saving",
+	SESSION_LOST = "ui.common.session.disconnected",
+	DEAD_PENDING = "ui.common.run.ended",
+	CLOSING = "ui.common.closing",
 }
 local function meter(y: number, color: Color3)
 	local rail = box(status, "Track", UDim2.new(1, -20, 0, 3), UDim2.fromOffset(10, y))
@@ -429,49 +552,78 @@ end
 local artSlots: {[number]: string} = {}
 local function showHud()
 	local current = ClientState.read()
-	local full = if current then current.fullSnapshot else nil
-	hp.Text = if full then tr("체력  ") .. math.ceil(full.hp) .. " / 100" else tr("체력  —")
-	hunger.Text = if full then tr("포만감  ") .. math.ceil(full.hunger) .. " / 100" else tr("포만감  —")
+	local unavailable = authorityUnavailable()
+	if unavailable then unavailableSnapshot = current end
+	local full = if not unavailable and current and current ~= unavailableSnapshot then current.fullSnapshot else nil
+	if full then unavailableSnapshot = nil end
+	local data = if full then projection else nil
+	hp.Text = if full then tx("ui.hud.health") .. "   " .. formatNumber(math.ceil(full.hp)) .. " / " .. formatNumber(100) else tx("ui.common.hp.2")
+	hunger.Text = if full then tx("ui.common.hunger") .. "   " .. formatNumber(math.ceil(full.hunger)) .. " / " .. formatNumber(100) else tx("ui.common.hunger.2")
 	hpFill.Size = UDim2.fromScale(if full then math.clamp(full.hp / 100, 0, 1) else 0, 1)
 	hungerFill.Size = UDim2.fromScale(if full then math.clamp(full.hunger / 100, 0, 1) else 0, 1)
 	if full and full.hunger <= 30 then
-		hunger.Text = tr(if full.hunger <= 0 then "굶주림" elseif full.hunger <= 10 then "위험" else "주의") .. "   " .. math.ceil(full.hunger) .. " / 100"
+		hunger.Text = tx(if full.hunger <= 0 then "ui.common.starving" elseif full.hunger <= 10 then "ui.common.very.hungry" else "ui.common.hungry") .. "   " .. formatNumber(math.ceil(full.hunger)) .. " / " .. formatNumber(100)
 	end
 	hungerFill.BackgroundColor3 = if full and full.hunger <= 10 then palette.red else palette.amber
 	local currentDay, period = world:GetAttribute("Day"), world:GetAttribute("Period")
 	local activeSeconds, statusPhase = world:GetAttribute("ActiveSeconds"), world:GetAttribute("Phase")
-	day.Text = if currentDay and period
-		then string.format("%s %s  /  %s", tr("날짜"), tostring(currentDay), tr(if period == "NIGHT" then "밤" else "낮"))
-		else tr("연결 대기")
+	local knownTime = full ~= nil and type(activeSeconds) == "number" and type(currentDay) == "number" and (period == "DAY" or period == "NIGHT")
+	clockHand.Visible = knownTime
+	if type(activeSeconds) == "number" then clockHand.Rotation = (activeSeconds % 720) * .5 end
+	day.Text = if knownTime and type(currentDay) == "number" then tx("ui.hud.day.value", {value=currentDay}) else tx("ui.common.connecting")
 	local minutes = if type(activeSeconds) == "number" then math.floor(PresentationMath.clockHours(activeSeconds) * 60) % 1440 else nil
-	phase.Text = if statusPhase == "ACTIVE" and minutes
-		then string.format("%02d:%02d", math.floor(minutes / 60), minutes % 60)
-		else tr(phaseLabels[tostring(statusPhase)] or "대기 중")
-	local weapon = if projection then projection.weapon else nil
-	reload.Visible = weapon ~= nil
+	phase.Text = if statusPhase == "ACTIVE" and knownTime and minutes
+		then tx(if period == "NIGHT" then "ui.common.night" else "ui.common.day.2") .. "  " .. string.format("%02d:%02d", math.floor(minutes / 60), minutes % 60)
+		else tx(phaseLabels[tostring(statusPhase)] or "status.IDLE")
+	entryDisplay(full ~= nil and (statusPhase == "ACTIVE" or statusPhase == "DEAD_PENDING"),
+		tx("ui.start.survive.the.ruins"), if statusPhase == "ACTIVE" then tx("ui.load.checking.the.previous.run") else phase.Text)
+	local weapon = if data then data.weapon else nil
+	reload.Visible = weapon ~= nil and page == nil
+	weaponBand.Visible = weapon ~= nil and page == nil
 	if weapon then
-		local detail = if projection then projection.weaponDetail else nil
-		reload.Text = if detail and detail.reloading then tr("재장전 중")
-			elseif detail and detail.reserve ~= nil then tr("탄약") .. "  " .. weapon.loaded .. " / " .. detail.reserve
-			else string.format(tr("재장전 %d/%d"), weapon.loaded, weapon.capacity)
+		local detail = if data then data.weaponDetail else nil
+		reload.Text = if detail and detail.reloading then tx("ui.common.reloading") else tx("ui.common.reload.loaded.capacity", {loaded=weapon.loaded, capacity=weapon.capacity})
+		weaponBand.Text = if detail and detail.reserve ~= nil
+			then tx("ui.hud.ammunition", {loaded=weapon.loaded, capacity=weapon.capacity, reserve=detail.reserve})
+			else tx("ui.common.reload.loaded.capacity", {loaded=weapon.loaded, capacity=weapon.capacity})
+		if data then
+			for _, item in data.items do
+				if item.id ~= weapon.id then continue end
+				local cap = if data.durabilityCaps then data.durabilityCaps[item.id] else nil
+				if item.durability ~= nil and cap and cap > 0 then
+					weaponBand.Text ..= "\n" .. tx("ui.common.item.durability.value", {
+						item=if item.contentId then contentName(item.contentId) else tr(item.name),
+						value=formatNumber(item.durability) .. "/" .. formatNumber(cap),
+					})
+				end
+				break
+			end
+		end
 	end
+	armorBand.Visible = false
 	local hudItems: { [string]: Projection.Item } = {}
-	if projection then
-		for _, item in projection.items do
+	if data then
+		for _, item in data.items do
 			hudItems[item.id] = item
 		end
-		for _, item in projection.equipped do
+		for _, item in data.equipped do
 			hudItems[item.id] = item
+			if item.equipSlot == "ARMOR" then
+				local cap = if data.durabilityCaps then data.durabilityCaps[item.id] else nil
+				armorBand.Text = (if item.contentId then contentName(item.contentId) else tr(item.name))
+					.. (if item.durability ~= nil and cap and cap > 0 then "   " .. formatNumber(math.round(100*item.durability/cap)) .. "%" else "")
+				armorBand.Visible = page == nil
+			end
 		end
 	end
 	for index, cell in slots do
 		local selected = full ~= nil and full.selectedSlot == index
-		cell.BackgroundColor3 = if selected then palette.green else palette.control
+		cell.BackgroundColor3 = if selected then palette.amber else palette.control
 		cell.TextColor3 = if selected then palette.ink else palette.paper
-		local ref = if projection then projection.quickslots[index] else nil
+		local ref = if data then data.quickslots[index] else nil
 		local item = if ref then hudItems[ref] else nil
 		local name = if item then item.name else nil
-		local id = if name and ItemNames[name] then ItemNames[name].id else nil
+		local id = if item then Projection.itemContentId(item) else nil
 		if artSlots[index] ~= id then
 			local old = cell:FindFirstChild("Art")
 			if old then old:Destroy() end
@@ -486,16 +638,17 @@ local function showHud()
 			badge.TextStrokeTransparency, badge.TextStrokeColor3 = .3, palette.ink
 		end
 		local badge = count :: TextLabel
-		badge.Text = if item and item.quantity > 1 then "×" .. item.quantity else ""
+		badge.Text = if item and item.durability == 0 then "×" elseif item and item.quantity > 1 then "×" .. formatNumber(item.quantity) else ""
+		badge.TextColor3 = if item and item.durability == 0 then palette.red else palette.paper
 		badge.ZIndex = 2
-		local cap = if item and projection and projection.durabilityCaps then projection.durabilityCaps[item.id] else nil
+		local cap = if item and data and data.durabilityCaps then data.durabilityCaps[item.id] else nil
 		local durability = cell:FindFirstChild("Durability")
 		if cap and cap > 0 and item and item.durability then
 			local gauge = if durability and durability:IsA("Frame") then durability else box(cell, "Durability", UDim2.fromOffset(0,2), UDim2.new(0,2,1,-3))
-			gauge.ZIndex, gauge.BackgroundColor3 = 2, palette.amber
+			gauge.ZIndex, gauge.BackgroundColor3 = 2, if item.durability <= 0 then palette.red else palette.amber
 			gauge.Size = UDim2.fromOffset(math.clamp(item.durability/cap,0,1)*40,2)
 		elseif durability then durability:Destroy() end
-		cell.Text = tostring(index) .. (if artSlots[index] then "" else "\n" .. (if name then tr(name) else "—"))
+		cell.Text = tostring(index) .. (if artSlots[index] then "" else "\n" .. (if id then contentName(id) elseif name then tr(name) else "—"))
 	end
 end
 
@@ -505,11 +658,17 @@ local function row(text: string, key: string?, callback: (() -> ())?)
 		local control = button(list, key, text, UDim2.new(1, -8, 0, 44), UDim2.fromOffset(0, 0))
 		control.LayoutOrder = order
 		control.TextWrapped = true
+		control.AutomaticSize = Enum.AutomaticSize.Y
+		if key == "NewRun" then
+			control.BackgroundColor3, control.TextColor3 = Color3.fromRGB(117,54,41), palette.paper
+		elseif key == "Claim" or key == "RunRecipe" then
+			control.BackgroundColor3, control.TextColor3 = palette.amber, palette.ink
+		end
 		control.Activated:Connect(callback)
 	else
 		local line = label(list, "Detail", text, UDim2.new(1, -8, 0, 36), UDim2.fromOffset(0, 0))
 		line.LayoutOrder, line.TextWrapped = order, true
-		line.TextColor3 = palette.muted
+		Instrument.paperRow(line)
 	end
 end
 local setPage: (Sheet?) -> ()
@@ -518,19 +677,23 @@ local function heading(text: string)
 	header.LayoutOrder, header.BackgroundTransparency = #list:GetChildren() - 1, 1
 	local accent = box(header, "Accent", UDim2.fromOffset(3, 16), UDim2.fromOffset(1, 8))
 	accent.BackgroundColor3 = palette.amber
-	local caption = label(header, "Caption", tr(text), UDim2.new(1, -17, 1, 0), UDim2.fromOffset(13, 0))
+	local caption = label(header, "Caption", tx(text), UDim2.new(1, -17, 1, 0), UDim2.fromOffset(13, 0))
 	caption.TextColor3, caption.TextXAlignment, caption.Font = palette.amber, Enum.TextXAlignment.Left, Enum.Font.GothamBold
 end
 
 local function itemCard(item: Projection.Item)
 	local frame = box(list, "Item", UDim2.new(1, -8, 0, 54), UDim2.fromOffset(0, 0))
 	frame.LayoutOrder = #list:GetChildren() - 1
-	local def = ItemNames[item.name]
-	if def then artIn(frame, def.id, UDim2.fromOffset(46, 46), UDim2.fromOffset(4, 4)) end
-	local text = tr(item.name) .. (if item.durability then tr(" · 내구도 ") .. item.durability else "")
+	local id = Projection.itemContentId(item)
+	if id then artIn(frame, id, UDim2.fromOffset(46, 46), UDim2.fromOffset(4, 4)) end
+	local text = if id then contentName(id) else tr(item.name)
+	if item.durability ~= nil then
+		local cap = if projection and projection.durabilityCaps then projection.durabilityCaps[item.id] else nil
+		text = tx("ui.common.item.durability.value", {item=text, value=if cap then formatNumber(item.durability) .. "/" .. formatNumber(cap) else formatNumber(item.durability)})
+	end
 	local name = label(frame, "Name", text, UDim2.new(1, -128, 1, 0), UDim2.fromOffset(57, 0))
 	name.TextXAlignment, name.TextWrapped = Enum.TextXAlignment.Left, true
-	local quantity = label(frame, "Quantity", "×" .. item.quantity, UDim2.fromOffset(59, 54), UDim2.new(1, -65, 0, 0))
+	local quantity = label(frame, "Quantity", "×" .. formatNumber(item.quantity), UDim2.fromOffset(59, 54), UDim2.new(1, -65, 0, 0))
 	quantity.TextColor3, quantity.Font = palette.green, Enum.Font.GothamBold
 end
 
@@ -544,19 +707,22 @@ local function changeRow(key: string, caption: string, value: string, callback: 
 	panelRow.Activated:Connect(callback)
 end
 
+local RecoveryRights = require("./interface/RecoveryRights")
 local mapZoom = 1
 local updateMapPosition: (() -> ())? = nil
 local function mapPage(redraw: () -> ())
 	local map = selectedMap()
-	if not map then row(tr("지도 연결 대기"), nil, nil) return end
+	local active = Workspace:GetAttribute("ActiveMapName")
+	if type(active) == "string" and (not map or map.Name ~= active) then map = nil end
+	if not map then row(tx("ui.common.awaiting.map"), nil, nil) return end
 	local terrain = map:FindFirstChild("Terrain")
 	local ground = (if terrain then terrain:FindFirstChild("Ground") else nil) or map:FindFirstChild("Ground")
-	if not ground or not ground:IsA("BasePart") then row(tr("지도 연결 대기"), nil, nil) return end
+	if not ground or not ground:IsA("BasePart") then row(tx("ui.common.awaiting.map"), nil, nil) return end
 	local formal = map:FindFirstChild("Gates") ~= nil
 	local origin = ground.Position
 	local span = math.max(ground.Size.X, ground.Size.Z)
 	local width = math.max(150, list.AbsoluteSize.X - 8)
-	local base = math.max(148, math.min(width - 12, list.AbsoluteSize.Y - 12))
+	local base = math.max(148, math.min(width - 12, list.AbsoluteSize.Y - 12, 430))
 	local sideLegend = width - base >= 150 and base >= 185
 	local holder = box(list, "MapCanvas", UDim2.new(1, -8, 0, base + 8), UDim2.fromOffset(0, 0))
 	holder.LayoutOrder = #list:GetChildren() - 1
@@ -580,9 +746,16 @@ local function mapPage(redraw: () -> ())
 		stamp.Position, stamp.Size = coord(x, z), UDim2.fromScale(w / size, d / size)
 		stamp.BackgroundColor3, stamp.BorderSizePixel, stamp.ZIndex, stamp.Parent = color, 0, depth, chart
 	end
+	local function regionState(region: string): boolean?
+		if region == "S" then return true end
+		if region == "C" or region == "D" then return false end
+		local status = world:GetAttribute("Region" .. region)
+		if type(status) == "string" then return status == "OPEN" end
+		local observed = map:GetAttribute("Region" .. region .. "Open")
+		return if type(observed) == "boolean" then observed else nil
+	end
 	local function unlocked(region: string?): boolean
-		return region == nil or region == "S" or ((region == "A" or region == "B")
-			and (world:GetAttribute("Region" .. region) == "OPEN" or map:GetAttribute("Region" .. region .. "Open") == true))
+		return region == nil or regionState(region) == true
 	end
 	local function footprint(part: BasePart): (number, number)
 		local x, z = part.CFrame.RightVector, part.CFrame.LookVector
@@ -634,10 +807,16 @@ local function mapPage(redraw: () -> ())
 		mark.TextSize, mark.TextColor3, mark.Font = 13, color, Enum.Font.GothamBold
 		mark.BackgroundTransparency, mark.BackgroundColor3 = .15, palette.ink
 		round(mark, 3)
+		return mark
+	end
+	local startArea = map:FindFirstChild("Start")
+	local spawn = map:FindFirstChild("PlayerSpawn") or (if startArea then startArea:FindFirstChild("PlayerSpawn") else nil)
+	if spawn and spawn:IsA("SpawnLocation") then
+		local pin = tag("PlayerSpawn", spawn.Position, tx("ui.map.s.2"), palette.paper)
+		pin.AnchorPoint = Vector2.new(.5, 1)
 	end
 	local gates = map:FindFirstChild("Gates")
 	if gates then
-		tag("CentralDistrict", origin + Vector3.new(0,0,-span*.135), "S", palette.paper)
 		for i, region in {"A","B","C","D"} do
 			local sx, sz = if i%2 == 1 then -1 else 1, if i<3 then -1 else 1
 			local anchor = origin + Vector3.new(sx*span*.3,0,sz*span*.3)
@@ -654,13 +833,13 @@ local function mapPage(redraw: () -> ())
 	if arenas then
 		for _, arena in arenas:GetChildren() do
 			if arena:IsA("BasePart") and (arena.Name == "A" or arena.Name == "B") and unlocked(arena.Name) then
-				tag("Arena" .. arena.Name, arena.Position, "BOSS", palette.red)
+				tag("Arena" .. arena.Name, arena.Position, "◆", palette.red)
 			end
 		end
 	else
 		local trial = map:FindFirstChild("BossArena")
 		local floor = if trial then trial:FindFirstChild("ArenaFloor") else nil
-		if floor and floor:IsA("BasePart") and unlocked("A") then tag("ArenaA", floor.Position, "BOSS", palette.red) end
+		if floor and floor:IsA("BasePart") and unlocked("A") then tag("ArenaA", floor.Position, "◆", palette.red) end
 		local gate = if trial then trial:FindFirstChild("ExpansionBarrier") else nil
 		if gate and gate:IsA("Model") then tag("GateA", gate:GetPivot().Position, "A", palette.amber) end
 	end
@@ -678,11 +857,11 @@ local function mapPage(redraw: () -> ())
 		mapZoom = if mapZoom == 1 then 2 else 1
 		redraw()
 	end
-	local legendText = {HOUSE="주택", GROCERY="식료품점", REPAIR_SHOP="정비소", WAREHOUSE="창고", MEDICAL="의료소", POLICE="경찰서"}
+	local legendText = {HOUSE="ui.common.house", GROCERY="ui.common.grocery", REPAIR_SHOP="ui.common.garage", WAREHOUSE="ui.common.warehouse", MEDICAL="ui.common.clinic", POLICE="ui.common.police"}
 	local function keyLine(parent: Frame, n: number, name: string, tint: Color3)
 		local swatch = box(parent, "Swatch", UDim2.fromOffset(8,8), UDim2.fromOffset(7, n*20+7))
 		swatch.BackgroundColor3 = tint
-		local text = label(parent, "Key", tr(name), UDim2.new(1,-25,0,20), UDim2.fromOffset(21,n*20))
+		local text = label(parent, "Key", tx(name), UDim2.new(1,-25,0,20), UDim2.fromOffset(21,n*20))
 		text.TextSize, text.TextXAlignment = 13, Enum.TextXAlignment.Left
 	end
 	local detail
@@ -692,61 +871,81 @@ local function mapPage(redraw: () -> ())
 		detail = box(list,"Legend",UDim2.new(1,-8,0,188),UDim2.fromOffset(0,0))
 		detail.LayoutOrder = #list:GetChildren()-1
 	end
-	detail.BackgroundTransparency = 1
-	keyLine(detail,0,"현재 위치",palette.green)
-	keyLine(detail,1,"구역 입구",palette.amber)
-	keyLine(detail,2,"보스 전장",palette.red)
+	detail.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
+	keyLine(detail,0,"ui.common.your.position",palette.green)
+	keyLine(detail,1,"ui.common.gate",palette.amber)
+	keyLine(detail,2,"ui.common.arena",palette.red)
 	local visibleKinds = {"HOUSE","GROCERY","REPAIR_SHOP","WAREHOUSE","MEDICAL","POLICE"}
 	for i, kind in visibleKinds do keyLine(detail, i+2, legendText[kind], colors[kind]) end
 	if sideLegend and base >= 232 then
-		local toggle = button(detail,"MapZoom",tr(if mapZoom == 1 then "확대" else "축소") .. "    " .. mapZoom .. "×",UDim2.new(1,-8,0,44),UDim2.new(0,0,1,-44))
+		local toggle = button(detail,"MapZoom",tx(if mapZoom == 1 then "ui.common.zoom.in" else "ui.common.zoom.out") .. "    " .. mapZoom .. "×",UDim2.new(1,-8,0,44),UDim2.new(0,0,1,-44))
 		toggle.Activated:Connect(zoom)
 	else
-		changeRow("MapZoom",tr(if mapZoom == 1 then "확대" else "축소"), mapZoom .. "×", zoom)
+		changeRow("MapZoom",tx(if mapZoom == 1 then "ui.common.zoom.in" else "ui.common.zoom.out"), mapZoom .. "×", zoom)
 	end
 	local summary = {}
 	for _, key in if formal then {"A","B","C","D"} else {"A"} do
-		table.insert(summary, key .. " " .. tr(if unlocked(key) then "개방" else "잠김"))
+		local access = regionState(key)
+		table.insert(summary, key .. "  " .. (if access == nil then "—" elseif access then tx("ui.common.open") else tx("ui.common.locked")))
 	end
 	row(table.concat(summary, "    ·    "), nil, nil)
-	if formal then row("C / D    ·    " .. tr("추후 개방 예정"), nil, nil) end
+	if formal then row(tx("ui.map.boss.arena.no.access"), nil, nil) end
 end
-local metricLabel = { lifetimeActiveSeconds="누적 생존 시간", lifetimeCrafts="누적 제작", lifetimeDeaths="누적 사망", successfulRevives="성공 부활",
-	bestCompletedDays = "최고 완료일", bestNoDeathDays = "최장 무사망 생존일", lifetimeEnemyKills = "누적 적 처치",
-	lifetimeHarvestUnits = "누적 채집", lifetimeFacilitiesPlaced = "시설 건설", lifetimeRobotsClaimed = "로봇 제작",
-	regionFirstOpened = "구역 개방", lifetimeBossKills = "보스 처치", specialCraftFirstClaim = "최초 제작" }
+local metricLabel = { lifetimeActiveSeconds="ui.common.total.survival.time", lifetimeCrafts="ui.common.crafts.completed", lifetimeDeaths="ui.common.total.deaths", successfulRevives="ui.common.successful.revives",
+	bestCompletedDays = "ui.common.best.completed.days", bestNoDeathDays = "ui.common.best.deathless.days", lifetimeEnemyKills = "ui.common.enemies.defeated",
+	lifetimeHarvestUnits = "ui.common.resources.gathered", lifetimeFacilitiesPlaced = "ui.common.facilities.placed", lifetimeRobotsClaimed = "ui.common.robots.crafted",
+	regionFirstOpened = "ui.common.district.opened", lifetimeBossKills = "ui.common.boss.defeated", specialCraftFirstClaim = "ui.common.first.crafted" }
+local function dossier(caption: string, value: string, isRisk: boolean?)
+	local card = box(list, "Dossier", UDim2.new(1, -8, 0, 88), UDim2.fromOffset(0, 0))
+	card.LayoutOrder = #list:GetChildren() - 1
+	card.BackgroundColor3 = if isRisk then Color3.fromRGB(82, 46, 38) else Color3.fromRGB(232, 224, 201)
+	local rail = box(card, "Rule", UDim2.new(0, 4, 1, 0), UDim2.fromOffset(0, 0))
+	rail.BackgroundColor3 = if isRisk then palette.red else palette.amber
+	local titleLine = label(card, "Subject", caption, UDim2.new(1,-32,0,30), UDim2.fromOffset(16,4))
+	titleLine.TextXAlignment, titleLine.TextWrapped = Enum.TextXAlignment.Left, true
+	titleLine.TextColor3 = if isRisk then palette.paper else Color3.fromRGB(40,55,43)
+	local mainLine = label(card, "Value", value, UDim2.new(1,-32,0,49), UDim2.fromOffset(16,33))
+	mainLine.TextXAlignment, mainLine.TextWrapped, mainLine.Font = Enum.TextXAlignment.Left, true, Enum.Font.GothamBold
+	mainLine.TextSize = if isRisk then 15 else 19
+	mainLine.TextColor3 = if isRisk then palette.paper else Color3.fromRGB(26,44,34)
+end
 local function journalPage(data: View?, achievements: boolean)
 	local journal = if data then data.journal else nil
+	if not journal then
+		row(tx("ui.journal.waiting.for.account.records"), nil, nil)
+		return
+	end
 	if achievements then
-		if not journal then row(tr("계정 업적 연결 대기"), nil, nil) end
 		local lastMetric = ""
 		for _, milestone in Journal do
 			if lastMetric ~= milestone.metric then heading(metricLabel[milestone.metric]) end
 			lastMetric = milestone.metric
-			local name = if milestone.targetId then contentName(milestone.targetId) .. "  ·  " else ""
-			local state = if not journal or journal.milestones[milestone.id] == nil then "—" elseif journal.milestones[milestone.id] then tr("달성") else "○"
-			row(name .. tr(metricLabel[milestone.metric]) .. "  " .. milestone.threshold .. "     " .. state, nil, nil)
+			local target = milestone.targetId
+			local args: {[string]: string | number} = {count = milestone.threshold}
+			if target then
+				args.target = if string.sub(target, 1, 6) == "ENEMY-" then tx("enemy." .. target .. ".name")
+					elseif target == "A" or target == "B" then target else contentName(target)
+			end
+			local attained = journal.milestones[milestone.id]
+			row((if attained == nil then "—" elseif attained then "✓" else "○") .. "    " .. tx("achievement." .. milestone.metric, args), nil, nil)
 		end
-	else
-		local current = ClientState.read()
-		if current then
-			heading("이번 생존")
-			local dayNumber = world:GetAttribute("Day") or current.fullSnapshot.day
-			row(tr("날짜") .. "    " .. tostring(dayNumber), nil, nil)
-		end
-		heading("계정 기록")
-		if not journal then row(tr("기록 연결 대기"), nil, nil) end
-		row(tr("업적") .. "   ›", "Milestones", function() setPage("Milestones") end)
-		for _, field in {"bestCompletedDays","bestNoDeathDays","lifetimeEnemyKills","lifetimeHarvestUnits","lifetimeFacilitiesPlaced","lifetimeRobotsClaimed","lifetimeActiveSeconds","lifetimeCrafts","lifetimeDeaths","successfulRevives"} do
-			local count = if journal then journal.records[field] else nil
-			local value = if count == nil then "—" elseif field == "lifetimeActiveSeconds" then string.format("%d:%02d:%02d", math.floor(count/3600), math.floor(count/60)%60, count%60) else tostring(count)
-			row(tr(metricLabel[field]) .. "     " .. value, nil, nil)
-		end
+		return
+	end
+	local best = journal.records.bestCompletedDays
+	dossier(tx("ui.journal.best.completed.run"), if best ~= nil then tx("ui.journal.value.days", {value=best}) else "—")
+	row(tx("ui.journal.view.milestones") .. "   ›", "Milestones", function() setPage("Milestones") end)
+	heading("ui.common.current.run")
+	local current = ClientState.read()
+	row(if current then tx("ui.hud.day.value", {value=current.fullSnapshot.day}) else "—", nil, nil)
+	heading("ui.common.account.records")
+	for _, field in {"bestNoDeathDays","lifetimeEnemyKills","lifetimeHarvestUnits","lifetimeFacilitiesPlaced","lifetimeRobotsClaimed","lifetimeActiveSeconds","lifetimeCrafts","lifetimeDeaths","successfulRevives"} do
+		local count = journal.records[field]
+		local value = if count == nil then "—" elseif field == "lifetimeActiveSeconds" then tx("ui.craft.value.s", {value=count}) else formatNumber(count)
+		row(tx(metricLabel[field]) .. "     " .. value, nil, nil)
 	end
 end
 
 local themeIndex, subject = 1, 0
-local themeNames = {"탐사지기", "용접공", "야간 측량사"}
 local function shopPage(data: View?, redraw: () -> ())
 	local theme = string.format("THEME-%02d", themeIndex)
 	local bot = string.format("BOT-%02d", subject)
@@ -756,59 +955,84 @@ local function shopPage(data: View?, redraw: () -> ())
 	local offers = if data then data.offers else nil
 	local function offerText(key: string): string
 		local offer = if offers then offers[key] else nil
-		return if offer and offer.owned then tr("보유") elseif offer and offer.price ~= nil then string.format("R$ %d", offer.price) else "—"
+		return if not offer or offer.owned == nil then "—" elseif offer.owned then tx("ui.common.owned") else tx("ui.common.not.owned")
 	end
-	heading("스킨 미리보기")
+	heading("ui.common.skin.preview")
 	local card = box(list, "SkinPreview", UDim2.new(1, -8, 0, 155), UDim2.fromOffset(0, 0))
 	card.LayoutOrder = #list:GetChildren() - 1
-	local subjectName = if subject == 0 then tr("플레이어") else contentName(bot)
+	local subjectName = if subject == 0 then tx("ui.common.survivor") else contentName(bot)
 	local skinArt = artIn(card, skin, UDim2.fromScale(.52,1), UDim2.fromScale(.45,0), true)
-	local caption = label(card, "SkinName", tr(themeNames[themeIndex]), UDim2.fromScale(.48,.36), UDim2.fromScale(.04,.17))
+	local caption = label(card, "SkinName", tx("skin." .. theme .. ".name"), UDim2.fromScale(.48,.36), UDim2.fromScale(.04,.17))
 	caption.TextSize, caption.TextWrapped, caption.Font = 21, true, Enum.Font.GothamBold
 	caption.TextXAlignment, caption.TextColor3 = Enum.TextXAlignment.Left, palette.paper
 	local detail = label(card, "Subject", subjectName .. "   /   " .. offerText(string.format("PASS_SKIN_%02d", themeIndex)), UDim2.fromScale(.44,.35), UDim2.fromScale(.04,.51))
 	detail.TextWrapped, detail.TextXAlignment, detail.TextColor3 = true, Enum.TextXAlignment.Left, palette.green
-	if not skinArt then label(card, "ModelStatus", tr("표시할 모델이 없습니다"), UDim2.fromScale(.48,1), UDim2.fromScale(.50,0)).TextWrapped = true end
-	changeRow("Theme", tr("스킨 미리보기"), tr(themeNames[themeIndex]), function() themeIndex = themeIndex % 3 + 1 redraw() end)
-	changeRow("SkinSubject", tr("선택"), subjectName, function() subject = (subject + 1) % 7 redraw() end)
-	if not wardrobe then row(tr("권리 연결 대기"), nil, nil)
-	elseif wardrobe.owned[theme] == nil then row(tr("권리 연결 대기"), nil, nil)
-	elseif wardrobe.owned[theme] == false then row(tr("미보유"), nil, nil)
-	elseif not target then row(tr("로봇을 가까이에서 선택하세요"), nil, nil)
-	elseif wardrobe.equipped[target] == theme then row(tr("착용 중"), nil, nil)
+	if not skinArt then label(card, "ModelStatus", tx("ui.common.model.unavailable"), UDim2.fromScale(.48,1), UDim2.fromScale(.50,0)).TextWrapped = true end
+	changeRow("Theme", tx("ui.common.skin.preview"), tx("skin." .. theme .. ".name"), function() themeIndex = themeIndex % 3 + 1 redraw() end)
+	changeRow("SkinSubject", tx("ui.common.select"), subjectName, function() subject = (subject + 1) % 7 redraw() end)
+	local skinOffer = if offers then offers[string.format("PASS_SKIN_%02d", themeIndex)] else nil
+	if not wardrobe or not skinOffer or skinOffer.owned == nil then row(tx("ui.common.awaiting.entitlements"), nil, nil)
+	elseif not skinOffer.owned then row(tx("ui.common.not.owned"), nil, nil)
+	elseif not wardrobe.owned[theme] then row(tx("ui.common.awaiting.entitlements"), nil, nil)
+	elseif not target then row(tx("ui.common.approach.a.robot.to.equip.its.skin"), nil, nil)
+	elseif wardrobe.equipped[target] == theme then row(tx("ui.common.equipped"), nil, nil)
 	elseif wardrobe.canSelect then
-		row(tr("선택한 외형 착용"), "EquipSkin", function()
+		row(tx("ui.common.wear.selected.skin"), "EquipSkin", function()
 			local live = projection
-			local rights = if live then live.wardrobe else nil
+			if not live or not data or live.runId ~= data.runId or live.sessionNonce ~= data.sessionNonce or world:GetAttribute("Phase") ~= "ACTIVE" then return end
+			local rights = live.wardrobe
 			if not rights or not rights.canSelect or not rights.owned[theme] then return end
 			if subject > 0 and (not live or not live.robot or live.robot.id ~= target or live.robot.definitionId ~= bot) then return end
 			requests.send("Skin.Select", { targetKind = if subject == 0 then "PLAYER" else "ROBOT", targetId = if subject > 0 then target else nil, themeId = theme })
 		end)
-	else row(tr("보유"), nil, nil) end
-	heading("편의 상품")
-	row(tr("가방 슬롯 +6") .. "     " .. offerText("PASS_INV_06"), nil, nil)
-	row(tr("보관함 슬롯 +12") .. "     " .. offerText("PASS_STORAGE_12"), nil, nil)
-	if not offers then row(tr("상점·가격 연결 대기"), nil, nil) end
-	row(tr("부활권은 사망 화면에서 확인합니다"), nil, nil)
+	else row(tx("ui.common.owned"), nil, nil) end
+	heading("ui.common.capacity.upgrades")
+	row(tx("ui.common.bag.slots.6") .. "     " .. offerText("PASS_INV_06"), nil, nil)
+	row(tx("ui.common.storage.slots.12") .. "     " .. offerText("PASS_STORAGE_12"), nil, nil)
+	row(if offers then tx("ui.shop.sales.unavailable") else tx("ui.shop.waiting.for.offer.and.ownership"), nil, nil)
+	row(tx("ui.common.view.revive.options.after.a.run.ends"), nil, nil)
 end
 
+local choosingLanguage = false
 local function settingsPage(redraw: () -> ())
-	changeRow("Language", tr("언어"), if playerGui:GetAttribute("Content05Language") == "ko" then "한국어" else "English", function()
-		playerGui:SetAttribute("Content05Language", if playerGui:GetAttribute("Content05Language") == "ko" then "en" else "ko")
+	local preference = playerGui:GetAttribute("Content05Language")
+	local languageName = if type(preference) == "string" then Localization.names[preference] else nil
+	changeRow("Language", tx("ui.common.language"), languageName or tx("ui.settings.auto"), function()
+		choosingLanguage = not choosingLanguage
+		redraw()
 	end)
+	if choosingLanguage then
+		for index = 1, #Localization.order, 3 do
+			local group = box(list, "Languages", UDim2.new(1, -8, 0, 48), UDim2.fromOffset(0, 0))
+			group.LayoutOrder = #list:GetChildren() - 1
+			group.BackgroundTransparency = 1
+			for column = 0, 2 do
+				local choice = Localization.order[index + column]
+				if not choice then break end
+				local name = Localization.names[choice] or tx("ui.settings.auto")
+				local option = button(group, "Language_" .. choice, name, UDim2.new(1/3, -4, 1, 0), UDim2.fromScale(column/3, 0))
+				option.TextWrapped = true
+				if choice == preference then option.TextColor3 = palette.amber end
+				option.Activated:Connect(function()
+					choosingLanguage = false
+					if choice == preference then redraw() else playerGui:SetAttribute("Content05Language", choice) end
+				end)
+			end
+		end
+	end
 	local levels = {"Auto","Low","Medium","High"}
-	local labels = { Auto = "자동", Low = "낮음", Medium = "보통", High = "높음" }
+	local labels = { Auto = "ui.common.auto", Low = "ui.common.low", Medium = "ui.common.medium", High = "ui.common.high" }
 	local quality = playerGui:GetAttribute("Content05Quality")
-	changeRow("Quality", tr("그래픽 품질"), tr(labels[quality] or "자동"), function()
+	changeRow("Quality", tx("ui.common.graphics.quality"), tx(labels[quality] or "ui.common.auto"), function()
 		playerGui:SetAttribute("Content05Quality", levels[(table.find(levels, quality) or 0) % #levels + 1])
 		redraw()
 	end)
-	for _, preference in { {"MasterVolume","전체 음량"}, {"EffectsVolume","효과음"}, {"AmbientVolume","환경음"} } do
+	for _, preference in { {"MasterVolume","ui.common.master.volume"}, {"EffectsVolume","ui.common.effects"}, {"AmbientVolume","ui.common.ambience"} } do
 		local attribute = "Content05" .. preference[1]
 		local value = math.round((playerGui:GetAttribute(attribute) or 1) * 100)
 		local card = box(list, preference[1], UDim2.new(1, -8, 0, 50), UDim2.fromOffset(0, 0))
 		card.LayoutOrder = #list:GetChildren() - 1
-		local text = label(card, "Caption", tr(preference[2]) .. "   " .. value .. "%", UDim2.new(1, -120, 1, 0), UDim2.fromOffset(12, 0))
+		local text = label(card, "Caption", tx(preference[2]) .. "   " .. formatNumber(value) .. "%", UDim2.new(1, -120, 1, 0), UDim2.fromOffset(12, 0))
 		text.TextXAlignment = Enum.TextXAlignment.Left
 		for i, delta in {-10, 10} do
 			local adjust = button(card, if delta < 0 then "Lower" else "Raise", if delta < 0 then "−" else "+", UDim2.fromOffset(44,44), UDim2.new(1, -99 + (i-1)*50, 0,3))
@@ -822,6 +1046,59 @@ end
 
 local collectSelection: Collection.Selection = {}
 local collectRobot: string? = nil
+local recallReceipt: {robotId: string, token: string, nonce: string, runId: string}? = nil
+local function instrument(definitionId: string?, name: string, detail: string, model: boolean?)
+	local height = if model then 112 else 72
+	local card = box(list, "Instrument", UDim2.new(1,-8,0,height), UDim2.fromOffset(0,0))
+	card.LayoutOrder = #list:GetChildren() - 1
+	card.BackgroundColor3 = palette.control
+	local left = 12
+	if definitionId then
+		local side = if model then 96 else 54
+		if artIn(card, definitionId, UDim2.fromOffset(side,side), UDim2.fromOffset(8,8), model) then left += side + 4 end
+	end
+	local caption = label(card, "InstrumentName", name, UDim2.new(1,-left-8,.5,0),UDim2.fromOffset(left,0))
+	caption.TextColor3, caption.Font = palette.paper, Enum.Font.GothamBold
+	caption.TextWrapped, caption.TextXAlignment = true, Enum.TextXAlignment.Left
+	local value = label(card, "Reading", detail, UDim2.new(1,-left-8,.5,0),UDim2.new(0,left,.5,0))
+	value.TextColor3, value.TextWrapped, value.TextXAlignment = palette.amber, true, Enum.TextXAlignment.Left
+end
+
+local function powerReadings(data: View)
+	local supply = data.power
+	if not supply or supply.windowEndMs <= supply.windowStartMs or #supply.meters == 0 then
+		row(tx("ui.power.notMetered"), nil, nil)
+		return
+	end
+	local function flow(key: string, amount: number): string
+		local rate = WorkshopTelemetry.perMinute(amount, supply.windowStartMs, supply.windowEndMs)
+		return tx(key) .. "  " .. (if rate then tx("ui.power.value.e.min", {value=rate}) else "—")
+	end
+	for _, grid in WorkshopTelemetry.subtotals(supply.meters) do
+		local text = {}
+		if grid.generatedE ~= nil then table.insert(text, flow("ui.power.actual.output", grid.generatedE)) end
+		if grid.consumedE ~= nil then table.insert(text, flow("ui.power.actual.draw", grid.consumedE)) end
+		row(tx("ui.power.partial") .. "  ·  " .. grid.id, nil, nil)
+		row(table.concat(text, "   /   "), nil, nil)
+	end
+	for _, meter in supply.meters do
+		local values = {}
+		if meter.generatedE ~= nil then table.insert(values, flow("ui.power.actual.output", meter.generatedE)) end
+		if meter.consumedE ~= nil then table.insert(values, flow("ui.power.actual.draw", meter.consumedE)) end
+		if meter.storedE ~= nil then
+			table.insert(values, if meter.capacityE then tx("ui.power.value.value2.e", {value=meter.storedE, value2=meter.capacityE})
+				else tx("ui.power.value.e", {value=meter.storedE}))
+		end
+		local state = meter.generationStatus or meter.chargerSupply
+		if state and WorkshopTelemetry.meterKey[state] then table.insert(values, tx(WorkshopTelemetry.meterKey[state])) end
+		instrument(meter.definitionId, contentName(meter.definitionId) .. " · " .. meter.facilityId, table.concat(values,"   /   "))
+	end
+end
+
+local function storageLabel(s: Collection.Storage): string
+	return (if s.definitionId then contentName(s.definitionId) else tr(s.name)) .. "  ·  " .. s.id
+end
+
 local function collectionPage(data: View?, redraw: () -> ())
 	local robot = if data then data.robot else nil
 	local robotId = if robot and (robot.definitionId == "BOT-01" or robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05") then robot.id else nil
@@ -836,53 +1113,62 @@ local function collectionPage(data: View?, redraw: () -> ())
 	end
 	local authority = if data then data.collectOptions else nil
 	if not preview and (not robotId or not authority) then
-		row(tr("설정할 작업 로봇이 없습니다"), nil, nil)
+		row(tx("ui.common.no.eligible.worker.nearby"), nil, nil)
 		return
 	end
 	local nearStorage = if data then data.storage else nil
-	local options = authority or { enabled = false, producers = Collection.previewProducers,
+	local options: Collection.Options = authority or { enabled = false, producers = Collection.previewProducers,
 		storages = if nearStorage then {{id = nearStorage.id, name = nearStorage.facilityId}} else {{id = "LOCAL-PREVIEW", name = "미리보기 보관함"}} }
-	if not options.enabled then row(tr("수거 포트 연결 대기 · 미리보기"), nil, nil) end
+	if not options.enabled then row(tx("ui.common.collection.preview.awaiting.server"), nil, nil) end
 	Collection.normalize(options, collectSelection)
+	if page == "Destination" then
+		if #options.storages == 0 then row(tx("ui.common.awaiting.storage"), nil, nil) end
+		for _, destination in options.storages do
+			local mark = if destination.id == collectSelection.storage then "◆   " else ""
+			row(mark .. storageLabel(destination), "ChooseStorage", function()
+				local current = projection
+				if not preview and (not current or not current.robot or current.robot.id ~= robotId) then return end
+				collectSelection.storage = destination.id
+				setPage("Collect")
+			end)
+		end
+		return
+	end
 	local producer = Collection.producer(options, collectSelection.producer)
 	local function nextChoice<T>(entries: {T}, match: (T) -> boolean): T?
 		if #entries == 0 then return nil end
 		for i,entry in entries do if match(entry) then return entries[i % #entries + 1] end end
 		return entries[1]
 	end
-	changeRow("Producer", tr("생산 시설 종류"), if producer then contentName(producer.definitionId) else "—", function()
+	changeRow("Producer", tx("ui.common.producer.type"), if producer then contentName(producer.definitionId) else "—", function()
 		local nextEntry = nextChoice(options.producers, function(p) return p.definitionId == collectSelection.producer end)
 		collectSelection.producer = if nextEntry then nextEntry.definitionId else nil
 		Collection.normalize(options, collectSelection)
 		redraw()
 	end)
-	changeRow("Output", tr("생산 품목"), if collectSelection.output then contentName(collectSelection.output) else "—", function()
+	changeRow("Output", tx("ui.common.output.item"), if collectSelection.output then contentName(collectSelection.output) else "—", function()
 		if producer then collectSelection.output = nextChoice(producer.outputs, function(id) return id == collectSelection.output end) end
 		redraw()
 	end)
 	local storageName = "—"
-	for _, s in options.storages do if s.id == collectSelection.storage then storageName = tr(s.name) end end
-	changeRow("Storage", tr("지정 보관함"), storageName, function()
-		local nextEntry = nextChoice(options.storages, function(s) return s.id == collectSelection.storage end)
-		collectSelection.storage = if nextEntry then nextEntry.id else nil
-		redraw()
-	end)
+	for _, s in options.storages do if s.id == collectSelection.storage then storageName = storageLabel(s) end end
+	changeRow("Storage", tx("ui.robot.storage"), storageName, function() setPage("Destination") end)
 	if authority and authority.enabled and robotId and collectSelection.storage then
 		local destination = collectSelection.storage
 		for _, resource in {"MAT-01", "MAT-02", "MAT-03", "MAT-04"} do
-			row(tr("채집·입고 · ") .. contentName(resource), "Harvest", function()
+			row(tx("ui.common.harvest.deliver.target", {target=contentName(resource)}), "Harvest", function()
 				requests.send("Robot.Configure", {robotId=robotId, mode="HARVEST", resourceId=resource, storageId=destination})
 			end)
 		end
 	end
 	if Collection.payload(authority, collectSelection, robotId) then
-		row(tr("수거 작업 적용"), "ApplyCollect", function()
+		row(tx("ui.common.apply.collection.route"), "ApplyCollect", function()
 			local live = projection
 			if not live or not live.robot or live.robot.id ~= robotId then return end
 			local payload = Collection.payload(live.collectOptions, collectSelection, robotId)
 			if payload then requests.send("Robot.Configure", table.clone(payload) :: ClientCommands.Payload) end
 		end)
-	elseif options.enabled then row(tr(if robotId then "보관함 연결 대기" else "설정할 작업 로봇이 없습니다"), nil, nil) end
+	elseif options.enabled then row(tx(if robotId then "ui.common.awaiting.storage" else "ui.common.no.eligible.worker.nearby"), nil, nil) end
 end
 local function menuButton(key: Sheet, caption: string, motif: string?)
 	local tile = button(list, key, "", UDim2.fromOffset(0,0), UDim2.fromOffset(0,0))
@@ -919,20 +1205,316 @@ local function menuButton(key: Sheet, caption: string, motif: string?)
 			shape(11,11,12,12,palette.control,45)
 		end
 	end
-	local name = label(tile, "Caption", tr(caption), UDim2.new(1, -69, 1, -6), UDim2.fromOffset(50, 3))
+	local name = label(tile, "Caption", tx(caption), UDim2.new(1, -69, 1, -6), UDim2.fromOffset(50, 3))
 	name.TextWrapped, name.TextXAlignment = true, Enum.TextXAlignment.Left
 	name.Font = Enum.Font.GothamBold
 	local arrow = label(tile, "Open", "›", UDim2.fromOffset(16, 56), UDim2.new(1, -18, 0, 0))
 	arrow.TextSize, arrow.TextColor3 = 20, palette.muted
 	tile.Activated:Connect(function() setPage(key) end)
 end
+local FieldSheets = (function()
+	type Thumbnail = (GuiObject, string, UDim2, UDim2, boolean?) -> boolean
+	type Entry = { caption: string, value: string }
+	local paper = Color3.fromRGB(240, 231, 207)
+	local ink = Color3.fromRGB(34, 46, 36)
+	local amber = Color3.fromRGB(245, 196, 118)
+	local metal = Color3.fromRGB(43, 59, 50)
+	local FieldSheets = {}
+
+	local function column(parent: Frame, gap: number)
+		local layout = Instance.new("UIListLayout")
+		layout.Padding = UDim.new(0, gap)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = parent
+	end
+
+	local function printedLabel(parent: Frame, text: string, width: UDim, x: UDim, bold: boolean): TextLabel
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+		label.TextSize, label.TextColor3 = 15, ink
+		label.TextWrapped, label.TextXAlignment = true, Enum.TextXAlignment.Left
+		label.AutomaticSize, label.Size = Enum.AutomaticSize.Y, UDim2.new(width, UDim.new(0,22))
+		label.Position, label.Text = UDim2.new(x, UDim.new()), text
+		label.Parent = parent
+		return label
+	end
+
+	function FieldSheets.manifest(parent: ScrollingFrame, title: string, entries: {Entry})
+		local sheet = Instance.new("Frame")
+		sheet.Name, sheet.BackgroundColor3, sheet.BorderSizePixel = "WorkOrder", paper, 0
+		sheet.Size, sheet.AutomaticSize = UDim2.new(1,-8,0,0), Enum.AutomaticSize.Y
+		sheet.LayoutOrder, sheet.Parent = #parent:GetChildren(), parent
+		local edges = Instance.new("UIPadding")
+		edges.PaddingLeft, edges.PaddingRight = UDim.new(0,12), UDim.new(0,12)
+		edges.PaddingTop, edges.PaddingBottom = UDim.new(0,8), UDim.new(0,8)
+		edges.Parent = sheet
+		column(sheet, 5)
+		local titleLabel = printedLabel(sheet, title, UDim.new(1,0), UDim.new(), true)
+		titleLabel.TextSize = 17
+		for index, entry in entries do
+			local line = Instance.new("Frame")
+			line.Name, line.BackgroundTransparency = "Specification", 1
+			line.Size, line.AutomaticSize = UDim2.new(1,0,0,0), Enum.AutomaticSize.Y
+			line.LayoutOrder, line.Parent = index, sheet
+			printedLabel(line, entry.caption, UDim.new(.47,-4), UDim.new(), false)
+			local value = printedLabel(line, entry.value, UDim.new(.53,-4), UDim.new(.47,4), true)
+			value.TextXAlignment = Enum.TextXAlignment.Right
+		end
+	end
+
+	function FieldSheets.tray(
+		parent: ScrollingFrame, items: {Projection.Item}, capacity: number, selected: string?, artIn: Thumbnail,
+		nameOf: (Projection.Item) -> string, numberText: (number) -> string, onSelect: (string) -> ()
+	)
+		local tray = Instance.new("Frame")
+		tray.Name, tray.BackgroundTransparency = "ItemTray", 1
+		tray.LayoutOrder, tray.Size = #parent:GetChildren(), UDim2.new(1,-8,0,54)
+		tray.Parent = parent
+		local grid = Instance.new("UIGridLayout")
+		grid.SortOrder, grid.CellSize, grid.CellPadding = Enum.SortOrder.LayoutOrder, UDim2.fromOffset(58,54), UDim2.fromOffset(4,4)
+		grid.Parent = tray
+		local function resize()
+			tray.Size = UDim2.new(1,-8,0,grid.AbsoluteContentSize.Y)
+		end
+		grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(resize)
+		-- Empty cells describe spare capacity. Filled stacks always remain selectable.
+		for index = 1, math.max(#items, math.min(capacity, 40)) do
+			local item = items[index]
+			if not item then
+				local empty = Instance.new("Frame")
+				empty.Name, empty.BackgroundColor3, empty.BackgroundTransparency = "Empty", metal, .64
+				empty.BorderSizePixel, empty.LayoutOrder, empty.Parent = 0, index, tray
+				continue
+			end
+			local tile = Instance.new("TextButton")
+			tile.Name, tile.LayoutOrder = "SelectItem", index
+			tile:SetAttribute("ItemId", item.id)
+			tile.BackgroundColor3 = if selected == item.id then Color3.fromRGB(84,75,51) else metal
+			tile.BorderSizePixel, tile.Text, tile.Parent = 0, "", tray
+			local stroke = Instance.new("UIStroke")
+			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			stroke.Color = if selected == item.id then amber else Color3.fromRGB(85,104,89)
+			stroke.Thickness, stroke.Parent = if selected == item.id then 2 else 1, tile
+			local id = Projection.itemContentId(item)
+			if not id or not artIn(tile, id, UDim2.fromOffset(36,36), UDim2.fromOffset(3,2)) then
+				tile.Text, tile.TextSize, tile.TextWrapped = nameOf(item), 14, true
+				tile.TextColor3 = Color3.fromRGB(239,237,218)
+			end
+			local count = Instance.new("TextLabel")
+			count.Name, count.Text = "Quantity", numberText(item.quantity)
+			count.Font, count.TextSize = Enum.Font.GothamBold, 14
+			count.TextColor3, count.BackgroundColor3 = Color3.fromRGB(243,239,219), ink
+			count.BackgroundTransparency, count.BorderSizePixel = .14, 0
+			count.AnchorPoint, count.Position = Vector2.new(1,1), UDim2.new(1,-2,1,-2)
+			count.Size, count.AutomaticSize = UDim2.fromOffset(18,17), Enum.AutomaticSize.X
+			count.ZIndex, count.Parent = tile.ZIndex+2, tile
+			tile.Activated:Connect(function() onSelect(item.id) end)
+		end
+		resize()
+	end
+
+	-- Group the same interactive controls into a tray and an adjacent detail sheet in landscape.
+	function FieldSheets.arrange(parent: ScrollingFrame, recipe: boolean)
+		if parent.AbsoluteSize.X < 560 then return end
+		local before, after = {}, {}
+		local detail = false
+		for _, child in parent:GetChildren() do
+			if not child:IsA("GuiObject") then continue end
+			if recipe then
+				local id = child.Name
+				detail = id ~= "RecipeDetail" and id ~= "RecipeCategory" and id ~= "RecipePages" and id ~= "SelectRecipe"
+			elseif child.Name == "Item" then
+				detail = true
+			end
+			table.insert(if detail then after else before, child)
+		end
+		if #after == 0 or #before == 0 then return end
+		local spread = Instance.new("Frame")
+		spread.Name, spread.BackgroundTransparency = "FieldSpread", 1
+		spread.Size, spread.AutomaticSize = UDim2.new(1,-4,0,0), Enum.AutomaticSize.Y
+		spread.Parent = parent
+		for index, children in {before, after} do
+			local columnFrame = Instance.new("Frame")
+			columnFrame.Name = if index == 1 then "Tray" else "Details"
+			columnFrame.BackgroundTransparency = 1
+			columnFrame.Position = if index == 1 then UDim2.fromOffset(0,0) else UDim2.new(.49,4,0,0)
+			columnFrame.Size = UDim2.new(if index == 1 then .49 else .51, -4, 0, 0)
+			columnFrame.AutomaticSize, columnFrame.Parent = Enum.AutomaticSize.Y, spread
+			column(columnFrame, 6)
+			for _, child in children do child.Parent = columnFrame end
+		end
+	end
+
+	return table.freeze(FieldSheets)
+end)()
+local workSelection = { bag = "", loot = "", source = "", run = "", nonce = "", cancelJob = "", quantity = 1 }
+
+local function selectContext(data: View)
+	if workSelection.run ~= data.runId or workSelection.nonce ~= data.sessionNonce then
+		workSelection.run, workSelection.nonce = data.runId, data.sessionNonce
+		workSelection.bag, workSelection.loot, workSelection.source, workSelection.cancelJob = "", "", "", ""
+		workSelection.quantity = 1
+	end
+end
+
+local function itemTitle(item: Projection.Item): string
+	local id = Projection.itemContentId(item)
+	return if id then contentName(id) else tr(item.name)
+end
+
+local function recipeTitle(data: View, id: string, fallback: string): string
+	for _, entry in data.recipeBook or {} do
+		if entry.id == id then return contentName(entry.outputId) end
+	end
+	return tr(fallback)
+end
+
+local function bagPage(data: View, redraw: () -> ())
+	selectContext(data)
+	local chosen: Projection.Item? = nil
+	local equipped = false
+	for _, item in data.items do
+		if item.id == workSelection.bag then chosen = item break end
+	end
+	if not chosen then
+		for _, item in data.equipped do
+			if item.id == workSelection.bag then chosen, equipped = item, true break end
+		end
+	end
+	if not chosen then
+		chosen = data.items[1] or data.equipped[1]
+		equipped = #data.items == 0 and chosen ~= nil
+	end
+	local function selectItem(id: string)
+		workSelection.bag = id
+		redraw()
+	end
+	row(tx("ui.common.bag.used.capacity", {used=#data.items, capacity=data.bagCapacity}), nil, nil)
+	heading("ui.common.carried.items")
+	if #data.items == 0 then row(tx("ui.common.your.bag.is.empty"), nil, nil) end
+	FieldSheets.tray(list, data.items, data.bagCapacity, if chosen then chosen.id else nil, artIn, itemTitle, formatNumber, selectItem)
+	heading("ui.common.equipment")
+	if #data.equipped > 0 then
+		FieldSheets.tray(list, data.equipped, #data.equipped, if chosen then chosen.id else nil, artIn, itemTitle, formatNumber, selectItem)
+	else
+		row(tx("ui.common.no.equipment.worn"), nil, nil)
+	end
+	if not chosen then return end
+	local item = chosen
+	local name = itemTitle(item)
+	itemCard(item)
+	if item.durability == 0 then row(tx("ui.bag.broken.repair.required"), nil, nil) end
+	if equipped then
+		row(tx("ui.common.unequip.target",{target=name}), "Unequip", function()
+			requests.send("Inventory.Unequip", {equipSlot=item.equipSlot})
+		end)
+		return
+	end
+	if item.usable then
+		row(tx("ui.common.ready.to.use.target",{target=name}), "Use", function()
+			useItem = item.id
+			setPage(nil)
+		end)
+	end
+	if item.equipSlot then
+		row(tx("ui.common.equip.target",{target=name}), "Equip", function()
+			requests.send("Inventory.Equip", {itemId=item.id, equipSlot=item.equipSlot})
+		end)
+	end
+	local state = ClientState.read()
+	if state then
+		local selected = state.fullSnapshot.selectedSlot
+		local assigned = data.quickslots[selected] == item.id
+		row(if assigned then "✓ " .. tx("ui.quickslot.caption",{slot=selected,item=name}) else tx("ui.quickslot.assign",{slot=selected,item=name}), "Assign", function()
+			requests.send("Inventory.SetQuickslot", {index=selected, itemId=item.id})
+		end)
+	end
+	if item.robot then
+		row(tx("ui.common.deploy.target",{target=name}), "PlaceRobot", function()
+			local root = rootPart()
+			if root then
+				local position = root.Position + root.CFrame.LookVector * 6
+				requests.send("Robot.Place", {robotItemId=item.id, position={position.X,position.Y,position.Z}})
+			end
+		end)
+	end
+	if item.build then
+		for _, build in data.builds or {} do
+			if build.itemId ~= item.id then continue end
+			row(tx("ui.common.preview.target",{target=name}), "Preview", function()
+				clearPreview()
+				placement, rotation = build, 0
+				setPage(nil)
+				message(tx("ui.common.select.ground.rotate.then.place"))
+			end)
+			break
+		end
+	end
+	if not preview then
+		local storage = data.storage
+		if storage then
+			row(tx("ui.common.store.target",{target=name}), "Store", function()
+				requests.send("Inventory.Move",{fromContainerId="bag",toContainerId=storage.id,itemId=item.id,quantity=item.quantity})
+			end)
+		end
+		row(tx("ui.common.drop.target",{target=name}), "DropItem", function()
+			requests.send("Inventory.Drop", {itemId=item.id, quantity=1})
+		end)
+	end
+end
+
+local function lootPage(data: View, redraw: () -> ())
+	selectContext(data)
+	local loot = data.loot
+	if not loot then row(tx("ui.common.no.open.loot.source"), nil, nil) return end
+	local source = if loot.kind == "SITE" then loot.siteId or loot.name elseif loot.kind == "BOSS" then tx("ui.common.boss.reward") elseif loot.kind ~= nil then tx("ui.common.dropped.items") else tr(loot.name)
+	FieldSheets.manifest(list, tx("ui.loot.salvage"), {
+		{caption=tx("ui.robot.source"),value=source},
+		{caption=tx("ui.common.bag"),value=tx("ui.common.bag.used.capacity",{used=#data.items,capacity=data.bagCapacity})},
+	})
+	if #loot.items == 0 then row(tx("ui.common.no.items.remain"), nil, nil) return end
+	if workSelection.source ~= loot.id then
+		workSelection.source, workSelection.loot, workSelection.quantity = loot.id, "", 1
+	end
+	local selected = loot.items[1]
+	for _, item in loot.items do if item.id == workSelection.loot then selected = item break end end
+	if workSelection.loot ~= selected.id then workSelection.loot, workSelection.quantity = selected.id, selected.quantity end
+	local quantity = math.clamp(workSelection.quantity, 1, selected.quantity)
+	FieldSheets.tray(list, loot.items, #loot.items, selected.id, artIn, itemTitle, formatNumber, function(id)
+		workSelection.loot, workSelection.quantity = id, 1
+		redraw()
+	end)
+	itemCard(selected)
+	if selected.quantity > 1 then
+		local adjust = box(list, "LootQuantity", UDim2.new(1,-8,0,48), UDim2.fromOffset(0,0))
+		adjust.LayoutOrder = #list:GetChildren()-1
+		local caption = label(adjust, "Quantity", tx("ui.loot.quantity") .. "  " .. formatNumber(quantity) .. " / " .. formatNumber(selected.quantity), UDim2.new(1,-124,1,0), UDim2.fromOffset(8,0))
+		caption.TextWrapped, caption.TextXAlignment = true, Enum.TextXAlignment.Left
+		for offset, delta in {-1,1} do
+			local control = button(adjust, if delta == 1 then "More" else "Less", if delta == 1 then "+" else "−", UDim2.fromOffset(46,44), UDim2.new(1,-110+(offset-1)*53,0,2))
+			control.Activated:Connect(function()
+				workSelection.quantity = math.clamp(quantity+delta, 1, selected.quantity)
+				redraw()
+			end)
+		end
+	end
+	row(tx("ui.common.target.take",{target=itemTitle(selected)}) .. "   ×" .. formatNumber(quantity), "Take", function()
+		requests.send("Loot.Take",{sourceContainerId=loot.id,itemId=selected.id,quantity=quantity})
+	end)
+	row(tx("ui.loot.take.all"), "TakeAll", function()
+		requests.send("Loot.TakeAll",{sourceContainerId=loot.id})
+	end)
+end
+
 local selectedRecipe: string? = nil
-local recipeCategory = 1
-local categories = {"전체", "무기·탄약", "도구", "장비", "소모품", "건설", "로봇", "기계·부품"}
+local recipeCategory, recipeSheet = 1, 1
+local categories = {"ui.common.all", "ui.common.weapons.ammo", "ui.common.tools", "ui.common.equipment", "ui.common.consumables", "ui.common.construction", "ui.common.robots", "ui.common.components"}
 local function recipePage(data: View, redraw: () -> ())
 	local entries: {RecipeInfo} = {}
 	local known: {[string]: boolean} = {}
 	local actions: {[string]: () -> ()} = {}
+	local instant: {[string]: boolean} = {}
 	for _, entry in data.recipeBook or {} do
 		table.insert(entries, entry)
 		known[entry.id] = true
@@ -946,6 +1528,7 @@ local function recipePage(data: View, redraw: () -> ())
 		actions[id] = execute
 	end
 	for _, recipe in data.freeCraft or {} do
+		instant[recipe.id] = true
 		add(recipe.id, recipe.name, function() requests.send("Craft.Instant", {recipeId = recipe.id}) end)
 	end
 	local station = data.station
@@ -968,35 +1551,69 @@ local function recipePage(data: View, redraw: () -> ())
 		local prefix = entry.outputId:match("^([A-Z]+)") or ""
 		if recipeCategory == 1 or (categoryByPrefix[prefix] or 8) == recipeCategory then table.insert(visible, entry) end
 	end
-	changeRow("RecipeCategory", tr("분류"), tr(categories[recipeCategory]), function()
-		recipeCategory = recipeCategory % #categories + 1
+	changeRow("RecipeCategory", tx("ui.common.category"), tx(categories[recipeCategory]), function()
+		recipeCategory, recipeSheet = recipeCategory % #categories + 1, 1
 		selectedRecipe = nil
 		redraw()
 	end)
-	local selected = visible[1]
-	for _, entry in visible do if entry.id == selectedRecipe then selected = entry break end end
-	if not selected then row(tr("이 분류에 제공된 레시피가 없습니다"), nil, nil) return end
+	local perSheet = 8
+	local pageCount = math.max(1, math.ceil(#visible / perSheet))
+	recipeSheet = math.clamp(recipeSheet, 1, pageCount)
+	local firstIndex = (recipeSheet - 1) * perSheet + 1
+	local lastIndex = math.min(firstIndex + perSheet - 1, #visible)
+	local selected = visible[firstIndex]
+	for index = firstIndex, lastIndex do
+		if visible[index].id == selectedRecipe then selected = visible[index] break end
+	end
+	if not selected then row(tx("ui.common.no.recipes.available.in.this.category"), nil, nil) return end
 	local current = selected
-	local card = box(list, "RecipeDetail", UDim2.new(1,-8,0,71), UDim2.fromOffset(0,0))
+	local card = box(list, "RecipeDetail", UDim2.new(1,-8,0,96), UDim2.fromOffset(0,0))
 	card.LayoutOrder = #list:GetChildren() - 1
-	artIn(card, current.outputId, UDim2.fromOffset(58,58), UDim2.fromOffset(6,6))
-	local titleText = label(card, "Name", contentName(current.outputId), UDim2.new(1,-84,1,0), UDim2.fromOffset(76,0))
+	artIn(card, current.outputId, UDim2.fromOffset(86,86), UDim2.fromOffset(5,5), true)
+	local titleText = label(card, "Name", contentName(current.outputId), UDim2.new(1,-106,1,0), UDim2.fromOffset(98,0))
 	titleText.TextXAlignment, titleText.TextWrapped, titleText.Font = Enum.TextXAlignment.Left, true, Enum.Font.GothamBold
-	if current.stationTypeId then row(tr("제작대") .. "   " .. contentName(current.stationTypeId), nil, nil) end
-	if current.durationSeconds then row(tr("제작 시간") .. "   " .. current.durationSeconds .. tr("초"), nil, nil) end
+	local specification = {}
+	if current.stationTypeId then table.insert(specification,{caption=tx("ui.common.station"),value=contentName(current.stationTypeId)}) end
+	if current.durationSeconds then table.insert(specification,{caption=tx("ui.common.craft.time"),value=tx("ui.craft.value.s",{value=current.durationSeconds})}) end
+	FieldSheets.manifest(list, tx("ui.craft.build.sheet"), specification)
 	if current.ingredients then
-		heading("필요 재료")
+		local materials = {}
 		for _, cost in current.ingredients do
-			local quantities = tr("가방") .. " " .. cost.bag
-			if cost.storage ~= nil then quantities ..= " + " .. tr("보관함") .. " " .. cost.storage end
-			row(contentName(cost.contentId) .. "    " .. quantities .. " / " .. cost.required, nil, nil)
+			table.insert(materials, {caption=contentName(cost.contentId), value=tx("ui.loot.quantity") .. " " .. formatNumber(cost.required)})
+			table.insert(materials, {caption=tx("ui.common.bag"), value=formatNumber(cost.bag)})
+			if cost.storage ~= nil then table.insert(materials,{caption=tx("ui.common.storage"), value=formatNumber(cost.storage)}) end
 		end
-	else row(tr("재료·시간 상세 연결 대기"), nil, nil) end
+		FieldSheets.manifest(list, tx("ui.common.ingredients"), materials)
+	else row(tx("ui.common.awaiting.ingredient.and.timing.details"), nil, nil) end
 	local execute = actions[current.id]
-	if current.canStart == false then row(tr(feedbackText[current.reason or ""] or "현재 사용할 수 없습니다"), nil, nil)
-	elseif execute then row(tr("선택한 작업 실행"), "RunRecipe", execute)
-	else row(tr("적격 제작대에 접근하세요"), nil, nil) end
-	for _, entry in visible do
+	local bagShortage = false
+	if instant[current.id] and current.ingredients then
+		for _, cost in current.ingredients do
+			if cost.bag < cost.required then bagShortage = true break end
+		end
+	end
+	if bagShortage then row(tx("error.INSUFFICIENT_ITEMS"), nil, nil)
+	elseif current.canStart == false then row(tx(if current.reason and Localization.has("error." .. current.reason) then "error." .. current.reason else "error.INVALID_STATE"), nil, nil)
+	elseif execute then row(tx("ui.common.request.selected.job"), "RunRecipe", execute)
+	else row(tx("ui.common.approach.the.required.station"), nil, nil) end
+	if pageCount > 1 then
+		local pager = box(list, "RecipePages", UDim2.new(1,-8,0,48), UDim2.fromOffset(0,0))
+		pager.LayoutOrder = #list:GetChildren() - 1
+		local position = label(pager, "Page", formatNumber(recipeSheet) .. " / " .. formatNumber(pageCount), UDim2.new(1,-104,1,0), UDim2.fromOffset(52,0))
+		position.TextXAlignment = Enum.TextXAlignment.Center
+		for _, step in {-1,1} do
+			local target = recipeSheet + step
+			if target < 1 or target > pageCount then continue end
+			local control = button(pager, if step < 0 then "PreviousRecipes" else "NextRecipes", if step < 0 then "‹" else "›", UDim2.fromOffset(48,44), if step < 0 then UDim2.fromOffset(2,2) else UDim2.new(1,-50,0,2))
+			control.Activated:Connect(function()
+				recipeSheet, selectedRecipe = target, nil
+				list.CanvasPosition = Vector2.zero
+				redraw()
+			end)
+		end
+	end
+	for index = firstIndex, lastIndex do
+		local entry = visible[index]
 		row((if entry.id == current.id then "● " else "") .. contentName(entry.outputId), "SelectRecipe", function()
 			selectedRecipe = entry.id
 			list.CanvasPosition = Vector2.zero
@@ -1005,7 +1622,11 @@ local function recipePage(data: View, redraw: () -> ())
 	end
 end
 local workshopFilter = "All"
+local panelPointers: {[InputObject]: boolean} = {}
+local deferredPage: Sheet? = nil
+
 local function renderPanel()
+	deferredPage = nil
 	updateMapPosition = nil
 	for _, child in list:GetChildren() do
 		if child:IsA("GuiObject") then
@@ -1014,7 +1635,7 @@ local function renderPanel()
 	end
 	if page == "Menu" then
 		stack.Parent = nil
-		menuGrid.CellSize = if gui.AbsoluteSize.X >= 400 then UDim2.new(.5,-7,0,58) else UDim2.new(1,-8,0,52)
+		menuGrid.CellSize = if list.AbsoluteSize.X >= 840 then UDim2.new(1/3,-7,0,68) elseif list.AbsoluteSize.X >= 380 then UDim2.new(.5,-7,0,60) else UDim2.new(1,-8,0,54)
 		menuGrid.Parent = list
 	else
 		menuGrid.Parent = nil
@@ -1029,52 +1650,94 @@ local function renderPanel()
 	end
 	local data = projection
 	local sheetName = ({
-		Bag = tr("인벤토리"),
-		Loot = tr("파밍 · 줍기"),
-		Facilities = tr("제작 · 시설 · 로봇"),
-		Death = tr("사망"), Menu = tr("메뉴"), Map = tr("전체 지도"), Records = tr("생존 기록"),
-		Milestones = tr("업적"), Shop = tr("상점·스킨"), Settings = tr("설정"), Collect = tr("수거 설정"), Recipes = tr("제작 목록"),
+		Bag = tx("ui.common.inventory"),
+		Loot = tx("ui.common.loot.salvage"),
+		Facilities = tx("ui.common.workshop"),
+		Death = tx("ui.common.run.ended"), Menu = tx("ui.common.menu"), Map = tx("ui.common.district.map"), Records = tx("ui.common.run.records"),
+		Milestones = tx("ui.common.milestones"), Shop = tx("ui.common.store.wardrobe"), Settings = tx("ui.settings.title"), Collect = tx("ui.common.collection.route"), Destination = tx("ui.settings.storagePicker"), Recipes = tx("ui.common.recipe.book"),
 	})[page]
-	title.Text = sheetName .. (if preview then tr("  /  모의") else "")
+	title.Text = if preview then tx("ui.common.target.sim", {target=sheetName}) else sheetName
 	if page == "Death" then
 		local current = ClientState.read()
 		local death = if current then current.fullSnapshot.death else nil
 		local mock = if preview and data then data.death else nil
-		if (death == nil and mock == nil) or (death and world:GetAttribute("Phase") ~= "DEAD_PENDING") then
-			row(tr("사망 상태 저장 확인 중"), nil, nil)
+		local phase = world:GetAttribute("Phase")
+		if not current or (not death and not mock) or (not mock and (phase ~= "DEAD_PENDING" or current.fullSnapshot.runStatus ~= "DEAD_PENDING")) then
+			row(tx("ui.death.saving.death.state"), nil, nil)
+			if current and current.fullSnapshot.runStatus == "DEAD_PENDING" and not death then snapshotNeeded = true end
 			return
 		end
 		local deathId = if death then death.id else assert(mock).id
-		if confirmReset then
-			row(tr("현재 월드와 진행 기록이 초기화됩니다"), nil, nil)
-			row(tr("확인 · 무료 초기화 실행"), "NewRun", function()
-				requests.send("Run.NewGame", { deathId = deathId, confirmed = true })
+		local revision = if death then death.revision else 0
+		local identity = current.sessionNonce .. "/" .. current.runId .. "/" .. deathId .. "/" .. tostring(revision)
+		if mock then identity ..= "/" .. tostring(mock.rightId) end
+		if recovery.identity ~= identity then
+			recovery.identity, recovery.pending, recovery.failed, recovery.asked = identity, false, false, false
+			confirmReset = false
+		end
+		local function sameDeath(): boolean
+			local live = ClientState.read()
+			if not live or recovery.identity ~= identity or live.runId ~= current.runId or live.sessionNonce ~= current.sessionNonce then return false end
+			if mock then return projection ~= nil and projection.death ~= nil and projection.death.id == deathId end
+			local snapshot = live.fullSnapshot
+			return world:GetAttribute("Phase") == "DEAD_PENDING" and snapshot.runStatus == "DEAD_PENDING" and snapshot.death ~= nil
+				and snapshot.death.id == deathId and snapshot.death.revision == revision
+		end
+		local function rightsState(): string
+			if not sameDeath() then return "PENDING" end
+			if mock then return "CONFIRMED" end
+			return RecoveryRights.classify(projection, current.runId, current.sessionNonce, revision, world:GetAttribute("Phase"))
+		end
+		local function send(name: string, payload: ClientCommands.Payload)
+			if recovery.pending or not sameDeath() or (name ~= "Run.NewGame" and rightsState() ~= "CONFIRMED") then return end
+			recovery.pending, recovery.failed = true, false
+			local sent = requests.send(name, payload, function(reply)
+				if recovery.identity ~= identity then return end
+				recovery.failed = not reply or not reply.ok
+				recovery.pending = not recovery.failed
+				snapshotNeeded = true
+				if page == "Death" then renderPanel() end
 			end)
-			row(tr("취소"), "CancelNewRun", function()
+			if not sent then recovery.pending, recovery.failed = false, true end
+			renderPanel()
+		end
+		if recovery.pending then
+			row(tx("ui.journal.checking"), nil, nil)
+			return
+		end
+		if recovery.failed then row(tx("ui.death.request.failed.refresh.rights.and.state"), nil, nil) end
+		if confirmReset then
+			dossier(tx("ui.death.start.a.new.run"), tx("ui.death.resetConsequences"), true)
+			row(tx("ui.action.cancel"), "CancelNewRun", function()
 				confirmReset = false
 				renderPanel()
 			end)
+			row(tx("ui.death.confirm.free.reset"), "NewRun", function() send("Run.NewGame", {deathId=deathId, confirmed=true}) end)
+			local danger = list:FindFirstChild("NewRun")
+			if danger and danger:IsA("TextButton") then danger.BackgroundColor3 = Color3.fromRGB(126,53,38) end
 			return
 		end
-		local rightId = if death then (if death.rights[1] then death.rights[1].id else nil) else assert(mock).rightId
-		if death then
-			row(string.format(tr("부활 가격 등급  %d"), death.tier), nil, nil)
-		end
-		if mock or (death and death.mockPurchase) then
-			row(tr("LOCAL 모의 결제 · 실제 결제 없음"), nil, nil)
-		end
-		if rightId then
-			row(tr("부활권 사용"), "Revive", function()
-				requests.send("Payment.UseRevive", { deathId = deathId, reviveRightId = rightId })
-			end)
-		elseif mock or (death and death.mockPurchase) then
-			row(tr("모의 부활권 요청"), "Revive", function()
-				requests.send("Payment.RequestRevive", { deathId = deathId })
-			end)
+		dossier(tx("ui.death.run.ended"), tx("ui.hud.day.value", {value=current.fullSnapshot.day}))
+		local rightId = if death and death.rights[1] then death.rights[1].id elseif mock then mock.rightId else nil
+		local status = rightsState()
+		if status ~= "CONFIRMED" then
+			local unavailable = status == "UNAVAILABLE"
+			row(if unavailable then tx("ui.death.rights.unavailable.ownership.unknown") else tx("ui.journal.checking"), nil, nil)
+			if not recovery.asked then recovery.asked, snapshotNeeded = true, true end
+		elseif rightId then
+			row(tx("ui.common.revive.rights") .. "    " .. formatNumber(if death then #death.rights else 1), nil, nil)
+			row(tx("ui.death.use.existing.right"), "Revive", function() send("Payment.UseRevive", {deathId=deathId, reviveRightId=rightId}) end)
 		else
-			row(tr("사용 가능한 부활권이 없습니다"), nil, nil)
+			row(tx("ui.death.no.eligible.revive.right"), nil, nil)
+			if mock or (death and death.mockPurchase) then
+				row(tx("ui.common.local.purchase.simulation"), nil, nil)
+				row(tx("ui.common.request.simulated.revive"), "Revive", function() send("Payment.RequestRevive", {deathId=deathId}) end)
+			else
+				row(tx("ui.death.sales.disabled.purchase.unavailable"), nil, nil)
+			end
 		end
-		row(tr("무료 초기화"), "NewRun", function()
+		row(tx("ui.death.free.new.game"), "NewRun", function()
+			if not sameDeath() then return end
 			confirmReset = true
 			list.CanvasPosition = Vector2.zero
 			renderPanel()
@@ -1082,111 +1745,43 @@ local function renderPanel()
 		return
 	end
 	if page == "Menu" then
-		menuButton("Map", "전체 지도", nil)
-		menuButton("Bag", "인벤토리", "BAG-01")
-		menuButton("Facilities", "제작 · 시설 · 로봇", "FAC-01")
-		menuButton("Collect", "수거 설정", "BOT-01")
-		menuButton("Records", "기록·업적", nil)
-		menuButton("Shop", "상점·스킨", "THEME-01")
-		menuButton("Settings", "설정", nil)
+		menuButton("Map", "ui.common.district.map", nil)
+		menuButton("Bag", "ui.common.inventory", "BAG-01")
+		menuButton("Facilities", "ui.common.workshop", "FAC-01")
+		menuButton("Collect", "ui.common.collection.route", "BOT-01")
+		menuButton("Records", "ui.common.records.milestones", nil)
+		menuButton("Shop", "ui.common.store.wardrobe", "THEME-01")
+		menuButton("Settings", "ui.settings.title", nil)
 		return
 	elseif page == "Settings" then settingsPage(renderPanel) return
 	elseif page == "Map" then mapPage(renderPanel) return
 	elseif page == "Records" or page == "Milestones" then journalPage(data, page == "Milestones") return
 	elseif page == "Shop" then shopPage(data, renderPanel) return
-	elseif page == "Collect" then collectionPage(data, renderPanel) return end
+	elseif page == "Collect" or page == "Destination" then collectionPage(data, renderPanel) return end
 	if not data then
-		row(tr("세부 상태 연결 대기 중"), nil, nil)
+		row(tx("ui.common.awaiting.server.details"), nil, nil)
 		return
 	end
 
-	if page == "Recipes" then recipePage(data, renderPanel) return end
+	if page == "Recipes" then
+		recipePage(data, renderPanel)
+		FieldSheets.arrange(list, true)
+		return
+	end
 	if page == "Bag" then
-		row(string.format(tr("가방 %d / %d"), #data.items, data.bagCapacity), nil, nil)
-		heading("장비")
-		if #data.equipped == 0 then row(tr("장착 슬롯이 비어 있습니다"), nil, nil) end
-		for _, item in data.equipped do
-			itemCard(item)
-			row(tr("해제 · ") .. tr(item.name), "Unequip", function()
-				requests.send("Inventory.Unequip", { equipSlot = item.equipSlot })
-			end)
-		end
-		heading("소지품")
-		if #data.items == 0 then row(tr("가방이 비어 있습니다"), nil, nil) end
-		for _, item in data.items do
-			itemCard(item)
-			if item.usable then
-				row(tr("사용 준비 · ") .. tr(item.name), "Use", function()
-					useItem = item.id
-					setPage(nil)
-				end)
-			end
-			if item.robot then
-				row(tr("배치 · ") .. tr(item.name), "PlaceRobot", function()
-					local root = rootPart()
-					if root then
-						local at = root.Position + root.CFrame.LookVector * 6
-						requests.send("Robot.Place", { robotItemId = item.id, position = { at.X, at.Y, at.Z } })
-					end
-				end)
-			end
-			if not preview then
-				row(tr("버리기 · ") .. tr(item.name), "DropItem", function()
-					requests.send("Inventory.Drop", { itemId = item.id, quantity = 1 })
-				end)
-				local storage = data.storage
-				if storage then
-					row(tr("보관 · ") .. tr(item.name), "Store", function()
-						requests.send("Inventory.Move", { fromContainerId = "bag", toContainerId = storage.id,
-							itemId = item.id, quantity = item.quantity })
-					end)
-				end
-			end
-			if item.equipSlot then
-				row(tr("장착 · ") .. tr(item.name), "Equip", function()
-					requests.send("Inventory.Equip", { itemId = item.id, equipSlot = item.equipSlot })
-				end)
-			end
-			local state = ClientState.read()
-			local slot = if state then state.fullSnapshot.selectedSlot else 1
-			local assigned = data.quickslots[slot] == item.id
-			local caption = string.format(tr("퀵슬롯 %d · %s"), slot, tr(item.name))
-			row((if assigned then "✓ " else tr("지정 · ")) .. caption, "Assign", function()
-				local current = ClientState.read()
-				if current then
-					requests.send(
-						"Inventory.SetQuickslot",
-						{ index = slot, itemId = item.id }
-					)
-				end
-			end)
-		end
+		bagPage(data, renderPanel)
+		FieldSheets.arrange(list, false)
 	elseif page == "Loot" then
-		local loot = data.loot
-		if not loot then
-			row(tr("열린 파밍 대상이 없습니다"), nil, nil)
-			return
-		end
-		row(tr(loot.name), nil, nil)
-		if #loot.items == 0 then
-			row(tr("남은 물품이 없습니다"), nil, nil)
-		end
-		for _, item in loot.items do
-			row(tr(item.name) .. "  ×" .. item.quantity .. tr("  ·  줍기"), "Take", function()
-				requests.send("Loot.Take", { sourceContainerId = loot.id, itemId = item.id, quantity = item.quantity })
-			end)
-		end
-		row(tr("모두 줍기"), "TakeAll", function()
-			requests.send("Loot.TakeAll", { sourceContainerId = loot.id })
-		end)
+		lootPage(data, renderPanel)
+		FieldSheets.arrange(list, false)
 	elseif page == "Facilities" then
 		local station, robot = data.station, data.robot
 		local filters = {"All", "Craft", "Build", "Power", "Robot"}
-		local labels = { All="전체", Craft="제작·수리", Build="건설", Power="시설·전력", Robot="로봇" }
+		local labels = { All="ui.common.all", Craft="ui.common.craft.repair", Build="ui.common.construction", Power="ui.common.facilities.power", Robot="ui.common.robots" }
 		local tabs = box(list, "WorkshopSections", UDim2.new(1,-8,0,47), UDim2.fromOffset(0,0))
 		tabs.LayoutOrder, tabs.BackgroundTransparency = #list:GetChildren() - 1, 1
 		for i, key in filters do
-			local control = button(tabs, key, tr(labels[key]), UDim2.new(.2,-3,1,0), UDim2.fromScale((i-1)*.2,0))
+			local control = button(tabs, key, tx(labels[key]), UDim2.new(.2,-3,1,0), UDim2.fromScale((i-1)*.2,0))
 			control.TextSize = 13
 			if workshopFilter == key then control.BackgroundColor3, control.TextColor3 = palette.green, palette.ink end
 			control.Activated:Connect(function() workshopFilter = key list.CanvasPosition = Vector2.zero renderPanel() end)
@@ -1194,28 +1789,29 @@ local function renderPanel()
 		local all = workshopFilter == "All"
 		local craft, buildTab, power, robotTab = all or workshopFilter == "Craft", all or workshopFilter == "Build", all or workshopFilter == "Power", all or workshopFilter == "Robot"
 		if craft then
-			heading("제작·수리")
-			row(tr("제작 목록") .. "   ›", "Recipes", function() setPage("Recipes") end)
+			heading("ui.common.craft.repair")
+			row(tx("ui.common.recipe.book") .. "   ›", "Recipes", function() setPage("Recipes") end)
 		end
 		for _, recipe in if craft then data.freeCraft or {} else {} do
-			row(tr("즉시 제작 · ") .. tr(recipe.name), "FreeCraft", function()
+			row(tx("ui.common.quick.craft.target",{target=recipeTitle(data,recipe.id,recipe.name)}), "FreeCraft", function()
 				requests.send("Craft.Instant", { recipeId = recipe.id })
 			end)
 		end
-		if buildTab then heading("건설") end
+		if buildTab then heading("ui.common.construction") end
 		for _, build in if buildTab then data.builds or (if data.build then { data.build } else {}) else {} do
-			row(tr("배치 미리보기 · ") .. tr(build.name), "Preview", function()
+			row(tx("ui.common.preview.target",{target=if build.contentId then contentName(build.contentId) else tr(build.name)}), "Preview", function()
 				clearPreview()
 				placement, rotation = build, 0
 				setPage(nil)
-				message(tr("바닥에서 위치 선택 · 회전 후 배치"))
+				message(tx("ui.common.select.ground.rotate.then.place"))
 			end)
 		end
-		if craft and not station then row(tr("근처 제작대 없음"), nil, nil) end
+		if craft and not station then row(tx("ui.common.no.station.in.range"), nil, nil) end
 		if craft and station then
-			row(tr(station.name), nil, nil)
+			selectContext(data)
+			row(if station.definitionId then contentName(station.definitionId) else tr(station.name), nil, nil)
 			if preview then
-				row(tr("조명 전환"), "Light", function()
+				row(tx("ui.common.toggle.light"), "Light", function()
 					requests.send("Facility.SetLight", { facilityId = station.id, enabled = not station.light })
 				end)
 			end
@@ -1223,118 +1819,191 @@ local function renderPanel()
 			if jobId then
 				local progress = data.jobProgress
 				if progress and progress.stationId == station.id and progress.jobId == jobId then
-					local state = if progress.status == "WAIT_POWER" then "전력 부족" elseif progress.status == "READY" then "제작 완료" else "제작 중"
-					row(tr(state) .. "    " .. math.ceil(progress.remainingSeconds) .. tr("초"), nil, nil)
-				end
-				if station.ready ~= false then
-					row(tr("제작품 받기"), "Claim", function()
-						requests.send("Craft.Claim", { stationId = station.id, jobId = jobId })
-					end)
+					local state = if progress.status == "WAIT_POWER" then "ui.craft.no.power.paused" elseif progress.status == "READY" then "ui.craft.ready.to.claim" else "ui.common.crafting"
+					FieldSheets.manifest(list, tx("ui.craft.operation"), {
+						{caption=tx(state),value=tx("ui.craft.value.s",{value=math.ceil(progress.remainingSeconds)})},
+					})
 				else
-					row(tr("제작·수리 취소"), "CancelCraft", function()
-						requests.send("Craft.Cancel", { stationId = station.id, jobId = jobId })
+					progress = nil
+				end
+				if station.ready == true or (preview and station.ready == nil) then
+					row(tx("ui.common.claim.output"), "Claim", function()
+						requests.send("Craft.Claim",{stationId=station.id,jobId=jobId})
 					end)
+				elseif station.ready == false then
+					if workSelection.cancelJob == jobId then
+						if progress and progress.cancelReturn then
+							local refunds = {}
+							for _, refund in progress.cancelReturn do
+								local destination = if refund.destination == "bag" then tx("ui.common.bag") else refund.destination
+								table.insert(refunds,{caption=contentName(refund.contentId),value=formatNumber(refund.quantity) .. "  →  " .. destination})
+							end
+							FieldSheets.manifest(list,tx("ui.craft.return.consumed.inputs"),refunds)
+							row(tx("ui.craft.returns.to.bag.cancellation.may.fail.if.full"), nil, nil)
+						end
+						row(tx("ui.craft.confirm.cancel"),"CancelCraft",function()
+							workSelection.cancelJob = ""
+							requests.send("Craft.Cancel",{stationId=station.id,jobId=jobId})
+							renderPanel()
+						end)
+						row(tx("ui.action.cancel"),"BackToJob",function()
+							workSelection.cancelJob = ""
+							renderPanel()
+						end)
+					else
+						row(tx("ui.craft.review.cancellation"),"ReviewCancel",function()
+							workSelection.cancelJob = jobId
+							renderPanel()
+						end)
+					end
 				end
 			else
 				for _, recipe in station.recipes or { { id = station.recipeId, name = station.recipeName } } do
-					row(tr("제작 · ") .. tr(recipe.name), "Craft", function()
+					row(tx("ui.common.craft.target",{target=recipeTitle(data,recipe.id,recipe.name)}), "Craft", function()
 						requests.send("Craft.Start", { stationId = station.id, recipeId = recipe.id })
 					end)
 				end
 				for _, item in station.repairItems or {} do
-					row(tr("수리 · ") .. tr(item.name), "Repair", function()
+					itemCard(item)
+					row(tx("ui.common.repair.target",{target=itemTitle(item)}), "Repair", function()
 						requests.send("Craft.StartRepair", { stationId = station.id, itemId = item.id })
 					end)
 				end
 			end
 		end
 		local storage = data.storage
-		if power then heading("시설·전력") end
+		if power then
+			heading("ui.common.facilities.power")
+			powerReadings(data)
+		end
 		if power and storage then
 			for _, item in storage.items do
-				row(tr("보관함에서 꺼내기 · ") .. tr(item.name) .. " ×" .. item.quantity, "Withdraw", function()
+				row(tx("ui.common.withdraw.target", {target=(if item.contentId then contentName(item.contentId) else tr(item.name)) .. " ×" .. Localization.number(item.quantity,locale)}), "Withdraw", function()
 					requests.send("Inventory.Move", { fromContainerId = storage.id, toContainerId = "bag",
 						itemId = item.id, quantity = item.quantity })
 				end)
 			end
 		end
 		local facility = data.facility
-		if power and not facility then row(tr("근처 시설 없음"), nil, nil) end
+		if power and not facility then row(tx("ui.common.no.facility.in.range"), nil, nil) end
 		if power and facility then
-			row(string.format(tr("시설 HP %g%s%s"), facility.hp, if facility.battery then " · E " .. facility.battery else "",
-				if facility.powered == nil then "" elseif facility.powered then tr(" · 전력 공급") else tr(" · 전력 부족")), nil, nil)
+			local details = {tx("ui.facility.health", {hp=facility.hp})}
+			if facility.battery ~= nil then table.insert(details, tx("ui.power.value.e", {value=facility.battery})) end
+			if facility.powered ~= nil then table.insert(details, tx(if facility.powered then "ui.power.powered" else "ui.power.no.power")) end
+			if facility.lightOn == false then table.insert(details, tx("ui.power.switch.off")) end
+			local fid = facility.definitionId
+			instrument(fid, if fid then contentName(fid) else facility.id, table.concat(details, "   /   "))
 			if facility.lightOn ~= nil then
-				row(if facility.lightOn then tr("조명 끄기") else tr("조명 켜기"), "Light", function()
+				row(if facility.lightOn then tx("ui.common.switch.light.off") else tx("ui.common.switch.light.on"), "Light", function()
 					requests.send("Facility.SetLight", { facilityId = facility.id, enabled = not facility.lightOn })
 				end)
 			end
 			for _, id in facility.production or {} do
-				row(tr("생산 품목 · ") .. contentName(id), "Production", function()
+				row(tx("ui.common.output.target", {target=contentName(id)}), "Production", function()
 					requests.send("Facility.SetProduction", { facilityId = facility.id, resourceContentId = id })
 				end)
 			end
 			if facility.fuel ~= nil then
-				row(tr("연료") .. "   " .. facility.fuel, nil, nil)
-				row(tr("연료 1개 넣기"), "DepositFuel", function()
+				row(tx("ui.common.fuel") .. "   " .. Localization.number(facility.fuel,locale), nil, nil)
+				row(tx("ui.common.deposit.1.fuel"), "DepositFuel", function()
 					requests.send("Facility.TransferFuel", { facilityId = facility.id, direction = "DEPOSIT", quantity = 1 })
 				end)
 			end
 		end
 		if robotTab then
-			heading("로봇")
-			row(tr("수거 설정") .. "   ›", "Collect", function() setPage("Collect") end)
-			if not robot then row(tr("근처 로봇 없음"), nil, nil) end
+			heading("ui.common.robots")
+			row(tx("ui.common.collection.route") .. "   ›", "Collect", function() setPage("Collect") end)
+			if not robot then row(tx("ui.common.no.robot.in.range"), nil, nil) end
 		end
 		if robotTab and robot then
-			row(string.format("%s · %s / %s   HP %g  E %g", tr(robot.name), tr(robot.status), tr(robot.mode), robot.hp, robot.energy), nil, nil)
-			if robot.resourceId then row(tr("작업 품목") .. " · " .. contentName(robot.resourceId), nil, nil) end
-			if robot.targetId then row(tr("작업 대상") .. " · " .. contentName(robot.targetId), nil, nil) end
+			local robotName = robot.customName or (if robot.definitionId then contentName(robot.definitionId) else robot.name)
+			local modeLabel = if robot.mode == "HARVEST" and robot.targetId and robot.targetId:match("^FAC%-") then "COLLECT" else robot.mode
+			instrument(robot.definitionId, robotName, tx("status." .. robot.status) .. "  /  " .. tx("status." .. modeLabel), not all)
+			row("HP  " .. Localization.number(robot.hp,locale) .. "     ·     " .. tx("ui.power.value.e", {value=robot.energy}), nil, nil)
+			local reason = robot.storageWaitReason
+			if robot.status == "WAIT_STORAGE" and reason and WorkshopTelemetry.waitKey[reason] then
+				row(tx(WorkshopTelemetry.waitKey[reason]), nil, nil)
+			end
+			local stage = robot.chargeStage
+			if stage and WorkshopTelemetry.stageKey[stage] then
+				row(tx(WorkshopTelemetry.stageKey[stage]) .. (if robot.chargeStationId then "   ·   " .. robot.chargeStationId else ""), nil, nil)
+				local supply = data.power
+				if supply and supply.windowEndMs > supply.windowStartMs then
+					for _, meter in supply.meters do
+						if meter.facilityId == robot.chargeStationId and meter.consumedE ~= nil then
+							row(tx("ui.power.actual.draw") .. "  " .. tx("ui.power.value.e", {value=meter.consumedE}), nil, nil)
+						end
+					end
+				end
+			end
+			if robot.resourceId then row(tx("ui.common.work.resource") .. " · " .. contentName(robot.resourceId), nil, nil) end
+			if robot.targetId then row(tx("ui.common.work.target") .. " · " .. contentName(robot.targetId), nil, nil) end
 			if robot.storageId and data.collectOptions then
 				for _, destination in data.collectOptions.storages do
-					if destination.id == robot.storageId then row(tr("지정 보관함") .. " · " .. tr(destination.name), nil, nil) end
+					if destination.id == robot.storageId then row(tx("ui.robot.storage") .. " · " .. storageLabel(destination), nil, nil) end
 				end
 			end
 			if robot.cargo then
 				local manifest = {}
 				for _, carriedItem in robot.cargo do
-					table.insert(manifest, tr(carriedItem.name) .. " ×" .. carriedItem.quantity)
+					table.insert(manifest, (if carriedItem.contentId then contentName(carriedItem.contentId) else tr(carriedItem.name)) .. " ×" .. Localization.number(carriedItem.quantity,locale))
 				end
-				row(tr("운반물") .. " · " .. (if #manifest > 0 then table.concat(manifest, ", ") else "—"), nil, nil)
+				row(tx("ui.common.cargo") .. " · " .. (if #manifest > 0 then table.concat(manifest, ", ") else "—"), nil, nil)
 			end
 			if (robot.definitionId == "BOT-01" or robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05") and storage then
-				for index, name in { tr("목재"), tr("돌"), tr("고철"), tr("철광석") } do
-					row(tr("채집·입고 · ") .. name, "RobotConfigure", function()
+				for _, id in {"MAT-01", "MAT-02", "MAT-03", "MAT-04"} do
+					row(tx("ui.common.harvest.deliver.target", {target=contentName(id)}), "RobotConfigure", function()
 						requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST",
-							resourceId = "MAT-0" .. index, storageId = storage.id })
+							resourceId = id, storageId = storage.id })
 					end)
 				end
 			end
 			if robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05" then
 				for _, region in {"A","B"} do
-					row(region .. tr(" 구역 개척"),"RobotConfigure",function()
+					row(tx("ui.common.breach.district.region", {region=region}),"RobotConfigure",function()
 						requests.send("Robot.Configure",{robotId=robot.id,mode="EXPLORE",targetId=region})
 					end)
 				end
 			elseif robot.definitionId == "BOT-03" or robot.definitionId == "BOT-04" or robot.definitionId == "BOT-06" then
 				local mode = if robot.mode == "FOLLOW" then "DEFEND" else "FOLLOW"
-				row(if mode == "FOLLOW" then tr("동행") else tr("방어"), "RobotConfigure", function()
+				row(if mode == "FOLLOW" then tx("status.FOLLOW") else tx("status.DEFEND"), "RobotConfigure", function()
 					requests.send("Robot.Configure", { robotId = robot.id, mode = mode })
 				end)
 			elseif preview then
-				row(tr("작업 설정 전환"), "RobotConfigure", function()
+				row(tx("ui.common.change.task"), "RobotConfigure", function()
 					requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST_CARRY" })
 				end)
 			end
 			local running = robot.enabled == true
-			row(if running then tr("로봇 정지") else tr("로봇 시작"), "RobotToggle", function()
+			row(if running then tx("ui.common.stop.robot") else tx("ui.common.start.robot"), "RobotToggle", function()
 				requests.send(if running then "Robot.Stop" else "Robot.Start", { robotId = robot.id })
 			end)
 			if not preview then
-				row(tr("로봇 회수"), "RobotRecall", function() requests.send("Robot.BeginRecall",{robotId=robot.id}) end)
-				row(tr("충전 요청"), "RobotCharge", function()
+				local receipt = recallReceipt
+				if receipt and receipt.robotId == robot.id and receipt.nonce == data.sessionNonce and receipt.runId == data.runId then
+					row(tx("ui.robot.cancel.recall"), "CancelRecall", function()
+						requests.send("Robot.CancelRecall", {actionToken=receipt.token}, function(reply)
+							if reply and (reply.ok or reply.code == "INVALID_TARGET") and recallReceipt == receipt then
+								recallReceipt = nil
+								if page == "Facilities" then renderPanel() end
+							end
+						end)
+					end)
+				else
+					row(tx("ui.robot.recall"), "RobotRecall", function()
+						requests.send("Robot.BeginRecall", {robotId=robot.id}, function(reply)
+							local token = if reply and reply.ok and reply.result then reply.result.actionToken else nil
+							if token then
+								recallReceipt = {robotId=robot.id, token=token, nonce=data.sessionNonce, runId=data.runId}
+								if page == "Facilities" then renderPanel() end
+							end
+						end)
+					end)
+				end
+				row(tx("ui.common.request.charge"), "RobotCharge", function()
 					requests.send("Robot.RequestCharge", { robotId = robot.id })
 				end)
-				row(tr("운반물 받기"), "RobotCargo", function()
+				row(tx("ui.common.take.cargo"), "RobotCargo", function()
 					requests.send("Robot.TakeCargo", { robotId = robot.id })
 				end)
 			end
@@ -1344,6 +2013,7 @@ local function renderPanel()
 end
 
 setPage = function(nextPage)
+	workSelection.cancelJob = ""
 	stopHold()
 	page, confirmReset = nextPage, false
 	list.CanvasPosition = Vector2.zero
@@ -1354,6 +2024,7 @@ openMenu.Activated:Connect(function()
 end)
 back.Activated:Connect(function()
 	if page == "Milestones" then setPage("Records")
+	elseif page == "Destination" then setPage("Collect")
 	elseif page == "Collect" or page == "Recipes" then setPage("Facilities")
 	elseif page ~= "Death" then setPage("Menu") end
 end)
@@ -1373,8 +2044,12 @@ close.Activated:Connect(function()
 	end
 end)
 
-local rotate = button(gui, "Rotate", tr("회전"), UDim2.fromOffset(86, 46), UDim2.new(1, -14, 1, -171))
-local cancel = button(gui, "CancelBuild", tr("취소"), UDim2.fromOffset(86, 46), UDim2.new(1, -14, 1, -222))
+local placementCard = label(gui, "BuildReadout", "", UDim2.new(.33,0,0,58), UDim2.new(.5,0,0,80))
+placementCard.AnchorPoint, placementCard.Visible = Vector2.new(.5,0), false
+placementCard.TextWrapped, placementCard.BackgroundTransparency = true, .08
+placementCard.BackgroundColor3 = palette.ink
+local rotate = button(gui, "Rotate", tx("ui.common.rotate"), UDim2.fromOffset(86, 46), UDim2.new(1, -14, 1, -171))
+local cancel = button(gui, "CancelBuild", tx("ui.common.cancel"), UDim2.fromOffset(86, 46), UDim2.new(1, -14, 1, -222))
 rotate.AnchorPoint, cancel.AnchorPoint = Vector2.new(1, 1), Vector2.new(1, 1)
 rotate.Visible, cancel.Visible = false, false
 local function rotatePreview()
@@ -1382,14 +2057,19 @@ local function rotatePreview()
 end
 rotate.Activated:Connect(rotatePreview)
 cancel.Activated:Connect(clearPreview)
-playerGui:GetAttributeChangedSignal("Content05Language"):Connect(function()
-	openBag.Text, openFacilities.Text, openMenu.Text = tr("가방"), tr("제작·로봇"), tr("메뉴")
-	back.Text, close.Text, action.Text = tr("뒤로"), tr("닫기"), tr("공격")
-	rotate.Text, cancel.Text = tr("회전"), tr("취소")
+local function refreshLanguage()
+	locale = resolvedLocale()
+	openBag.Text, openFacilities.Text, openMenu.Text = tx("ui.common.bag"), tx("ui.common.workshop.2"), tx("ui.common.menu")
+	back.Text, close.Text, action.Text = tx("ui.common.back"), tx("ui.common.close"), tx("ui.common.attack")
+	rotate.Text, cancel.Text = tx("ui.common.rotate"), tx("ui.common.cancel")
 	local badge = gui:FindFirstChild("FixtureIndicator")
-	if badge and badge:IsA("TextLabel") then badge.Text = tr("세부 기능 · 모의") end
+	if badge and badge:IsA("TextLabel") then badge.Text = tx("ui.common.simulated.controls") end
 	showHud()
 	renderPanel()
+end
+playerGui:GetAttributeChangedSignal("Content05Language"):Connect(refreshLanguage)
+LocalizationService:GetPropertyChangedSignal("RobloxLocaleId"):Connect(function()
+	if playerGui:GetAttribute("Content05Language") == "auto" then refreshLanguage() end
 end)
 
 type Interaction = { kind: "LOOT" | "HARVEST" | "EXPLORE" | "DROP" | "REPAIR", id: string }
@@ -1492,11 +2172,7 @@ local function nearby(root: BasePart): Interaction?
 end
 
 local function canAct(): boolean
-	local current = ClientState.read()
-	return current ~= nil
-		and current.fullSnapshot.runStatus == "ACTIVE"
-		and world:GetAttribute("Phase") == "ACTIVE"
-		and page == nil
+	return page == nil and activeSnapshot()
 end
 local function pickGround(position: Vector2)
 	if not placement or page or placementPending then return end
@@ -1521,8 +2197,9 @@ end)
 local function buildVisual(build: Projection.Build)
 	local catalogRoot = script.Parent:FindFirstChild("art")
 	local catalog = if catalogRoot then catalogRoot:FindFirstChild("Catalog") else nil
-	local definition = ItemNames[build.name]
-	local original = if catalog and definition then catalog:FindFirstChild(definition.id) else nil
+	local legacy = if not build.contentId then ItemNames[build.name] else nil
+	local definitionId = build.contentId or (if legacy then legacy.id else nil)
+	local original = if catalog and definitionId then catalog:FindFirstChild(definitionId) else nil
 	if not original or not original:IsA("Model") then return end
 	local model = original:Clone()
 	model.Name = "ClientBuildModel"
@@ -1570,10 +2247,10 @@ local function press(input: InputObject, contextual: boolean)
 				placementPending = false
 				if reply and reply.ok then
 					clearPreview()
-				elseif reply then
+				elseif reply and reply.code == "BLOCKED" then
 					rejectedPlacement = attempt
 				end
-			end, nil, nil, true)
+			end)
 		end
 		return
 	end
@@ -1619,6 +2296,9 @@ local keys = {
 	[Enum.KeyCode.Five] = 5,
 }
 Input.InputBegan:Connect(function(input, consumed)
+	if page and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+		panelPointers[input] = true
+	end
 	if consumed or Input:GetFocusedTextBox() then
 		return
 	end
@@ -1634,6 +2314,9 @@ Input.InputBegan:Connect(function(input, consumed)
 		setPage(if page == "Facilities" then nil else "Facilities")
 	elseif placement and input.UserInputType == Enum.UserInputType.MouseButton2 then
 		clearPreview()
+	elseif key == Enum.KeyCode.Escape and page == "Death" and confirmReset then
+		confirmReset = false
+		renderPanel()
 	elseif key == Enum.KeyCode.Escape and page ~= "Death" then
 		setPage(nil)
 		clearPreview()
@@ -1649,12 +2332,25 @@ Input.InputBegan:Connect(function(input, consumed)
 		press(input, false)
 	end
 end)
+local function finishPanelGesture()
+	if deferredPage and deferredPage == page and next(panelPointers) == nil then
+		task.defer(function()
+			if deferredPage and deferredPage == page and next(panelPointers) == nil then renderPanel() end
+		end)
+	end
+end
 Input.InputEnded:Connect(function(input)
+	panelPointers[input] = nil
+	finishPanelGesture()
 	if input == heldInput then
 		stopHold()
 	end
 end)
-Input.WindowFocusReleased:Connect(stopHold)
+Input.WindowFocusReleased:Connect(function()
+	stopHold()
+	table.clear(panelPointers)
+	finishPanelGesture()
+end)
 player.CharacterRemoving:Connect(function()
 	stopHold()
 	clearPreview()
@@ -1676,16 +2372,34 @@ end
 sync.OnClientEvent:Connect(function(packet: Protocol.SyncMessage)
 	local previous = ClientState.read()
 	local changed, gap = ClientState.receiveWithGap(packet)
-	if gap then
+	-- The snapshot responder can resend the same authoritative state after a pause.
+	if not changed and snapshotNeeded and not worldUnavailable() and ClientState.confirms(packet)
+		and previous and previous.stateRevision >= (missingRevision or 0) then
+		snapshotNeeded, missingRevision = false, nil
+		unavailableSnapshot = nil
+		showHud()
+		if page then renderPanel() end
+	end
+	if gap and packet.kind == "DELTA" then
 		snapshotNeeded = true
+		missingRevision = math.max(missingRevision or 0, packet.toRevision)
+		projection, useItem = nil, nil
+		stopHold()
+		clearPreview()
+		showHud()
+		if page then renderPanel() end
 	end
 	if changed then
 		local current = assert(ClientState.read())
-		if packet.kind ~= "DELTA" then
-			snapshotNeeded = false
+		local ownerChanged = not previous or current.sessionNonce ~= previous.sessionNonce or current.runId ~= previous.runId
+		if packet.kind ~= "DELTA" and (ownerChanged or current.stateRevision >= (missingRevision or 0)) then
+			snapshotNeeded, missingRevision = false, nil
 		end
-		if not previous or current.sessionNonce ~= previous.sessionNonce or current.runId ~= previous.runId then
+		if ownerChanged then
 			projection = nil
+			latestViewRevision = 0
+			noticeIndex += 1
+			notice.Text, notice.BackgroundTransparency = "", 1
 			collectRobot = nil
 			table.clear(collectSelection)
 			useItem = nil
@@ -1706,23 +2420,15 @@ end)
 result.OnClientEvent:Connect(requests.receive)
 if gameplayView then
 	gameplayView.OnClientEvent:Connect(function(payload: View)
-		if not Projection.accepts(ClientState.read(), projection, payload) then return end
+		if not Projection.accepts(ClientState.read(), projection, payload) or payload.viewRevision <= latestViewRevision then return end
+		latestViewRevision = payload.viewRevision
+		if authorityUnavailable() then return end
 		local prior = projection
 		projection = payload
 		if placement and rejectedPlacement and prior and not Value.equal((prior.items :: unknown) :: Value.Data, (payload.items :: unknown) :: Value.Data) then rejectedPlacement = nil end
 		showHud()
-		-- Keep controls under the pointer when an unchanged read model is refreshed.
-		local function dataWithoutCursor(data: Projection.View): Value.Data
-			local comparable = table.clone(data)
-			comparable.viewRevision = 0
-			if page ~= "Records" and page ~= "Milestones" then
-				(comparable :: View).journal = nil
-			end
-			if page ~= "Facilities" then (comparable :: View).jobProgress = nil end
-			return (comparable :: unknown) :: Value.Data
-		end
-		if page and page ~= "Map" and page ~= "Menu" and page ~= "Settings" and (not prior or not Value.equal(dataWithoutCursor(prior), dataWithoutCursor(payload))) then
-			renderPanel()
+		if page and ViewChanges.changed(page, workshopFilter, prior, payload) then
+			if next(panelPointers) then deferredPage = page else renderPanel() end
 		end
 	end)
 end
@@ -1746,8 +2452,20 @@ Workspace:GetAttributeChangedSignal("ActiveMapName"):Connect(function()
 end)
 for _, attribute in { "Day", "Period", "Phase", "ActiveSeconds" } do
 	world:GetAttributeChangedSignal(attribute):Connect(function()
+		if attribute == "Phase" then
+			if authorityUnavailable() then
+				projection = nil
+				stopHold()
+				clearPreview()
+				useItem = nil
+				confirmReset = false
+			elseif projection == nil then
+				snapshotNeeded = true
+			end
+			if page then renderPanel() end
+		end
 		showHud()
-		if (attribute == "Phase" and page == "Death") or (attribute == "Day" and page == "Records") then renderPanel() end
+		if attribute == "Day" and page == "Records" then renderPanel() end
 	end)
 end
 showHud()
@@ -1769,16 +2487,17 @@ RunService.Heartbeat:Connect(function()
 	local root = rootPart()
 	nextInteraction = if root and canAct() then nearby(root) else nil
 	local build = placement
-	rotate.Visible, cancel.Visible = build ~= nil, build ~= nil
+	placementCard.Visible = build ~= nil and root ~= nil and page == nil
+	rotate.Visible, cancel.Visible = build ~= nil and page == nil, build ~= nil and page == nil
 	local contextual = if build
-		then tr("배치")
-		elseif useItem then tr("길게 눌러 사용")
-		elseif not nextInteraction then tr("공격")
-		elseif nextInteraction.kind == "LOOT" then tr("파밍 열기")
-		elseif nextInteraction.kind == "DROP" then tr("줍기")
-		elseif nextInteraction.kind == "HARVEST" then tr("채집")
-		elseif nextInteraction.kind == "REPAIR" then tr("시설 수리")
-		else tr("개척")
+		then tx("ui.common.place")
+		elseif useItem then tx("ui.common.hold.to.use")
+		elseif not nextInteraction then tx("ui.common.attack")
+		elseif nextInteraction.kind == "LOOT" then tx("ui.common.open.loot")
+		elseif nextInteraction.kind == "DROP" then tx("ui.common.take")
+		elseif nextInteraction.kind == "HARVEST" then tx("status.HARVEST")
+		elseif nextInteraction.kind == "REPAIR" then tx("ui.common.repair")
+		else tx("status.EXPLORE")
 	if preview then
 		action.Visible = page == nil
 		action.Text = contextual
@@ -1808,6 +2527,10 @@ RunService.Heartbeat:Connect(function()
 		if rejectedPlacement ~= attempt then rejectedPlacement = nil end
 		placementBlocked = rejectedPlacement ~= nil or candidateBlocked(at, Vector3.new(width-.02,4,depth-.02), root)
 		local tint = if placementBlocked then palette.red else palette.green
+		local definition = if build.contentId then contentName(build.contentId) else tr(build.name)
+		local summary = tx("ui.common.preview.target",{target=definition}) .. "\n" .. (if placementBlocked then tx("ui.build.placement.blocked") .. "  ·  " .. formatNumber(rotation) .. "°" else tx("ui.build.can.place.value",{value=rotation}))
+		if placementCard.Text ~= summary then placementCard.Text = summary end
+		placementCard.TextColor3 = tint
 		ghost.Color = tint
 		ghost.CFrame = CFrame.new(at + Vector3.new(0,.15,0)) * CFrame.Angles(0, math.rad(rotation), 0)
 		if buildModel then
