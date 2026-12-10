@@ -149,7 +149,7 @@ local function swing(at: Vector3, forward: Vector3, low: boolean)
     Debris:AddItem(pivot, .16)
 end
 
-local function burst(name: string, at: Vector3, forward: Vector3)
+local function burst(name: string, at: Vector3, forward: Vector3, receiving: boolean)
     local style = effects[name]
     if not style then return end
     local low = gui:GetAttribute("Content05Quality") == "Low"
@@ -161,16 +161,25 @@ local function burst(name: string, at: Vector3, forward: Vector3)
     end
     local angle = math.atan2(forward.X,forward.Z)
     for i=1,math.min(n,cap-activeBits) do
-        local a = if name == "slash" then angle+(i/n-.5)*1.6 else rng:NextNumber(0,math.pi*2)
+        local a = if name == "impact" then angle + (i/n-.5)*2.1 else rng:NextNumber(0,math.pi*2)
         local direction = if name == "muzzle" then forward else v(math.sin(a),0,math.cos(a))
         local start = at
-        if name == "slash" or name == "muzzle" then start += direction*1.3 end
+        if name == "muzzle" then start += direction*1.3 end
         if name == "servo" or name == "charge" then
             local radius = if name == "charge" then .58 else .84
             start += direction * radius
             direction = if name == "charge" then -direction else v(-direction.Z, 0, direction.X)
         end
         local target = start + direction * style.spread * rng:NextNumber(.5,1) + Vector3.yAxis * style.rise
+        if receiving and name == "glint" then
+            -- A pickup closes toward the receiver only after the transfer is accepted.
+            start += direction * 1.15 - Vector3.yAxis * .55
+            target = at + Vector3.yAxis * .45
+        elseif name == "splinters" or name == "chips" then
+            -- Keep fragments on the side of the node facing the working tool.
+            start -= forward * .65
+            target = start + (direction - forward) * style.spread + Vector3.yAxis * style.rise
+        end
         local bit = Instance.new("Part")
         bit.Name = name
         bit.Anchored = true
@@ -182,12 +191,13 @@ local function burst(name: string, at: Vector3, forward: Vector3)
         end
         bit.Material = if style.bright then Enum.Material.Neon else Enum.Material.SmoothPlastic
         bit.Transparency = if style.bright then .2 else .16
-        bit.CFrame = CFrame.lookAt(start,start+direction) * CFrame.Angles(0,0,rng:NextNumber(-.5,.5))
+        local flight = target - start
+        bit.CFrame = CFrame.lookAt(start, target) * CFrame.Angles(0,0,rng:NextNumber(-.5,.5))
         bit.Parent = visuals
         activeBits += 1
         bit.Destroying:Once(function() activeBits -= 1 end)
         TweenService:Create(bit,TweenInfo.new(style.time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-            {CFrame=bit.CFrame+(target-start), Transparency=1, Size=style.scale*.45}):Play()
+            {CFrame=bit.CFrame+flight, Transparency=1, Size=style.scale*.45}):Play()
         Debris:AddItem(bit,style.time+.03)
     end
 end
@@ -203,7 +213,7 @@ local function play(name: string?, at: Vector3?, forward: Vector3?)
     local now = os.clock()
     if now < (nextCue[name] or 0) then return end
     nextCue[name] = now + (if cue.bus=="Ambient" then .16 else .06)
-    if position and cue.visual then burst(cue.visual,position,forward or (subject and subject.CFrame.LookVector) or Vector3.zAxis) end
+    if position and cue.visual then burst(cue.visual,position,forward or (subject and subject.CFrame.LookVector) or Vector3.zAxis, name == "pickup" or name == "craft_claim") end
     if gain("Content05MasterVolume")*gain(busAttribute[cue.bus]) == 0 then return end
     local group = voices[cue.bus]
     local voice = group[1]

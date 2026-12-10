@@ -123,7 +123,10 @@ local function decode(encoded: string, rest: { { number } }): Entry
 end
 
 type ProductPacket = {geometry:string, joints:{{number}}, sourceSha256:string?}
-local productPackets: {[string]: ProductPacket} = {}
+type RigInfo = {joints: {{number}}, sourceSha256: string?}
+-- Bind poses are needed by both the mesh and its proxy. The geometry string is
+-- already stored in the Rojo StringValue and only needed when building a mesh.
+local rigs: {[string]: RigInfo} = {}
 local function productSource(id: string, requestedLevel: string?): (StringValue?, string?)
 	local root = packets.Parent
 	local products = if root then root:FindFirstChild("ProductMeshes") else nil
@@ -149,18 +152,21 @@ acquire.OnInvoke = function(id: string, scale: number, requestedLevel: string?)
 	end
 	local product, lod = productSource(id,requestedLevel)
 	local cacheKey = if lod then id .. "/" .. lod else id
-	local packet = productPackets[cacheKey]
-	if not packet then
-		packet = Http:JSONDecode(if product then product.Value else source.Value) :: ProductPacket
-		if product then productPackets[cacheKey] = packet end
-	end
 	local other = building[cacheKey]
 	if other then
 		other.Event:Wait()
 	end
 	local e = cache[cacheKey]
 	local now = os.clock()
-	if not e and (unavailable[cacheKey] or 0) <= now and (count < budget or evictIdle()) then
+	local canBuild = not e and (unavailable[cacheKey] or 0) <= now and (count < budget or evictIdle())
+	local rig = rigs[cacheKey]
+	local packet: ProductPacket? = nil
+	if canBuild or not rig then
+		packet = Http:JSONDecode(if product then product.Value else source.Value) :: ProductPacket
+		rig = {joints = packet.joints, sourceSha256 = packet.sourceSha256}
+		rigs[cacheKey] = rig
+	end
+	if canBuild and packet then
 		local signal = Instance.new("BindableEvent")
 		building[cacheKey] = signal
 		count += 1
@@ -200,7 +206,7 @@ acquire.OnInvoke = function(id: string, scale: number, requestedLevel: string?)
 		visual:SetAttribute("RenderPath", "GLB_MESHPART")
 		if lod then
 			visual:SetAttribute("ProductMeshLOD",lod)
-			visual:SetAttribute("ProductSourceSHA",packet.sourceSha256)
+			visual:SetAttribute("ProductSourceSHA",assert(rig).sourceSha256)
 		end
 		shared.references += 1
 		shared.used = now
@@ -217,7 +223,7 @@ acquire.OnInvoke = function(id: string, scale: number, requestedLevel: string?)
 	if scale ~= 1 then
 		visual:ScaleTo(scale)
 	end
-	for i, xyz in packet.joints do
+	for i, xyz in assert(rig).joints do
 		local bind = Vector3.new(xyz[1], xyz[2], xyz[3]) * scale
 		visual:SetAttribute(names[i] .. "Bind", bind)
 		local group = visual:FindFirstChild(names[i])
@@ -226,7 +232,7 @@ acquire.OnInvoke = function(id: string, scale: number, requestedLevel: string?)
 		end
 	end
 	visual:SetAttribute("ContentId", id)
-	visual:SetAttribute("BindCount", #packet.joints)
+	visual:SetAttribute("BindCount", #assert(rig).joints)
 	return visual
 end
 acquire.Parent = script.Parent

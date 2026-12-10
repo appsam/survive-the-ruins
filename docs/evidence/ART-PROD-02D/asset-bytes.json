@@ -1,0 +1,42 @@
+{
+  "atlases": {
+    "Icons": {
+      "width": 768,
+      "height": 528,
+      "rgbaBytes": 1622016,
+      "rleBytes": 255754,
+      "base64Bytes": 341008,
+      "tileCount": 165
+    },
+    "ProductIcons": {
+      "width": 576,
+      "height": 432,
+      "rgbaBytes": 995328,
+      "rleBytes": 594712,
+      "base64Bytes": 792952,
+      "tileCount": 12
+    },
+    "ConsoleFrame": {
+      "width": 144,
+      "height": 144,
+      "rgbaBytes": 82944,
+      "rleBytes": 8104,
+      "base64Bytes": 10808,
+      "tileCount": 1
+    }
+  },
+  "meshPackets": {
+    "ProductMeshes": {
+      "packetCount": 10,
+      "base64Bytes": 425820,
+      "decodedPacketBytes": 319354,
+      "uniqueGeometryHashes": 10
+    },
+    "MeshPackets": {
+      "packetCount": 165,
+      "base64Bytes": 436080,
+      "decodedPacketBytes": 326894,
+      "uniqueGeometryHashes": 160
+    }
+  }
+}
