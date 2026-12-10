@@ -346,7 +346,7 @@ local function arrivalBefore(left: Arrival, right: Arrival): boolean
 end
 
 local function makeDemands(
-	read: ReadPort, facilities: { Facility }, arrivals: { Arrival }, from: number, through: number
+	read: ReadPort, facilities: { Facility }, arrivalsByStation: { [string]: { Arrival } }, from: number, through: number
 ): ({ Demand }, { [string]: string })
 	local demands: { Demand } = {}
 	local docks: { [string]: string } = {}
@@ -356,8 +356,8 @@ local function makeDemands(
 		local reserved: Arrival? = nil
 		if definition.role == "CHARGER" then
 			local dock = Power.readDock(read, facility.id)
-			for _, arrival in arrivals do
-				if arrival.stationId == facility.id and arrival.arrivedAtActiveMs < through then
+			for _, arrival in arrivalsByStation[facility.id] or {} do
+				if arrival.arrivedAtActiveMs < through then
 					local maximum = assert(stats[arrival.definitionId].maxEnergyE) * UNITS_PER_E
 					local energy = Power.readRobotEnergy(read, arrival.robotId, arrival.definitionId)
 					if energy < maximum and (energy > 0 or arrival.dockedAtActiveMs ~= nil) then
@@ -459,13 +459,19 @@ function Power.planSupply(
 	end
 	table.sort(facilities, function(a: Facility, b: Facility) return a.id < b.id end)
 
-	local arrivals = robots(read)
+	local arrivalsByStation: { [string]: { Arrival } } = {}
 	local seen: { [string]: boolean } = {}
-	for _, arrival in arrivals do
+	for _, arrival in robots(read) do
 		if seen[arrival.robotId] or stats[arrival.definitionId] == nil or stats[arrival.definitionId].maxEnergyE == nil then
 			return nil, "INVALID_STATE", nil
 		end
 		seen[arrival.robotId] = true
+		local queue = arrivalsByStation[arrival.stationId]
+		if not queue then
+			queue = {}
+			arrivalsByStation[arrival.stationId] = queue
+		end
+		table.insert(queue, arrival)
 	end
 	for _, facility in facilities do
 		local role = stats[facility.definitionId].role
@@ -473,7 +479,7 @@ function Power.planSupply(
 			result.generation[facility.id] = generate(read, facility, batteries, daylight, through - last, writes, operations)
 		end
 	end
-	local demands, docks = makeDemands(read, facilities, arrivals, last, through)
+	local demands, docks = makeDemands(read, facilities, arrivalsByStation, last, through)
 	for _, demand in demands do
 		local facility, arrival = demand.facility, demand.arrival
 		local battery = nearest(batteries, facility, demand.units, false)

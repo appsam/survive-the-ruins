@@ -364,3 +364,33 @@ sunlightAndLocalBatteries()
 priorityAndBlackout()
 chargingQueue()
 noOfflineTime()
+
+local function remoteBases()
+	local f = fixture()
+	for _, x in { 0, 300 } do
+		local base = tostring(x)
+		table.insert(f.facilities, installation("battery-" .. base, "FAC-19", x))
+		table.insert(f.facilities, installation("charger-" .. base, "FAC-20", x + 1))
+		table.insert(f.facilities, installation("lamp-" .. base, "FAC-21", x + 80, 0))
+		table.insert(f.arrivals, { robotId = "guard-" .. base, definitionId = "BOT-06", stationId = "charger-" .. base,
+			arrivedAtActiveMs = 0, dockedAtActiveMs = 0 })
+	end
+	table.insert(f.facilities, installation("solar", "FAC-18", 300))
+	f.activate()
+	f.tick()
+	f.advance(stepMs)
+	local flow = assert(f.tick())
+	assert(flow.consumption["charger-0"].units == 0 and flow.consumption["lamp-0"].status == "NO_POWER")
+	assert(flow.generation.solar.batteryId == "battery-300")
+	assert(flow.consumption["charger-300"].units == 50 * stepMs and flow.consumption["lamp-300"].units == 2 * stepMs)
+	assert(Power.readBattery(f.world, "battery-300") == 8 * stepMs)
+	table.insert(f.facilities, installation("local-solar", "FAC-18", -80))
+	f.advance(stepMs)
+	flow = assert(f.tick())
+	assert(flow.consumption["lamp-0"].batteryId == "battery-0" and flow.consumption["lamp-0"].status == "POWERED")
+	assert(Power.readRobotEnergy(f.world, "guard-0", "BOT-06") == 50 * stepMs)
+	assert(Power.readDock(f.world, "charger-0") == "guard-0" and Power.readDock(f.world, "charger-300") == "guard-300")
+	print("[CONTENT03] Two isolated bases, independent slots, FAC-21 outage, exact 2 E/min and local solar recovery passed")
+end
+
+remoteBases()

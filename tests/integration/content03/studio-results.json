@@ -1,0 +1,678 @@
+{
+  "barrierB": [
+    {
+      "CONTENT03-B-open": {
+        "workerAt": {
+          "y": 3,
+          "x": 0,
+          "z": 63
+        },
+        "traversableAfter": true,
+        "blockedBefore": true,
+        "hpA": 18000,
+        "sameRun": true,
+        "geometry": "test B port",
+        "hpB": 0
+      }
+    },
+    {
+      "barrierB": {
+        "ok": true
+      }
+    }
+  ],
+  "blocked-exit": [
+    {
+      "PASS": {
+        "completions": [
+          "guard",
+          "worker"
+        ],
+        "occupiedStorageSlots": 1,
+        "order": [
+          "guard",
+          "worker"
+        ],
+        "recoveredExit": true,
+        "supplied": 16.3532,
+        "queuedTogether": true
+      }
+    }
+  ],
+  "expansion": [
+    {
+      "pick": {
+        "durability": 239,
+        "remainingHP": 30
+      }
+    },
+    {
+      "expansion": {
+        "record": {
+          "requiredGrade": 2,
+          "maxHp": 18000,
+          "id": "A",
+          "hp": 0,
+          "status": "OPEN"
+        },
+        "gateCollides": false,
+        "robot": {
+          "enabled": false,
+          "activity": "IDLE",
+          "definitionId": "BOT-02",
+          "id": "46962d00-7eab-4b63-918c-f3ba08e56ddf",
+          "hp": 180,
+          "barrierId": "A",
+          "position": {
+            "y": 3,
+            "x": 81,
+            "z": -19
+          },
+          "anchor": {
+            "y": 3,
+            "x": 88,
+            "z": -18
+          },
+          "mode": "EXPLORE",
+          "lastStepAt": 8759
+        },
+        "path": "Success"
+      }
+    },
+    {
+      "expansion": {
+        "ok": true
+      }
+    }
+  ],
+  "fleet": [
+    {
+      "CONTENT03-fleet": {
+        "areaUsed": 52316,
+        "enemiesAtSetup": 8,
+        "stock": {
+          "MAT-03": 1,
+          "MAT-02": 8,
+          "MAT-01": 24
+        },
+        "rangedUsed": 8000,
+        "robotPlanner": {
+          "medianMs": 0.037083402276039124,
+          "maxMs": 6.635041441768408,
+          "p95Ms": 0.20945817232131958,
+          "n": 4626
+        },
+        "robots": 6,
+        "lampRadius": 24,
+        "lampOn": true,
+        "wallSeconds": 12.961427625268698,
+        "targetHP": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "clockRate": 5,
+        "heartbeat": {
+          "medianMs": 16.67412556707859,
+          "maxMs": 79.57387715578079,
+          "p95Ms": 17.29300059378147,
+          "n": 773
+        },
+        "charge": {
+          "completionEnergy": 9000000,
+          "minEnergy": 8752248,
+          "released": true,
+          "samples": 58,
+          "fullAt": 13142,
+          "units": 247752
+        },
+        "facilities": 6
+      }
+    },
+    {
+      "fleet": {
+        "ok": true
+      }
+    }
+  ],
+  "followLoad": [
+    {
+      "CONTENT03-follow-load": {
+        "activeBots": 10,
+        "steps": 1170,
+        "robots": 10,
+        "liveEnemies": 8,
+        "facilities": 0,
+        "plannerP95Ms": 0.0638333149254322,
+        "clockRate": 1,
+        "frames": 363,
+        "wallSeconds": 6.049805624876171,
+        "heartbeatP95Ms": 16.949458047747612
+      }
+    },
+    {
+      "CONTENT03-follow-load": {
+        "activeBots": 20,
+        "steps": 2380,
+        "robots": 20,
+        "liveEnemies": 8,
+        "facilities": 0,
+        "plannerP95Ms": 0.056416261941194534,
+        "clockRate": 1,
+        "frames": 363,
+        "wallSeconds": 6.050598375033587,
+        "heartbeatP95Ms": 17.008459195494652
+      }
+    },
+    {
+      "CONTENT03-follow-load": {
+        "activeBots": 30,
+        "steps": 3480,
+        "robots": 30,
+        "liveEnemies": 8,
+        "facilities": 0,
+        "plannerP95Ms": 0.04716683179140091,
+        "clockRate": 1,
+        "frames": 361,
+        "wallSeconds": 6.057948207948357,
+        "heartbeatP95Ms": 17.021583393216133
+      }
+    },
+    {
+      "CONTENT03-follow-load": {
+        "activeBots": 50,
+        "steps": 6000,
+        "robots": 50,
+        "liveEnemies": 8,
+        "facilities": 0,
+        "plannerP95Ms": 0.06958330050110817,
+        "clockRate": 1,
+        "frames": 364,
+        "wallSeconds": 6.066715041641146,
+        "heartbeatP95Ms": 17.06800051033497
+      }
+    },
+    {
+      "followLoad": {
+        "ok": true
+      }
+    }
+  ],
+  "heavy": [
+    {
+      "native": {
+        "status": "Success",
+        "canJump": true,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 1
+      }
+    },
+    {
+      "native": {
+        "status": "Success",
+        "canJump": false,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 0
+      }
+    },
+    {
+      "settlement": {
+        "a324518c-30b9-417b-b0eb-82f66c6df8fa": {
+          "completionEnergy": 24000000,
+          "minEnergy": 23870764,
+          "released": true,
+          "samples": 31,
+          "fullAt": 67749,
+          "units": 129236
+        },
+        "f63b4af1-f9f0-46df-9aa2-49d2af66c643": {
+          "completionEnergy": 18000000,
+          "minEnergy": 17871476,
+          "released": true,
+          "samples": 31,
+          "fullAt": 64080,
+          "units": 128524
+        }
+      }
+    },
+    {
+      "R21-defend-return": {
+        "endHP": 25,
+        "startHP": 60,
+        "position": {
+          "y": 3,
+          "x": -6.450931649028229,
+          "z": 95.29999372132826
+        },
+        "anchor": {
+          "y": 3,
+          "x": -8.929261511871516,
+          "z": 95.51374164787383
+        },
+        "energySpent": 18000
+      }
+    },
+    {
+      "R21-harvest-return": {
+        "wood": 8,
+        "storage": "storage:fe5bde4e-f5b7-4580-986f-aead2796a6af",
+        "beforeWood": 0,
+        "position": {
+          "y": 3,
+          "x": -22.035262402705897,
+          "z": 101.02399264474793
+        },
+        "node": {
+          "status": "AVAILABLE",
+          "hp": 80,
+          "generation": 1
+        },
+        "energy": 23971464
+      }
+    },
+    {
+      "R21-pass": {
+        "liveEnemies": 8,
+        "wallSeconds": 15.316395541653037,
+        "rate": 5,
+        "activeMs": 76499
+      }
+    },
+    {
+      "heavy": {
+        "ok": true
+      }
+    }
+  ],
+  "normal": [
+    {
+      "PASS": {
+        "completions": [
+          "guard",
+          "worker"
+        ],
+        "occupiedStorageSlots": 1,
+        "order": [
+          "guard",
+          "worker"
+        ],
+        "recoveredExit": false,
+        "supplied": 16.3532,
+        "queuedTogether": true
+      }
+    }
+  ],
+  "r21-economy-1x": [
+    {
+      "native": {
+        "status": "Success",
+        "canJump": true,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 1
+      }
+    },
+    {
+      "native": {
+        "status": "Success",
+        "canJump": false,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 0
+      }
+    },
+    {
+      "settlement": {
+        "43b7d384-0659-4f80-ae86-efdc591c4690": {
+          "completionEnergy": 9000000,
+          "minEnergy": 8871812,
+          "released": true,
+          "samples": 51,
+          "fullAt": 15106,
+          "units": 128188
+        },
+        "4e065f0f-0ccc-4e9c-bdd4-def0a2fabeac": {
+          "completionEnergy": 6000000,
+          "minEnergy": 5870916,
+          "released": true,
+          "samples": 52,
+          "fullAt": 18256,
+          "units": 129084
+        }
+      }
+    },
+    {
+      "R21-defend-return": {
+        "endHP": 40,
+        "startHP": 60,
+        "position": {
+          "y": 3,
+          "x": -6.006763981015782,
+          "z": 95.16973564630311
+        },
+        "anchor": {
+          "y": 3,
+          "x": -10.416439230164784,
+          "z": 95.65635453022333
+        },
+        "energySpent": 8000
+      }
+    },
+    {
+      "R21-harvest-return": {
+        "wood": 8,
+        "storage": "storage:6631273a-07ce-4c68-8b26-e5b179f13194",
+        "beforeWood": 0,
+        "position": {
+          "y": 3,
+          "x": -21.925146935784934,
+          "z": 99.26054743381245
+        },
+        "node": {
+          "status": "AVAILABLE",
+          "hp": 80,
+          "generation": 1
+        },
+        "energy": 5957332
+      }
+    },
+    {
+      "R21-pass": {
+        "liveEnemies": 7,
+        "wallSeconds": 20.28309016628191,
+        "rate": 1,
+        "activeMs": 20266
+      }
+    },
+    {
+      "r21-economy-1x": {
+        "ok": true
+      }
+    }
+  ],
+  "r21-economy-5x": [
+    {
+      "native": {
+        "status": "Success",
+        "canJump": true,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 1
+      }
+    },
+    {
+      "native": {
+        "status": "Success",
+        "canJump": false,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 0
+      }
+    },
+    {
+      "settlement": {
+        "583d71f1-8148-4c5d-b3bc-39ef1bf42d09": {
+          "completionEnergy": 9000000,
+          "minEnergy": 8871468,
+          "released": true,
+          "samples": 31,
+          "fullAt": 65068,
+          "units": 128532
+        },
+        "a21b4ace-b5a3-4669-9f22-7b7d427fa4e0": {
+          "completionEnergy": 6000000,
+          "minEnergy": 5870768,
+          "released": true,
+          "samples": 31,
+          "fullAt": 68653,
+          "units": 129232
+        }
+      }
+    },
+    {
+      "R21-defend-return": {
+        "endHP": 40,
+        "startHP": 60,
+        "position": {
+          "y": 3,
+          "x": -6.451053099901473,
+          "z": 95.30012055451934
+        },
+        "anchor": {
+          "y": 3,
+          "x": -8.899277450765373,
+          "z": 95.51086632674483
+        },
+        "energySpent": 8000
+      }
+    },
+    {
+      "R21-harvest-return": {
+        "wood": 8,
+        "storage": "storage:4a10380c-ff74-4cba-9eb2-b286a1d920c8",
+        "beforeWood": 0,
+        "position": {
+          "y": 3,
+          "x": -22.035262402705897,
+          "z": 101.02399264474793
+        },
+        "node": {
+          "status": "AVAILABLE",
+          "hp": 80,
+          "generation": 1
+        },
+        "energy": 5957464
+      }
+    },
+    {
+      "R21-pass": {
+        "liveEnemies": 8,
+        "wallSeconds": 16.11583266686648,
+        "rate": 5,
+        "activeMs": 80495
+      }
+    },
+    {
+      "r21-economy-5x": {
+        "ok": true
+      }
+    }
+  ],
+  "r21-saved-exit": [
+    {
+      "native": {
+        "status": "Success",
+        "canJump": true,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 1
+      }
+    },
+    {
+      "native": {
+        "status": "Success",
+        "canJump": false,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 0
+      }
+    },
+    {
+      "settlement": {
+        "15c64fd9-e413-425f-9cdc-a57ad63a2dc8": {
+          "completionEnergy": 9000000,
+          "minEnergy": 8871812,
+          "released": true,
+          "samples": 52,
+          "fullAt": 10820,
+          "units": 128188
+        },
+        "db969f1b-2e7b-4570-ad67-b2c653e1508b": {
+          "completionEnergy": 6000000,
+          "minEnergy": 5870916,
+          "released": true,
+          "samples": 52,
+          "fullAt": 13920,
+          "units": 129084
+        }
+      }
+    },
+    {
+      "R21-defend-return": {
+        "endHP": 40,
+        "startHP": 60,
+        "position": {
+          "y": 3,
+          "x": -6.006763981015782,
+          "z": 95.16973564630311
+        },
+        "anchor": {
+          "y": 3,
+          "x": -10.416439230164784,
+          "z": 95.65635453022333
+        },
+        "energySpent": 8000
+      }
+    },
+    {
+      "R21-harvest-return": {
+        "wood": 8,
+        "storage": "storage:a20d5f43-e10a-4a36-8713-c2c3af16100d",
+        "beforeWood": 0,
+        "position": {
+          "y": 3,
+          "x": -21.848685076305244,
+          "z": 101.05892269611023
+        },
+        "node": {
+          "status": "AVAILABLE",
+          "hp": 80,
+          "generation": 1
+        },
+        "energy": 5957932
+      }
+    },
+    {
+      "R21-pass": {
+        "liveEnemies": 7,
+        "wallSeconds": 20.31543133361265,
+        "rate": 1,
+        "activeMs": 20299
+      }
+    },
+    {
+      "CONTENT03-legacy-route": {
+        "count": 1,
+        "firstJump": true
+      }
+    },
+    {
+      "R21-saved-walk": {
+        "oldWaypointCount": 0,
+        "newSession": true,
+        "preservedItem": true,
+        "waypointCount": 1,
+        "sameRun": true,
+        "energySpent": 464,
+        "moved": 1.391998291015625
+      }
+    },
+    {
+      "r21-saved-exit": {
+        "ok": true
+      }
+    }
+  ],
+  "ranged": [
+    {
+      "native": {
+        "status": "Success",
+        "canJump": true,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 1
+      }
+    },
+    {
+      "native": {
+        "status": "Success",
+        "canJump": false,
+        "terrain": 102,
+        "endpointGap": 0,
+        "jumpCount": 0
+      }
+    },
+    {
+      "settlement": {
+        "8210b4d2-c28a-4861-9281-b92fd035b993": {
+          "completionEnergy": 12000000,
+          "minEnergy": 11868996,
+          "released": true,
+          "samples": 32,
+          "fullAt": 68307,
+          "units": 131004
+        },
+        "8efafe8b-0b62-4cb8-8910-8f82bf910ac0": {
+          "completionEnergy": 9000000,
+          "minEnergy": 8871480,
+          "released": true,
+          "samples": 31,
+          "fullAt": 64558,
+          "units": 128520
+        }
+      }
+    },
+    {
+      "R21-defend-return": {
+        "endHP": 45,
+        "startHP": 60,
+        "position": {
+          "y": 3,
+          "x": -6.450867152420302,
+          "z": 95.29991988027065
+        },
+        "anchor": {
+          "y": 3,
+          "x": -8.947179315701142,
+          "z": 95.5154598754266
+        },
+        "energySpent": 8000
+      }
+    },
+    {
+      "R21-harvest-return": {
+        "wood": 8,
+        "storage": "storage:acb652eb-9752-46a5-be20-f1b14b048f92",
+        "beforeWood": 0,
+        "position": {
+          "y": 3,
+          "x": -21.98028553510151,
+          "z": 100.16182660452435
+        },
+        "node": {
+          "status": "AVAILABLE",
+          "hp": 80,
+          "generation": 1
+        },
+        "energy": 11966800
+      }
+    },
+    {
+      "R21-pass": {
+        "liveEnemies": 8,
+        "wallSeconds": 15.920458333101124,
+        "rate": 5,
+        "activeMs": 79552
+      }
+    },
+    {
+      "ranged": {
+        "ok": true
+      }
+    }
+  ]
+}

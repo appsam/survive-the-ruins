@@ -34,6 +34,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 		enemy = (nil :: Point?), wall = false, terrainVersion = 0, failPaths = false, deferPaths = false, longDelivery = false,
 		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?), jumpPaths = false, walkRequests = 0,
 	}
+	local group: { Robot.Enemy } = {}
 	local held: { () -> () } = {}
 	local profiles: { string } = {}
 	local paths, cancellations = 0, 0
@@ -198,6 +199,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 			return if controls.storage and id == "box" then { containerId = "box", point = controls.boxPoint } else nil
 		end,
 		enemies = function(read)
+			if #group > 0 then return group end
 			local hp = read.read("enemies", "zombie")
 			local enemy = controls.enemy
 			return if enemy and type(hp) == "number" and hp > 0 then { { id = "zombie", point = enemy } } else {}
@@ -209,6 +211,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 		end,
 		stations = function() return stations end,
 		barrier = function(_, id)
+			if controls.barrierVisible and id == "B" then return { point = point(-2), workPoints = { point(0), point(0, -2) } } end
 			return if controls.barrierVisible and id == "A" then { point = point(2), workPoints = { point(0), point(0, 2) } } else nil
 		end,
 	}
@@ -280,7 +283,7 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?)
 	end
 
 	return {
-		world = world, service = service, controls = controls, held = held, profiles = profiles, stations = stations, facilities = facilities,
+		world = world, group = group, service = service, controls = controls, held = held, profiles = profiles, stations = stations, facilities = facilities,
 		inventory = inventory, command = command, send = send, resume = resume, change = change,
 		timeBy = timeBy, tick = tick, step = step, settle = settle, read = read, create = create, commit = commit,
 		useEnergy = useEnergy, pathCount = function() return paths end,
@@ -1152,3 +1155,117 @@ local function walkingChargeRetry()
 end
 
 walkingChargeRetry()
+
+local function fleetContracts()
+	for _, row in Data.content.definitions do
+		if row.category ~= "ROBOT" then continue end
+		local f = fixture()
+		local id = row.id
+		local itemId = f.create(id, id, point(0))
+		local spec = (row.stats :: unknown) :: { maxHP: number, maxEnergyE: number, activeEPerMin: number, cargoUnits: number? }
+		assert(f.read(id).hp == spec.maxHP and f.energy(id) == E * spec.maxEnergyE)
+		f.useEnergy(id, 1000, 1000)
+		local energy = E * spec.maxEnergyE - 1000 * spec.activeEPerMin
+		assert(f.energy(id) == energy)
+		f.commit(assert((f.service.planDamage(f.world.context(), id, 3))))
+		if f.read(id).enabled then f.send("Stop", {robotId = id}) end
+		f.timeBy(Data.rules.robot.recallAfterDamageMs)
+		f.send("BeginRecall", {robotId = id})
+		f.tick(id, Data.rules.robot.recallHoldMs)
+		f.settle()
+		f.send("Place", {robotItemId = itemId, position = {0, 0, 0}})
+		assert(f.read(id).hp == spec.maxHP - 3 and f.energy(id) == energy)
+		if spec.cargoUnits then
+			local _, capacity = Inventory.readContainer(f.world, "cargo:" .. id)
+			assert(capacity == spec.cargoUnits)
+			local grant: Inventory.Grant = { kind = "GRANT", to = "cargo:" .. id, contentId = "MAT-01", quantity = 2 }
+			f.inventory({ grant })
+		end
+		local destruction = assert((f.service.planDamage(f.world.context(), id, spec.maxHP)))
+		f.commit(destruction)
+		assert(Inventory.readRobotLocation(f.world, id) == "DESTROYED" and f.service.planDamage(f.world.context(), id, 1) == nil)
+		if spec.cargoUnits then assert(contents(f, assert(destruction.events)[1].id) == 2) end
+	end
+	local f = fixture()
+	f.create("BOT-06", "heavy", point(0))
+	for _, row in { { "e", 4 }, { "d", 3 }, { "b", 2 }, { "primary", 1 }, { "a", 2 }, { "a", 2 }, { "outside", 7 } } do
+		local id, x = row[1] :: string, row[2] :: number
+		table.insert(f.group, { id = id, point = point(x) })
+		f.commit(f.change("enemies", id, 100))
+	end
+	f.tick("heavy")
+	f.tick("heavy", 1499)
+	assert(f.energy("heavy") == 300 * E)
+	f.tick("heavy", 1)
+	for _, id in { "primary", "a", "b", "d" } do assert(f.world.read("enemies", id) == 65) end
+	assert(f.world.read("enemies", "e") == 100 and f.world.read("enemies", "outside") == 100)
+	assert(f.energy("heavy") == 300 * E - 1500 * 12)
+	f.controls.wall = true
+	table.clear(f.group)
+	for _, row in { { "primary", 1 }, { "occluded", 5 }, { "outside", 7 } } do
+		local id, x = row[1] :: string, row[2] :: number
+		table.insert(f.group, { id = id, point = point(x) })
+	end
+	f.commit(f.change("enemies", "occluded", 100))
+	f.tick("heavy", 1500)
+	assert(f.world.read("enemies", "primary") == 30 and f.world.read("enemies", "occluded") == 100)
+	assert(f.world.read("enemies", "outside") == 100 and f.energy("heavy") == 300 * E - 3000 * 12)
+	print("[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed")
+end
+
+local function independentBarriers()
+	local f = fixture()
+	for _, id in { "a1", "a2", "a3", "b1" } do
+		f.create(if id == "a1" then "BOT-02" else "BOT-05", id, point(0))
+		f.send("Configure", { robotId = id, mode = "EXPLORE", targetId = if id == "b1" then "B" else "A" })
+		f.send("Start", { robotId = id })
+	end
+	for _ = 1, 20 do
+		f.timeBy(200)
+		for _, id in { "a1", "a2", "a3", "b1" } do f.step(id) end
+	end
+	assert(f.read("a1").barrierSlot == 1 and f.read("a2").barrierSlot == 2 and f.read("a3").barrierSlot == nil)
+	assert(f.energy("a3") == 400 * E and f.read("b1").barrierSlot == 1)
+	assert(assert(f.world.region("A").hp) < 18000 and assert(f.world.region("B").hp) < 36000)
+	for _, id in { "a1", "a2", "a3" } do f.send("Stop", { robotId = id }) end
+	for _ = 1, 600 do f.tick("b1", 1000) end
+	assert(f.world.region("B").status == "OPEN" and f.world.region("A").hp == 18000)
+	f.send("Start", { robotId = "a2" })
+	for _ = 1, 305 do f.tick("a2", 1000) end
+	assert(f.world.region("A").status == "OPEN")
+	local restored = fixture(f.world.snapshot())
+	assert(restored.world.region("A").hp == 0 and restored.world.region("B").hp == 0)
+	print("[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed")
+end
+
+local function savedJump()
+	local f = fixture()
+	local base = assert((Schema.initial(f.world.snapshot())))
+	f.create("BOT-05", "exit", point(0))
+	configureHarvest(f, "exit")
+	local saved = table.clone(f.read("exit"))
+	saved.route = { kind = "UNDOCK", target = "station", destination = point(6), index = 1, waypoints = {
+		{ point = point(2), jump = false }, { point = point(4), jump = true }, { point = point(6), jump = false },
+	} }
+	f.commit(f.change("robots", "robot:exit", assert(Value.snapshot(saved))))
+	local rec = table.clone(assert((Schema.capture(base, f.world.snapshot()))))
+	rec.meta = table.clone(rec.meta)
+	rec.meta.lease = table.clone(rec.meta.lease)
+	rec.meta.storageRevision, rec.meta.lease.epoch, rec.meta.lastWriteId = 1, 1, "saved-jump"
+	local wire = assert(Codec.pack(assert((Schema.seal(rec, 21)))))
+	local restored = fixture(Schema.runtime(assert((Schema.decode(wire, 21)))), true)
+	table.insert(restored.stations, { id = "station", waitPoint = point(6), dockPoint = point(0), powered = true })
+	assert(assert(restored.read("exit").route).waypoints[2].jump)
+	restored.tick("exit")
+	local cleared = assert(restored.read("exit").route)
+	assert(cleared.kind == "UNDOCK" and cleared.target == "station" and #cleared.waypoints == 0)
+	assert(assert(restored.read("exit").position).x == 0 and restored.energy("exit") == 400 * E)
+	for _ = 1, 8 do restored.tick("exit") end
+	assert(restored.profiles[1] == "ROBOT_WALK" and assert(restored.read("exit").position).x == 6)
+	assert(restored.energy("exit") == 400 * E - 2000 and restored.read("exit").mode == "HARVEST")
+	print("[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit")
+end
+
+fleetContracts()
+independentBarriers()
+savedJump()
