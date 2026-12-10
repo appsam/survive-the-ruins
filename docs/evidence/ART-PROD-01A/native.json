@@ -1,0 +1,146 @@
+{
+  "native": {
+    "meshes": 856,
+    "anchorErrorStuds": {
+      "1": 0,
+      "3": 0,
+      "2": 1.52587890625e-05,
+      "5": 3.0517578125e-05,
+      "4": 1.52587890625e-05,
+      "6": 1.52587890625e-05
+    },
+    "schemes": {
+      "rbxassetid": 856
+    },
+    "yawCorrectionDegrees": -180.00000967357568,
+    "scaleCorrection": 3.5714286589919686,
+    "surfaces": 856
+  },
+  "server": {
+    "loot": 314,
+    "physicsOrQueryErrors": 0,
+    "phase": "ACTIVE",
+    "nodes": 188,
+    "meshParts": 856,
+    "buildings": 66
+  },
+  "client": {
+    "roofBindings": 70,
+    "meshes": 856,
+    "firstPBR": {
+      "color": true,
+      "rough": true,
+      "normal": true,
+      "metal": true
+    }
+  },
+  "route": {
+    "tested": {
+      "out3": 6,
+      "loot2": 28,
+      "in2": 6,
+      "in3": 6,
+      "node3": 14,
+      "loot3": 28,
+      "node2": 14,
+      "out2": 6
+    },
+    "failures": []
+  },
+  "performance": [
+    {
+      "draws50": 16,
+      "memoryMB": 4267.89453125,
+      "frames": 180,
+      "period": "DAY",
+      "fov": 70,
+      "size": [
+        749,
+        388
+      ],
+      "mode": "original",
+      "ms50": 66.69104099273682,
+      "ms95": 67.19004362821579
+    },
+    {
+      "draws50": 417,
+      "memoryMB": 4258.51953125,
+      "frames": 180,
+      "period": "DAY",
+      "fov": 70,
+      "size": [
+        749,
+        388
+      ],
+      "mode": "candidate",
+      "ms50": 66.65387749671936,
+      "ms95": 67.11495667695999
+    }
+  ],
+  "photos": [
+    {
+      "mode": "original",
+      "meshes": 856,
+      "period": "DAY",
+      "fov": 70
+    },
+    {
+      "mode": "candidate",
+      "meshes": 856,
+      "period": "DAY",
+      "fov": 70
+    }
+  ],
+  "saved_place_sha256": "dd70164270c23e7b0f9c449a36e13e434e512b68d03f84b7585d4f644855bc5f",
+  "product_script_sources_equal": 86,
+  "original_glb": "1a876f8a9cb747e2ad2ad7b36224cf44ffe5762539a6634075773d6a74824b70",
+  "source_video_sha256": "1dc91a779e2a912f2079feade4be0be9325b7a48aa01b53e556c0df46dd3ead6",
+  "device": "Studio iPhone 13 emulator on MacBook Pro M5 Max; 749x388 paired viewport; other Studio tasks active",
+  "edit_plates": [
+    {
+      "view": {
+        "1": 749,
+        "2": 388
+      },
+      "target": {
+        "1": -200,
+        "3": -200,
+        "2": 2
+      },
+      "clock": 12,
+      "distance": 265,
+      "mode": "day",
+      "pitch": 55
+    },
+    {
+      "view": {
+        "1": 749,
+        "2": 388
+      },
+      "target": {
+        "1": -200,
+        "3": -200,
+        "2": 2
+      },
+      "clock": 0,
+      "distance": 265,
+      "mode": "night",
+      "pitch": 55
+    },
+    {
+      "view": {
+        "1": 749,
+        "2": 388
+      },
+      "target": {
+        "1": -144,
+        "3": -124,
+        "2": -0.07000017166137695
+      },
+      "clock": 12,
+      "distance": 54,
+      "mode": "interior",
+      "pitch": 55
+    }
+  ]
+}

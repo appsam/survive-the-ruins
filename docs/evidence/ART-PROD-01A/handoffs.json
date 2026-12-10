@@ -1,0 +1,34 @@
+{
+  "B": {
+    "revision": "18bc45e0a51c69f519cad0af3a6893bd0f1fe2a7",
+    "parent": "563438cb2bb3571139d1497c34b85fc125af7a0c",
+    "checked_files": 88,
+    "glbs": 2,
+    "hash_list_sha256": "e058de0eff7a1c9fb159669fea5cd20f36096cc82eaddfdaa934782d144b69b9",
+    "glb_verified": {
+      "game": {
+        "meshes": 196,
+        "materials": 22,
+        "triangles": 80304,
+        "primitives": 856,
+        "images": 66,
+        "max_anchor_error_studs": 1.3078962069812405e-05
+      },
+      "distance": {
+        "meshes": 89,
+        "materials": 21,
+        "triangles": 31169,
+        "primitives": 345,
+        "images": 63,
+        "max_anchor_error_studs": 1.3078962069812405e-05
+      }
+    }
+  },
+  "C": {
+    "revision": "3688e9d9656941a4b1b3b0de18dba9f4de0fe41a",
+    "parent": "563438cb2bb3571139d1497c34b85fc125af7a0c",
+    "checked_files": 152,
+    "glbs": 24,
+    "hash_list_sha256": "97d3a23eea65cb6d4a92348293ab8356b592907582e75878cab33b46d59b9211"
+  }
+}

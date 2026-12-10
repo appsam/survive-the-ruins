@@ -1,0 +1,42 @@
+[ART-A-RESTORE] {"accountProgress":true,"day":1,"sameTime":true,"scope":{"inventory":{"keys":0,"equal":true},"player":{"keys":1,"equal":true},"power":{"keys":0,"equal":true},"runProgress":{"keys":0,"equal":true},"robots":{"keys":0,"equal":true},"facilities":{"keys":0,"equal":true},"jobs":{"keys":0,"equal":true}},"sameRun":true,"sameWorld":true,"activeMs":0}
+[ART-A-FRAMES] {"mapParts":6143,"memoryMB":4084.31640625,"frames":180,"resolution":[1057,417],"drawcalls":15,"period":"DAY","fov":70,"savedQuality":"Automatic","ms50":66.64908677339554,"mapMeshParts":0,"ms95":67.11228936910629}
+[PROGRESSION] 21 loot Outdoor-07 FOOD-06 OK
+[PROGRESSION] 37 loot S01-BL05-CONTAINER-05 MEC-01 OK
+[PROGRESSION] 39 loot S01-BL05-CONTAINER-04 MEC-01 OK
+[PROGRESSION] 41 loot S01-BL05-FLOOR-01 FUEL-01 OK
+[PROGRESSION] 43 loot S01-BL05-CONTAINER-03 ELE-02 OK
+[PROGRESSION] 45 loot S01-BL05-CONTAINER-01 MEC-01 OK
+[PROGRESSION] 48 loot S01-BL05-CONTAINER-02 FOOD-05 OK
+[PROGRESSION] 48 loot S01-BL05-CONTAINER-02 TOOL-06 OK
+[PROGRESSION] 60 loot S01-BL06-CONTAINER-04 MAT-01 OK
+[PROGRESSION] 62 loot S01-BL06-FLOOR-02 TOOL-01 OK
+[PROGRESSION] 63 loot S01-BL06-CONTAINER-05 MELEE-02 OK
+[PROGRESSION] 66 loot S01-BL06-CONTAINER-01 ELE-03 OK
+[PROGRESSION] 67 loot S01-BL06-FLOOR-01 MED-04 OK
+[PROGRESSION] 70 loot S01-BL06-CONTAINER-03 SHOE-01 OK
+[PROGRESSION] 70 equip SHOE-01 OK nil
+[PROGRESSION] 86 harvest S01-WOOD-01 OK
+[PROGRESSION] 98 installed FAC-14 -38 -29
+[BASE-HP] 98124 <instance> FAC-14 - 150
+[BASE-HP] 116057 <instance> FAC-14 150 142
+[PROGRESSION] 116 harvest S01-WOOD-02 OK
+[BASE-HP] 117490 <instance> FAC-14 142 134
+[BASE-HP] 118940 <instance> FAC-14 134 126
+[BASE-HP] 120357 <instance> FAC-14 126 118
+[BASE-HP] 121807 <instance> FAC-14 118 110
+[BASE-HP] 123090 <instance> FAC-14 110 102
+[BASE-HP] 124556 <instance> FAC-14 102 94
+[BASE-HP] 125990 <instance> FAC-14 94 86
+[BASE-HP] 127440 <instance> FAC-14 86 78
+[BASE-HP] 128740 <instance> FAC-14 78 70
+[BASE-HP] 130156 <instance> FAC-14 70 62
+[BASE-HP] 131606 <instance> FAC-14 62 54
+[BASE-HP] 133056 <instance> FAC-14 54 46
+[BASE-HP] 134339 <instance> FAC-14 46 38
+[BASE-HP] 135773 <instance> FAC-14 38 30
+[BASE-HP] 137190 <instance> FAC-14 30 22
+[BASE-HP] 138639 <instance> FAC-14 22 14
+[BASE-HP] 140073 <instance> FAC-14 14 6
+[PROGRESSION] 141 end false Players.<local>.PlayerScripts.ArtBaselineProbe:396: three attempts without progress: FAC-14/MAT-01
+[BASE-HP] 141506 <instance> FAC-14 6 REMOVED
+[ART-A-RESTORE] {"accountProgress":true,"day":1,"sameTime":true,"scope":{"inventory":{"keys":38,"equal":true},"player":{"keys":3,"equal":true},"power":{"keys":1,"equal":true},"runProgress":{"keys":1,"equal":true},"robots":{"keys":0,"equal":true},"facilities":{"keys":2,"equal":true},"jobs":{"keys":0,"equal":true}},"sameRun":true,"sameWorld":true,"activeMs":154139}
