@@ -6,19 +6,20 @@ local Value = require("@game/ReplicatedStorage/Shared/utils/Value")
 export type Payload = { [string]: unknown }
 export type Request = Protocol.Header & { command: string, payload: Payload }
 type Callback = (Protocol.CommandResult?) -> ()
-type Pending = { callback: Callback?, deadline: number, quiet: boolean, ignoredCode: Protocol.Code? }
+type Pending = { command: string, payload: Payload, callback: Callback?, deadline: number, quiet: boolean, ignoredCode: Protocol.Code?, silentResult: boolean? }
 
 local function new(
 	read: () -> Protocol.FullSync?,
 	transmit: (Request) -> (),
 	feedback: (string) -> (),
-	now: () -> number
+	now: () -> number,
+	observed: ((string, Payload, Protocol.CommandResult) -> ())?
 )
 	local nextSequence = 0
 	local pending: { [number]: Pending } = {}
 
 	local function send(
-		command: string, payload: Payload, callback: Callback?, quiet: boolean?, ignoredCode: Protocol.Code?
+		command: string, payload: Payload, callback: Callback?, quiet: boolean?, ignoredCode: Protocol.Code?, silentResult: boolean?
 	): boolean
 		local current = read()
 		if not current then
@@ -26,6 +27,7 @@ local function new(
 		end
 		nextSequence += 1
 		pending[nextSequence] = {
+			command = command, payload = payload, silentResult = silentResult,
 			callback = callback, deadline = now() + 5, quiet = quiet == true, ignoredCode = ignoredCode,
 		}
 		transmit({
@@ -56,11 +58,14 @@ local function new(
 			return false
 		end
 		pending[seq] = nil
-		if result.code ~= request.ignoredCode and (not request.quiet or not result.ok) then
+		if not request.silentResult and result.code ~= request.ignoredCode and (not request.quiet or not result.ok) then
 			feedback(result.code)
 		end
 		if request.callback then
 			request.callback(result)
+		end
+		if observed then
+			observed(request.command, request.payload, result)
 		end
 		return true
 	end

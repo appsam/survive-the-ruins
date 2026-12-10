@@ -1,0 +1,96 @@
+--!strict
+local Players=game:GetService("Players")
+local Lighting=game:GetService("Lighting")
+local Run=game:GetService("RunService")
+local curve=require("./PresentationMath")
+local player=Players.LocalPlayer
+local world=workspace:WaitForChild("WorldView")
+local original={brightness=Lighting.Brightness,ambient=Lighting.Ambient,outdoor=Lighting.OutdoorAmbient,
+	diffuse=Lighting.EnvironmentDiffuseScale,specular=Lighting.EnvironmentSpecularScale,clock=Lighting.ClockTime}
+local lampAnchor=Instance.new("Part")
+lampAnchor.Name="LocalNightVision"
+lampAnchor.Size=Vector3.one*.1
+lampAnchor.Transparency=1
+lampAnchor.Anchored=true
+lampAnchor.CastShadow=false
+lampAnchor.CanCollide=false
+lampAnchor.CanTouch=false
+lampAnchor.CanQuery=false
+local lamp=Instance.new("PointLight")
+lamp.Name="PlayerSight"
+lamp.Color=Color3.fromRGB(213,226,224)
+lamp.Range=24
+lamp.Shadows=true
+lamp.Enabled=false
+lamp.Parent=lampAnchor
+lampAnchor.Parent=workspace
+
+-- The replicated PointLight.Enabled already represents the conjunction of switch and power.
+-- HP can arrive before removal. Suppress illumination locally during that interval.
+local listeners:{[PointLight]:{conn:RBXScriptConnection,brightness:number,shadows:boolean}}={}
+local function track(p:Instance)
+	if not p:IsA("PointLight") or listeners[p] then return end
+	local owner=p:FindFirstAncestorWhichIsA("BasePart")
+	if not owner or owner.Name~="FAC-21" or type(owner:GetAttribute("FacilityId"))~="string" then return end
+	local initial=p.Brightness
+	local shadows=p.Shadows
+	local function update()
+		local hp=owner:GetAttribute("HP")
+		p.Brightness=if type(hp)=="number" and hp>0 then initial else 0
+	end
+	p.Shadows=true
+	listeners[p]={conn=owner:GetAttributeChangedSignal("HP"):Connect(update),brightness=initial,shadows=shadows}
+	update()
+end
+local function forget(p:Instance)
+	if not p:IsA("PointLight") then return end
+	local record=listeners[p]
+	if record then
+		record.conn:Disconnect()
+		p.Brightness=record.brightness;p.Shadows=record.shadows
+		listeners[p]=nil
+	end
+end
+local added=world.DescendantAdded:Connect(track)
+local removed=world.DescendantRemoving:Connect(forget)
+for _,p in world:GetDescendants() do track(p) end
+local seconds=world:GetAttribute("ActiveSeconds")
+local received=os.clock()
+local function sample()
+	seconds=world:GetAttribute("ActiveSeconds")
+	received=os.clock()
+end
+local sync=world:GetAttributeChangedSignal("ActiveSeconds"):Connect(sample)
+local phaseChanged=world:GetAttributeChangedSignal("Phase"):Connect(sample)
+local dayAmbient=Color3.fromRGB(108,115,117)
+local dayOutdoor=Color3.fromRGB(143,150,151)
+local nightAmbient=Color3.fromRGB(8,12,18)
+local nightOutdoor=Color3.fromRGB(13,19,27)
+local elapsed=1
+local render=Run.RenderStepped:Connect(function(dt)
+	local c=player.Character
+	local root=if c then c:FindFirstChild("HumanoidRootPart") else nil
+	if not root or not root:IsA("BasePart") or type(seconds)~="number" then lamp.Enabled=false;return end
+	lampAnchor.CFrame=CFrame.new(root.Position-Vector3.yAxis*1.05)
+	elapsed+=dt
+	if elapsed<1/20 then return end
+	elapsed=0
+	local t=seconds+(if world:GetAttribute("Phase")=="ACTIVE" then math.min(os.clock()-received,1) else 0)
+	local n=curve.night(t)
+	Lighting.ClockTime=curve.clockHours(t)
+	Lighting.Brightness=2.3*(1-n)+.10*n
+	Lighting.Ambient=dayAmbient:Lerp(nightAmbient,n)
+	Lighting.OutdoorAmbient=dayOutdoor:Lerp(nightOutdoor,n)
+	Lighting.EnvironmentDiffuseScale=.45*(1-n)+.035*n
+	Lighting.EnvironmentSpecularScale=.32*(1-n)+.04*n
+	lamp.Enabled=n>.001
+	lamp.Brightness=2.4*n
+end)
+script.Destroying:Connect(function()
+	render:Disconnect();sync:Disconnect();phaseChanged:Disconnect();added:Disconnect();removed:Disconnect()
+	for p in listeners do forget(p) end
+	lampAnchor:Destroy()
+	Lighting.Brightness=original.brightness;Lighting.Ambient=original.ambient
+	Lighting.OutdoorAmbient=original.outdoor;Lighting.EnvironmentDiffuseScale=original.diffuse
+	Lighting.EnvironmentSpecularScale=original.specular;Lighting.ClockTime=original.clock
+end)

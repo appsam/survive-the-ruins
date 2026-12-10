@@ -1,0 +1,340 @@
+{
+  "ui_open": {
+    "start": 0.0,
+    "finish": 0.14,
+    "bus": "UI",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.118
+  },
+  "ui_close": {
+    "start": 0.18,
+    "finish": 0.31,
+    "bus": "UI",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.072
+  },
+  "ui_switch": {
+    "start": 0.35,
+    "finish": 0.43,
+    "bus": "UI",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.298
+  },
+  "ui_error": {
+    "start": 0.47,
+    "finish": 0.65,
+    "bus": "UI",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.719
+  },
+  "equip": {
+    "start": 0.69,
+    "finish": 0.89,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 1.165
+  },
+  "slot_tick": {
+    "start": 0.93,
+    "finish": 0.99,
+    "bus": "UI",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.254
+  },
+  "pickup": {
+    "start": 1.03,
+    "finish": 1.2,
+    "bus": "Effects",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.202,
+    "visual": "glint"
+  },
+  "stow": {
+    "start": 1.24,
+    "finish": 1.48,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.86
+  },
+  "drop": {
+    "start": 1.52,
+    "finish": 1.74,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.679,
+    "visual": "dust"
+  },
+  "rummage": {
+    "start": 1.78,
+    "finish": 2.21,
+    "bus": "Effects",
+    "fallback": "action_footsteps_plastic.mp3",
+    "fallbackSpeed": 0.907
+  },
+  "step_concrete": {
+    "start": 2.25,
+    "finish": 2.38,
+    "bus": "Ambient",
+    "fallback": "action_footsteps_plastic.mp3",
+    "fallbackSpeed": 0.758
+  },
+  "step_earth": {
+    "start": 2.42,
+    "finish": 2.58,
+    "bus": "Ambient",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.662,
+    "visual": "dust"
+  },
+  "wind_day": {
+    "start": 2.62,
+    "finish": 3.92,
+    "bus": "Ambient",
+    "fallback": "action_falling.ogg",
+    "fallbackSpeed": 0.992
+  },
+  "wind_night": {
+    "start": 3.96,
+    "finish": 5.54,
+    "bus": "Ambient",
+    "fallback": "action_falling.ogg",
+    "fallbackSpeed": 0.696
+  },
+  "metal_creak": {
+    "start": 5.58,
+    "finish": 6.21,
+    "bus": "Ambient",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.935
+  },
+  "melee": {
+    "start": 6.25,
+    "finish": 6.48,
+    "bus": "Effects",
+    "fallback": "action_jump.mp3",
+    "fallbackSpeed": 0.947,
+    "visual": "slash"
+  },
+  "ranged": {
+    "start": 6.52,
+    "finish": 6.71,
+    "bus": "Effects",
+    "fallback": "impact_explosion_03.mp3",
+    "fallbackSpeed": 0.854,
+    "visual": "muzzle"
+  },
+  "reload": {
+    "start": 6.75,
+    "finish": 7.18,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 1.102
+  },
+  "survivor_hit": {
+    "start": 7.22,
+    "finish": 7.43,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.708,
+    "visual": "impact"
+  },
+  "enemy_hit": {
+    "start": 7.47,
+    "finish": 7.64,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.69,
+    "visual": "impact"
+  },
+  "boss_hit": {
+    "start": 7.68,
+    "finish": 7.99,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.606,
+    "visual": "impact"
+  },
+  "collapse": {
+    "start": 8.03,
+    "finish": 8.7,
+    "bus": "Effects",
+    "fallback": "impact_explosion_03.mp3",
+    "fallbackSpeed": 0.749,
+    "visual": "rubble"
+  },
+  "wood_cut": {
+    "start": 8.74,
+    "finish": 8.97,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.946,
+    "visual": "splinters"
+  },
+  "stone_chip": {
+    "start": 9.01,
+    "finish": 9.22,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 1.248,
+    "visual": "chips"
+  },
+  "scrap_strike": {
+    "start": 9.26,
+    "finish": 9.61,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 1.021,
+    "visual": "sparks"
+  },
+  "ore_chip": {
+    "start": 9.65,
+    "finish": 10.03,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 1.383,
+    "visual": "chips"
+  },
+  "craft_start": {
+    "start": 10.07,
+    "finish": 10.38,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.971
+  },
+  "craft_claim": {
+    "start": 10.42,
+    "finish": 10.84,
+    "bus": "Effects",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.113,
+    "visual": "glint"
+  },
+  "craft_cancel": {
+    "start": 10.88,
+    "finish": 11.04,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.937
+  },
+  "build_ready": {
+    "start": 11.08,
+    "finish": 11.5,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.807,
+    "visual": "rubble"
+  },
+  "repair": {
+    "start": 11.54,
+    "finish": 11.88,
+    "bus": "Effects",
+    "fallback": "action_footsteps_plastic.mp3",
+    "fallbackSpeed": 1.37,
+    "visual": "sparks"
+  },
+  "fuel": {
+    "start": 11.92,
+    "finish": 12.4,
+    "bus": "Effects",
+    "fallback": "impact_water.mp3",
+    "fallbackSpeed": 0.782
+  },
+  "lamp_on": {
+    "start": 12.44,
+    "finish": 12.56,
+    "bus": "Effects",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.359
+  },
+  "lamp_off": {
+    "start": 12.6,
+    "finish": 12.72,
+    "bus": "Effects",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.026
+  },
+  "robot_place": {
+    "start": 12.76,
+    "finish": 13.2,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.766,
+    "visual": "dust"
+  },
+  "robot_config": {
+    "start": 13.24,
+    "finish": 13.48,
+    "bus": "Effects",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.182
+  },
+  "robot_start": {
+    "start": 13.52,
+    "finish": 14.08,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.76,
+    "visual": "servo"
+  },
+  "robot_stop": {
+    "start": 14.12,
+    "finish": 14.5,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.794
+  },
+  "tread": {
+    "start": 14.54,
+    "finish": 14.8,
+    "bus": "Effects",
+    "fallback": "action_footsteps_plastic.mp3",
+    "fallbackSpeed": 0.719,
+    "visual": "dust"
+  },
+  "drill": {
+    "start": 14.84,
+    "finish": 15.37,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.831,
+    "visual": "chips"
+  },
+  "charge_start": {
+    "start": 15.41,
+    "finish": 15.94,
+    "bus": "Effects",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 0.92,
+    "visual": "charge"
+  },
+  "charge_end": {
+    "start": 15.98,
+    "finish": 16.3,
+    "bus": "Effects",
+    "fallback": "volume_slider.ogg",
+    "fallbackSpeed": 1.19
+  },
+  "cargo": {
+    "start": 16.34,
+    "finish": 16.64,
+    "bus": "Effects",
+    "fallback": "action_get_up.mp3",
+    "fallbackSpeed": 0.955,
+    "visual": "glint"
+  },
+  "gate_open": {
+    "start": 16.68,
+    "finish": 17.63,
+    "bus": "Effects",
+    "fallback": "impact_explosion_03.mp3",
+    "fallbackSpeed": 0.656,
+    "visual": "rubble"
+  },
+  "down": {
+    "start": 17.67,
+    "finish": 18.2,
+    "bus": "Effects",
+    "fallback": "action_jump_land.mp3",
+    "fallbackSpeed": 0.615
+  }
+}

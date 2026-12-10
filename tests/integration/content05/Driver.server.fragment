@@ -1,0 +1,57 @@
+-- Included only inside EngineFixture.attach in an unpublished test Place.
+local installed = {}
+local driver = Instance.new("BindableFunction")
+driver.Name = "D05Driver"
+driver.OnInvoke = function(operation, a, b)
+    local _, world = get()
+    if operation == "prepare" then
+        immunity()
+        opts.clock.rate(1)
+        if not workspace:FindFirstChild("RuinsDistrict") then
+            local map = game.ServerStorage.ServerAssets.content04.RuinsDistrict:Clone()
+            map.Parent = workspace
+            workspace:SetAttribute("ActiveMapName", map.Name)
+        end
+    elseif operation == "move" then
+        at(a,b)
+    elseif operation == "time" then
+        assert(a >= world.context().activeTimeMs/1000)
+        opts.clock.step(a*1000-world.context().activeTimeMs)
+    elseif operation == "rate" then
+        opts.clock.rate(a)
+    elseif operation == "place" then
+        local layout = { west={"FAC-21",-4,20},east={"FAC-21",-1,20},oil={"FAC-17",-5,25},
+            battery={"FAC-19",-2,24},solar={"FAC-18",-5,25} }
+        local row = assert(layout[a])
+        if a=="solar" then at(-18,99) else at(row[2]*4+2,row[3]*4+8) end
+        local facility = install(row[1],row[2],row[3])
+        installed[a]=facility
+    elseif operation == "switch" or operation == "fuel" then
+        local f=assert(installed[a])
+        at(f.x, f.z+2.3)
+        if operation=="switch" then
+            input("Facility.SetLight",{facilityId=f.id,enabled=b})
+        else
+            grant("FUEL-01",b)
+            input("Facility.TransferFuel",{facilityId=f.id,direction="DEPOSIT",quantity=b})
+        end
+    elseif operation == "destroyLamp" then
+        local f=assert(installed[a])
+        assert(f.definitionId=="FAC-21" and not f.storageContainerId and not f.fuelContainerId)
+        local crafting=require("./services/CraftingService")
+        local damage=Building.new({planRetireStation=crafting.planRetireStation,planDisconnect=Power.planDisconnect,
+            resource={planRetireProduction=function()
+                assert(f.definitionId=="FAC-21") -- This fixture destroys only a non-producing light.
+                return nil,nil
+            end}})
+        local plan,err=damage.planDamage(world,world.context(),f.id,f.hp)
+        assert(plan,err);assert(world.commit(world.context(),plan))
+    elseif operation~="read" then error("unknown operation") end
+    local state={}
+    for name,row in installed do
+        local f=Building.read(world,row.id)
+        state[name]=if f then {id=f.id,hp=f.hp,x=f.x,z=f.z,enabled=f.lightEnabled} else {retired=true}
+    end
+    return {phase=world.context().phase,seconds=world.context().activeTimeMs/1000,facilities=state}
+end
+driver.Parent=main
