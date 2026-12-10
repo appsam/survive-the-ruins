@@ -1,0 +1,206 @@
+{
+  "rows": [
+    [
+      "HP",
+      "Health   55 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Hunger   49 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "DAY 1",
+      400,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Day  08:34",
+      400,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1\n—",
+      276,
+      290,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      325,
+      290,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      374,
+      290,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      423,
+      290,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      472,
+      290,
+      true
+    ],
+    [
+      "Title",
+      "Workshop",
+      306,
+      35,
+      true
+    ],
+    [
+      "Close",
+      "Close",
+      700,
+      36,
+      true
+    ],
+    [
+      "Back",
+      "Back",
+      633,
+      36,
+      true
+    ],
+    [
+      "All",
+      "All",
+      92,
+      90,
+      true
+    ],
+    [
+      "Craft",
+      "Craft & repair",
+      230,
+      90,
+      true
+    ],
+    [
+      "Build",
+      "Construction",
+      369,
+      90,
+      true
+    ],
+    [
+      "Power",
+      "Facilities & power",
+      508,
+      90,
+      true
+    ],
+    [
+      "Robot",
+      "Robots",
+      646,
+      90,
+      true
+    ],
+    [
+      "Caption",
+      "Facilities & power",
+      375,
+      135,
+      true
+    ],
+    [
+      "Detail",
+      "Subtotal for visible facilities  ·  b15415b7-1fdb-4e2e-adeb-690659501639",
+      371,
+      174,
+      true
+    ],
+    [
+      "Detail",
+      "Actual output  100 E/min",
+      371,
+      216,
+      true
+    ],
+    [
+      "InstrumentName",
+      "Oil generator · aa28c833-21ce-4b59-bb31-35c7b434f8a2",
+      402,
+      258,
+      true
+    ],
+    [
+      "Reading",
+      "Actual output  100 E/min   /   Generating",
+      402,
+      294,
+      true
+    ],
+    [
+      "InstrumentName",
+      "Battery bank · b15415b7-1fdb-4e2e-adeb-690659501639",
+      402,
+      336,
+      true
+    ],
+    [
+      "Reading",
+      "110.325 / 1,000 E",
+      402,
+      372,
+      true
+    ],
+    [
+      "InstrumentName",
+      "Battery bank",
+      402,
+      414,
+      true
+    ],
+    [
+      "Reading",
+      "Facility HP 300   /   110.325 E",
+      402,
+      450,
+      true
+    ]
+  ],
+  "power": {
+    "meters": [
+      {
+        "generationStatus": "RUNNING",
+        "definitionId": "FAC-17",
+        "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+        "generatedE": 0.08333333333333333,
+        "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+      },
+      {
+        "capacityE": 1000,
+        "definitionId": "FAC-19",
+        "storedE": 110.3251,
+        "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+        "facilityId": "b15415b7-1fdb-4e2e-adeb-690659501639"
+      }
+    ],
+    "windowEndMs": 116705,
+    "windowStartMs": 116655
+  }
+}

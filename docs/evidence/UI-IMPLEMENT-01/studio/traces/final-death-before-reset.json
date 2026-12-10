@@ -1,0 +1,116 @@
+{
+  "view": {
+    "viewRevision": 308,
+    "rightsStatus": {
+      "state": "CONFIRMED",
+      "revision": 4
+    }
+  },
+  "rows": [
+    [
+      "HP",
+      "Health   0 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Hunger   94 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "DAY 1",
+      400,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Run ended",
+      400,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1\n—",
+      276,
+      290,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      325,
+      290,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      374,
+      290,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      423,
+      290,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      472,
+      290,
+      true
+    ],
+    [
+      "Title",
+      "Run ended",
+      306,
+      35,
+      true
+    ],
+    [
+      "Subject",
+      "Start a new run?",
+      371,
+      85,
+      true
+    ],
+    [
+      "Value",
+      "Reset this world and run. Account purchases and unused revive rights are retained.",
+      371,
+      124,
+      true
+    ],
+    [
+      "CancelNewRun",
+      "Cancel",
+      371,
+      182,
+      true
+    ],
+    [
+      "NewRun",
+      "Confirm free reset",
+      371,
+      232,
+      true
+    ]
+  ],
+  "full": {
+    "revision": 4,
+    "rights": 0,
+    "tier": 69,
+    "kind": "SESSION",
+    "day": 1
+  }
+}

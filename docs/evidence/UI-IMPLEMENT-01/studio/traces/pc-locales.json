@@ -1,0 +1,110 @@
+{
+  "es": {
+    "controls": 15,
+    "title": "Ajustes",
+    "actual": "es",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "ja": {
+    "controls": 15,
+    "title": "設定",
+    "actual": "ja",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "fr": {
+    "controls": 15,
+    "title": "Paramètres",
+    "actual": "fr",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "id": {
+    "controls": 15,
+    "title": "Pengaturan",
+    "actual": "id",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "zh-Hant": {
+    "controls": 15,
+    "title": "設定",
+    "actual": "zh-Hant",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "vi": {
+    "controls": 15,
+    "title": "Cài đặt",
+    "actual": "vi",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "de": {
+    "controls": 15,
+    "title": "Einstellungen",
+    "actual": "de",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "zh-Hans": {
+    "controls": 15,
+    "title": "设置",
+    "actual": "zh-Hans",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "en": {
+    "controls": 15,
+    "title": "Settings",
+    "actual": "en",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "th": {
+    "controls": 15,
+    "title": "ตั้งค่า",
+    "actual": "th",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "ko": {
+    "controls": 15,
+    "title": "설정",
+    "actual": "ko",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  },
+  "pt-BR": {
+    "controls": 15,
+    "title": "Configurações",
+    "actual": "pt-BR",
+    "edge": [],
+    "small": [],
+    "clip": [],
+    "labels": 33
+  }
+}

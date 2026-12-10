@@ -1,6 +1,6 @@
 --!strict
 export type Producer = { definitionId: string, outputs: {string} }
-export type Storage = { id: string, name: string }
+export type Storage = { id: string, name: string, definitionId: string? }
 export type Options = { enabled: boolean, producers: {Producer}, storages: {Storage} }
 export type Selection = { producer: string?, output: string?, storage: string? }
 

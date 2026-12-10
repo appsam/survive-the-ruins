@@ -1,0 +1,970 @@
+{
+ "head": "3b4419a9614e3e7aabbe0667a62bc68308943cc4",
+ "source_hash_before": "2d8ab921d23f6ee08a385c768a14899f5c1ffc65039f698f8c3856ed4d402f92",
+ "source_hash_after": "2d8ab921d23f6ee08a385c768a14899f5c1ffc65039f698f8c3856ed4d402f92",
+ "place_sha256": "dfc40064901aa0dc51e2fb2554a91fd401faf108111354844e7d84e2adde3532",
+ "results": [
+  {
+   "test": "generate-data",
+   "exit": 0,
+   "seconds": 0.09,
+   "command": [
+    "python3",
+    "tools/generate_data.py",
+    "--check"
+   ],
+   "output": [
+    "{\"achievements\": 30, \"buildingTypes\": 7, \"buildings\": 66, \"definitions\": 137, \"errors\": [], \"lootEntries\": 106, \"lootSiteTemplateRefs\": 314, \"nodes\": 188, \"products\": 23, \"recipeCycle\": false, \"recipes\": 85, \"repair\": 64, \"tally\": {\"A\": {\"buildings\": 21, \"nodes\": 66, \"sites\": 101}, \"B\": {\"buildings\": 21, \"nodes\": 66, \"sites\": 99}, \"S\": {\"buildings\": 24, \"nodes\": 56, \"sites\": 114}}}",
+    "Generated modules match approved sources"
+   ]
+  },
+  {
+   "test": "rojo-build",
+   "exit": 0,
+   "seconds": 0.24,
+   "command": [
+    "rojo",
+    "build",
+    "default.project.json",
+    "-o",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Building project 'Survive the Ruins'",
+    "Built project to product.rbxlx"
+   ]
+  },
+  {
+   "test": "compile-sources",
+   "exit": 0,
+   "seconds": 0.03,
+   "command": [
+    "luau-compile",
+    "--null",
+    "src/client/Bootstrap.client.luau",
+    "src/client/ClientCommands.luau",
+    "src/client/ClientState.luau",
+    "src/client/Projection.luau",
+    "src/client/ViewChanges.luau",
+    "src/client/art/Atlas.client.luau",
+    "src/client/art/MeshLibrary.client.luau",
+    "src/client/art/Scene.client.luau",
+    "src/client/feedback/CueRouting.luau",
+    "src/client/feedback/Effects.client.luau",
+    "src/client/interface/Collection.luau",
+    "src/client/interface/English.luau",
+    "src/client/interface/ItemNames.luau",
+    "src/client/interface/Journal.luau",
+    "src/client/interface/RecoveryRights.luau",
+    "src/client/interface/WorkshopTelemetry.luau",
+    "src/client/interface/localization/LegacyKeys.luau",
+    "src/client/interface/localization/Localization.luau",
+    "src/client/interface/localization/packs/de.luau",
+    "src/client/interface/localization/packs/en.luau",
+    "src/client/interface/localization/packs/es.luau",
+    "src/client/interface/localization/packs/fr.luau",
+    "src/client/interface/localization/packs/id.luau",
+    "src/client/interface/localization/packs/ja.luau",
+    "src/client/interface/localization/packs/ko.luau",
+    "src/client/interface/localization/packs/pt_BR.luau",
+    "src/client/interface/localization/packs/th.luau",
+    "src/client/interface/localization/packs/vi.luau",
+    "src/client/interface/localization/packs/zh_Hans.luau",
+    "src/client/interface/localization/packs/zh_Hant.luau",
+    "src/client/presentation/Camera.client.luau",
+    "src/client/presentation/Night.client.luau",
+    "src/client/presentation/PresentationMath.luau",
+    "src/server/Main.server.luau",
+    "src/server/bootstrap/Environment.luau",
+    "src/server/bootstrap/LocalReviveMock.luau",
+    "src/server/bootstrap/LocalStart.luau",
+    "src/server/bootstrap/ServerSession.luau",
+    "src/server/bootstrap/VerticalView.luau",
+    "src/server/bootstrap/VerticalWorld.luau",
+    "src/server/config/RuntimeData.luau",
+    "src/server/network/CommandRouter.luau",
+    "src/server/persistence/Codec.luau",
+    "src/server/persistence/DataStorePort.luau",
+    "src/server/persistence/DevDataStore.luau",
+    "src/server/persistence/DurableOperations.luau",
+    "src/server/persistence/InventorySnapshot.luau",
+    "src/server/persistence/MemoryDataStore.luau",
+    "src/server/persistence/ReceiptPort.luau",
+    "src/server/persistence/SaveCapture.luau",
+    "src/server/persistence/SaveSchema.luau",
+    "src/server/persistence/Sha256.luau",
+    "src/server/persistence/WorldSession.luau",
+    "src/server/security/CommandSchema.luau",
+    "src/server/services/BuildingService.luau",
+    "src/server/services/CombatService.luau",
+    "src/server/services/CraftingService.luau",
+    "src/server/services/EnemyService.luau",
+    "src/server/services/InventoryService.luau",
+    "src/server/services/MonetizationService.luau",
+    "src/server/services/PlayerService.luau",
+    "src/server/services/PowerService.luau",
+    "src/server/services/ResourceService.luau",
+    "src/server/services/RobotService.luau",
+    "src/server/services/SaveService.luau",
+    "src/server/services/WorldService.luau",
+    "src/server/simulation/DropExpiry.luau",
+    "src/server/simulation/NavigationGeometry.luau",
+    "src/server/simulation/PathQueue.luau",
+    "src/server/simulation/Regions.luau",
+    "src/server/simulation/SimulationScheduler.luau",
+    "src/server/simulation/SpatialIndex.luau",
+    "src/server/simulation/WorldClock.luau",
+    "src/server/state/AccountJournal.luau",
+    "src/server/state/ChangeSet.luau",
+    "src/server/state/Coordinator.luau",
+    "src/server/state/PlanDraft.luau",
+    "src/server/state/ServerState.luau",
+    "src/shared/definitions/ContentDisplay.luau",
+    "src/shared/protocols/GameplayView.luau",
+    "src/shared/protocols/Protocol.luau",
+    "src/shared/types/Ids.luau",
+    "src/shared/types/State.luau",
+    "src/shared/utils/Value.luau"
+   ],
+   "output": [
+    "Compiled 39 KLOC into 1457 KB bytecode (read 0.00s, parse 0.01s, compile 0.02s)"
+   ]
+  },
+  {
+   "test": "content02-check_economy",
+   "exit": 0,
+   "seconds": 1.43,
+   "command": [
+    "python3",
+    "tests/unit/content02/check_economy.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "106 ordinary IDs, 7 environments, weighted boundary rolls and stale pickups:\t1484",
+    "85 recipe success/insufficient/replay, 21 facilities installed and destroyed; fixture robot plans\t0",
+    "64 repair success and rejection paths (37 bench, 21 facility, 6 robot owner-port fixtures)",
+    "2 defense facilities: real power admission, target caps, line of sight, interval and commit replay",
+    "Restored active job and unique boss reward; indoor occupancy gates the next generation",
+    "137 economic acquisition paths, 34 materials/fuel, 8 tools; owner admission and recovery",
+    "CONTENT-02 growth PASS\t314\tordinary sites opened,\t94\tpickups,\t2478000\tactive ms; FAC-01/14/02/17/19/20/05, processing, BOT-01/03, battery units\t28650000"
+   ]
+  },
+  {
+   "test": "core01-check_data",
+   "exit": 0,
+   "seconds": 0.43,
+   "command": [
+    "python3",
+    "tests/unit/core01/check_data.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Rejected duplicate ID, invalid reference, recipe cycle, product ID and changed source SHA-256.",
+    "Built Place contains server-only RuntimeData and public-only ContentDisplay at their mapped paths."
+   ]
+  },
+  {
+   "test": "core02-check_place",
+   "exit": 0,
+   "seconds": 0.85,
+   "command": [
+    "python3",
+    "tests/unit/core02/check_place.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope)."
+   ]
+  },
+  {
+   "test": "core03-check_place",
+   "exit": 0,
+   "seconds": 1.24,
+   "command": [
+    "python3",
+    "tests/unit/core03/check_place.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope)."
+   ]
+  },
+  {
+   "test": "core04-check_inventory",
+   "exit": 0,
+   "seconds": 1.26,
+   "command": [
+    "python3",
+    "tests/unit/core04/check_inventory.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope)."
+   ]
+  },
+  {
+   "test": "core05-check_save",
+   "exit": 0,
+   "seconds": 1.89,
+   "command": [
+    "python3",
+    "tests/unit/core05/check_save.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports."
+   ]
+  },
+  {
+   "test": "core06-check_base",
+   "exit": 0,
+   "seconds": 2.72,
+   "command": [
+    "python3",
+    "tests/unit/core06/check_base.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed"
+   ]
+  },
+  {
+   "test": "proto01-check_proto",
+   "exit": 0,
+   "seconds": 0.91,
+   "command": [
+    "python3",
+    "tests/unit/proto01/check_proto.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "[CONTENT-01] 10 melee, 9 ranged, 6 ammo, 8 armor; scatter occlusion, replay and atomic cost passed",
+    "R10 passed: final valid ranged shot, planner failure, commit conflict and broken weapon rejection.",
+    "R11 passed: real lethal damage and starvation plans, hidden previews, lost response, replay, reconnect and revival.",
+    "PROTO-01 passed: 10 scenario groups (CT-04/07, command replay, ownership and durable death)."
+   ]
+  },
+  {
+   "test": "proto02-check_enemy",
+   "exit": 0,
+   "seconds": 0.91,
+   "command": [
+    "python3",
+    "tests/unit/proto02/check_enemy.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "[CONTENT-01] lethal sweep, robot cursor, repeated pending operation and durable death passed",
+    "[CONTENT-01] all five definitions; ranged reach, regional exclusion, DAY 15 breaker facility attack passed",
+    "[CONTENT-01] B independent, ranged dodge/hit, 4+4 summons, no child loot, exit reset, repeat rewards and save passed",
+    "[LAST-SURVIVAL] DAY 1 walker facility override, robot damage, cadence and DAY 2 reset passed",
+    "PROTO-02 passed: 8 scenario groups (CT-04/05/07 and RISK-PATH-01 reproduction)."
+   ]
+  },
+  {
+   "test": "proto03-check_resources",
+   "exit": 0,
+   "seconds": 2.61,
+   "command": [
+    "python3",
+    "tests/unit/proto03/check_resources.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "[T2-A] LOCAL first stock, unchanged refills, equipment durability, duplicate loot and restore passed",
+    "PROTO-03 passed: 7 scenario groups (CT-02/05/06, real loot durability and atomic DROP cleanup)."
+   ]
+  },
+  {
+   "test": "proto04-check_crafting",
+   "exit": 0,
+   "seconds": 0.86,
+   "command": [
+    "python3",
+    "tests/unit/proto04/check_crafting.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "PROTO-04 passed: 8 scenario groups (CT-02/03/06, actual loot/craft/install path, mocked C power and robot plans)."
+   ]
+  },
+  {
+   "test": "proto05-check_power",
+   "exit": 0,
+   "seconds": 2.57,
+   "command": [
+    "python3",
+    "tests/unit/proto05/check_power.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "[PROTO05] Real Inventory fuel cap, withdrawal, proportional burn, conflict and 500E bound passed",
+    "[PROTO05] Day/night edge, fractional persistence, distance and one-battery generation passed",
+    "[PROTO05] Defense > charge > work > light, FIFO/ID, no pooling, partial charge and blackout passed",
+    "[PROTO05] One reservation, FIFO/ID, dock gate, full-charge return once, cancellation and disconnect passed",
+    "[PROTO05] CT-07 real active clock, pause, restored slice and zero offline production passed",
+    "[CONTENT03] Two isolated bases, independent slots, FAC-21 outage, exact 2 E/min and local solar recovery passed"
+   ]
+  },
+  {
+   "test": "proto06-check_robot",
+   "exit": 0,
+   "seconds": 2.67,
+   "command": [
+    "python3",
+    "tests/unit/proto06/check_robot.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "[R08 PROBE] owner snapshot recovery, rate limit, rejoin, explicit session replacement and stale messages passed",
+    "[R09 PROBE] new commit receipt once, duplicate/failure/conflict/stale suppression and consumer failure isolation passed",
+    "[PROTO05] Real Inventory fuel cap, withdrawal, proportional burn, conflict and 500E bound passed",
+    "[PROTO05] Day/night edge, fractional persistence, distance and one-battery generation passed",
+    "[PROTO05] Defense > charge > work > light, FIFO/ID, no pooling, partial charge and blackout passed",
+    "[PROTO05] One reservation, FIFO/ID, dock gate, full-charge return once, cancellation and disconnect passed",
+    "[PROTO05] CT-07 real active clock, pause, restored slice and zero offline production passed",
+    "[CONTENT03] Two isolated bases, independent slots, FAC-21 outage, exact 2 E/min and local solar recovery passed",
+    "[PROTO06] Mock path work/delivery with real reservation, Inventory, Power and revision checks passed",
+    "[PROTO06] BOT-03 defense, obstruction, valid hit energy, follow catch-up and hysteresis passed",
+    "[PROTO06] Max-rate consumption, integrated charging, depleted recall, docking and cargo-preserving destruction passed",
+    "[PROTO06] Actual path-length early return, blackout hold, exact full charge and condition recheck passed",
+    "[PROTO06] Real World barrier permit with heavy E and pickaxe wear, grade gate, recovery and permanent opening passed",
+    "[PROTO06] Late path rejected after stop and stale lease; saved HP/E/ID, position and active time round-trip passed",
+    "[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID",
+    "[R14] The final movement units can reach the dock and start charging at zero",
+    "[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once",
+    "[R16] 240ms paths move both robots and both enemies with 200ms Power settlement",
+    "[R16] 80ms paths move both robots and both enemies with 200ms Power settlement",
+    "[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed",
+    "[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage",
+    "[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves",
+    "[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed",
+    "[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed",
+    "[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed",
+    "[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed",
+    "[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit",
+    "[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed",
+    "[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected"
+   ]
+  },
+  {
+   "test": "proto08-check_client",
+   "exit": 0,
+   "seconds": 2.59,
+   "command": [
+    "python3",
+    "tests/unit/proto08/check_client.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "[P08 UNIT] generation, delta gaps, stale view, correlated failures, select-slot and tap/hold PASS"
+   ]
+  },
+  {
+   "test": "proto09-check_death",
+   "exit": 0,
+   "seconds": 2.67,
+   "command": [
+    "python3",
+    "tests/unit/proto09/check_death.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "R18/R19 passed: delayed, failed and stale preparation, exact immunity, pinned revive position, replay conflict and legacy history.",
+    "PROTO-09 passed: CT-08/09/11 death, durable receipts, revive/reset races, retention, immunity and mock isolation."
+   ]
+  },
+  {
+   "test": "proto10-check_slice",
+   "exit": 0,
+   "seconds": 2.9,
+   "command": [
+    "python3",
+    "tests/unit/proto10/check_slice.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "[PROTO10] LOCAL recovery ownership, real loot pickup, cooldown and roaming profile isolation PASS",
+    "[PROTO10] Router, blocked/open canonical loot, owner view, pickup and empty spawn PASS",
+    "[PROTO10 FIXTURE] real compose, build costs, active character loss, save/reacquire, and offline freeze PASS",
+    "[PROTO10 FIXTURE] composed solar generation, battery and light demand PASS",
+    "[PROTO10 FIXTURE] three invasion waves at canonical time boundaries PASS",
+    "[PROTO10] Three LOCAL profiles spawn 8/12/30 actual composed units before the first night PASS"
+   ]
+  },
+  {
+   "test": "proto_integration-check_integration",
+   "exit": 0,
+   "seconds": 1.01,
+   "command": [
+    "python3",
+    "tests/unit/proto_integration/check_integration.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "[R17] In-memory session: active deadline, both pickup/expiry outcomes, rejoin, HP/E/ID and permanent boss reward passed"
+   ]
+  },
+  {
+   "test": "proto_ports-check_ports",
+   "exit": 0,
+   "seconds": 0.95,
+   "command": [
+    "python3",
+    "tests/unit/proto_ports/check_ports.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "R11–R13 passed: 6 scenario groups (durable death, initial durability, empty drop ownership)."
+   ]
+  },
+  {
+   "test": "review_fix01-check_review",
+   "exit": 0,
+   "seconds": 1.67,
+   "command": [
+    "python3",
+    "tests/unit/review_fix01/check_review.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored."
+   ]
+  },
+  {
+   "test": "review_fix02-check_review",
+   "exit": 0,
+   "seconds": 1.78,
+   "command": [
+    "python3",
+    "tests/unit/review_fix02/check_review.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation."
+   ]
+  },
+  {
+   "test": "review_fix03-check_review",
+   "exit": 0,
+   "seconds": 2.62,
+   "command": [
+    "python3",
+    "tests/unit/review_fix03/check_review.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "[R08 PROBE] owner snapshot recovery, rate limit, rejoin, explicit session replacement and stale messages passed",
+    "[R09 PROBE] new commit receipt once, duplicate/failure/conflict/stale suppression and consumer failure isolation passed"
+   ]
+  },
+  {
+   "test": "proto07-check_asset",
+   "exit": 0,
+   "seconds": 0.43,
+   "command": [
+    "python3",
+    "tests/integration/proto07/check_asset.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "[P07 ASSET] SHA-256, server-only model, separate QA fixture, map dimensions and canonical references PASS"
+   ]
+  },
+  {
+   "test": "content04-check_map",
+   "exit": 0,
+   "seconds": 0.44,
+   "command": [
+    "python3",
+    "tests/integration/content04/check_map.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "PASS CONTENT-04 release model, GLB hashes, canonical coordinates and Studio route matrix"
+   ]
+  },
+  {
+   "test": "content05-art_cache_check",
+   "exit": 0,
+   "seconds": 0.04,
+   "command": [
+    "python3",
+    "tests/integration/content05/art_cache_check.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "PASS mobile mesh cache: delayed release, pressure below 24, pinned clones, denied permission, bounded retries and fallback recovery"
+   ]
+  },
+  {
+   "test": "content05-art_check",
+   "exit": 0,
+   "seconds": 0.16,
+   "command": [
+    "python3",
+    "tests/integration/content05/art_check.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "PASS 165 GLBs and icons, 34 six-joint weighted rigs, 5 authored clips, 768×528 pixel-identical atlas, max 696 triangles/model"
+   ]
+  },
+  {
+   "test": "content05-feedback_check",
+   "exit": 0,
+   "seconds": 0.06,
+   "command": [
+    "python3",
+    "tests/integration/content05/feedback_check.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "PASS 45 distinct WAVs, 11 bound VFX, 18.240 s bank, -6.99 dBFS max, exact sample regions and source hashes"
+   ]
+  },
+  {
+   "test": "content05-ui_check",
+   "exit": 0,
+   "seconds": 0.08,
+   "command": [
+    "python3",
+    "tests/integration/content05/ui_check.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "[D05 UI] collection ports, stale choices, preview gating, bilingual catalog (137) and milestones (30) passed",
+    "[D05 UI] 1 visible Korean strings covered; 30 definitions match the approved data"
+   ]
+  },
+  {
+   "test": "content06-check_host",
+   "exit": 0,
+   "seconds": 1.02,
+   "command": [
+    "python3",
+    "tests/integration/content06/check_host.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "[PROTO06] Mock path work/delivery with real reservation, Inventory, Power and revision checks passed",
+    "[PROTO06] BOT-03 defense, obstruction, valid hit energy, follow catch-up and hysteresis passed",
+    "[PROTO06] Max-rate consumption, integrated charging, depleted recall, docking and cargo-preserving destruction passed",
+    "[PROTO06] Actual path-length early return, blackout hold, exact full charge and condition recheck passed",
+    "[PROTO06] Real World barrier permit with heavy E and pickaxe wear, grade gate, recovery and permanent opening passed",
+    "[PROTO06] Late path rejected after stop and stale lease; saved HP/E/ID, position and active time round-trip passed",
+    "[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID",
+    "[R14] The final movement units can reach the dock and start charging at zero",
+    "[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once",
+    "[R16] 240ms paths move both robots and both enemies with 200ms Power settlement",
+    "[R16] 80ms paths move both robots and both enemies with 200ms Power settlement",
+    "[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed",
+    "[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage",
+    "[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves",
+    "[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed",
+    "[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed",
+    "[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed",
+    "[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed",
+    "[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit",
+    "[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed",
+    "[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected",
+    "[PROTO06] Mock path work/delivery with real reservation, Inventory, Power and revision checks passed",
+    "[PROTO06] BOT-03 defense, obstruction, valid hit energy, follow catch-up and hysteresis passed",
+    "[PROTO06] Max-rate consumption, integrated charging, depleted recall, docking and cargo-preserving destruction passed",
+    "[PROTO06] Actual path-length early return, blackout hold, exact full charge and condition recheck passed",
+    "[PROTO06] Real World barrier permit with heavy E and pickaxe wear, grade gate, recovery and permanent opening passed",
+    "[PROTO06] Late path rejected after stop and stale lease; saved HP/E/ID, position and active time round-trip passed",
+    "[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID",
+    "[R14] The final movement units can reach the dock and start charging at zero",
+    "[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once",
+    "[R16] 240ms paths move both robots and both enemies with 200ms Power settlement",
+    "[R16] 80ms paths move both robots and both enemies with 200ms Power settlement",
+    "[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed",
+    "[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage",
+    "[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves",
+    "[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed",
+    "[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed",
+    "[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed",
+    "[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed",
+    "[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit",
+    "[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed",
+    "[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected",
+    "[RobotRepair overlay] 6/6 real Building, Robot and Inventory plans: 4-stud range, holds, interruption, atomic payment/wear/HP and replay passed",
+    "CONTENT-06: 30 milestones, automated kills, summon exclusion, stale replay, skin entitlement and unavailable lookup passed"
+   ]
+  },
+  {
+   "test": "proto10_mobile-check_client",
+   "exit": 0,
+   "seconds": 2.59,
+   "command": [
+    "python3",
+    "tests/integration/proto10_mobile/check_client.py",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>"
+   ],
+   "output": [
+    "Compiled Rojo server entry point and verified its require targets.",
+    "R04 passed: built WorldService uses the canonical spatial cell setting.",
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "CORE-03 passed: 6 scenario groups (CT-05/07/09 contract scope).",
+    "CORE-04 passed: 7 scenario groups (CT-02/03/04/06 inventory scope).",
+    "R01 passed: drill and hammer are active; both cores are excluded.",
+    "R02 passed: damage and wear, or opening and energy, share a revision; failure leaves HP and scheduling untouched.",
+    "R03 passed: real Router/WorldService rejects stale Run, nonce, lease, epoch, and paused/resumed plans.",
+    "R04 passed: failure, unread failure, expiry, invalidation and pause release path slots; late results are ignored.",
+    "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+    "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+    "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+    "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+    "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+    "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+    "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports.",
+    "R05 passed: non-yield polling, exact outage cutoff, lease takeover, stale commands/commits/paths and late replies.",
+    "R06 passed: DAY boundary, one latched death, loss/rejoin, fail-closed snapshot validation and HP/phase bypass rejection.",
+    "R07 passed: exact and conflicting replays, server-generated Run, compact fingerprint, and legacy/history preservation.",
+    "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+    "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+    "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+    "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed",
+    "PASS mobile consumable release feedback"
+   ]
+  },
+  {
+   "test": "proto10_mobile-check_trace",
+   "exit": 0,
+   "seconds": 0.02,
+   "command": [
+    "python3",
+    "tests/integration/proto10_mobile/check_trace.py"
+   ],
+   "output": [
+    "PASS T2-C Studio authority trace"
+   ]
+  },
+  {
+   "test": "ui_redesign_localization-check_catalog",
+   "exit": 0,
+   "seconds": 0.07,
+   "command": [
+    "python3",
+    "tests/unit/ui_redesign_localization/check_catalog.py"
+   ],
+   "output": [
+    "UI runtime: 12 locales, detection, fallback, raw names and numeric parameters passed",
+    "de: 725/725",
+    "en: 725/725",
+    "es: 725/725",
+    "fr: 725/725",
+    "id: 725/725",
+    "ja: 725/725",
+    "ko: 725/725",
+    "pt-BR: 725/725",
+    "th: 725/725",
+    "vi: 725/725",
+    "zh-Hans: 725/725",
+    "zh-Hant: 725/725"
+   ]
+  },
+  {
+   "test": "ui_implement01-telemetry_spec",
+   "exit": 0,
+   "seconds": 0.0,
+   "command": [
+    "luau",
+    "tests/unit/ui_implement01/telemetry_spec.luau"
+   ],
+   "output": [
+    "[UI] scoped power meters, empty intervals and charge/storage states passed"
+   ]
+  },
+  {
+   "test": "ui_redesign_localization-recovery_spec",
+   "exit": 0,
+   "seconds": 0.0,
+   "command": [
+    "luau",
+    "tests/unit/ui_redesign_localization/recovery_spec.luau"
+   ],
+   "output": [
+    "Recovery rights: owner, phase, storage revision and unknown states passed"
+   ]
+  },
+  {
+   "test": "ui_implement01-rojo-mirror",
+   "exit": 0,
+   "seconds": 0.86,
+   "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path; import runpy, sys; runpy.run_path(\"tests/unit/core02/check_place.py\")[\"main\"](*(Path(s) for s in sys.argv[1:]))",
+    "/private/tmp/d-ui-implement01-regression/<built-product.rbxlx>",
+    "tests/unit/ui_implement01/snapshot_confirmation_spec.luau",
+    "tests/unit/ui_implement01/view_changes_spec.luau"
+   ],
+   "output": [
+    "Require graph: 78 ModuleScripts, 0 unresolved edges, 0 cycles.",
+    "CORE-02 passed: 7 scenario groups (CT-02/03/08/09 contract scope).",
+    "Snapshot confirmation accepts only the current owner, generation, revision and snapshot content",
+    "[UI] visible panel dependencies, revision scopes, charge meter, recipe fallback and visible timer passed"
+   ]
+  }
+ ]
+}

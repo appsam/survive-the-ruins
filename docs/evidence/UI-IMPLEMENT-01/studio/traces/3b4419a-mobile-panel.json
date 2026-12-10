@@ -1,0 +1,217 @@
+{
+  "hud": 1,
+  "viewport": "749, 388",
+  "desktopFix": {
+    "button": "88, 44",
+    "text": "Schließen",
+    "size": 15,
+    "extent": "66, 15"
+  },
+  "input": "Touch",
+  "details": [
+    [
+      "HP",
+      "Gesundheit   100 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Sättigung   99 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "TAG 1",
+      400,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Tag  06:10",
+      400,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1\n—",
+      276,
+      290,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      325,
+      290,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      374,
+      290,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      423,
+      290,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      472,
+      290,
+      true
+    ],
+    [
+      "Title",
+      "Inventar",
+      288,
+      35,
+      true
+    ],
+    [
+      "Close",
+      "Schließen",
+      687,
+      36,
+      true
+    ],
+    [
+      "Back",
+      "Zurück",
+      594,
+      36,
+      true
+    ],
+    [
+      "Detail",
+      "Rucksack 8/12",
+      189,
+      84,
+      true
+    ],
+    [
+      "Caption",
+      "Mitgeführte Gegenstände",
+      193,
+      124,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      71,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      133,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      195,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "20",
+      257,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "6",
+      319,
+      189,
+      true
+    ],
+    [
+      "Quantity",
+      "2",
+      71,
+      247,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      133,
+      247,
+      true
+    ],
+    [
+      "Quantity",
+      "1",
+      195,
+      247,
+      true
+    ],
+    [
+      "Caption",
+      "Ausrüstung",
+      193,
+      337,
+      true
+    ],
+    [
+      "Detail",
+      "Keine Ausrüstung angelegt",
+      189,
+      376,
+      true
+    ],
+    [
+      "Name",
+      "Nahkampfwächter",
+      534,
+      93,
+      true
+    ],
+    [
+      "Quantity",
+      "×1",
+      678,
+      93,
+      true
+    ],
+    [
+      "Assign",
+      "Nahkampfwächter Platz 1 zuweisen",
+      541,
+      148,
+      true
+    ],
+    [
+      "PlaceRobot",
+      "Nahkampfwächter aufstellen",
+      541,
+      198,
+      true
+    ],
+    [
+      "DropItem",
+      "Nahkampfwächter fallen lassen",
+      541,
+      248,
+      true
+    ]
+  ],
+  "touchGui": 0
+}

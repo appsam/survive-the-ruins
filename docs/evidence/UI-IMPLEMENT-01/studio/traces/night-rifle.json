@@ -1,0 +1,31 @@
+{
+ "view": {
+  "viewRevision": 85,
+  "weaponDetail": {
+   "reloading": false,
+   "reserve": 0
+  },
+  "weapon": {
+   "id": "f3033868-3d20-4a71-b72d-26767e9ce512",
+   "capacity": 5,
+   "loaded": 4
+  }
+ },
+ "night": "NIGHT",
+ "slot2": {
+  "ok": true,
+  "rev": 454,
+  "code": "OK"
+ },
+ "phase": "ACTIVE",
+ "first": {
+  "ok": true,
+  "rev": 445,
+  "code": "OK"
+ },
+ "extent": "183, 28",
+ "hud": "Loaded 4/5 · Reserve 0\nSniper rifle · durability 119/120",
+ "control": "282, 40",
+ "input": "Touch",
+ "fits": true
+}

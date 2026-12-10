@@ -1,0 +1,415 @@
+{
+  "setup": "FULL_68_OF_70_WAIT_READY_THEN_CLAIM",
+  "receipt": [
+    {
+      "ok": true,
+      "revision": 845,
+      "code": "OK",
+      "seq": 1
+    },
+    {
+      "ok": true,
+      "revision": 590,
+      "code": "OK",
+      "seq": 1
+    },
+    {
+      "ok": true,
+      "revision": 2108,
+      "code": "OK",
+      "seq": 2
+    },
+    {
+      "ok": true,
+      "revision": 2734,
+      "code": "OK",
+      "seq": 3,
+      "result": {
+        "jobId": "job:2734"
+      }
+    },
+    {
+      "ok": true,
+      "revision": 2996,
+      "code": "PARTIAL",
+      "seq": 4,
+      "result": {
+        "acceptedQuantity": 2,
+        "remainingQuantity": 4
+      }
+    }
+  ],
+  "view": {
+    "viewRevision": 918,
+    "power": {
+      "meters": [],
+      "windowEndMs": 151519,
+      "windowStartMs": 151469
+    },
+    "jobProgress": {
+      "stationId": "6a554c2a-18a5-477b-834e-ff9fe9ab2431",
+      "status": "READY",
+      "remainingSeconds": 0,
+      "jobId": "job:2734"
+    },
+    "facility": {
+      "id": "6a554c2a-18a5-477b-834e-ff9fe9ab2431",
+      "role": "CRAFT_STATION",
+      "hp": 300,
+      "definitionId": "FAC-03"
+    },
+    "station": {
+      "definitionId": "FAC-03",
+      "id": "6a554c2a-18a5-477b-834e-ff9fe9ab2431",
+      "recipeId": "RECIPE-MELEE-05",
+      "light": false,
+      "name": "무기·장비 제작대",
+      "recipeName": "단검",
+      "jobId": "job:2734",
+      "recipes": [
+        {
+          "id": "RECIPE-MELEE-05",
+          "name": "단검"
+        },
+        {
+          "id": "RECIPE-MELEE-06",
+          "name": "마체테"
+        },
+        {
+          "id": "RECIPE-MELEE-07",
+          "name": "철제 곤봉"
+        },
+        {
+          "id": "RECIPE-MELEE-09",
+          "name": "대형 해머"
+        },
+        {
+          "id": "RECIPE-MELEE-10",
+          "name": "전기 충격봉"
+        },
+        {
+          "id": "RECIPE-RANGED-01",
+          "name": "활"
+        },
+        {
+          "id": "RECIPE-RANGED-02",
+          "name": "석궁"
+        },
+        {
+          "id": "RECIPE-AMMO-01",
+          "name": "화살"
+        },
+        {
+          "id": "RECIPE-AMMO-02",
+          "name": "석궁 볼트"
+        },
+        {
+          "id": "RECIPE-AMMO-03",
+          "name": "권총용 탄약"
+        },
+        {
+          "id": "RECIPE-AMMO-04",
+          "name": "산탄총용 탄약"
+        },
+        {
+          "id": "RECIPE-AMMO-05",
+          "name": "소총용 탄약"
+        },
+        {
+          "id": "RECIPE-AMMO-06",
+          "name": "정밀 소총용 탄약"
+        },
+        {
+          "id": "RECIPE-ARMOR-01",
+          "name": "작업복"
+        },
+        {
+          "id": "RECIPE-ARMOR-02",
+          "name": "가죽 보호복"
+        },
+        {
+          "id": "RECIPE-ARMOR-03",
+          "name": "경량 방어구"
+        },
+        {
+          "id": "RECIPE-ARMOR-04",
+          "name": "방호 조끼"
+        },
+        {
+          "id": "RECIPE-ARMOR-05",
+          "name": "방탄 조끼"
+        },
+        {
+          "id": "RECIPE-ARMOR-06",
+          "name": "보강 방어구"
+        },
+        {
+          "id": "RECIPE-ARMOR-07",
+          "name": "중장 방어구"
+        },
+        {
+          "id": "RECIPE-ARMOR-08",
+          "name": "복합 방어구"
+        },
+        {
+          "id": "RECIPE-SHOE-02",
+          "name": "운동화"
+        },
+        {
+          "id": "RECIPE-SHOE-03",
+          "name": "작업화"
+        },
+        {
+          "id": "RECIPE-SHOE-04",
+          "name": "전투화"
+        },
+        {
+          "id": "RECIPE-SHOE-05",
+          "name": "경량 러닝화"
+        },
+        {
+          "id": "RECIPE-SHOE-06",
+          "name": "강화 부츠"
+        },
+        {
+          "id": "RECIPE-BAG-01",
+          "name": "소형 가방"
+        },
+        {
+          "id": "RECIPE-BAG-02",
+          "name": "중형 가방"
+        },
+        {
+          "id": "RECIPE-BAG-03",
+          "name": "대형 가방"
+        },
+        {
+          "id": "RECIPE-BOSS-04",
+          "name": "충격 해머"
+        }
+      ],
+      "repairItems": [
+        {
+          "robot": false,
+          "quantity": 1,
+          "name": "쇠파이프",
+          "durability": 100,
+          "id": "49d00eaf-229c-4635-a225-9c478b714cce",
+          "usable": false,
+          "contentId": "MELEE-02",
+          "build": false
+        }
+      ],
+      "ready": true
+    },
+    "rightsStatus": {
+      "state": "CONFIRMED",
+      "revision": 9
+    }
+  },
+  "ui": [
+    [
+      "HP",
+      "Health   55 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Hunger   42 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "DAY 1",
+      400,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Day  09:21",
+      400,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1\n—",
+      276,
+      290,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      325,
+      290,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      374,
+      290,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      423,
+      290,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      472,
+      290,
+      true
+    ],
+    [
+      "Notice",
+      "Received 2 · Remaining 4",
+      375,
+      195,
+      true
+    ],
+    [
+      "Title",
+      "Workshop",
+      306,
+      35,
+      true
+    ],
+    [
+      "Close",
+      "Close",
+      700,
+      36,
+      true
+    ],
+    [
+      "Back",
+      "Back",
+      633,
+      36,
+      true
+    ],
+    [
+      "All",
+      "All",
+      92,
+      -164,
+      true
+    ],
+    [
+      "Craft",
+      "Craft & repair",
+      230,
+      -164,
+      true
+    ],
+    [
+      "Build",
+      "Construction",
+      369,
+      -164,
+      true
+    ],
+    [
+      "Power",
+      "Facilities & power",
+      508,
+      -164,
+      true
+    ],
+    [
+      "Robot",
+      "Robots",
+      646,
+      -164,
+      true
+    ],
+    [
+      "Caption",
+      "Craft & repair",
+      375,
+      -119,
+      true
+    ],
+    [
+      "Recipes",
+      "Recipe book   ›",
+      371,
+      -75,
+      true
+    ],
+    [
+      "FreeCraft",
+      "Quick craft · Rope",
+      371,
+      -25,
+      true
+    ],
+    [
+      "FreeCraft",
+      "Quick craft · Stone axe",
+      371,
+      25,
+      true
+    ],
+    [
+      "FreeCraft",
+      "Quick craft · Stick",
+      371,
+      75,
+      true
+    ],
+    [
+      "FreeCraft",
+      "Quick craft · Bandage",
+      371,
+      125,
+      true
+    ],
+    [
+      "Detail",
+      "Armory bench",
+      371,
+      171,
+      true
+    ],
+    [
+      "TextLabel",
+      "Operation",
+      371,
+      214,
+      true
+    ],
+    [
+      "TextLabel",
+      "Ready to claim",
+      191,
+      241,
+      true
+    ],
+    [
+      "TextLabel",
+      "0 s",
+      530,
+      241,
+      true
+    ],
+    [
+      "Claim",
+      "Claim output",
+      371,
+      288,
+      true
+    ]
+  ]
+}

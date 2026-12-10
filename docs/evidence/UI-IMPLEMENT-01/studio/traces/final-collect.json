@@ -1,0 +1,238 @@
+{
+  "input": "Touch",
+  "rows": [
+    [
+      "HP",
+      "Health   55 / 100",
+      119,
+      26,
+      true
+    ],
+    [
+      "Hunger",
+      "Hunger   53 / 100",
+      119,
+      55,
+      true
+    ],
+    [
+      "Day",
+      "DAY 1",
+      400,
+      27,
+      true
+    ],
+    [
+      "Phase",
+      "Day  08:06",
+      400,
+      56,
+      true
+    ],
+    [
+      "Slot1",
+      "1\n—",
+      276,
+      290,
+      true
+    ],
+    [
+      "Slot2",
+      "2\n—",
+      325,
+      290,
+      true
+    ],
+    [
+      "Slot3",
+      "3\n—",
+      374,
+      290,
+      true
+    ],
+    [
+      "Slot4",
+      "4\n—",
+      423,
+      290,
+      true
+    ],
+    [
+      "Slot5",
+      "5\n—",
+      472,
+      290,
+      true
+    ],
+    [
+      "Notice",
+      "Done",
+      375,
+      195,
+      true
+    ],
+    [
+      "Title",
+      "Collection route",
+      306,
+      35,
+      true
+    ],
+    [
+      "Close",
+      "Close",
+      700,
+      36,
+      true
+    ],
+    [
+      "Back",
+      "Back",
+      633,
+      36,
+      true
+    ],
+    [
+      "Caption",
+      "Producer type",
+      194,
+      -72,
+      true
+    ],
+    [
+      "Value",
+      "Scrap recycler  ›",
+      531,
+      -72,
+      true
+    ],
+    [
+      "Caption",
+      "Output item",
+      194,
+      -18,
+      true
+    ],
+    [
+      "Value",
+      "Scrap  ›",
+      531,
+      -18,
+      true
+    ],
+    [
+      "Caption",
+      "Storage",
+      194,
+      36,
+      true
+    ],
+    [
+      "Value",
+      "Storage crate  ·  storage:4ce861d3-cd4d-4e0b-8429-84ef81de9b5a  ›",
+      531,
+      36,
+      true
+    ],
+    [
+      "Harvest",
+      "Harvest & deliver · Timber",
+      371,
+      88,
+      true
+    ],
+    [
+      "Harvest",
+      "Harvest & deliver · Stone",
+      371,
+      138,
+      true
+    ],
+    [
+      "Harvest",
+      "Harvest & deliver · Scrap",
+      371,
+      188,
+      true
+    ],
+    [
+      "Harvest",
+      "Harvest & deliver · Iron ore",
+      371,
+      238,
+      true
+    ],
+    [
+      "ApplyCollect",
+      "Apply collection route",
+      371,
+      288,
+      true
+    ]
+  ],
+  "receipts": [
+    {
+      "ok": true,
+      "revision": 1074,
+      "code": "OK",
+      "seq": 1
+    },
+    {
+      "ok": true,
+      "revision": 1909,
+      "code": "OK",
+      "seq": 2
+    }
+  ],
+  "view": {
+    "robot": {
+      "enabled": false,
+      "targetId": "FAC-12",
+      "definitionId": "BOT-01",
+      "id": "8606492d-2a3b-4e50-82a6-ea258017678a",
+      "hp": 100,
+      "resourceId": "MAT-03",
+      "storageId": "storage:4ce861d3-cd4d-4e0b-8429-84ef81de9b5a",
+      "name": "기본 작업 로봇",
+      "status": "MANUAL_STOP",
+      "mode": "HARVEST",
+      "energy": 100,
+      "cargo": []
+    },
+    "viewRevision": 372,
+    "power": {
+      "meters": [
+        {
+          "facilityId": "9b9df10a-20b4-4883-bf07-971165ef7136",
+          "chargerSupply": "IDLE",
+          "definitionId": "FAC-20"
+        },
+        {
+          "generationStatus": "RUNNING",
+          "definitionId": "FAC-17",
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "generatedE": 0.08333333333333333,
+          "facilityId": "aa28c833-21ce-4b59-bb31-35c7b434f8a2"
+        },
+        {
+          "facilityId": "c9386147-94f2-4a16-bea1-5f304f9eb02f",
+          "consumedE": 0.008333333333333333,
+          "gridId": "b15415b7-1fdb-4e2e-adeb-690659501639",
+          "definitionId": "FAC-12"
+        }
+      ],
+      "windowEndMs": 95622,
+      "windowStartMs": 95572
+    },
+    "facility": {
+      "id": "9b9df10a-20b4-4883-bf07-971165ef7136",
+      "role": "CHARGER",
+      "hp": 250,
+      "definitionId": "FAC-20"
+    },
+    "rightsStatus": {
+      "state": "CONFIRMED",
+      "revision": 4
+    }
+  }
+}

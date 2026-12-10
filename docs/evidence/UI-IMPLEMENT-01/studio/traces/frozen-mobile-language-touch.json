@@ -1,0 +1,122 @@
+{
+  "es": {
+    "controls": 13,
+    "edge": [],
+    "title": "Ajustes",
+    "actual": "es",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "ja": {
+    "controls": 13,
+    "edge": [],
+    "title": "設定",
+    "actual": "ja",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "fr": {
+    "controls": 14,
+    "edge": [],
+    "title": "Paramètres",
+    "actual": "fr",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "id": {
+    "controls": 13,
+    "edge": [],
+    "title": "Pengaturan",
+    "actual": "id",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "zh-Hant": {
+    "controls": 13,
+    "edge": [],
+    "title": "設定",
+    "actual": "zh-Hant",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "vi": {
+    "controls": 14,
+    "edge": [],
+    "title": "Cài đặt",
+    "actual": "vi",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "de": {
+    "controls": 14,
+    "edge": [],
+    "title": "Einstellungen",
+    "actual": "de",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "zh-Hans": {
+    "controls": 13,
+    "edge": [],
+    "title": "设置",
+    "actual": "zh-Hans",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "en": {
+    "controls": 13,
+    "edge": [],
+    "title": "Settings",
+    "actual": "en",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "th": {
+    "controls": 14,
+    "edge": [],
+    "title": "ตั้งค่า",
+    "actual": "th",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "ko": {
+    "controls": 13,
+    "edge": [],
+    "title": "설정",
+    "actual": "ko",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  },
+  "pt-BR": {
+    "controls": 13,
+    "edge": [],
+    "title": "Configurações",
+    "actual": "pt-BR",
+    "input": "Touch",
+    "small": [],
+    "clip": [],
+    "labels": 30
+  }
+}

@@ -1,0 +1,1076 @@
+[
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 73,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 65841,
+  "serverSecond": 66,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 65841,
+   "windowStartMs": 65791
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 65841,
+  "elapsed": 0,
+  "deliveredRev": 257,
+  "authorityMs": 66008,
+  "label": "normal",
+  "observedWireClockMs": 66008,
+  "mode": "LIVE",
+  "rawRev": 257,
+  "confirmedWindow": 65841
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 73,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 66091,
+  "serverSecond": 66,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 66091,
+   "windowStartMs": 66041
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 66091,
+  "elapsed": 113,
+  "deliveredRev": 258,
+  "authorityMs": 66008,
+  "label": "normal",
+  "observedWireClockMs": 66008,
+  "mode": "LIVE",
+  "rawRev": 258,
+  "confirmedWindow": 65841
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 73,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 66341,
+  "serverSecond": 66,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 66341,
+   "windowStartMs": 66291
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 66341,
+  "elapsed": 348,
+  "deliveredRev": 259,
+  "authorityMs": 66008,
+  "label": "normal",
+  "observedWireClockMs": 66008,
+  "mode": "LIVE",
+  "rawRev": 259,
+  "confirmedWindow": 65841
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 73,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 66591,
+  "serverSecond": 66,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 66591,
+   "windowStartMs": 66541
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 66591,
+  "elapsed": 697,
+  "deliveredRev": 260,
+  "authorityMs": 66008,
+  "label": "normal",
+  "observedWireClockMs": 66008,
+  "mode": "LIVE",
+  "rawRev": 260,
+  "confirmedWindow": 65841
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 73,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 66842,
+  "serverSecond": 66,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.0425,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.085,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.0085,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 66842,
+   "windowStartMs": 66791
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 66842,
+  "elapsed": 930,
+  "deliveredRev": 261,
+  "authorityMs": 66008,
+  "label": "normal",
+  "observedWireClockMs": 66008,
+  "mode": "LIVE",
+  "rawRev": 261,
+  "confirmedWindow": 65841
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 73,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 66842,
+  "serverSecond": 67,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.0425,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.085,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.0085,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 66842,
+   "windowStartMs": 66791
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.043 E"
+  ],
+  "rawEnd": 66842,
+  "elapsed": 1047,
+  "deliveredRev": 261,
+  "authorityMs": 67008,
+  "label": "normal",
+  "observedWireClockMs": 67008,
+  "mode": "LIVE",
+  "rawRev": 261,
+  "confirmedWindow": 66842
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 74,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 67108,
+  "serverSecond": 67,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 67108,
+   "windowStartMs": 67058
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.043 E"
+  ],
+  "rawEnd": 67108,
+  "elapsed": 1163,
+  "deliveredRev": 262,
+  "authorityMs": 67008,
+  "label": "normal",
+  "observedWireClockMs": 67008,
+  "mode": "LIVE",
+  "rawRev": 262,
+  "confirmedWindow": 66842
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 74,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 67358,
+  "serverSecond": 67,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 67358,
+   "windowStartMs": 67308
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.043 E"
+  ],
+  "rawEnd": 67358,
+  "elapsed": 1397,
+  "deliveredRev": 263,
+  "authorityMs": 67008,
+  "label": "normal",
+  "observedWireClockMs": 67008,
+  "mode": "LIVE",
+  "rawRev": 263,
+  "confirmedWindow": 66842
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 74,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 67608,
+  "serverSecond": 67,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 67608,
+   "windowStartMs": 67558
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.043 E"
+  ],
+  "rawEnd": 67608,
+  "elapsed": 1614,
+  "deliveredRev": 264,
+  "authorityMs": 67008,
+  "label": "normal",
+  "observedWireClockMs": 67008,
+  "mode": "LIVE",
+  "rawRev": 264,
+  "confirmedWindow": 66842
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 74,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 67608,
+  "serverSecond": 67,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 67608,
+   "windowStartMs": 67558
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.043 E"
+  ],
+  "rawEnd": 67608,
+  "elapsed": 1847,
+  "deliveredRev": 264,
+  "authorityMs": 67008,
+  "label": "delayed",
+  "observedWireClockMs": 67008,
+  "mode": "PAUSE",
+  "rawRev": 264,
+  "confirmedWindow": 66842
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 74,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 67608,
+  "serverSecond": 68,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 67858,
+   "windowStartMs": 67808
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 67858,
+  "elapsed": 2080,
+  "deliveredRev": 264,
+  "authorityMs": 68008,
+  "label": "delayed",
+  "observedWireClockMs": 68008,
+  "mode": "PAUSE",
+  "rawRev": 265,
+  "confirmedWindow": 67608
+ },
+ {
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  No meter reading"
+  ],
+  "authorityMs": 69008,
+  "label": "delayed",
+  "rawRev": 269,
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 68908,
+   "windowStartMs": 68858
+  },
+  "elapsed": 2997,
+  "rawEnd": 68908,
+  "robot": {
+   "status": "CHARGING",
+   "energy": 75,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredRev": 264,
+  "serverSecond": 68,
+  "phase": "ACTIVE",
+  "observedWireClockMs": 69008,
+  "mode": "PAUSE",
+  "deliveredEnd": 67608
+ },
+ {
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  No meter reading"
+  ],
+  "authorityMs": 71009,
+  "label": "recovered",
+  "rawRev": 278,
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 71224,
+   "windowStartMs": 71174
+  },
+  "elapsed": 5413,
+  "rawEnd": 71224,
+  "robot": {
+   "status": "CHARGING",
+   "energy": 77,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredRev": 264,
+  "serverSecond": 71,
+  "phase": "ACTIVE",
+  "observedWireClockMs": 71009,
+  "mode": "LIVE",
+  "deliveredEnd": 67608
+ },
+ {
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  No meter reading"
+  ],
+  "authorityMs": 71009,
+  "label": "recovered",
+  "rawRev": 279,
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 71474,
+   "windowStartMs": 71424
+  },
+  "elapsed": 5530,
+  "rawEnd": 71474,
+  "robot": {
+   "status": "CHARGING",
+   "energy": 77,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredRev": 279,
+  "serverSecond": 71,
+  "phase": "ACTIVE",
+  "observedWireClockMs": 71009,
+  "mode": "LIVE",
+  "deliveredEnd": 71474
+ },
+ {
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  No meter reading"
+  ],
+  "authorityMs": 71009,
+  "label": "recovered",
+  "rawRev": 280,
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 71741,
+   "windowStartMs": 71691
+  },
+  "elapsed": 5763,
+  "rawEnd": 71741,
+  "robot": {
+   "status": "CHARGING",
+   "energy": 77,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredRev": 280,
+  "serverSecond": 71,
+  "phase": "ACTIVE",
+  "observedWireClockMs": 71009,
+  "mode": "LIVE",
+  "deliveredEnd": 71741
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 77,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 71741,
+  "serverSecond": 71,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 71741,
+   "windowStartMs": 71691
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 71741,
+  "elapsed": 5985,
+  "deliveredRev": 280,
+  "authorityMs": 72007,
+  "label": "recovered",
+  "observedWireClockMs": 72007,
+  "mode": "LIVE",
+  "rawRev": 280,
+  "confirmedWindow": 71741
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 78,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 71991,
+  "serverSecond": 72,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 71991,
+   "windowStartMs": 71941
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 71991,
+  "elapsed": 6097,
+  "deliveredRev": 281,
+  "authorityMs": 72007,
+  "label": "recovered",
+  "observedWireClockMs": 72007,
+  "mode": "LIVE",
+  "rawRev": 281,
+  "confirmedWindow": 71991
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 78,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 72241,
+  "serverSecond": 72,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 72241,
+   "windowStartMs": 72191
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 72241,
+  "elapsed": 6330,
+  "deliveredRev": 282,
+  "authorityMs": 72007,
+  "label": "recovered",
+  "observedWireClockMs": 72007,
+  "mode": "LIVE",
+  "rawRev": 282,
+  "confirmedWindow": 71991
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 78,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 72491,
+  "serverSecond": 72,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 72491,
+   "windowStartMs": 72441
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 72491,
+  "elapsed": 6563,
+  "deliveredRev": 283,
+  "authorityMs": 72007,
+  "label": "recovered",
+  "observedWireClockMs": 72007,
+  "mode": "LIVE",
+  "rawRev": 283,
+  "confirmedWindow": 71991
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 78,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 72758,
+  "serverSecond": 72,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 72758,
+   "windowStartMs": 72708
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 72758,
+  "elapsed": 6780,
+  "deliveredRev": 284,
+  "authorityMs": 72007,
+  "label": "recovered",
+  "observedWireClockMs": 72007,
+  "mode": "LIVE",
+  "rawRev": 284,
+  "confirmedWindow": 71991
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 79,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 73024,
+  "serverSecond": 73,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 73024,
+   "windowStartMs": 72974
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 73024,
+  "elapsed": 7130,
+  "deliveredRev": 285,
+  "authorityMs": 73007,
+  "label": "recovered",
+  "observedWireClockMs": 73007,
+  "mode": "LIVE",
+  "rawRev": 285,
+  "confirmedWindow": 72758
+ },
+ {
+  "robot": {
+   "status": "CHARGING",
+   "energy": 79,
+   "chargeStage": "DOCKED"
+  },
+  "deliveredEnd": 73291,
+  "serverSecond": 73,
+  "phase": "ACTIVE",
+  "meters": {
+   "meters": [
+    {
+     "definitionId": "FAC-20",
+     "chargerSupply": "POWERED",
+     "consumedE": 0.041666666666666664,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "d79283a7-d528-4812-825f-85bd47e1355f"
+    },
+    {
+     "generationStatus": "RUNNING",
+     "definitionId": "FAC-17",
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "generatedE": 0.08333333333333333,
+     "facilityId": "ff82bfc7-6c45-4aee-9823-f1dc90931287"
+    },
+    {
+     "definitionId": "FAC-12",
+     "consumedE": 0.008333333333333333,
+     "gridId": "733257f1-b1ef-4f30-8061-5b4541ae0d81",
+     "facilityId": "84e829ce-e378-4923-9652-09ed807fa507"
+    }
+   ],
+   "windowEndMs": 73291,
+   "windowStartMs": 73241
+  },
+  "display": [
+   "Docked   ·   d79283a7…355f",
+   "Actual draw  0.042 E"
+  ],
+  "rawEnd": 73291,
+  "elapsed": 7346,
+  "deliveredRev": 286,
+  "authorityMs": 73007,
+  "label": "recovered",
+  "observedWireClockMs": 73007,
+  "mode": "LIVE",
+  "rawRev": 286,
+  "confirmedWindow": 72758
+ }
+]
