@@ -85,8 +85,17 @@ local DetailPortrait={bind=function(p,id) portrait=id end}
 local Instrument={keycap=function()end}
 local page="Bag"
 local tx=text
+local gui={AbsoluteSize=pair(749,330)}
+local palette={paper=Color3.fromRGB(255,255,255),muted=Color3.fromRGB(100,100,100)}
+local owner={runId="run",sessionNonce="n",fullSnapshot={selectedSlot=2}}
+local ClientState={read=function()return owner end}
+local Projection={itemContentId=function(item)return item.contentId end}
+local tr=text
+local formatNumber=tostring
+local publicContentName=text
 local EquipmentSheetModel=(function()
 ''', args.model.read_text(), '\nend)()\n',
+          product[product.index("local FieldKit = "):product.index("local function itemCard(")],
           product[product.index("local FieldSheets = "):product.index("local workSelection = ")],
           product[product.index("local FieldPrint = "):product.index("local RecoverySheet = ")],
 r'''
@@ -111,6 +120,34 @@ for _,spec in {{822,456,true},{698,241,false}} do
 		assert(child(list,"Item").Parent.Name=="Details")
 		assert(child(list,"Details").AbsoluteSize.X>320)
 	else assert(not list:FindFirstChild("Details",true)) end
+end
+-- The pack belt is a read-only projection of the five authoritative assignments.
+do
+	local host=Instance.new("ScrollingFrame");host.Size=UDim2.fromOffset(693,244)
+	local gear={id="private-key",contentId="ARMOR-01",quantity=1,equipSlot="ARMOR",name="Vest"}
+	local scrap={id="stack-key",contentId="MAT-03",quantity=12,name="Scrap"}
+	local data={runId="run",sessionNonce="n",items={scrap},equipped={gear},quickslots={[1]=scrap.id,[2]=gear.id}}
+	local selected
+	FieldSheets.worn(host,data,gear.id,function(id) selected=id end,function(i)return i.name end)
+	local armor=child(host,"WornARMOR")
+	assert(child(armor,"SlotLabel").Text=="Vest")
+	assert(child(armor,"EquipmentSocket"):GetAttribute("FixtureArt")=="ARMOR-01")
+	assert(child(host,"WornSHOE"):GetAttribute("Occupied")==false)
+	assert(child(host,"WornSHOE"):FindFirstChild("Vacancy",true))
+	armor.Activated:Fire();assert(selected=="private-key")
+	FieldSheets.belt(host,data)
+	local belt=child(host,"QuickslotBelt")
+	local cells=children(belt,"AssignedSlot")
+	assert(#cells==5 and cells[2]:FindFirstChild("SelectionLip") and not cells[1]:FindFirstChild("SelectionLip"))
+	assert(cells[1]:GetAttribute("FixtureArt")=="MAT-03" and cells[2]:GetAttribute("FixtureArt")=="ARMOR-01")
+	assert(cells[5]:GetAttribute("FixtureArt")==nil and not cells[1]:IsA("TextButton"))
+	owner.sessionNonce="old"
+	local other=Instance.new("ScrollingFrame");other.Size=host.Size
+	FieldSheets.belt(other,data)
+	assert(not child(other,"QuickslotBelt"):FindFirstChild("SelectionLip",true))
+	owner.sessionNonce="n"
+	FieldSheets.summary(host,scrap,function() selected=scrap.id end)
+	child(host,"InspectItem").Activated:Fire();assert(selected=="stack-key")
 end
 -- Fractional widths used to wrap the fourth button beneath the independent detail portrait.
 for _,spec in {{702,4,1},{259,6,3},{750,6,2}} do
@@ -138,7 +175,7 @@ local function testBench(w,h,job,reason)
 		{contentId="MAT-03",bag=1,storage=1,required=4},
 		{contentId="MAT-01",bag=5,required=2},
 		{contentId="MAT-04",bag=1,required=2}}}
-	local m={categories={"tool","armor"},category=1,choices={current},current=current,page=1,pages=2,columns=3,
+	local m={offerState={["instance-recipe"]="SHORT"},categories={"tool","armor"},category=1,choices={current},current=current,page=1,pages=2,columns=3,
 		scroll={x=0,y=0,detail=0},tx=text,content=text,num=tostring,time=tostring,art=art,instant=false,inset=53,
 		verb="ui.craft.start",selectCategory=function(i) calls.category=i end,selectRecipe=function(id) calls.recipe=id end,
 		turn=function(d) calls.turn=d end,act=function() calls.start=true end,reason=reason,job=job}
@@ -146,6 +183,9 @@ local function testBench(w,h,job,reason)
 	assert(child(parent,"RecipeCategories").Parent.Name=="ToolIndex")
 	assert(child(parent,"RecipeCategory").AbsoluteSize.Y>=44 and child(parent,"RecipeCategory").AbsoluteSize.X>=44)
 	assert(portrait==current.outputId)
+	assert(child(parent,"OfferState"):GetAttribute("Offer")=="SHORT")
+	assert(child(parent,"ProofMount"):FindFirstChild("Gauge",true))
+	assert(child(parent,"WorkOrder"):FindFirstChild("DraftGrid"))
 	child(parent,"SelectRecipe").Activated:Fire()
 	child(parent,"NextRecipes").Activated:Fire()
 	children(child(parent,"RecipeCategories"),"RecipeCategory")[2].Activated:Fire()

@@ -51,4 +51,11 @@ function Board.columns(width: number, count: number, minimum: number, limit: num
 	return n, math.max(1, math.floor((width - (n-1)*6) / n))
 end
 
+-- A ratio is meaningful only for a published, finite storage capacity.
+function Board.chargeFraction(stored: number?, capacity: number?): number?
+	if stored==nil or capacity==nil or capacity<=0 or stored<0 or stored>capacity then return nil end
+	if stored~=stored or capacity~=capacity or capacity==math.huge then return nil end
+	return stored/capacity
+end
+
 return table.freeze(Board)

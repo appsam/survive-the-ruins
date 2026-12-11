@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256">
+ <defs>
+  <linearGradient id="rim" x2=".14" y2="1">
+   <stop stop-color="#c5c2a1"/><stop offset=".045" stop-color="#666c59"/><stop offset=".28" stop-color="#343e37"/><stop offset=".34" stop-color="#b4ae8c"/><stop offset=".42" stop-color="#565b4f"/><stop offset=".9" stop-color="#404c45"/><stop offset=".98" stop-color="#968e76"/><stop offset="1" stop-color="#232a26"/>
+  </linearGradient>
+  <linearGradient id="well" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#182322"/><stop offset=".38" stop-color="#293730"/><stop offset=".98" stop-color="#1c2824"/><stop offset="1" stop-color="#131d19"/>
+  </linearGradient>
+  <linearGradient id="header" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="#758072"/><stop offset=".05" stop-color="#475449"/><stop offset=".22" stop-color="#364539"/><stop offset=".9" stop-color="#212c28"/><stop offset=".96" stop-color="#111b1a"/><stop offset="1" stop-color="#060c0a"/>
+  </linearGradient>
+  <linearGradient id="pin" x2=".35" y2="1">
+   <stop stop-color="#ebe6ca"/><stop offset=".48" stop-color="#7c8375"/><stop offset="1" stop-color="#2f3930"/>
+  </linearGradient>
+  <g id="bolt">
+   <circle cy=".6" r="3.5" fill="#898971"/>
+   <circle r="3.5" fill="#0a110e"/><circle r="2.6" fill="url(#pin)"/>
+   <path d="M-1.6 1.5 1.6-1.5" stroke="#162019" stroke-width="1.05"/>
+  </g>
+  <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+   <path d="M-1 1 1-1M-1 9 9-1M7 9 9 7" stroke="#d0d6bf" stroke-opacity=".08" fill="none"/>
+  </pattern>
+  <linearGradient id="key" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#fafbf4"/><stop offset=".06" stop-color="#bbbdb3"/><stop offset=".13" stop-color="#b4b9ad"/><stop offset=".83" stop-color="#7c867e"/><stop offset=".95" stop-color="#515c57"/><stop offset="1" stop-color="#212a25"/>
+  </linearGradient>
+ </defs>
+ <!-- Outer folded steel shell. Both axes of the centre have stable edge colours. -->
+ <path d="M11 1h151l6 6h17l6 6v164l-14 14H9l-8-8V11Z" fill="url(#rim)" stroke="#060c0b" stroke-width="2"/>
+ <path d="M13 4h146l5 6h18l6 5v160l-13 13H11l-7-7V13Z" fill="#0e1715" stroke="#858974" stroke-width=".85"/>
+ <path d="M14 6h144l5 6h18l5 5v28l-6 6H11l-5-6V14Z" fill="url(#header)" stroke="#788071" stroke-width=".6"/>
+ <path d="M10 50H176l4-4" fill="none" stroke="#b6b39c" stroke-width=".8"/>
+ <path d="M6 53h180v120l-12 12H12l-6-6Z" fill="url(#well)" stroke="#516057" stroke-width=".8"/>
+ <path d="M9 54h175v118l-13 11H13l-4-4Z" fill="none" stroke="#101714" stroke-width="2"/>
+ <path d="M2 72h3v21H2m185 31h3v20h-3" fill="#b1844a"/>
+ <path d="M16 1h31l-4 3H13ZM171 189h-23l4-2h22Z" fill="#e6b268"/>
+ <path d="M19 181h26m-26 2h18m133-2 10-10m-5 9 6-6M1 25l3-3M153 5l3 3M9 8l4-3" stroke="#a1a892" stroke-width=".8"/>
+ <path d="M2 143l3-4m-3 9 4-5M172 9h6m-12-2h6M10 54l7 1m-8 3h6m168 68 3-3m-3 9 3-3M34 187h12" opacity=".6" stroke="#dbd7b7" stroke-width=".65"/>
+ <use xlink:href="#bolt" x="9" y="14"/><use xlink:href="#bolt" x="181" y="16"/>
+ <use xlink:href="#bolt" x="10" y="181"/><use xlink:href="#bolt" x="179" y="176"/>
+ <!-- The cloth tile and two chromeless control end caps -->
+ <rect x="192" width="64" height="64" fill="url(#hatch)"/>
+ <path d="M194 74l8-8h49l3 3v48l-8 8h-49l-3-3z" stroke="#111813" stroke-width="2" fill="url(#key)"/>
+ <path d="M198 75l5-5h47v45l-6 6h-46z" stroke="#d6dbce" stroke-width=".8" fill="#fff" fill-opacity=".13"/>
+ <path d="M194 140l10-10h46l4 4v46l-10 10h-46l-4-4z" stroke="#abb09d" stroke-width="1" fill="#1b2925"/>
+ <path d="M197 140l7-7h46M197 187h47l7-7" stroke="#516055" stroke-width="1" fill="none"/>
+ <!-- Line art for the equipment rack, sections, and nav. 32 units per punch. -->
+ <g fill="none" stroke="#fff" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M5 205l4-6h14l4 6v15H5zM12 199v-4h8v4M6 207h20M11 214h10M11 211h10v6H11z"/>
+  <path d="M38 198h8v8h-8zm12 0h8v8h-8zm-12 12h8v8h-8zm12 0h8v8h-8z"/>
+  <path d="M68 217l12-12-2-4 5-5 8 8-5 5-3-2-12 13zM68 202l6-5 2 2-6 5zM81 214l6 6 3-3-6-6"/>
+  <path d="M100 211l12-7 12 7-12 7-12-7zM100 206l12-7 12 7M100 216l12 7 12-7M112 204v-8"/>
+  <path d="M146 195l-11 14h8l-2 11 12-15h-8l3-10z"/>
+  <path d="M165 203h21v15h-21zM175 203v-5m-2-1h4M162 207v7m27-7v7M170 208v3m10-3v3m-9 4h8"/>
+  <path d="M214 199l-10 9 10 9M204 208h16"/>
+  <path d="M232 200l16 16m0-16-16 16"/>
+  <path d="M6 230l11-3 10 5-2 13-8 8-10-7zM11 236l9 9m1-10-10 10"/>
+ </g>
+ <g transform="translate(34 228)">
+  <path fill="#dfae61" d="M0 12 8 0h6L6 12zm10 0 8-12h6l-8 12zm10 0 8-12h6l-8 12z"/>
+ </g>
+</svg>
