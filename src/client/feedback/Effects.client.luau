@@ -242,12 +242,69 @@ end
 
 local hud = gui:WaitForChild("SurvivalHUD")
 local cueEvent = hud:WaitForChild("Content05CommandCue") :: BindableEvent
+local function showReceipt(quantity: number)
+    local panel = hud:FindFirstChild("Panel")
+    if not panel or not panel:IsA("Frame") or not panel.Visible then return end
+    local previous = panel:FindFirstChild("TransferReceipt")
+    if previous then previous:Destroy() end
+
+    local badge = Instance.new("CanvasGroup")
+    badge.Name = "TransferReceipt"
+    badge.AnchorPoint = Vector2.new(.5, .5)
+    badge.Position = UDim2.new(.5, 0, .71, 12)
+    badge.Size = UDim2.fromOffset(78 + 11 * #tostring(quantity), 38)
+    badge.Active = false
+    badge.Interactable = false
+    badge.ZIndex = 40
+    badge.BackgroundColor3 = Color3.fromRGB(30, 54, 48)
+    badge.BorderSizePixel = 0
+    badge.GroupTransparency = .65
+    badge.Parent = panel
+    local edge = Instance.new("UIStroke")
+    edge.Color = Color3.fromRGB(157, 209, 179)
+    edge.Parent = badge
+
+    local function stroke(width: number, height: number, x: number, y: number, angle: number)
+        local line = Instance.new("Frame")
+        line.AnchorPoint = Vector2.new(.5, .5)
+        line.Size = UDim2.fromOffset(width, height)
+        line.Position = UDim2.fromOffset(x, y)
+        line.Rotation = angle
+        line.BackgroundColor3 = edge.Color
+        line.BorderSizePixel = 0
+        line.Parent = badge
+        return line
+    end
+    stroke(10, 3, 14, 21, 43)
+    stroke(18, 3, 23, 18, -47)
+    stroke(1, 18, 36, 19, 0).BackgroundTransparency = .6
+    local count = Instance.new("TextLabel")
+    count.Size = UDim2.new(1, -38, 1, 0)
+    count.Position = UDim2.fromOffset(38, 0)
+    count.BackgroundTransparency = 1
+    count.Font = Enum.Font.GothamBold
+    count.TextSize = 20
+    count.TextColor3 = Color3.fromRGB(236, 243, 217)
+    count.Text = "+" .. tostring(quantity)
+    count.Parent = badge
+    TweenService:Create(badge, TweenInfo.new(.13, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Position = UDim2.fromScale(.5, .71), GroupTransparency = 0}):Play()
+    task.delay(.84, function()
+        if badge.Parent then
+            TweenService:Create(badge, TweenInfo.new(.21), {GroupTransparency = 1}):Play()
+        end
+    end)
+    Debris:AddItem(badge, 1.08)
+end
 local function selectedMap(): Instance?
     local mapName = Workspace:GetAttribute("ActiveMapName")
     return (if type(mapName) == "string" then Workspace:FindFirstChild(mapName) else nil)
         or Workspace:FindFirstChild("RuinsDistrict") or Workspace:FindFirstChild("DEV-PROTO-07")
 end
-cueEvent.Event:Connect(function(name, payload, ok, code, ranged)
+cueEvent.Event:Connect(function(name, payload, ok, code, ranged, accepted)
+    if ok and (name == "Loot.Take" or name == "Loot.TakeAll" or name == "Craft.Claim") then
+        if type(accepted) == "number" and accepted > 0 then showReceipt(accepted) end
+    end
     local point: Vector3? = nil
     local entityId = payload.robotId or payload.facilityId or payload.stationId or payload.targetId
     local entities = world:FindFirstChild("Entities")

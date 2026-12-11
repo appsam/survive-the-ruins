@@ -132,7 +132,18 @@ local function changed(page: string, filter: string, prior: GameplayView.View?, 
 	elseif page == "Loot" then
 		return #prior.items ~= #nextView.items
 	elseif page == "Recipes" then
-		return fieldsChanged(prior.station, nextView.station, {"id", "jobId", "recipeId", "recipeName", "recipes"})
+		if fieldsChanged(prior.station, nextView.station, {"id", "jobId", "ready", "recipeId", "recipeName", "recipes"}) then return true end
+		local station = nextView.station
+		if station and station.jobId then
+			local function visible(job: typeof(nextView.jobProgress)): boolean
+				return job ~= nil and job.jobId == station.jobId and job.stationId == station.id
+			end
+			local a, b = prior.jobProgress, nextView.jobProgress
+			if visible(a) ~= visible(b) then return true end
+			if visible(a) and a and b then
+				return a.status ~= b.status or math.ceil(a.remainingSeconds) ~= math.ceil(b.remainingSeconds)
+			end
+		end
 	end
 	return false
 end

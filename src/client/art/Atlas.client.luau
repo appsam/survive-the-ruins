@@ -37,8 +37,51 @@ local function load(icons: Instance)
 	end
 end
 
-local products = script.Parent:FindFirstChild("ProductIcons")
-if products then load(products) end
-load(script.Parent:WaitForChild("Icons"))
+local family = script.Parent:FindFirstChild("FieldPlates")
+if family then
+	-- Packed pages reserve device image memory only when their first item is shown.
+	for _, page in family:GetChildren() do
+		local started = false
+		local function prepare()
+			if started or page:GetAttribute("Wanted") ~= true then return end
+			started = true
+			local ok, result = pcall(function()
+				local chunks = {}
+				for _, value in page:GetChildren() do
+					if value:IsA("StringValue") then table.insert(chunks, value) end
+				end
+				table.sort(chunks, function(a,b) return a.Name < b.Name end)
+				local parts = {}
+				for _, chunk in chunks do
+					table.insert(parts, buffer.tostring(encoding:Base64Decode(buffer.fromstring(chunk.Value))))
+				end
+				local raw = encoding:DecompressBuffer(buffer.fromstring(table.concat(parts)), Enum.CompressionAlgorithm.Zstd)
+				local width, height = buffer.readu16(raw,0), buffer.readu16(raw,2)
+				assert(width <= 1024 and height <= 1024 and buffer.len(raw) == 4 + width*height*4)
+				local rgba = buffer.create(width*height*4)
+				buffer.copy(rgba,0,raw,4)
+				local image = assert(assets:CreateEditableImage({Size=Vector2.new(width,height)}))
+				image:WritePixelsBuffer(Vector2.zero,Vector2.new(width,height),rgba)
+				return image
+			end)
+			if ok then
+				local content = Content.fromObject(result)
+				for _, label in page:GetChildren() do
+					if label:IsA("ImageLabel") then label.ImageContent = content end
+				end
+				script.Destroying:Once(function() result:Destroy() end)
+			else
+				page:SetAttribute("Failure",tostring(result))
+			end
+			page:SetAttribute("Ready",ok)
+		end
+		page:GetAttributeChangedSignal("Wanted"):Connect(prepare)
+		prepare()
+	end
+else
+	local products = script.Parent:FindFirstChild("ProductIcons")
+	if products then load(products) end
+	load(script.Parent:WaitForChild("Icons"))
+end
 local console = script.Parent:FindFirstChild("ConsoleFrame")
 if console then load(console) end

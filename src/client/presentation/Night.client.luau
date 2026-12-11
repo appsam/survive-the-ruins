@@ -6,13 +6,20 @@ local curve=require("./PresentationMath")
 local player=Players.LocalPlayer
 local world=workspace:WaitForChild("WorldView")
 local original={brightness=Lighting.Brightness,ambient=Lighting.Ambient,outdoor=Lighting.OutdoorAmbient,
-	diffuse=Lighting.EnvironmentDiffuseScale,specular=Lighting.EnvironmentSpecularScale,clock=Lighting.ClockTime}
+	diffuse=Lighting.EnvironmentDiffuseScale,specular=Lighting.EnvironmentSpecularScale,clock=Lighting.ClockTime,
+	shadows=Lighting.GlobalShadows,softness=Lighting.ShadowSoftness,latitude=Lighting.GeographicLatitude,
+	sun=Lighting.ColorShift_Top}
+Lighting.GlobalShadows = true
+Lighting.GeographicLatitude = 48
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name = "DistrictFilm"
 grade.Parent = Lighting
-local sunTint = Color3.fromRGB(255, 246, 225)
-local moonTint = Color3.fromRGB(208, 229, 255)
-local duskTint = Color3.fromRGB(255, 217, 182)
+local sunTint = Color3.fromRGB(255, 251, 239)
+local moonTint = Color3.fromRGB(196, 221, 251)
+local duskTint = Color3.fromRGB(255, 210, 167)
+local dawnTint = Color3.fromRGB(245, 228, 208)
+local daylight = Color3.fromRGB(18, 13, 5)
+local lowSun = Color3.fromRGB(81, 33, 8)
 local lampAnchor=Instance.new("Part")
 lampAnchor.Name="LocalNightVision"
 lampAnchor.Size=Vector3.one*.1
@@ -24,7 +31,7 @@ lampAnchor.CanTouch=false
 lampAnchor.CanQuery=false
 local lamp=Instance.new("PointLight")
 lamp.Name="PlayerSight"
-lamp.Color=Color3.fromRGB(213,226,224)
+lamp.Color=Color3.fromRGB(198,220,242)
 lamp.Range=24
 lamp.Shadows=true
 lamp.Enabled=false
@@ -71,10 +78,11 @@ local function sample()
 end
 local sync=world:GetAttributeChangedSignal("ActiveSeconds"):Connect(sample)
 local phaseChanged=world:GetAttributeChangedSignal("Phase"):Connect(sample)
-local dayAmbient=Color3.fromRGB(101,111,120)
-local dayOutdoor=Color3.fromRGB(157,151,134)
-local nightAmbient=Color3.fromRGB(8,12,18)
-local nightOutdoor=Color3.fromRGB(13,19,27)
+local dayAmbient=Color3.fromRGB(77,88,99)
+local dayOutdoor=Color3.fromRGB(139,147,151)
+local duskOutdoor=Color3.fromRGB(91,81,91)
+local nightAmbient=Color3.fromRGB(12,16,24)
+local nightOutdoor=Color3.fromRGB(18,26,39)
 local elapsed=1
 local render=Run.RenderStepped:Connect(function(dt)
 	local c=player.Character
@@ -88,12 +96,15 @@ local render=Run.RenderStepped:Connect(function(dt)
 	local n=curve.night(t)
 	Lighting.ClockTime=curve.clockHours(t)
 	local twilight = 1 - math.abs(2*n - 1)
-	grade.TintColor = sunTint:Lerp(moonTint, n):Lerp(duskTint, twilight * .65)
-	grade.Saturation = -.07 - n * .06
-	grade.Contrast = .075 - n * .045
-	Lighting.Brightness=2.3*(1-n)+.10*n
+	local horizon = if t%720 < 270 then dawnTint else duskTint
+	grade.TintColor = sunTint:Lerp(moonTint, n):Lerp(horizon, twilight * .78)
+	grade.Saturation = -.045 - .065*n
+	grade.Contrast = .095 - .05*n
+	Lighting.ShadowSoftness = .23 + .26*twilight + .12*n
+	Lighting.ColorShift_Top = daylight:Lerp(Color3.new(),n):Lerp(lowSun,twilight)
+	Lighting.Brightness=2.48*(1-n)+.12*n
 	Lighting.Ambient=dayAmbient:Lerp(nightAmbient,n)
-	Lighting.OutdoorAmbient=dayOutdoor:Lerp(nightOutdoor,n)
+	Lighting.OutdoorAmbient=dayOutdoor:Lerp(nightOutdoor,n):Lerp(duskOutdoor,twilight*.65)
 	Lighting.EnvironmentDiffuseScale=.45*(1-n)+.035*n
 	Lighting.EnvironmentSpecularScale=.40*(1-n)+.04*n
 	lamp.Enabled=n>.001
@@ -107,4 +118,6 @@ script.Destroying:Connect(function()
 	Lighting.Brightness=original.brightness;Lighting.Ambient=original.ambient
 	Lighting.OutdoorAmbient=original.outdoor;Lighting.EnvironmentDiffuseScale=original.diffuse
 	Lighting.EnvironmentSpecularScale=original.specular;Lighting.ClockTime=original.clock
+	Lighting.GlobalShadows=original.shadows;Lighting.ShadowSoftness=original.softness
+	Lighting.GeographicLatitude=original.latitude;Lighting.ColorShift_Top=original.sun
 end)

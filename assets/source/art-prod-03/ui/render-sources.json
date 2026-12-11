@@ -1,0 +1,1335 @@
+{
+  "cameraDirection": [
+    0.520601212978363,
+    -0.6859686374664307,
+    0.508351743221283
+  ],
+  "cell": 128,
+  "columns": 8,
+  "engine": "Cycles CPU",
+  "items": {
+    "AMMO-01": {
+      "col": 0,
+      "page": 1,
+      "row": 0,
+      "sha256": "d0c9fe4494e074ef252a17a066355f66cd3912ede91bf249e7d98332e0c43458",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/AMMO-01.glb"
+    },
+    "AMMO-02": {
+      "col": 1,
+      "page": 1,
+      "row": 0,
+      "sha256": "aa75c5bb521bd2d3294bbb4f9f7968e16a296f76ac9df84226aa467c897ed6dc",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/AMMO-02.glb"
+    },
+    "AMMO-03": {
+      "col": 2,
+      "page": 1,
+      "row": 0,
+      "sha256": "1e251217ab8e4778c584e8b4142d2b6be345bffd6b9032f7df85deb58d88a168",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/AMMO-03.glb"
+    },
+    "AMMO-04": {
+      "col": 3,
+      "page": 1,
+      "row": 0,
+      "sha256": "77e74c9c791229d3e339326734ecb81395bcd22c17adc11454b551a807ed5fcd",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/AMMO-04.glb"
+    },
+    "AMMO-05": {
+      "col": 4,
+      "page": 1,
+      "row": 0,
+      "sha256": "9f9fe6e0bc2ecbe7193517bdeff15a2060811ad820d832b7fb8124fa1f8e3827",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/AMMO-05.glb"
+    },
+    "AMMO-06": {
+      "col": 5,
+      "page": 1,
+      "row": 0,
+      "sha256": "36c9b81aeafdc54ef0ac90c701aa56c89d05dbc8f30c03192f82a11e872264b9",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/AMMO-06.glb"
+    },
+    "ARMOR-01": {
+      "col": 6,
+      "page": 1,
+      "row": 0,
+      "sha256": "a82a0f1a12dc19c16b7a2d13ef5462e8916cdce6c637932684d1c6bbcbdf3e70",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-01.glb"
+    },
+    "ARMOR-02": {
+      "col": 7,
+      "page": 1,
+      "row": 0,
+      "sha256": "9e2cb55e614f4c7559f63b9b3c28e00c107d94dacbdf3bf3044cb0157b2a1782",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-02.glb"
+    },
+    "ARMOR-03": {
+      "col": 0,
+      "page": 1,
+      "row": 1,
+      "sha256": "a2e1087730aec1a91d590d2e8126455ca204f9a27adaa24ca3739bb0a36f9c9f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-03.glb"
+    },
+    "ARMOR-04": {
+      "col": 1,
+      "page": 1,
+      "row": 1,
+      "sha256": "1c165bb64a22b0c0a58fa8c15e0c6aef33a68ddaca0f0fc47a82ae1e9a144b23",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-04.glb"
+    },
+    "ARMOR-05": {
+      "col": 2,
+      "page": 1,
+      "row": 1,
+      "sha256": "1c89d0f20725856d2e915027a7eb239b12ef31309ad97acf5aec90271c721077",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-05.glb"
+    },
+    "ARMOR-06": {
+      "col": 3,
+      "page": 1,
+      "row": 1,
+      "sha256": "b99a5869095d2b398b7fcd5bcbfc765b686aed32e543031c75bcdad88acc8fbf",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-06.glb"
+    },
+    "ARMOR-07": {
+      "col": 4,
+      "page": 1,
+      "row": 1,
+      "sha256": "76a060d1677c6bc5382fb48ed16d595558d6d1ac67621e9862780e2094c2f4d5",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-07.glb"
+    },
+    "ARMOR-08": {
+      "col": 5,
+      "page": 1,
+      "row": 1,
+      "sha256": "620c253d880b373aeee781af6f7d9eedd5a0c8e1cac0b01b6816bf9ee80003cf",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ARMOR-08.glb"
+    },
+    "BAG-01": {
+      "col": 6,
+      "page": 1,
+      "row": 1,
+      "sha256": "dfba29a3a8edd1d33d6ad31d1eca6064c344f448066e0f87411e03f3d33ae844",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BAG-01.glb"
+    },
+    "BAG-02": {
+      "col": 7,
+      "page": 1,
+      "row": 1,
+      "sha256": "9296a32d0b14b987395571c9a63ec2902c13c8d734728200c9936fdceec669af",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BAG-02.glb"
+    },
+    "BAG-03": {
+      "col": 0,
+      "page": 1,
+      "row": 2,
+      "sha256": "eff4664d0af7ca4f74e2ff4cc9e6d677a51c18a7d930890cdc16986d5d72cc1b",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BAG-03.glb"
+    },
+    "BOSS-01": {
+      "col": 1,
+      "page": 1,
+      "row": 2,
+      "sha256": "c28f118aa828940c2230d19271eca05ac38f21410ddf4b20bad926fdd3573107",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOSS-01.glb"
+    },
+    "BOSS-02": {
+      "col": 2,
+      "page": 1,
+      "row": 2,
+      "sha256": "700dd752831ff8515388411f62b4a3eaebfc00d107d525f461a7f9a52e4a68fb",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOSS-02.glb"
+    },
+    "BOSS-03": {
+      "col": 3,
+      "page": 1,
+      "row": 2,
+      "sha256": "4b68e4311f51652decb90cac752ac17a61b8de9a1efce21e27b1ddcfa687a37d",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOSS-03.glb"
+    },
+    "BOSS-04": {
+      "col": 4,
+      "page": 1,
+      "row": 2,
+      "sha256": "19927df6041a386f3a830120881597075070a34bf91796e82d60d78eb6bb2f74",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOSS-04.glb"
+    },
+    "BOT-01": {
+      "col": 5,
+      "page": 1,
+      "row": 2,
+      "sha256": "f5508d380fdf5f19487d4d27156331a40478ea49de0b79a8510605740d269148",
+      "source": "C02",
+      "sourceFile": "game/LOD0/BOT-01.glb"
+    },
+    "BOT-01_THEME-01": {
+      "col": 6,
+      "page": 1,
+      "row": 2,
+      "sha256": "0569eb0bf18853422d3ba3c1bfd072da7969d66f606d9922a062fea629e98f2e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-01_THEME-01.glb"
+    },
+    "BOT-01_THEME-02": {
+      "col": 7,
+      "page": 1,
+      "row": 2,
+      "sha256": "90c4b3e611b44f1524b5cc322675c4fe9ea363ddfb07639965cb5bf8f8de957f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-01_THEME-02.glb"
+    },
+    "BOT-01_THEME-03": {
+      "col": 0,
+      "page": 1,
+      "row": 3,
+      "sha256": "e108f7b38b728c8a572395bb8c7a529bdced5294e3a4d5aa05cfc29353b9cace",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-01_THEME-03.glb"
+    },
+    "BOT-02": {
+      "col": 1,
+      "page": 1,
+      "row": 3,
+      "sha256": "005648f8c120cc21c3c5be79db0a0fe758a112ad8a7ab7faee574f07cee11b03",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-02.glb"
+    },
+    "BOT-02_THEME-01": {
+      "col": 2,
+      "page": 1,
+      "row": 3,
+      "sha256": "ff347a9fb6feec8d43e025d84cdc390f22f7aa96604f994c83da3c4cbb7987ef",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-02_THEME-01.glb"
+    },
+    "BOT-02_THEME-02": {
+      "col": 3,
+      "page": 1,
+      "row": 3,
+      "sha256": "74724ccd37e1564422b6a3ef86fdaf4384e8f44d09bb55918b7dfe0aab5930e5",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-02_THEME-02.glb"
+    },
+    "BOT-02_THEME-03": {
+      "col": 4,
+      "page": 1,
+      "row": 3,
+      "sha256": "9a120c7eecc4a078560a4d4388167ed718641df268cebe700b5723314284b534",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-02_THEME-03.glb"
+    },
+    "BOT-03": {
+      "col": 5,
+      "page": 1,
+      "row": 3,
+      "sha256": "44a60be7262970bd8f9ffad138058d88e58d568533d7536ca614f643fc97d663",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-03.glb"
+    },
+    "BOT-03_THEME-01": {
+      "col": 6,
+      "page": 1,
+      "row": 3,
+      "sha256": "ecf3cf0cbd2a817eb8821847776bf1b25006a6a459a51083999f3aba79d6f66f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-03_THEME-01.glb"
+    },
+    "BOT-03_THEME-02": {
+      "col": 7,
+      "page": 1,
+      "row": 3,
+      "sha256": "82257d51f66a6b0fe7a9c8e7dc90419329aa3714caccaf7ca5dfc343e8b44c7d",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-03_THEME-02.glb"
+    },
+    "BOT-03_THEME-03": {
+      "col": 0,
+      "page": 1,
+      "row": 4,
+      "sha256": "d84b05095945fac5d0f1e7b4614478a38b96301fd043fa1f58680d87a250f84c",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-03_THEME-03.glb"
+    },
+    "BOT-04": {
+      "col": 1,
+      "page": 1,
+      "row": 4,
+      "sha256": "1a1bde69541a9aa0b364a4ad539896da37401e803430217a18b52aaf2c4c7719",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-04.glb"
+    },
+    "BOT-04_THEME-01": {
+      "col": 2,
+      "page": 1,
+      "row": 4,
+      "sha256": "ad31c8a2697e3730ed24702df203680b83776d5aab884130d9e64bca1e25cbb7",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-04_THEME-01.glb"
+    },
+    "BOT-04_THEME-02": {
+      "col": 3,
+      "page": 1,
+      "row": 4,
+      "sha256": "5b5cfb102e670e374de94e22b5d8a71ffd99da170d8f48bb07865a25e2f28d0a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-04_THEME-02.glb"
+    },
+    "BOT-04_THEME-03": {
+      "col": 4,
+      "page": 1,
+      "row": 4,
+      "sha256": "4bf503a3f3610a9685569b065c146ba663a6303b1b14a2a424c92578db74401a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-04_THEME-03.glb"
+    },
+    "BOT-05": {
+      "col": 5,
+      "page": 1,
+      "row": 4,
+      "sha256": "434dc20913a375b549f4151c75f4f812cb686073f9493806f4981e682f4fe8c5",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-05.glb"
+    },
+    "BOT-05_THEME-01": {
+      "col": 6,
+      "page": 1,
+      "row": 4,
+      "sha256": "1d14c2228882a3235220bc39154191fd4f78f4670d0f3ee6e269d20795b65ea9",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-05_THEME-01.glb"
+    },
+    "BOT-05_THEME-02": {
+      "col": 7,
+      "page": 1,
+      "row": 4,
+      "sha256": "3d9a729e5e9c70139e6ddbe266f5e4b4b9953f52537ed889f24526f365c8607a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-05_THEME-02.glb"
+    },
+    "BOT-05_THEME-03": {
+      "col": 0,
+      "page": 1,
+      "row": 5,
+      "sha256": "8caf191b30cfa1ea8540358e31ebcec8e6027754a1eab483998efc6c0b240af0",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-05_THEME-03.glb"
+    },
+    "BOT-06": {
+      "col": 1,
+      "page": 1,
+      "row": 5,
+      "sha256": "f539a09561ef38151f9534e8169d3d38cecc6ed06796daa8e06edd5cb3dd7098",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-06.glb"
+    },
+    "BOT-06_THEME-01": {
+      "col": 2,
+      "page": 1,
+      "row": 5,
+      "sha256": "b6ec1609c631b42212e1f2bd44b17a7bb4272e3c7d93f4dca6eefe8ae5957571",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-06_THEME-01.glb"
+    },
+    "BOT-06_THEME-02": {
+      "col": 3,
+      "page": 1,
+      "row": 5,
+      "sha256": "57cd7dc3ba86b56c8c751a3cd55b70bd81159754592d235a42829fef8da1debb",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-06_THEME-02.glb"
+    },
+    "BOT-06_THEME-03": {
+      "col": 4,
+      "page": 1,
+      "row": 5,
+      "sha256": "a4f7493075353fc433bc6073eef15b01ace0b930ca8f635283a6dc0d23b78bdb",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/BOT-06_THEME-03.glb"
+    },
+    "ELE-01": {
+      "col": 5,
+      "page": 1,
+      "row": 5,
+      "sha256": "63fb4f4f08605c0e576cb6b966ad59b41c39f394266e94d2d677f3ba42ac459e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ELE-01.glb"
+    },
+    "ELE-02": {
+      "col": 6,
+      "page": 1,
+      "row": 5,
+      "sha256": "d851d934e3623bf15425452c4e8246df6de222ae514796c3606c0173bb9427f5",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ELE-02.glb"
+    },
+    "ELE-03": {
+      "col": 7,
+      "page": 1,
+      "row": 5,
+      "sha256": "eb77b0f337d322ed9f0907278e8ffea375135cf2bf921428ba7b17acbf8482da",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ELE-03.glb"
+    },
+    "ELE-04": {
+      "col": 0,
+      "page": 1,
+      "row": 6,
+      "sha256": "4595da6918d0f884f5ba7f0bc05b5785b3b3ec4047330209d605faa5a36c853d",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ELE-04.glb"
+    },
+    "ELE-05": {
+      "col": 1,
+      "page": 1,
+      "row": 6,
+      "sha256": "1b0a69d97a473f20e31399621fff133eff42c09fc288b4e89ffc1a49d9e764f2",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ELE-05.glb"
+    },
+    "ELE-06": {
+      "col": 2,
+      "page": 1,
+      "row": 6,
+      "sha256": "d1004f62a45d3d0329182d0f6a292dde423874533b60484c50aaed98ba8da71b",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ELE-06.glb"
+    },
+    "ELE-09": {
+      "col": 3,
+      "page": 1,
+      "row": 6,
+      "sha256": "88e1b470dfbb566c47f9031345f81e0c62d0f1d7ffc4bee8012dfbb69a9a5bd2",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ELE-09.glb"
+    },
+    "ENEMY-BOSS-A": {
+      "col": 4,
+      "page": 1,
+      "row": 6,
+      "sha256": "0cf5059f161bdebe508ae6e201f519d2d541674d9d5dd064afc9f4ed4b35b828",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ENEMY-BOSS-A.glb"
+    },
+    "ENEMY-BOSS-B": {
+      "col": 5,
+      "page": 1,
+      "row": 6,
+      "sha256": "d8132fb350bc750229ebd170787bd9587e63e05614fd2ff9206af9031bd7e89e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ENEMY-BOSS-B.glb"
+    },
+    "ENEMY-BREAKER": {
+      "col": 6,
+      "page": 1,
+      "row": 6,
+      "sha256": "0e901d1bc051e6f63587f2c7b7a237f925417c6292d8c2155c88684650eabfeb",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ENEMY-BREAKER.glb"
+    },
+    "ENEMY-BRUTE": {
+      "col": 7,
+      "page": 1,
+      "row": 6,
+      "sha256": "32506672111d88a8b7d52fbcac91aad65bd70edb2ed88bbb8fd60c4ecff07d05",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ENEMY-BRUTE.glb"
+    },
+    "ENEMY-RUNNER": {
+      "col": 0,
+      "page": 1,
+      "row": 7,
+      "sha256": "d86c98c7abdc9507eb553e326e328751a2632ff88704de12213becfd13d923ea",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ENEMY-RUNNER.glb"
+    },
+    "ENEMY-SPITTER": {
+      "col": 1,
+      "page": 1,
+      "row": 7,
+      "sha256": "ac62084cab616df2a0a91a6775552f1e462ec91324b139c5eb21ae16c5b4355e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/ENEMY-SPITTER.glb"
+    },
+    "ENEMY-WALKER": {
+      "col": 2,
+      "page": 1,
+      "row": 7,
+      "sha256": "1929ba41d79dcbf0a58625673834230f41b971e26f3747d10785dad29984a419",
+      "source": "C02",
+      "sourceFile": "game/LOD0/ENEMY-WALKER.glb"
+    },
+    "FAC-01": {
+      "col": 3,
+      "page": 1,
+      "row": 7,
+      "sha256": "c0b49768b6f319529978c74536c77e4ac57d4cc384b068bb81405acc441f0bab",
+      "source": "C02",
+      "sourceFile": "game/LOD0/FAC-01.glb"
+    },
+    "FAC-02": {
+      "col": 4,
+      "page": 1,
+      "row": 7,
+      "sha256": "fc13de1a46d1bf91679a990b38a2d184636f01024096250053a282f954e9b9b5",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-02.glb"
+    },
+    "FAC-03": {
+      "col": 5,
+      "page": 1,
+      "row": 7,
+      "sha256": "b32060c8af31188dcb67cef9c986bb6c2687b296119df9f3104b52c8ed736023",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-03.glb"
+    },
+    "FAC-04": {
+      "col": 6,
+      "page": 1,
+      "row": 7,
+      "sha256": "785b70b68d5b3b27fdd05229c46f95991672449cc034c3311c7ef2f22047ad7c",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-04.glb"
+    },
+    "FAC-05": {
+      "col": 7,
+      "page": 1,
+      "row": 7,
+      "sha256": "33a5961ff3c98a881c5532cfa2351fdd35376732549e0f9f2d94f293d3cdd486",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-05.glb"
+    },
+    "FAC-06": {
+      "col": 0,
+      "page": 2,
+      "row": 0,
+      "sha256": "bf09a380a2c1d7bb7951722b7a93b2d2c1305bb0f27643a7c413c0bdcbd39769",
+      "source": "C02",
+      "sourceFile": "game/LOD0/FAC-06.glb"
+    },
+    "FAC-07": {
+      "col": 1,
+      "page": 2,
+      "row": 0,
+      "sha256": "0fae79f58b5e86bce3b7787ea8bbac915456c3c64abd4dd0dabc1348923a3484",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-07.glb"
+    },
+    "FAC-08": {
+      "col": 2,
+      "page": 2,
+      "row": 0,
+      "sha256": "f688bf03bf8925a66ed1a8960f3b5d42fd6aafba1ffce8b4aed32539cde198c6",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-08.glb"
+    },
+    "FAC-09": {
+      "col": 3,
+      "page": 2,
+      "row": 0,
+      "sha256": "e18e2c8180dd928d923ed2f02c2ce80335e5962f2e0ad9ec15857a800db9d758",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-09.glb"
+    },
+    "FAC-10": {
+      "col": 4,
+      "page": 2,
+      "row": 0,
+      "sha256": "d8657940592d8860ad2b2e2151d5580f9d2b3b5770e51f00d7b8bbb77a4b8ab1",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-10.glb"
+    },
+    "FAC-11": {
+      "col": 5,
+      "page": 2,
+      "row": 0,
+      "sha256": "93fe5f61b93e1c49ac5d4fec06e92287a53a6490b82e18c408256e9d789e8a42",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-11.glb"
+    },
+    "FAC-12": {
+      "col": 6,
+      "page": 2,
+      "row": 0,
+      "sha256": "dd1d6943b6bb2dd1d5ce371b249a53f6b6f2eacd28a20581fd8eb8652493a62d",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-12.glb"
+    },
+    "FAC-13": {
+      "col": 7,
+      "page": 2,
+      "row": 0,
+      "sha256": "52eea2389afadf7d7bab14198837ac3b6a347e50bf09db7d4c7ab4b2121d2f4f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-13.glb"
+    },
+    "FAC-14": {
+      "col": 0,
+      "page": 2,
+      "row": 1,
+      "sha256": "226d041d381b1dd55db6c07e46f90f0d5d4024112804292267910e8d78bca088",
+      "source": "C02",
+      "sourceFile": "game/LOD0/FAC-14.glb"
+    },
+    "FAC-15": {
+      "col": 1,
+      "page": 2,
+      "row": 1,
+      "sha256": "412a50c6b2a007946a33760e1a8ea885de66d39c2a982f2e2427f01c939aebd7",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-15.glb"
+    },
+    "FAC-16": {
+      "col": 2,
+      "page": 2,
+      "row": 1,
+      "sha256": "1a18bc2ef4e3060e6b2a29d91a0afb78b04c798c9844ccd24c23cfec449c9ebc",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-16.glb"
+    },
+    "FAC-17": {
+      "col": 3,
+      "page": 2,
+      "row": 1,
+      "sha256": "4c5ea44b25133111e9ead4e97f67817584d29eb412dadb8bd219ce0cdb24c279",
+      "source": "C02",
+      "sourceFile": "game/LOD0/FAC-17.glb"
+    },
+    "FAC-18": {
+      "col": 4,
+      "page": 2,
+      "row": 1,
+      "sha256": "8e9044e4eed0fdbb8c180b806bed399b7c7cafbe1beb6fb8c1fbc8565bcfa681",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FAC-18.glb"
+    },
+    "FAC-19": {
+      "col": 5,
+      "page": 2,
+      "row": 1,
+      "sha256": "c346641a0739fa6cdf1b27ef1197c3db69f13d22a7c0f9769c3317aad340b84b",
+      "source": "C02",
+      "sourceFile": "game/LOD0/FAC-19.glb"
+    },
+    "FAC-20": {
+      "col": 6,
+      "page": 2,
+      "row": 1,
+      "sha256": "96abb01af6ee126bd7b32320dc443a5dd4c1aef38207fe3b59b47ec9ee488a67",
+      "source": "C02",
+      "sourceFile": "game/LOD0/FAC-20.glb"
+    },
+    "FAC-21": {
+      "col": 7,
+      "page": 2,
+      "row": 1,
+      "sha256": "c0cb4fffda066d07f83202e5fe6702bf0ce29ffa26d19a2a2b05ec81e6516140",
+      "source": "C02",
+      "sourceFile": "game/LOD0/FAC-21.glb"
+    },
+    "FOOD-01": {
+      "col": 0,
+      "page": 2,
+      "row": 2,
+      "sha256": "83640cf187fa73885f03143a13c015f5b0c54b80438cd2a75131c5ed3ce690ba",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-01.glb"
+    },
+    "FOOD-02": {
+      "col": 1,
+      "page": 2,
+      "row": 2,
+      "sha256": "64a419b9eab3726fc2c4903ffa58c28532fa7ca741587b978ded9fd7b8208ffe",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-02.glb"
+    },
+    "FOOD-03": {
+      "col": 2,
+      "page": 2,
+      "row": 2,
+      "sha256": "4cb0f1c85f780199f37023c232bc950af5c2fa71d04f5fa79485f7473a298b86",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-03.glb"
+    },
+    "FOOD-04": {
+      "col": 3,
+      "page": 2,
+      "row": 2,
+      "sha256": "acf249a34736cf3a54eef904f025b81e4c9dc17707ae4c0eda9992c88b17db94",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-04.glb"
+    },
+    "FOOD-05": {
+      "col": 4,
+      "page": 2,
+      "row": 2,
+      "sha256": "980b79ef8c068f67f8f13d21f5da55be52873a5cbf9bc9abcc28b54b0db91a9a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-05.glb"
+    },
+    "FOOD-06": {
+      "col": 5,
+      "page": 2,
+      "row": 2,
+      "sha256": "8f089767096aecd47e39007c848be42a1fd53cf1dfdd200a27e902feab2020e0",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-06.glb"
+    },
+    "FOOD-07": {
+      "col": 6,
+      "page": 2,
+      "row": 2,
+      "sha256": "c3fa9adeb3a9b9523f7f041d5c3a8ecdcf6250ff5c2eadfec9663fdbf17ff059",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-07.glb"
+    },
+    "FOOD-08": {
+      "col": 7,
+      "page": 2,
+      "row": 2,
+      "sha256": "582d44add1ae409208cfa72d144cdb4272b59c27b2d5420bd1727af33af1e457",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-08.glb"
+    },
+    "FOOD-09": {
+      "col": 0,
+      "page": 2,
+      "row": 3,
+      "sha256": "c6eb10aca8e6964961d281b611c252470f03d67181a863f309e644d1613c932b",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-09.glb"
+    },
+    "FOOD-10": {
+      "col": 1,
+      "page": 2,
+      "row": 3,
+      "sha256": "1bb0837fb79742132a150dea439b5b7b4a3da31ba2eaf17b3b68b88a44d7200a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-10.glb"
+    },
+    "FOOD-11": {
+      "col": 2,
+      "page": 2,
+      "row": 3,
+      "sha256": "610279a3155d345e224885e4e6f4ed2137b98d4f73d973e8906098b5755c1cf8",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-11.glb"
+    },
+    "FOOD-12": {
+      "col": 3,
+      "page": 2,
+      "row": 3,
+      "sha256": "78dd6fb08fdc650266f1f1078d756f1396465f33e30c9e9cf99d95c0aacaf196",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-12.glb"
+    },
+    "FOOD-13": {
+      "col": 4,
+      "page": 2,
+      "row": 3,
+      "sha256": "b267624536eacff381f41950f5e6be7661fabcb8d0a01f2637991516dbb79471",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-13.glb"
+    },
+    "FOOD-14": {
+      "col": 5,
+      "page": 2,
+      "row": 3,
+      "sha256": "b3c7420ab05729c5638ca9aa54db632cc7f4af09c6f7653c48ec23bd79c746b5",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-14.glb"
+    },
+    "FOOD-15": {
+      "col": 6,
+      "page": 2,
+      "row": 3,
+      "sha256": "771ba20afb62944b32d87be1b195a590f0380d788be035490882c1f40517d499",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-15.glb"
+    },
+    "FOOD-16": {
+      "col": 7,
+      "page": 2,
+      "row": 3,
+      "sha256": "08721fa47690546984de44c2636906bed3392123f7da592c7eb7d95974c8cda4",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FOOD-16.glb"
+    },
+    "FUEL-01": {
+      "col": 0,
+      "page": 2,
+      "row": 4,
+      "sha256": "a97c9de6dc1be9d1a27d4653eaa9079dec023b1ff7ecd3e768e1bae84ac581dd",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/FUEL-01.glb"
+    },
+    "MAT-01": {
+      "col": 1,
+      "page": 2,
+      "row": 4,
+      "sha256": "eec88bf6c393551d11b64c37af8f32adf476dcacd84fddc0d0217dfaf89ecb2d",
+      "source": "C02",
+      "sourceFile": "game/LOD0/MAT-01.glb"
+    },
+    "MAT-02": {
+      "col": 2,
+      "page": 2,
+      "row": 4,
+      "sha256": "74acee0dbfc488934eaafca94b9ab07b7d92a295d53ce25f59fb99f19e7b8a83",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-02.glb"
+    },
+    "MAT-03": {
+      "col": 3,
+      "page": 2,
+      "row": 4,
+      "sha256": "422e946add9fdc702aa19d164c6031cc06e0ef27b2d8046876e9daf9745967a1",
+      "source": "C02",
+      "sourceFile": "game/LOD0/MAT-03.glb"
+    },
+    "MAT-04": {
+      "col": 4,
+      "page": 2,
+      "row": 4,
+      "sha256": "5446b0fd037d8625f5d7324bf226d6812bd102f90a1d9a557223d967cab6a0d0",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-04.glb"
+    },
+    "MAT-05": {
+      "col": 5,
+      "page": 2,
+      "row": 4,
+      "sha256": "22fd8bf9ec66a6fd04f99adb3b441911115b49961547da7b7c0ef5aabea430d3",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-05.glb"
+    },
+    "MAT-06": {
+      "col": 6,
+      "page": 2,
+      "row": 4,
+      "sha256": "6899c965b10ddc3ce86d5fe8b9a20f7848d1a3d83c2c2254b7d1dbad27bfc86e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-06.glb"
+    },
+    "MAT-07": {
+      "col": 7,
+      "page": 2,
+      "row": 4,
+      "sha256": "02def687a4aae08fb5e9cb4228494d4274bcadda33d3948cec2a11a3e24970f7",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-07.glb"
+    },
+    "MAT-08": {
+      "col": 0,
+      "page": 2,
+      "row": 5,
+      "sha256": "1591c19a049e0a737eb23e9f3ad6bf9341aa755f9a4f4dffe39a8160227c2dbd",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-08.glb"
+    },
+    "MAT-09": {
+      "col": 1,
+      "page": 2,
+      "row": 5,
+      "sha256": "3d1e8bf55d895d3e4daa12dfab0e265193ef37ce59acebf8a4894c7e1c1fcf5f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-09.glb"
+    },
+    "MAT-10": {
+      "col": 2,
+      "page": 2,
+      "row": 5,
+      "sha256": "34c08aa4b02e96612dc0cbe28d62a09f99fe5c78633f3f33a1a4f0d6db3e2d19",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-10.glb"
+    },
+    "MAT-12": {
+      "col": 3,
+      "page": 2,
+      "row": 5,
+      "sha256": "98ff63a88ff9183498b8afc088a4d0b22ae94b3b77b83823bd483fc64cbbf8c1",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MAT-12.glb"
+    },
+    "MEC-01": {
+      "col": 4,
+      "page": 2,
+      "row": 5,
+      "sha256": "9bb50b3f50fa49b458f2f40ed97c3d879959414b3f4615b15d0d6cff938e7d33",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-01.glb"
+    },
+    "MEC-03": {
+      "col": 5,
+      "page": 2,
+      "row": 5,
+      "sha256": "e0bc6294dd13b1b487531ff79e026b393ed55d6773a1afdf751be68403c044e9",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-03.glb"
+    },
+    "MEC-05": {
+      "col": 6,
+      "page": 2,
+      "row": 5,
+      "sha256": "72c43e7d567573669b3dcd3b169d1228b109dbbf461c5fe8e7580fcef865e80c",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-05.glb"
+    },
+    "MEC-06": {
+      "col": 7,
+      "page": 2,
+      "row": 5,
+      "sha256": "7153e310c01cdcd43d91acb3044794642daaee967b7b0babc6f4b5ad851183a9",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-06.glb"
+    },
+    "MEC-07": {
+      "col": 0,
+      "page": 2,
+      "row": 6,
+      "sha256": "702d1226cae87b90475d4d7dbef081a5d256a78274ea3b0a3b7f304f92af6eec",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-07.glb"
+    },
+    "MEC-08": {
+      "col": 1,
+      "page": 2,
+      "row": 6,
+      "sha256": "b38f7c1dd6b430ed0f8920c1a4882884640c9476cdd5fcd60a048514e953661a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-08.glb"
+    },
+    "MEC-09": {
+      "col": 2,
+      "page": 2,
+      "row": 6,
+      "sha256": "1e257a1ffaae3512d6485b97f7a46318fec0c64836344e13ffae417e5d712830",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-09.glb"
+    },
+    "MEC-11": {
+      "col": 3,
+      "page": 2,
+      "row": 6,
+      "sha256": "30b900a6575c02ee90aa8c78d7025984c53d232c1013a084574d4d17571d494f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MEC-11.glb"
+    },
+    "MED-01": {
+      "col": 4,
+      "page": 2,
+      "row": 6,
+      "sha256": "bad4a7fbe00ea1a1d2b828164c78e0d901317a11519f3e9f645374ede72bb416",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MED-01.glb"
+    },
+    "MED-02": {
+      "col": 5,
+      "page": 2,
+      "row": 6,
+      "sha256": "90a3851924a5c46084da1200900d103a61fb0f0e3b55f590731b88dbebcd2b05",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MED-02.glb"
+    },
+    "MED-03": {
+      "col": 6,
+      "page": 2,
+      "row": 6,
+      "sha256": "842125a9e817c20e93e9e9756f7f5d2182f322c45e915f531faceb22e9ccb55a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MED-03.glb"
+    },
+    "MED-04": {
+      "col": 7,
+      "page": 2,
+      "row": 6,
+      "sha256": "58e174bb6e26c5a3e6ca3ae6a54198d4cdd1466b8b10fde82f7929b93ccc3d09",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MED-04.glb"
+    },
+    "MED-05": {
+      "col": 0,
+      "page": 2,
+      "row": 7,
+      "sha256": "32ed945a767a95953411bc19375fee91eff9b4652c357b0f34ac3e4b8d845063",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MED-05.glb"
+    },
+    "MED-06": {
+      "col": 1,
+      "page": 2,
+      "row": 7,
+      "sha256": "5075da5a68eb780bf1c5f5ce4ea49eb3d09ca9ee2350e274e29393c99b3c44b1",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MED-06.glb"
+    },
+    "MELEE-01": {
+      "col": 2,
+      "page": 2,
+      "row": 7,
+      "sha256": "9ca26e02b0fa6a52bedcb3510206dbd03d83777b0b64491f1dd88160395e6f3a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-01.glb"
+    },
+    "MELEE-02": {
+      "col": 3,
+      "page": 2,
+      "row": 7,
+      "sha256": "1b8bcd1b01ca5042f8aa3fd50d3f7c82ef18b4433f3ae3c2ae036d1fc91d4812",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-02.glb"
+    },
+    "MELEE-03": {
+      "col": 4,
+      "page": 2,
+      "row": 7,
+      "sha256": "d2b683a76a2fed7742dd747784e0b9b93e96d98cd7403a2021969a525e912e43",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-03.glb"
+    },
+    "MELEE-04": {
+      "col": 5,
+      "page": 2,
+      "row": 7,
+      "sha256": "65233193398bb9f8bbd883b0482311cd7e1a54c7f695fa45735eea5b911792e3",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-04.glb"
+    },
+    "MELEE-05": {
+      "col": 6,
+      "page": 2,
+      "row": 7,
+      "sha256": "f7d0c55d20dbeb548758b490c70c4cff7be9121e89da8cfaa1f7eae0350a3303",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-05.glb"
+    },
+    "MELEE-06": {
+      "col": 7,
+      "page": 2,
+      "row": 7,
+      "sha256": "dfa957abd3b2836ab0f515d97fcc0cffdf392a14a292869fce336856ea85afc7",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-06.glb"
+    },
+    "MELEE-07": {
+      "col": 0,
+      "page": 3,
+      "row": 0,
+      "sha256": "0dd873a9ba98ecd4c050a3b0e4fdb1ed541ba3c6554e46606877560e6e1194b7",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-07.glb"
+    },
+    "MELEE-08": {
+      "col": 1,
+      "page": 3,
+      "row": 0,
+      "sha256": "b58fa0fa1f914a8782fc4b49de904cbceca2f4ed208fd9a5adf17259f6b1684b",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-08.glb"
+    },
+    "MELEE-09": {
+      "col": 2,
+      "page": 3,
+      "row": 0,
+      "sha256": "203e6ab4b067551beee76eb65862ef09010ab07f47a0f19abea62a95f4fb0159",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-09.glb"
+    },
+    "MELEE-10": {
+      "col": 3,
+      "page": 3,
+      "row": 0,
+      "sha256": "ba0cb27545a6955c11a795641b475820fdeb955ddec78a66a6aaf35dd1f717a1",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/MELEE-10.glb"
+    },
+    "PRC-01": {
+      "col": 4,
+      "page": 3,
+      "row": 0,
+      "sha256": "a852032123d4ea1c913daeebdaffe43e174333c3be8c075befdf589851373e6e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/PRC-01.glb"
+    },
+    "PRC-02": {
+      "col": 5,
+      "page": 3,
+      "row": 0,
+      "sha256": "1d0d20162107bc70a026291911a0a5658be63317a40dce78260cf41c772ec14a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/PRC-02.glb"
+    },
+    "PRC-04": {
+      "col": 6,
+      "page": 3,
+      "row": 0,
+      "sha256": "9fbdc85017e2b09fbb3377fbaabe0e5b89558f8e1740ea51c5ddb1a2ee3413c0",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/PRC-04.glb"
+    },
+    "PRC-05": {
+      "col": 7,
+      "page": 3,
+      "row": 0,
+      "sha256": "da515bf9293d9d9022445020fea6b20a3a26858e2c64720f8101db4b1a5f2eb8",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/PRC-05.glb"
+    },
+    "PRC-06": {
+      "col": 0,
+      "page": 3,
+      "row": 1,
+      "sha256": "070aef550041af85313052666f1ac26393dbc3b4a95181fe092a94a939ea496a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/PRC-06.glb"
+    },
+    "PRC-08": {
+      "col": 1,
+      "page": 3,
+      "row": 1,
+      "sha256": "48695a39fb88f12216c24902a7202673e1b2eddb9e8ccabefa7156e060615c29",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/PRC-08.glb"
+    },
+    "PRC-10": {
+      "col": 2,
+      "page": 3,
+      "row": 1,
+      "sha256": "6375273708e8c1b796b90a0fefd1a3bc952816dbc5b60177d8c24a1a3b261d6c",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/PRC-10.glb"
+    },
+    "RANGED-01": {
+      "col": 3,
+      "page": 3,
+      "row": 1,
+      "sha256": "f54a0e624ee03b9c14aa4ec780f52fba766e06223d2ebe6dd3093584086f0fd6",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-01.glb"
+    },
+    "RANGED-02": {
+      "col": 4,
+      "page": 3,
+      "row": 1,
+      "sha256": "2bacaeb53438529e38653d7141f4161392199bb62ab3701c9ba75894abf2db50",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-02.glb"
+    },
+    "RANGED-03": {
+      "col": 5,
+      "page": 3,
+      "row": 1,
+      "sha256": "53daab4bdde29e5fccacb652469d140fefadfcbf9c98177eeb902ed465df726f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-03.glb"
+    },
+    "RANGED-04": {
+      "col": 6,
+      "page": 3,
+      "row": 1,
+      "sha256": "9ec045c16f42e3ac4b7dc303e52da9b6630cde0dfcdb841a6f857772f879b49d",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-04.glb"
+    },
+    "RANGED-05": {
+      "col": 7,
+      "page": 3,
+      "row": 1,
+      "sha256": "372794c3c02a715b5d1fc3f34ec8cde959d45133d273a07b1892fc05460a50c7",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-05.glb"
+    },
+    "RANGED-06": {
+      "col": 0,
+      "page": 3,
+      "row": 2,
+      "sha256": "94b942f202c928a9bf62c37dc631c947107b75a297acf176e8e392e720fb06f5",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-06.glb"
+    },
+    "RANGED-07": {
+      "col": 1,
+      "page": 3,
+      "row": 2,
+      "sha256": "4b67aabc5dfeb23f8ee08740308d8ce87455d4b2e1cb1f4808307c1355124b2b",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-07.glb"
+    },
+    "RANGED-08": {
+      "col": 2,
+      "page": 3,
+      "row": 2,
+      "sha256": "e204e400d1ddab20445e9f15f4756bb6f84ef8561046a395efbd633a2909d7e3",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-08.glb"
+    },
+    "RANGED-09": {
+      "col": 3,
+      "page": 3,
+      "row": 2,
+      "sha256": "a03ecac8b34f18c185f8a4ae3721021a41ba27ac6be7a35c9e61e81244e4afda",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/RANGED-09.glb"
+    },
+    "SHOE-01": {
+      "col": 4,
+      "page": 3,
+      "row": 2,
+      "sha256": "ea7b95356b1233309091e0ac619c3c593bfdd33042156e60d27e14829ae1c1be",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/SHOE-01.glb"
+    },
+    "SHOE-02": {
+      "col": 5,
+      "page": 3,
+      "row": 2,
+      "sha256": "833adddd78d92de94ac8b0b9596e4b36bc9167f7d694ad06b73efd81b140187e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/SHOE-02.glb"
+    },
+    "SHOE-03": {
+      "col": 6,
+      "page": 3,
+      "row": 2,
+      "sha256": "aed4ae97b0800b10b209b4179606cf4b6227955bab34bfbee268c6021647122b",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/SHOE-03.glb"
+    },
+    "SHOE-04": {
+      "col": 7,
+      "page": 3,
+      "row": 2,
+      "sha256": "4a4af882ba8699a59b54936c1df595ef67005223ef6c640f0c0612a5faba2d8a",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/SHOE-04.glb"
+    },
+    "SHOE-05": {
+      "col": 0,
+      "page": 3,
+      "row": 3,
+      "sha256": "74bf8e2a59cfd13dac0cf284ec342d6c2368fd2ff18c74afbb9e93ba02cd099e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/SHOE-05.glb"
+    },
+    "SHOE-06": {
+      "col": 1,
+      "page": 3,
+      "row": 3,
+      "sha256": "33e882752bf59ed45474d5366e74dff18092c9038e6c539a5909b1ffecf6e4f7",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/SHOE-06.glb"
+    },
+    "THEME-01": {
+      "col": 2,
+      "page": 3,
+      "row": 3,
+      "sha256": "6546b9b6866414fb28151a5e54e948f105c5d1614ab5a2c0ce4bb9137b1f2f0c",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/THEME-01.glb"
+    },
+    "THEME-02": {
+      "col": 3,
+      "page": 3,
+      "row": 3,
+      "sha256": "50dd5bc9bf27c60968d0d7a6c26a287568f43237ee5c2c5a6aa655447d26e7ce",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/THEME-02.glb"
+    },
+    "THEME-03": {
+      "col": 4,
+      "page": 3,
+      "row": 3,
+      "sha256": "95045f6fd43c375a26dcc20fa7300442e2e4da0d38357498280ec2ed32df5c5b",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/THEME-03.glb"
+    },
+    "TOOL-01": {
+      "col": 5,
+      "page": 3,
+      "row": 3,
+      "sha256": "f4ba61f40b577cda917d5c70f3d420fd55d105c46b010eef7a47b1c7170c95bc",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/TOOL-01.glb"
+    },
+    "TOOL-02": {
+      "col": 6,
+      "page": 3,
+      "row": 3,
+      "sha256": "62b79d7fac991d1fd84678d8aab935d7ebd1c78888eedff738e284e1d086b844",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/TOOL-02.glb"
+    },
+    "TOOL-03": {
+      "col": 7,
+      "page": 3,
+      "row": 3,
+      "sha256": "b85d5de4dfbe6e3eea4241cda78f0170c45ae0d9a576191775d0de1fc916d0a9",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/TOOL-03.glb"
+    },
+    "TOOL-04": {
+      "col": 0,
+      "page": 3,
+      "row": 4,
+      "sha256": "e657ec5982fc8c8c7d0543696a93e5beafc35c0e06d383e070c97fa83ab62468",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/TOOL-04.glb"
+    },
+    "TOOL-05": {
+      "col": 1,
+      "page": 3,
+      "row": 4,
+      "sha256": "da337dd7105d98e3a4117b38949d90c8eb3e0813ac8cbcf9bb1833c149ac1152",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/TOOL-05.glb"
+    },
+    "TOOL-06": {
+      "col": 2,
+      "page": 3,
+      "row": 4,
+      "sha256": "6a0c30f9051ebdddc3cbffb7701001dc4a3b1bcd75ec702598566435822dbf8e",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/TOOL-06.glb"
+    },
+    "TOOL-07": {
+      "col": 3,
+      "page": 3,
+      "row": 4,
+      "sha256": "a73b52ce8702ee3c641271c8db95390f38bf23c0633675e5deafce767d934925",
+      "source": "C02",
+      "sourceFile": "game/LOD0/TOOL-07.glb"
+    },
+    "TOOL-08": {
+      "col": 4,
+      "page": 3,
+      "row": 4,
+      "sha256": "96761a471495e62e82a94163d942a8c31c1cbe46c407ab0011d3d322a99bd43f",
+      "source": "D05",
+      "sourceFile": "assets/source/skin/content05/exports/TOOL-08.glb"
+    }
+  },
+  "occupancy": 0.84,
+  "rows": 8,
+  "samples": 12
+}
