@@ -2248,6 +2248,10 @@ local function switchKeys(name: string, limit: number)
 		text.AutomaticSize,text.TextWrapped=Enum.AutomaticSize.Y,true
 		text.TextColor3=if primary then palette.ink else FieldSwitchboard.ivory
 		text.Font,text.TextSize,text.TextXAlignment=Enum.Font.GothamBold,14,Enum.TextXAlignment.Left
+		if key=="Harvest" then
+			-- The complete resource name can need a third line at phone width.
+			text.Size=UDim2.new(1,-44,0,46)
+		end
 		control:GetPropertyChangedSignal("GuiState"):Connect(function()
 			local pressed = control.GuiState==Enum.GuiState.Press
 			text.Position=UDim2.fromOffset(38,if pressed then 6 else 5)
@@ -3198,7 +3202,7 @@ end)()
 local Fabrication = (function()
 	type Recipe = { id: string, outputId: string, stationTypeId: string?, durationSeconds: number?,
 		ingredients: {{contentId: string, required: number, bag: number, storage: number?}}?, canStart: boolean?, reason: string? }
-	type Job = { status: string, remainingSeconds: number, totalSeconds: number?, receipt: string?, partial: boolean, claim: (() -> ())? }
+	type Job = { repairId: string?, status: string, remainingSeconds: number, totalSeconds: number?, receipt: string?, partial: boolean, claim: (() -> ())? }
 	type Input = {
 		categories: {string}, category: number, choices: {Recipe}, current: Recipe?, page: number, pages: number, columns: number,
 		selectCategory: (number) -> (), selectRecipe: (string) -> (), turn: (number) -> (), act: (() -> ())?, verb: string, reason: string?,
@@ -3397,7 +3401,15 @@ local Fabrication = (function()
 		FieldKit.draft(sheet,false)
 		local content=FieldPrint.scroll(sheet,"Blueprint",UDim2.new(1,-8,1,-53),UDim2.fromOffset(4,4))
 		FieldPrint.flow(content,3)
-		if m.current then preview(content,m.current,m,compact) else
+		if m.job and m.job.repairId and not m.current then
+			local id=m.job.repairId
+			local work=FieldPrint.block(content,"RepairOrder",UDim2.new(1,-4,0,if compact then 76 else 146),UDim2.fromOffset(0,0),FieldPrint.paper)
+			work.LayoutOrder=1
+			DetailPortrait.bind(work,id,UDim2.new(.36,-6,1,-8),UDim2.fromOffset(3,4),artIn)
+			FieldPrint.text(work,"Service",m.tx(if m.job.status=="READY" then "ui.repair.repaired" else "ui.bag.repair.order"),UDim2.new(.64,-8,.4,0),UDim2.fromScale(.36,0),14,FieldPrint.ink)
+			local target=FieldPrint.text(work,"ServiceItem",m.content(id),UDim2.new(.64,-8,.6,0),UDim2.fromScale(.36,.4),if compact then 17 else 22,FieldPrint.ink)
+			target.Font=Enum.Font.GothamBold
+		elseif m.current then preview(content,m.current,m,compact) else
 			FieldPrint.text(content,"Empty",m.tx("ui.common.no.recipes.available.in.this.category"),UDim2.new(1,-5,0,62),UDim2.fromOffset(0,0),15,FieldPrint.ink)
 		end
 		controls(sheet,content,m)
@@ -3521,7 +3533,7 @@ local RecoverySheet = (function()
 	return table.freeze({draw=draw})
 end)()
 local recipeScroll = { x=0, y=0, detail=0 }
-local jobReceipts: {[string]: {id: string, seconds: number}} = {}
+local jobReceipts: {[string]: {id: string, seconds: number?, repairId: string?}} = {}
 local selectedRecipe: string? = nil
 local recipeCategory, recipeSheet = 1, 1
 local categories = {"ui.common.all", "ui.common.weapons.ammo", "ui.common.tools", "ui.common.equipment", "ui.common.consumables", "ui.common.construction", "ui.common.robots", "ui.common.components"}
@@ -3616,8 +3628,11 @@ local function recipePage(data: View, redraw: () -> (), inset: number)
 				claimText=tx("ui.crafting.claimResult",{accepted=claimed.accepted,remaining=claimed.remaining})
 			end
 		end
+		-- A repair target is known only for an acknowledged job in this session.
+		local repairId=if receipt and receipt.id==id then receipt.repairId else nil
+		if repairId and not selectedRecipe then current,reason=nil,nil end
 		job={
-			receipt=claimText,partial=partial,
+			repairId=repairId,receipt=claimText,partial=partial,
 			status=progress.status,remainingSeconds=progress.remainingSeconds,
 			totalSeconds=if receipt and receipt.id==id then receipt.seconds else nil,
 			claim=if station.ready==true then function() requests.send("Craft.Claim",{stationId=station.id,jobId=id}) end else nil,
@@ -3970,7 +3985,15 @@ local function renderPanel()
 					local pressLabel=label(repair,"ServiceAction",tx("ui.common.repair"),UDim2.new(.34,-4,1,-10),UDim2.new(.66,0,0,5))
 					pressLabel.BackgroundColor3,pressLabel.BackgroundTransparency,pressLabel.TextColor3,pressLabel.TextWrapped=FieldKit.brass,0,FieldKit.ink,true
 					repair.Activated:Connect(function()
-						requests.send("Craft.StartRepair", { stationId = station.id, itemId = item.id })
+						requests.send("Craft.StartRepair", { stationId = station.id, itemId = item.id },function(reply)
+							if not id or not reply or not reply.ok or not reply.result or not reply.result.jobId then return end
+							jobReceipts[station.id]={id=reply.result.jobId,repairId=id}
+							if page=="Facilities" and workSelection.service and projection and projection.station and projection.station.id==station.id then
+								selectedRecipe=nil
+								recipeScroll.detail=0
+								if next(panelPointers) then deferredPage=page else renderPanel() end
+							end
+						end)
 					end)
 				end
 			end
