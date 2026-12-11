@@ -2351,7 +2351,7 @@ local FieldSheets = (function()
 
 	function FieldSheets.worn(parent: ScrollingFrame, data: View, selected: string?, selectItem: (string)->(), nameOf: (Projection.Item)->string)
 		local docked=parent.AbsoluteSize.X>=440
-		local rowHeight=if docked and gui.AbsoluteSize.Y<440 then 44 else 52
+		local rowHeight=if docked and gui.AbsoluteSize.Y<440 then 44 elseif gui.AbsoluteSize.Y>=520 then 64 else 52
 		local rack=box(parent,"WornSlots",UDim2.new(1,-5,0,if docked then rowHeight*3+4 else 78),UDim2.fromOffset(0,0))
 		rack.LayoutOrder,rack.BackgroundColor3=#parent:GetChildren()-1,FieldKit.rubber
 		local specs={{"ARMOR","ui.bag.armor"},{"SHOE","ui.bag.footwear"},{"BAG","ui.common.bag"}}
@@ -2394,7 +2394,8 @@ local FieldSheets = (function()
 	end
 
 	function FieldSheets.belt(parent: ScrollingFrame,data: View)
-		local belt=box(parent,"QuickslotBelt",UDim2.new(1,-6,0,37),UDim2.fromOffset(0,0))
+		local stacked=gui.AbsoluteSize.X>=780 and gui.AbsoluteSize.Y>=480
+		local belt=box(parent,"QuickslotBelt",UDim2.new(1,-6,0,if stacked then 115 else 37),UDim2.fromOffset(0,0))
 		belt.LayoutOrder,belt.BackgroundTransparency=#parent:GetChildren()-1,1
 		local current=ClientState.read()
 		local selected=if current and current.runId==data.runId and current.sessionNonce==data.sessionNonce then current.fullSnapshot.selectedSlot else nil
@@ -2402,7 +2403,9 @@ local FieldSheets = (function()
 		for _,item in data.items do byId[item.id]=item end
 		for _,item in data.equipped do byId[item.id]=item end
 		for i=1,5 do
-			local socket=box(belt,"AssignedSlot",UDim2.new(.2,-3,1,0),UDim2.fromScale((i-1)*.2,0))
+			local size=if stacked then UDim2.new(1/3,-5,0,54) else UDim2.new(.2,-3,1,0)
+			local pos=if stacked then UDim2.new(((i-1)%3)/3,0,0,if i>3 then 60 else 0) else UDim2.fromScale((i-1)*.2,0)
+			local socket=box(belt,"AssignedSlot",size,pos)
 			socket:SetAttribute("SlotIndex",i)
 			FieldKit.socket(socket,i==selected)
 			local instanceId=data.quickslots[i]
@@ -2446,7 +2449,8 @@ local FieldSheets = (function()
 				grid.CellSize=UDim2.new(1/columns,-5,0,math.clamp(math.floor((width+5)/columns)-5,48,76))
 				return
 			end
-			local columns=math.clamp(math.floor((width+5)/58),1,6)
+			local wide=gui.AbsoluteSize.X>=780 and gui.AbsoluteSize.Y>=440
+			local columns=math.clamp(math.floor((width+5)/58),1,if wide then 4 else 6)
 			grid.FillDirectionMaxCells=columns
 			local cellWidth=math.floor((width-5*(columns-1))/columns)
 			local side=math.clamp(cellWidth,48,if gui.AbsoluteSize.Y<440 then 69 else 84)
@@ -2495,8 +2499,11 @@ local FieldSheets = (function()
 				tile.TextColor3 = Color3.fromRGB(239,237,218)
 			end
 			if selected == item.id then
-				local indexTab = label(tile,"Selected","▸",UDim2.fromOffset(20,19),UDim2.fromOffset(0,0))
-				indexTab.TextColor3,indexTab.ZIndex = amber,tile.ZIndex+2
+				-- A corner registration mark stays legible even when font fallback lacks arrow glyphs.
+				local tab=box(tile,"Selected",UDim2.fromOffset(12,3),UDim2.fromOffset(3,3))
+				local edge=box(tab,"Notch",UDim2.fromOffset(3,12),UDim2.fromOffset(0,0))
+				tab.BackgroundColor3,edge.BackgroundColor3=amber,amber
+				tab.ZIndex,edge.ZIndex=tile.ZIndex+2,tile.ZIndex+2
 			end
 			local cap = if projection and projection.durabilityCaps then projection.durabilityCaps[item.id] else nil
 			local ratio = EquipmentSheetModel.ratio(item.durability,cap)
