@@ -1,0 +1,102 @@
+{
+  "items": {
+    "BOT-01": {
+      "blend": "source/BOT-01.blend",
+      "blendGitBlob": "9fb6369fe3c7994338dcc0809535cfe0acfe4f2e",
+      "blendSha256": "f11b2ed24947b279d8e77ab0892f26968948343318f376a116befd693d1e4402",
+      "mesh": "game/LOD0/BOT-01.glb",
+      "meshGitBlob": "9b9cf5434f4ca366d30f677bece05ab31f38f599",
+      "meshSha256": "da9fd10214af80d7ed5ddc8e327086b6d81180053b8b23dabc787e09f250e740"
+    },
+    "ENEMY-WALKER": {
+      "blend": "source/ENEMY-WALKER.blend",
+      "blendGitBlob": "d07d5b9b9959f4c6b38bafeb7d490632991c4292",
+      "blendSha256": "583c5000f6e0067edc35fd42faa2a027090bfc1a105d56b058c2eab980531051",
+      "mesh": "game/LOD0/ENEMY-WALKER.glb",
+      "meshGitBlob": "2e94f5cedf1167098cad366e49816eef8513938b",
+      "meshSha256": "679bfcc9d8b1164c58e9da015612fa02bb2f93d789e1cd1b1df0576a1e2ca93f"
+    },
+    "FAC-01": {
+      "blend": "source/FAC-01.blend",
+      "blendGitBlob": "ca3fe4203d4820ee47d38f70110ee5659796ffde",
+      "blendSha256": "de8fcc349ae8795a461957abac8e2dbff3702cbaccf3c867cb463d3d0d8da947",
+      "mesh": "game/LOD0/FAC-01.glb",
+      "meshGitBlob": "a77dec47b89696edefcc27fde6c511486a360a60",
+      "meshSha256": "f20f47084263fc27fe8cf97e158e43d85c6fe76f2657ecc5bdd15c08d7c6811f"
+    },
+    "FAC-06": {
+      "blend": "source/FAC-06.blend",
+      "blendGitBlob": "46922d4f24b4a4573c388bbda083fd26f1e3216a",
+      "blendSha256": "2bb9b81bb8ee6e5f2e8fae29fc4f8d277fde21bdf4216a623e09ddcb94bd2674",
+      "mesh": "game/LOD0/FAC-06.glb",
+      "meshGitBlob": "f9ce72b807849bb54d207abf80b9f8de95156f59",
+      "meshSha256": "bf09a380a2c1d7bb7951722b7a93b2d2c1305bb0f27643a7c413c0bdcbd39769"
+    },
+    "FAC-14": {
+      "blend": "source/FAC-14.blend",
+      "blendGitBlob": "ef5c8e9947eaad868226e5df6acb56fe5fb69b3d",
+      "blendSha256": "c3dcbf602b712a058d0fe9cea554eb60524f6fd5fc3a2db30fa94f7ac5ca106c",
+      "mesh": "game/LOD0/FAC-14.glb",
+      "meshGitBlob": "aa4614644f62c7a2066f572d9754bf0d302ea7a0",
+      "meshSha256": "226d041d381b1dd55db6c07e46f90f0d5d4024112804292267910e8d78bca088"
+    },
+    "FAC-17": {
+      "blend": "source/FAC-17.blend",
+      "blendGitBlob": "33985b764b04544ca01d8ecc9c01d2f42717e04e",
+      "blendSha256": "4fa0c0ca0ea49685686c99d676188aeb5be69eb394918cb6e636014a0c7a055d",
+      "mesh": "game/LOD0/FAC-17.glb",
+      "meshGitBlob": "1c8221d91bf2dd068d86b10d7926cdc6e9a48688",
+      "meshSha256": "07f637bd872a59410cdf8ea23bf7f7b6ed355ae5e60c78e8769287163520c446"
+    },
+    "FAC-19": {
+      "blend": "source/FAC-19.blend",
+      "blendGitBlob": "6aea1c271fd55ed027590a3dfef77b26f6bd2e05",
+      "blendSha256": "885eddd8420517488b4af93014ab2187f71c0aff1059c22ea88018893db4bf00",
+      "mesh": "game/LOD0/FAC-19.glb",
+      "meshGitBlob": "8cf9988b7719bd191dd8122b34acabd8c65ae311",
+      "meshSha256": "8ac8cc86bee220e58f573c5dc8d448d65010efd07dd73dd85233e280a8329dc1"
+    },
+    "FAC-20": {
+      "blend": "source/FAC-20.blend",
+      "blendGitBlob": "7c519a0299bf35ebd636c47c5084374661b8ecc5",
+      "blendSha256": "2e2604a483839a53c24eb80546ff691f13dede424e3c47a67f740c0a30f4ff06",
+      "mesh": "game/LOD0/FAC-20.glb",
+      "meshGitBlob": "4762f383fb9fd89bdd18ffde9cd84b9496a55ddc",
+      "meshSha256": "f4340ff9b01590b7ee0e5641c18387b32913af3b4b90e546764dd27f9ac9cd4f"
+    },
+    "FAC-21": {
+      "blend": "source/FAC-21.blend",
+      "blendGitBlob": "689aac973fa4927634e7e38063806ca4c3864ac2",
+      "blendSha256": "1cbd0ab68fedbcf0fa267712972fd3f1d4e5026357660cef641f711d37226a34",
+      "mesh": "game/LOD0/FAC-21.glb",
+      "meshGitBlob": "7a078c26a8d9a439f583a3918813ac4ac37bee44",
+      "meshSha256": "c0cb4fffda066d07f83202e5fe6702bf0ce29ffa26d19a2a2b05ec81e6516140"
+    },
+    "MAT-01": {
+      "blend": "source/MAT-01.blend",
+      "blendGitBlob": "7e8fd9510f22f39dcf24986ad310612c6653d475",
+      "blendSha256": "80334692f7ebad10db280d497877cb77006bec5262642a9c0f6d43f27cf26e0b",
+      "mesh": "game/LOD0/MAT-01.glb",
+      "meshGitBlob": "51ac349ae007f6814a3e68f99b008ca45d586de7",
+      "meshSha256": "eec88bf6c393551d11b64c37af8f32adf476dcacd84fddc0d0217dfaf89ecb2d"
+    },
+    "MAT-03": {
+      "blend": "source/MAT-03.blend",
+      "blendGitBlob": "a678d739deffb7209183b5c1e0f01ebd10758249",
+      "blendSha256": "5f3acd45396749e3835a7843394ed6f05e6f424fd6e83593181adbd5ba933937",
+      "mesh": "game/LOD0/MAT-03.glb",
+      "meshGitBlob": "c3de139c9503565321c66b0b7f62e8f77ab5d5e5",
+      "meshSha256": "422e946add9fdc702aa19d164c6031cc06e0ef27b2d8046876e9daf9745967a1"
+    },
+    "TOOL-07": {
+      "blend": "source/TOOL-07.blend",
+      "blendGitBlob": "65e654d863a9f08c25416bb9e60a3a7269898eb1",
+      "blendSha256": "2d786aefdc07e0fb4d676a79ef88bc4f2fbd9b8d976519fc1ddea1f2e7c0a3c3",
+      "mesh": "game/LOD0/TOOL-07.glb",
+      "meshGitBlob": "df060bc59f5360745fcd790b5c2eeabe2b7e5ef1",
+      "meshSha256": "a73b52ce8702ee3c641271c8db95390f38bf23c0633675e5deafce767d934925"
+    }
+  },
+  "revision": "0351b17b4f1754ffc17bfdd47f93ba09d76f9a7b",
+  "root": "assets/source/art-prod-01/product"
+}

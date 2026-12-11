@@ -1,0 +1,134 @@
+{
+  "MAT-01": {
+    "glbSHA256": "eec88bf6c393551d11b64c37af8f32adf476dcacd84fddc0d0217dfaf89ecb2d",
+    "sourceBlendSHA256": "80334692f7ebad10db280d497877cb77006bec5262642a9c0f6d43f27cf26e0b",
+    "camera": [
+      0.85,
+      -1.12,
+      0.83
+    ],
+    "images": {
+      "master": {
+        "path": "master/MAT-01.png",
+        "px": 1024,
+        "alphaBounds": [
+          82,
+          204,
+          942,
+          819
+        ],
+        "sha256": "3cd2ddda892210766c8291fdecd5c3d9a2891b949023c3a589453f0551cc2f16"
+      },
+      "detail": {
+        "path": "detail/MAT-01.png",
+        "px": 512,
+        "alphaBounds": [
+          41,
+          102,
+          471,
+          409
+        ],
+        "sha256": "1469f116d492f54af58afdd49e6c0d92bdf74ab382c89a182fad5cf0eba5cfb6"
+      },
+      "slot": {
+        "path": "slot/MAT-01.png",
+        "px": 64,
+        "alphaBounds": [
+          5,
+          12,
+          59,
+          51
+        ],
+        "sha256": "0969377a968a3f95f9565eef09eface5577d04f5189a78a3c3658cfcfb51a98d"
+      }
+    }
+  },
+  "MAT-03": {
+    "glbSHA256": "422e946add9fdc702aa19d164c6031cc06e0ef27b2d8046876e9daf9745967a1",
+    "sourceBlendSHA256": "5f3acd45396749e3835a7843394ed6f05e6f424fd6e83593181adbd5ba933937",
+    "camera": [
+      0.85,
+      -1.12,
+      0.83
+    ],
+    "images": {
+      "master": {
+        "path": "master/MAT-03.png",
+        "px": 1024,
+        "alphaBounds": [
+          82,
+          279,
+          942,
+          745
+        ],
+        "sha256": "ab411a701e8ca6b87905367d7c43aea64ad001b317939e358ecd916ee2fff4d0"
+      },
+      "detail": {
+        "path": "detail/MAT-03.png",
+        "px": 512,
+        "alphaBounds": [
+          41,
+          139,
+          471,
+          372
+        ],
+        "sha256": "8fb090903295a82994e882b615d8cdc27184f04c007c4405f985a8456a2a7069"
+      },
+      "slot": {
+        "path": "slot/MAT-03.png",
+        "px": 64,
+        "alphaBounds": [
+          5,
+          17,
+          59,
+          46
+        ],
+        "sha256": "d3dd2bf55765c0e037db65037b756783e9d1b1d267fb07d028ade293dd4da66c"
+      }
+    }
+  },
+  "TOOL-07": {
+    "glbSHA256": "a73b52ce8702ee3c641271c8db95390f38bf23c0633675e5deafce767d934925",
+    "sourceBlendSHA256": "2d786aefdc07e0fb4d676a79ef88bc4f2fbd9b8d976519fc1ddea1f2e7c0a3c3",
+    "camera": [
+      0.85,
+      -1.12,
+      0.83
+    ],
+    "images": {
+      "master": {
+        "path": "master/TOOL-07.png",
+        "px": 1024,
+        "alphaBounds": [
+          371,
+          82,
+          652,
+          942
+        ],
+        "sha256": "bf6ee59c790c85394b07f248faea5a126f3a30ebf242394afa677d4f7d99303a"
+      },
+      "detail": {
+        "path": "detail/TOOL-07.png",
+        "px": 512,
+        "alphaBounds": [
+          186,
+          41,
+          326,
+          471
+        ],
+        "sha256": "f3c0716a88171953291ddc2576efb09e300b47c45048737481a9277b4811308b"
+      },
+      "slot": {
+        "path": "slot/TOOL-07.png",
+        "px": 64,
+        "alphaBounds": [
+          23,
+          5,
+          41,
+          59
+        ],
+        "sha256": "35fedf01fae3f12b49a6b23cdec8a2fed629c6defe53630b91da6241bc1c2bc1"
+      }
+    }
+  }
+}
