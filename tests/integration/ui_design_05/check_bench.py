@@ -74,6 +74,9 @@ end
 local function label(p,n,text,s,pos)
 	local o=Instance.new("TextLabel");o.Name,o.Size,o.Position,o.Text,o.Parent=n,s,pos,text,p;return o
 end
+local function button(p,n,text,s,pos)
+	local o=Instance.new("TextButton");o.Name,o.Size,o.Position,o.Text,o.Parent=n,s,pos,text,p;return o
+end
 local function text(key) return key end
 local function art(p,id) p:SetAttribute("FixtureArt",id);return true end
 local artIn=art
@@ -109,6 +112,25 @@ for _,spec in {{822,456,true},{698,241,false}} do
 		assert(child(list,"Details").AbsoluteSize.X>320)
 	else assert(not list:FindFirstChild("Details",true)) end
 end
+-- Fractional widths used to wrap the fourth button beneath the independent detail portrait.
+for _,spec in {{702,4,1},{259,6,3},{750,6,2}} do
+	local host=Instance.new("ScrollingFrame");host.Size=UDim2.fromOffset(spec[1],250)
+	local action=FieldSheets.actionRail(host,true)
+	local invoked=0
+	for i=1,spec[2] do action("Action","Key"..i,"bag",function() invoked=i end) end
+	local rail=child(host,"BagActionRail")
+	assert(rail.AbsoluteSize.Y==spec[3]*54-6)
+	local last=0
+	for i=1,spec[2] do
+		local key=child(rail,"Key"..i)
+		local x,y=key.Position.X.Offset,key.Position.Y.Offset
+		local right=x+key.AbsoluteSize.X
+		assert(right<=rail.AbsoluteSize.X and key.AbsoluteSize.X>=44 and y+48<=rail.AbsoluteSize.Y)
+		assert(x==0 or x>=last+6)
+		last=right
+		key.Activated:Fire();assert(invoked==i)
+	end
+end
 local function testBench(w,h,job,reason)
 	local parent=Instance.new("ScrollingFrame");parent.Size=UDim2.fromOffset(w,h)
 	local calls={}
@@ -134,6 +156,7 @@ local function testBench(w,h,job,reason)
 	assert(a:GetAttribute("Stock")=="SHORT" and child(a,"AvailableRequired").Text=="2 / 4")
 	assert(b:GetAttribute("Stock")=="IN_BAG" and child(b,"AvailableRequired").Text=="5 / 2")
 	local unknown=child(rows[2],"Ingredient")
+	assert(unknown.AbsoluteSize.X==rows[2].AbsoluteSize.X-1)
 	assert(unknown:GetAttribute("Stock")=="UNKNOWN" and child(unknown,"AvailableRequired").Text=="— / 2")
 	assert(not unknown:FindFirstChild("InStock",true))
 	if reason then assert(not parent:FindFirstChild("RunRecipe",true)) else

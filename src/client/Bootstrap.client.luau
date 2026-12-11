@@ -477,6 +477,11 @@ day.Font = Enum.Font.GothamBold
 local phase = label(clock, "Phase", "—", UDim2.new(1,-56,.44,0), UDim2.new(0,53,.50,0))
 phase.TextColor3, phase.TextSize = palette.paper, 14
 day.TextWrapped, phase.TextWrapped = true, true
+phase.TextScaled=true
+do
+	local size=Instance.new("UITextSizeConstraint")
+	size.MinTextSize,size.MaxTextSize,size.Parent=12,14,phase
+end
 
 local bar = box(gui, "Quickslots", UDim2.fromOffset(252, 56), UDim2.new(0.5, 0, 1, -12))
 bar.AnchorPoint = Vector2.new(0.5, 1)
@@ -485,7 +490,7 @@ weaponBand.AnchorPoint = Vector2.new(.5,1)
 Instrument.weaponBand(weaponBand)
 bar.BackgroundTransparency = 1
 -- The belt webbing is visible only between item wells. Its ends leave the world exposed.
-box(bar,"Webbing",UDim2.new(1,-8,0,9),UDim2.new(0,4,.53,-4)).BackgroundColor3 = Color3.fromRGB(104,103,79)
+box(bar,"Webbing",UDim2.new(1,-8,0,5),UDim2.new(0,4,.79,-2)).BackgroundColor3 = Color3.fromRGB(75,80,65)
 local slots: { TextButton } = {}
 local action = button(gui, "Action", tx("ui.common.attack"), UDim2.fromOffset(103, 54), UDim2.new(1, -14, 1, -110))
 action.AnchorPoint = Vector2.new(1, 1)
@@ -523,13 +528,14 @@ local function arrangeHud()
 	status.Size=UDim2.fromOffset(m.status,53)
 	status.Position=if topVitals then UDim2.fromOffset(m.margin,6) else UDim2.new(0,m.margin,1,-m.bottom)
 	armorBand.Position=if topVitals then UDim2.new(0,0,1,3) else UDim2.fromOffset(0,-29)
-	clock.Size,clock.AnchorPoint=UDim2.fromOffset(m.clock,50),Vector2.zero
+	local clockWidth=m.clock+(if m.compact then math.clamp(width-320,0,16) else 0)
+	clock.Size,clock.AnchorPoint=UDim2.fromOffset(clockWidth,50),Vector2.zero
 	clock.Position=UDim2.fromOffset(if topVitals then m.margin+m.status+4 else m.margin,6)
 	local iconsOnly=m.compact
 	local sizes=if iconsOnly then {46,46,46} else {108,136,112}
 	local navWidth=sizes[1]+sizes[2]+sizes[3]+6
 	toolbar.Size,toolbar.AnchorPoint=UDim2.fromOffset(navWidth,46),Vector2.new(1,0)
-	local instrumentsWidth=if topVitals then m.status+m.clock+4 else m.clock
+	local instrumentsWidth=if topVitals then m.status+clockWidth+4 else clockWidth
 	local secondRow=m.margin*2+instrumentsWidth+navWidth+6>width
 	toolbar.Position=UDim2.new(1,-m.margin,0,if secondRow then 60 else 6)
 	local left=0
@@ -558,8 +564,8 @@ local function arrangeHud()
 	local below=UDim2.new(.5,m.tray/2,1,-m.bottom-m.trayHeight-4)
 	reload.Size=UDim2.fromOffset(if m.compact then 67 else 84,46)
 	reload.AnchorPoint=Vector2.new(1,1)
-	local reloadWidth=reload.Size.X.Offset
-	weaponBand.Size,weaponBand.Position=UDim2.fromOffset(m.tray-reloadWidth-4,46),UDim2.fromOffset(0,-4)
+	local reloadWidth=if reload.Visible then reload.Size.X.Offset+4 else 0
+	weaponBand.Size,weaponBand.Position=UDim2.fromOffset(m.tray-reloadWidth,46),UDim2.fromOffset(0,-4)
 	weaponBand.AnchorPoint=Vector2.new(0,1)
 	reload.Position=below
 	local primary=if touch then 64 else 52
@@ -590,6 +596,7 @@ local function arrangeHud()
 	notice.Position=UDim2.new(.5,0,1,-m.bottom-m.trayHeight-54)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeHud)
+reload:GetPropertyChangedSignal("Visible"):Connect(arrangeHud)
 Input:GetPropertyChangedSignal("TouchEnabled"):Connect(arrangeHud)
 do
 	local function watchJump(candidate: Instance)
@@ -620,7 +627,7 @@ recoveryShade.Visible, recoveryShade.Active, recoveryShade.ZIndex = false, false
 recoveryShade.BackgroundColor3, recoveryShade.BackgroundTransparency = Color3.fromRGB(12,19,18), .1
 do
 	local fade=Instance.new("UIGradient")
-	fade.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.8),NumberSequenceKeypoint.new(.55,.48),NumberSequenceKeypoint.new(1,.05)})
+	fade.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.55,.48),NumberSequenceKeypoint.new(1,.05)})
 	fade.Rotation,fade.Parent=90,recoveryShade
 end
 local panel = box(gui, "Panel", UDim2.new(1, -24, 1, -20), UDim2.fromScale(0.5, 0.50))
@@ -936,13 +943,22 @@ local function showHud()
 	local full = if not unavailable and current and current ~= unavailableSnapshot then current.fullSnapshot else nil
 	if full then unavailableSnapshot = nil end
 	local data = if full then projection else nil
-	hp.Text = if full then tx("ui.hud.health") .. "   " .. formatNumber(math.ceil(full.hp)) .. " / " .. formatNumber(100) else tx("ui.common.hp.2")
-	hunger.Text = if full then tx("ui.common.hunger") .. "   " .. formatNumber(math.ceil(full.hunger)) .. " / " .. formatNumber(100) else tx("ui.common.hunger.2")
+	-- Each gauge is calibrated to 100. Compact faces keep its value beside the
+	-- translated condition; the full-size face also prints the instrument's range.
+	local compact=gui.AbsoluteSize.X<850 or gui.AbsoluteSize.Y<545
+	local function vital(key: string, value: number): string
+		local reading=formatNumber(math.ceil(value))
+		return tx(key).."  "..reading..(if compact then "" else " / "..formatNumber(100))
+	end
+	hp.Text=if full then vital("ui.hud.health",full.hp) else tx("ui.common.hp.2")
+	if full then
+		local key=if full.hunger<=0 then "ui.common.starving" elseif full.hunger<=10 then "ui.common.very.hungry" elseif full.hunger<=30 then "ui.common.hungry" else "ui.common.hunger"
+		hunger.Text=vital(key,full.hunger)
+	else
+		hunger.Text=tx("ui.common.hunger.2")
+	end
 	hpFill.Size = UDim2.fromScale(if full then math.clamp(full.hp / 100, 0, 1) else 0, 1)
 	hungerFill.Size = UDim2.fromScale(if full then math.clamp(full.hunger / 100, 0, 1) else 0, 1)
-	if full and full.hunger <= 30 then
-		hunger.Text = tx(if full.hunger <= 0 then "ui.common.starving" elseif full.hunger <= 10 then "ui.common.very.hungry" else "ui.common.hungry") .. "   " .. formatNumber(math.ceil(full.hunger)) .. " / " .. formatNumber(100)
-	end
 	hungerFill.BackgroundColor3 = if full and full.hunger <= 10 then palette.red else palette.amber
 	local currentDay, period = world:GetAttribute("Day"), world:GetAttribute("Period")
 	local activeSeconds, statusPhase = world:GetAttribute("ActiveSeconds"), world:GetAttribute("Phase")
@@ -1061,6 +1077,8 @@ local function showHud()
 		cell.Text = tostring(index) .. (if artSlots[index] then "" else "\n" .. (if id then publicContentName(id,name) elseif name then publicContentName(tr(name),nil) else "—"))
 	end
 end
+
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(showHud)
 
 local function row(text: string, key: string?, callback: (() -> ())?)
 	local order = #list:GetChildren()
@@ -1975,23 +1993,30 @@ local FieldSheets = (function()
 		local rail=box(parent,"BagActionRail",UDim2.new(1,-8,0,52),UDim2.fromOffset(0,0))
 		rail.LayoutOrder,rail.BackgroundTransparency=#parent:GetChildren()-1,1
 		rail:SetAttribute("Compact",compact)
-		local grid=Instance.new("UIGridLayout")
-		grid.SortOrder,grid.CellPadding,grid.Parent=Enum.SortOrder.LayoutOrder,UDim2.fromOffset(6,6),rail
-		local count=0
-		local height=if compact then 48 else 64
+		local keys: {TextButton} = {}
+		local height = if compact then 48 else 64
+		local gap = 6
 		local function fit()
-			local width=rail.AbsoluteSize.X
-			if width<=0 or count==0 then return end
-			local maxCols=if compact then 5 else 3
-			local columns=math.min(count,math.clamp(math.floor((width+6)/92),1,maxCols))
-			grid.CellSize=UDim2.new(1/columns,-6+6/columns,0,height)
-			rail.Size=UDim2.new(1,-8,0,math.ceil(count/columns)*(height+6)-6)
+			local width = math.floor(rail.AbsoluteSize.X)
+			if width <= 0 or #keys == 0 then return end
+			local maxColumns = if compact then 5 else 3
+			local columns = math.min(#keys, math.clamp(math.floor((width+gap)/92),1,maxColumns))
+			-- Round the two edges, not each width independently. The fourth action must
+			-- remain inside its rail even when four equal cells cannot occupy whole pixels.
+			for index,key in keys do
+				local col = (index-1)%columns
+				local left = math.floor(col*(width+gap)/columns)
+				local right = math.floor((col+1)*(width+gap)/columns)-gap
+				key.Position = UDim2.fromOffset(left, math.floor((index-1)/columns)*(height+gap))
+				key.Size = UDim2.fromOffset(right-left,height)
+			end
+			rail.Size = UDim2.new(1,-8,0,math.ceil(#keys/columns)*(height+gap)-gap)
 		end
 		rail:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 		return function(caption: string, name: string, glyph: string, onPress: ()->())
-			count+=1
-			local key=button(rail,name,caption,UDim2.fromOffset(82,height),UDim2.fromOffset(0,0))
-			key.LayoutOrder=count
+			local key = button(rail,name,caption,UDim2.fromOffset(82,height),UDim2.fromOffset(0,0))
+			table.insert(keys,key)
+			key.LayoutOrder = #keys
 			Instrument.keycap(key,glyph,true)
 			key.Activated:Connect(onPress)
 			fit()
@@ -2545,8 +2570,9 @@ local Fabrication = (function()
 		for startIndex=1,#costs,columns do
 			local line=FieldPrint.block(rack,"MaterialLine",UDim2.new(1,0,0,if compact then 78 else 85),UDim2.fromOffset(0,0),FieldPrint.ink)
 			line.LayoutOrder=startIndex
-			for offset=0,math.min(columns-1,#costs-startIndex) do
-				material(line,costs[startIndex+offset],offset/columns,1/columns)
+			local cells = math.min(columns,#costs-startIndex+1)
+			for offset=0,cells-1 do
+				material(line,costs[startIndex+offset],offset/cells,1/cells)
 			end
 		end
 	end
@@ -2829,7 +2855,10 @@ local function renderPanel()
 	gui.DisplayOrder = if page and touchGui and touchGui:IsA("ScreenGui") then touchGui.DisplayOrder + 1 else 0
 	panel.Visible = page ~= nil
 	recoveryShade.Visible = page=="Death"
-	status.Visible,clock.Visible,bar.Visible=page~="Death",page~="Death",page~="Death"
+	status.Visible,clock.Visible,bar.Visible=page==nil,page==nil,page==nil
+	if page then
+		action.Visible,interact.Visible,reload.Visible=false,false,false
+	end
 	panel.AnchorPoint=if page=="Death" then Vector2.new(.5,1) else Vector2.new(.5,.5)
 	panel.Position=if page=="Death" then UDim2.new(.5,0,1,-8) else UDim2.fromScale(.5,.5)
 	if page~="Death" then bounds.MaxSize=Vector2.new(880,640) end
@@ -2842,6 +2871,7 @@ local function renderPanel()
 	back.Visible = page ~= "Death" and page ~= "Menu"
 	toolbar.Visible = page == nil
 	if not page then
+		showHud()
 		return
 	end
 	local data = projection

@@ -53,7 +53,7 @@ local function inside(r,w,h)return r.x>=0 and r.y>=0 and r.x+r.w<=w and r.y+r.h<
 layout_test = r'''
 for _,viewport in {{1200,650},{850,550},{749,388},{640,320},{375,650}} do
  for _,touch in {false,true} do
-  local w,h=viewport[1],viewport[2];Input.TouchEnabled=touch;gui.AbsoluteSize=Vector2.new(w,h)
+  local w,h=viewport[1],viewport[2];Input.TouchEnabled=touch;reload.Visible=true;gui.AbsoluteSize=Vector2.new(w,h)
   arrangeHud(); local canvas={x=0,y=0,w=w,h=h};local vitals,world,tools,belt=rect(status,canvas),rect(clock,canvas),rect(toolbar,canvas),rect(bar,canvas)
   assert(inside(vitals,w,h) and inside(world,w,h) and inside(tools,w,h) and inside(belt,w,h));assert(separated(vitals,world) and separated(world,tools) and separated(vitals,tools));assert(separated(vitals,belt))
   if not touch and w>=850 and h>=545 then assert(vitals.y>h/2 and world.y<h/2) end
@@ -62,6 +62,7 @@ for _,viewport in {{1200,650},{850,550},{749,388},{640,320},{375,650}} do
   for _,slot in slots do local box=rect(slot,belt);assert(inside(box,w,h) and box.w>=44 and box.h>=44);assert(not last or separated(last,box));last=box end
   local magazine,load=rect(weaponBand,belt),rect(reload,canvas)
   assert(inside(magazine,w,h) and inside(load,w,h) and separated(magazine,load));assert(separated(vitals,magazine) and separated(vitals,load))
+  reload.Visible=false;arrangeHud();local full=rect(weaponBand,belt);assert(full.w==belt.w and inside(full,w,h));
   local attack,use=rect(action,canvas),rect(interact,canvas)
   assert(inside(attack,w,h) and inside(use,w,h));assert(separated(attack,use) and separated(belt,attack));assert(math.min(attack.w,attack.h,use.w,use.h)>=44)
  end
