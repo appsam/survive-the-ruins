@@ -1,0 +1,7 @@
+{
+  "rollbackInstances": 95,
+  "oldWallSignalsRestored": true,
+  "scope": "isolated native MeshParts, synthetic geometry construction, exact final show/restore/switch code",
+  "reused": 45,
+  "originalProxyOpacityRestored": true
+}

@@ -1,0 +1,281 @@
+{
+  "district.S01.near.094": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "model.BOT-01.LOD0": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "model.FAC-17.LOD0": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.S01.I13": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.S01.I14": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.S01.I15": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.S01.I16": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.product.Game_BaseColor": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.product.Game_Emissive": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.product.Game_Normal": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "pbr.product.Workwear_BaseColor": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/Head": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/LeftFoot": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/LeftHand": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/LeftLowerArm": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/LeftLowerLeg": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/LeftUpperArm": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/LeftUpperLeg": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/LowerTorso": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/RightFoot": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/RightHand": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/RightLowerArm": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/RightLowerLeg": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/RightUpperArm": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/RightUpperLeg": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "survivor.R15_LOD0/UpperTorso": {
+    "assetId": null,
+    "kind": "Mesh",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "texture.bysha.16c34161d948593a96d450b55f54050eb191be029d0c34cded62839a3afd1cfb": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "texture.bysha.79010c9449560a45536afbbc0a4a2e293748f359fe680a6f5d25d597bf65a045": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "ui.detail.BOT-01": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "ui.detail.FAC-01": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  },
+  "ui.slot.Page1": {
+    "assetId": null,
+    "kind": "Image",
+    "ownerType": null,
+    "ownerId": null,
+    "universeId": null,
+    "enabled": false,
+    "permissionVerified": false
+  }
+}

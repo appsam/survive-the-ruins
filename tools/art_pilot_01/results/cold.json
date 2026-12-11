@@ -1,0 +1,170 @@
+{
+  "studioVersion": "0.750.0.7502041",
+  "restriction": "same ART-READY-01 fail-closed sandbox, private temporary directory, no desktop IPC, input, network or shared writes",
+  "duplicates": 591,
+  "renumberedOccurrences": 591,
+  "nonNullRefs": 0,
+  "onlyXMLReferentsDiffer": true,
+  "controls": [
+    {
+      "case": "no-document",
+      "sha256": null,
+      "pid": 29233,
+      "exit": -11,
+      "elapsedSeconds": 0.188,
+      "timedOut": false,
+      "stdioBytes": 0,
+      "playWitness": false,
+      "serverReadyObserved": false,
+      "crash": {
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "frames": [
+          {
+            "module": "RobloxStudio",
+            "offset": 50004612,
+            "symbol": null
+          },
+          {
+            "module": "RobloxStudio",
+            "offset": 9716,
+            "symbol": null
+          },
+          {
+            "module": "dyld",
+            "offset": 132324,
+            "symbol": "start"
+          }
+        ]
+      }
+    },
+    {
+      "case": "empty",
+      "sha256": "ddec433a023e9da744a9a3370501620d6e3cbb04eabb9c8fcc39e7fc446901ca",
+      "pid": 29234,
+      "exit": -11,
+      "elapsedSeconds": 0.211,
+      "timedOut": false,
+      "stdioBytes": 0,
+      "playWitness": false,
+      "serverReadyObserved": false,
+      "crash": {
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "frames": [
+          {
+            "module": "RobloxStudio",
+            "offset": 50004612,
+            "symbol": null
+          },
+          {
+            "module": "RobloxStudio",
+            "offset": 9716,
+            "symbol": null
+          },
+          {
+            "module": "dyld",
+            "offset": 132324,
+            "symbol": "start"
+          }
+        ]
+      }
+    },
+    {
+      "case": "feature-base",
+      "sha256": "427ee51643ace7b4589ac8f45869145a16ff719df10ff1483486f71ee9403725",
+      "pid": 29236,
+      "exit": -11,
+      "elapsedSeconds": 0.217,
+      "timedOut": false,
+      "stdioBytes": 0,
+      "playWitness": false,
+      "serverReadyObserved": false,
+      "crash": {
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "frames": [
+          {
+            "module": "RobloxStudio",
+            "offset": 50004612,
+            "symbol": null
+          },
+          {
+            "module": "RobloxStudio",
+            "offset": 9716,
+            "symbol": null
+          },
+          {
+            "module": "dyld",
+            "offset": 132324,
+            "symbol": "start"
+          }
+        ]
+      }
+    },
+    {
+      "case": "frozen",
+      "sha256": "a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121",
+      "pid": 29241,
+      "exit": -11,
+      "elapsedSeconds": 0.242,
+      "timedOut": false,
+      "stdioBytes": 0,
+      "playWitness": false,
+      "serverReadyObserved": false,
+      "crash": {
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "frames": [
+          {
+            "module": "RobloxStudio",
+            "offset": 50004612,
+            "symbol": null
+          },
+          {
+            "module": "RobloxStudio",
+            "offset": 9716,
+            "symbol": null
+          },
+          {
+            "module": "dyld",
+            "offset": 132324,
+            "symbol": "start"
+          }
+        ]
+      }
+    },
+    {
+      "case": "unique-referents",
+      "sha256": "433cef2c9131cfca8e13799005bcaa4c602a9c4ed5114795e3692b6123d16955",
+      "pid": 29242,
+      "exit": -11,
+      "elapsedSeconds": 0.236,
+      "timedOut": false,
+      "stdioBytes": 0,
+      "playWitness": false,
+      "serverReadyObserved": false,
+      "crash": {
+        "type": "EXC_BAD_ACCESS",
+        "signal": "SIGSEGV",
+        "frames": [
+          {
+            "module": "RobloxStudio",
+            "offset": 50004612,
+            "symbol": null
+          },
+          {
+            "module": "RobloxStudio",
+            "offset": 9716,
+            "symbol": null
+          },
+          {
+            "module": "dyld",
+            "offset": 132324,
+            "symbol": "start"
+          }
+        ]
+      }
+    }
+  ]
+}

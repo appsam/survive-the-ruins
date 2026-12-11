@@ -1,0 +1,13 @@
+{
+  "lastVisible": "FAC-01",
+  "universeId": 0,
+  "inactiveCatalogDenied": true,
+  "expired": 1,
+  "placeId": 0,
+  "modelParentPreserved": true,
+  "measuredDeadlineS": 0.05,
+  "productModules": 8,
+  "scope": "real task timer, published IDs disabled, injected local transport",
+  "lateIgnored": true,
+  "networkCalls": 0
+}

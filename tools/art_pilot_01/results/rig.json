@@ -1,0 +1,78 @@
+{
+  "rest": {
+    "robot": 0,
+    "setup": {
+      "robot": {
+        "bones": 6,
+        "source": "da9fd10214af80d7ed5ddc8e327086b6d81180053b8b23dabc787e09f250e740",
+        "actualMesh": true,
+        "pbr": 5,
+        "triangles": 5670
+      },
+      "robotReady": true,
+      "avatarReady": true,
+      "survivor": {
+        "limbs": 15,
+        "syntheticMotors": 14,
+        "rightShoulder": "RightShoulder",
+        "pbr": 4,
+        "sourceRig": "R15"
+      }
+    },
+    "shellShift": 0,
+    "shellAngle": 0,
+    "shoulder": 0,
+    "serverCommands": 0
+  },
+  "posed": {
+    "robot": -0.9599311351776123,
+    "setup": {
+      "robot": {
+        "bones": 6,
+        "source": "da9fd10214af80d7ed5ddc8e327086b6d81180053b8b23dabc787e09f250e740",
+        "actualMesh": true,
+        "pbr": 5,
+        "triangles": 5670
+      },
+      "robotReady": true,
+      "avatarReady": true,
+      "survivor": {
+        "limbs": 15,
+        "syntheticMotors": 14,
+        "rightShoulder": "RightShoulder",
+        "pbr": 4,
+        "sourceRig": "R15"
+      }
+    },
+    "shellShift": 0.21819466352462769,
+    "shellAngle": 55.00000608397388,
+    "shoulder": -0.9599314332008362,
+    "serverCommands": 0
+  },
+  "restored": {
+    "robot": 0,
+    "setup": {
+      "robot": {
+        "bones": 6,
+        "source": "da9fd10214af80d7ed5ddc8e327086b6d81180053b8b23dabc787e09f250e740",
+        "actualMesh": true,
+        "pbr": 5,
+        "triangles": 5670
+      },
+      "robotReady": true,
+      "avatarReady": true,
+      "survivor": {
+        "limbs": 15,
+        "syntheticMotors": 14,
+        "rightShoulder": "RightShoulder",
+        "pbr": 4,
+        "sourceRig": "R15"
+      }
+    },
+    "shellShift": 0,
+    "shellAngle": 0,
+    "shoulder": 0,
+    "serverCommands": 0
+  },
+  "clean": "true"
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "command": [
+      "luau",
+      "reproduce.luau"
+    ],
+    "exit": 0,
+    "output": "REPRODUCED: second selection never dispatched while the first fetch has no completion."
+  },
+  {
+    "command": [
+      "luau-analyze",
+      "ApprovedCatalog.luau",
+      "LazyImage.luau",
+      "PilotBindings.luau",
+      "PresentationHost.luau",
+      "DependencyGate.luau",
+      "check_dependencies.luau",
+      "check_images.luau"
+    ],
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "luau-compile",
+      "--null",
+      "ApprovedCatalog.luau",
+      "DependencyGate.luau",
+      "ImageFetch.luau",
+      "LazyImage.luau",
+      "NativeVisual.luau",
+      "PilotBindings.luau",
+      "PresentationHost.luau",
+      "RegisteredVisual.luau",
+      "check_dependencies.luau",
+      "check_images.luau"
+    ],
+    "exit": 0,
+    "output": "Compiled 0 KLOC into 18 KB bytecode (read 0.00s, parse 0.00s, compile 0.00s)"
+  },
+  {
+    "command": [
+      "luau",
+      "check_images.luau"
+    ],
+    "exit": 0,
+    "output": "PASS unregistered, denied, owner-type, universe, timeout, stale callback, superseded timer, network failure, close, retry, duplicate completion, LOCAL separation, incomplete PBR"
+  },
+  {
+    "command": [
+      "luau",
+      "check_dependencies.luau"
+    ],
+    "exit": 0,
+    "output": "PASS mesh/image dependency deduplication, timeout, failure, stale callback, successful retry and cancellation"
+  }
+]
