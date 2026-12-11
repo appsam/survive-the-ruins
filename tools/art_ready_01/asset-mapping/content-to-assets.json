@@ -1,0 +1,3137 @@
+[
+  {
+    "id": "AMMO-01",
+    "canonicalContent": true,
+    "category": "AMMO",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.AMMO-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.AMMO-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "AMMO-02",
+    "canonicalContent": true,
+    "category": "AMMO",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.AMMO-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.AMMO-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "AMMO-03",
+    "canonicalContent": true,
+    "category": "AMMO",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.AMMO-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.AMMO-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "AMMO-04",
+    "canonicalContent": true,
+    "category": "AMMO",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.AMMO-04",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.AMMO-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "AMMO-05",
+    "canonicalContent": true,
+    "category": "AMMO",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.AMMO-05",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.AMMO-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "AMMO-06",
+    "canonicalContent": true,
+    "category": "AMMO",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.AMMO-06",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.AMMO-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-01",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-02",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-03",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-04",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-04",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-05",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-05",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-06",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-06",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-07",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-07",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-07.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ARMOR-08",
+    "canonicalContent": true,
+    "category": "ARMOR",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ARMOR-08",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ARMOR-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BAG-01",
+    "canonicalContent": true,
+    "category": "BAG",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BAG-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BAG-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BAG-02",
+    "canonicalContent": true,
+    "category": "BAG",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BAG-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BAG-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BAG-03",
+    "canonicalContent": true,
+    "category": "BAG",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BAG-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BAG-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOSS-01",
+    "canonicalContent": true,
+    "category": "BOSS_ITEM",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOSS-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOSS-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOSS-02",
+    "canonicalContent": true,
+    "category": "BOSS_ITEM",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOSS-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOSS-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOSS-03",
+    "canonicalContent": true,
+    "category": "BOSS_ITEM",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOSS-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOSS-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOSS-04",
+    "canonicalContent": true,
+    "category": "BOSS_ITEM",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOSS-04",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOSS-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-01",
+    "canonicalContent": true,
+    "category": "ROBOT",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/BOT-01.blend",
+    "masterSHA256": "f11b2ed24947b279d8e77ab0892f26968948343318f376a116befd693d1e4402",
+    "detail512": "ui.detail.BOT-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-01.LOD0",
+    "meshLOD1": "model.BOT-01.LOD1"
+  },
+  {
+    "id": "BOT-01_THEME-01",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-01_THEME-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-01_THEME-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-01_THEME-02",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-01_THEME-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-01_THEME-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-01_THEME-03",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-01_THEME-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-01_THEME-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-02",
+    "canonicalContent": true,
+    "category": "ROBOT",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-02_THEME-01",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-02_THEME-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-02_THEME-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-02_THEME-02",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-02_THEME-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-02_THEME-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-02_THEME-03",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-02_THEME-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-02_THEME-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-03",
+    "canonicalContent": true,
+    "category": "ROBOT",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-03_THEME-01",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-03_THEME-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-03_THEME-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-03_THEME-02",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-03_THEME-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-03_THEME-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-03_THEME-03",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-03_THEME-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-03_THEME-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-04",
+    "canonicalContent": true,
+    "category": "ROBOT",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-04",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-04_THEME-01",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-04_THEME-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-04_THEME-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-04_THEME-02",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-04_THEME-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-04_THEME-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-04_THEME-03",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-04_THEME-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-04_THEME-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-05",
+    "canonicalContent": true,
+    "category": "ROBOT",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-05",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-05_THEME-01",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-05_THEME-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-05_THEME-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-05_THEME-02",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-05_THEME-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-05_THEME-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-05_THEME-03",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-05_THEME-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-05_THEME-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-06",
+    "canonicalContent": true,
+    "category": "ROBOT",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-06",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-06_THEME-01",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-06_THEME-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-06_THEME-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-06_THEME-02",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-06_THEME-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-06_THEME-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "BOT-06_THEME-03",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.BOT-06_THEME-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.BOT-06_THEME-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ELE-01",
+    "canonicalContent": true,
+    "category": "ELECTRONIC",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ELE-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ELE-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ELE-02",
+    "canonicalContent": true,
+    "category": "ELECTRONIC",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ELE-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ELE-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ELE-03",
+    "canonicalContent": true,
+    "category": "ELECTRONIC",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ELE-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ELE-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ELE-04",
+    "canonicalContent": true,
+    "category": "ELECTRONIC",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ELE-04",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ELE-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ELE-05",
+    "canonicalContent": true,
+    "category": "ELECTRONIC",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ELE-05",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ELE-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ELE-06",
+    "canonicalContent": true,
+    "category": "ELECTRONIC",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ELE-06",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ELE-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ELE-09",
+    "canonicalContent": true,
+    "category": "ELECTRONIC",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ELE-09",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ELE-09.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ENEMY-BOSS-A",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ENEMY-BOSS-A",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ENEMY-BOSS-A.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ENEMY-BOSS-B",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ENEMY-BOSS-B",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ENEMY-BOSS-B.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ENEMY-BREAKER",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ENEMY-BREAKER",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ENEMY-BREAKER.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ENEMY-BRUTE",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ENEMY-BRUTE",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ENEMY-BRUTE.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ENEMY-RUNNER",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ENEMY-RUNNER",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      0,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ENEMY-RUNNER.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ENEMY-SPITTER",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.ENEMY-SPITTER",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      128,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ENEMY-SPITTER.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "ENEMY-WALKER",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/ENEMY-WALKER.blend",
+    "masterSHA256": "583c5000f6e0067edc35fd42faa2a027090bfc1a105d56b058c2eab980531051",
+    "detail512": "ui.detail.ENEMY-WALKER",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      256,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.ENEMY-WALKER.LOD0",
+    "meshLOD1": "model.ENEMY-WALKER.LOD1"
+  },
+  {
+    "id": "FAC-01",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/FAC-01.blend",
+    "masterSHA256": "de8fcc349ae8795a461957abac8e2dbff3702cbaccf3c867cb463d3d0d8da947",
+    "detail512": "ui.detail.FAC-01",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      384,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-01.LOD0",
+    "meshLOD1": "model.FAC-01.LOD1"
+  },
+  {
+    "id": "FAC-02",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-02",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      512,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-03",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-03",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      640,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-04",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-04",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      768,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-05",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-05",
+    "slotAtlas": "ui.slot.Page1",
+    "slotRect": [
+      896,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-06",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/FAC-06.blend",
+    "masterSHA256": "2bb9b81bb8ee6e5f2e8fae29fc4f8d277fde21bdf4216a623e09ddcb94bd2674",
+    "detail512": "ui.detail.FAC-06",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-06.LOD0",
+    "meshLOD1": "model.FAC-06.LOD1"
+  },
+  {
+    "id": "FAC-07",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-07",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-07.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-08",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-08",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-09",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-09",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-09.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-10",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-10",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-10.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-11",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-11",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-11.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-12",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-12",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-12.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-13",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-13",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-13.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-14",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/FAC-14.blend",
+    "masterSHA256": "c3dcbf602b712a058d0fe9cea554eb60524f6fd5fc3a2db30fa94f7ac5ca106c",
+    "detail512": "ui.detail.FAC-14",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-14.LOD0",
+    "meshLOD1": "model.FAC-14.LOD1"
+  },
+  {
+    "id": "FAC-15",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-15",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-15.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-16",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-16",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-16.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-17",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/FAC-17.blend",
+    "masterSHA256": "4fa0c0ca0ea49685686c99d676188aeb5be69eb394918cb6e636014a0c7a055d",
+    "detail512": "ui.detail.FAC-17",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-17.LOD0",
+    "meshLOD1": "model.FAC-17.LOD1"
+  },
+  {
+    "id": "FAC-18",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FAC-18",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-18.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FAC-19",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/FAC-19.blend",
+    "masterSHA256": "885eddd8420517488b4af93014ab2187f71c0aff1059c22ea88018893db4bf00",
+    "detail512": "ui.detail.FAC-19",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-19.LOD0",
+    "meshLOD1": "model.FAC-19.LOD1"
+  },
+  {
+    "id": "FAC-20",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/FAC-20.blend",
+    "masterSHA256": "2e2604a483839a53c24eb80546ff691f13dede424e3c47a67f740c0a30f4ff06",
+    "detail512": "ui.detail.FAC-20",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-20.LOD0",
+    "meshLOD1": "model.FAC-20.LOD1"
+  },
+  {
+    "id": "FAC-21",
+    "canonicalContent": true,
+    "category": "FACILITY",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/FAC-21.blend",
+    "masterSHA256": "1cbd0ab68fedbcf0fa267712972fd3f1d4e5026357660cef641f711d37226a34",
+    "detail512": "ui.detail.FAC-21",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FAC-21.LOD0",
+    "meshLOD1": "model.FAC-21.LOD1"
+  },
+  {
+    "id": "FOOD-01",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-01",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-02",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-02",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-03",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-03",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-04",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-04",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-05",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-05",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-06",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-06",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-07",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-07",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-07.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-08",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-08",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-09",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-09",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-09.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-10",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-10",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-10.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-11",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-11",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-11.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-12",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-12",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-12.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-13",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-13",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-13.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-14",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-14",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-14.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-15",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-15",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-15.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FOOD-16",
+    "canonicalContent": true,
+    "category": "FOOD",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FOOD-16",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FOOD-16.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "FUEL-01",
+    "canonicalContent": true,
+    "category": "FUEL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.FUEL-01",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.FUEL-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-01",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/MAT-01.blend",
+    "masterSHA256": "80334692f7ebad10db280d497877cb77006bec5262642a9c0f6d43f27cf26e0b",
+    "detail512": "ui.detail.MAT-01",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-01.LOD0",
+    "meshLOD1": "model.MAT-01.LOD1"
+  },
+  {
+    "id": "MAT-02",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-02",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-03",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/MAT-03.blend",
+    "masterSHA256": "5f3acd45396749e3835a7843394ed6f05e6f424fd6e83593181adbd5ba933937",
+    "detail512": "ui.detail.MAT-03",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-03.LOD0",
+    "meshLOD1": "model.MAT-03.LOD1"
+  },
+  {
+    "id": "MAT-04",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-04",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-05",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-05",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-06",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-06",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-07",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-07",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-07.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-08",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-08",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-09",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-09",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-09.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-10",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-10",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-10.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MAT-12",
+    "canonicalContent": true,
+    "category": "MATERIAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MAT-12",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MAT-12.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-01",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-01",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-03",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-03",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-05",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-05",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-06",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-06",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      640,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-07",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-07",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-07.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-08",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-08",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-09",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-09",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-09.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MEC-11",
+    "canonicalContent": true,
+    "category": "MECHANICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MEC-11",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MEC-11.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MED-01",
+    "canonicalContent": true,
+    "category": "MEDICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MED-01",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MED-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MED-02",
+    "canonicalContent": true,
+    "category": "MEDICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MED-02",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MED-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MED-03",
+    "canonicalContent": true,
+    "category": "MEDICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MED-03",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MED-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MED-04",
+    "canonicalContent": true,
+    "category": "MEDICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MED-04",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      768,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MED-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MED-05",
+    "canonicalContent": true,
+    "category": "MEDICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MED-05",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      0,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MED-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MED-06",
+    "canonicalContent": true,
+    "category": "MEDICAL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MED-06",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      128,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MED-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-01",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-01",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      256,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-02",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-02",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      384,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-03",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-03",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      512,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-04",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-04",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      640,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-05",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-05",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      768,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-06",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-06",
+    "slotAtlas": "ui.slot.Page2",
+    "slotRect": [
+      896,
+      896,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-07",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-07",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      0,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-07.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-08",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-08",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      128,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-09",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-09",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      256,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-09.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "MELEE-10",
+    "canonicalContent": true,
+    "category": "MELEE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.MELEE-10",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      384,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.MELEE-10.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "PRC-01",
+    "canonicalContent": true,
+    "category": "PROCESSED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.PRC-01",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      512,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.PRC-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "PRC-02",
+    "canonicalContent": true,
+    "category": "PROCESSED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.PRC-02",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      640,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.PRC-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "PRC-04",
+    "canonicalContent": true,
+    "category": "PROCESSED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.PRC-04",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      768,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.PRC-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "PRC-05",
+    "canonicalContent": true,
+    "category": "PROCESSED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.PRC-05",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      896,
+      0,
+      128,
+      128
+    ],
+    "meshLOD0": "model.PRC-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "PRC-06",
+    "canonicalContent": true,
+    "category": "PROCESSED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.PRC-06",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      0,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.PRC-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "PRC-08",
+    "canonicalContent": true,
+    "category": "PROCESSED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.PRC-08",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      128,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.PRC-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "PRC-10",
+    "canonicalContent": true,
+    "category": "PROCESSED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.PRC-10",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      256,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.PRC-10.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-01",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-01",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      384,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-02",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-02",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      512,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-03",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-03",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      640,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-04",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-04",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      768,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-05",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-05",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      896,
+      128,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-06",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-06",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      0,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-07",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-07",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      128,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-07.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-08",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-08",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      256,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-08.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "RANGED-09",
+    "canonicalContent": true,
+    "category": "RANGED",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.RANGED-09",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      384,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.RANGED-09.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "SHOE-01",
+    "canonicalContent": true,
+    "category": "SHOE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.SHOE-01",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      512,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.SHOE-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "SHOE-02",
+    "canonicalContent": true,
+    "category": "SHOE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.SHOE-02",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      640,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.SHOE-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "SHOE-03",
+    "canonicalContent": true,
+    "category": "SHOE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.SHOE-03",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      768,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.SHOE-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "SHOE-04",
+    "canonicalContent": true,
+    "category": "SHOE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.SHOE-04",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      896,
+      256,
+      128,
+      128
+    ],
+    "meshLOD0": "model.SHOE-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "SHOE-05",
+    "canonicalContent": true,
+    "category": "SHOE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.SHOE-05",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      0,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.SHOE-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "SHOE-06",
+    "canonicalContent": true,
+    "category": "SHOE",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.SHOE-06",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      128,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.SHOE-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "THEME-01",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.THEME-01",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      256,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.THEME-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "THEME-02",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.THEME-02",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      384,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.THEME-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "THEME-03",
+    "canonicalContent": false,
+    "category": "PRESENTATION",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.THEME-03",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      512,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.THEME-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "TOOL-01",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.TOOL-01",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      640,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-01.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "TOOL-02",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.TOOL-02",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      768,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-02.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "TOOL-03",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.TOOL-03",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      896,
+      384,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-03.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "TOOL-04",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.TOOL-04",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      0,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-04.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "TOOL-05",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.TOOL-05",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      128,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-05.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "TOOL-06",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.TOOL-06",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      256,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-06.LOD0",
+    "meshLOD1": null
+  },
+  {
+    "id": "TOOL-07",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "HIGH_QUALITY_CANDIDATE",
+    "sourceTeam": "C",
+    "masterPath": "production-originals/masters/TOOL-07.blend",
+    "masterSHA256": "2d786aefdc07e0fb4d676a79ef88bc4f2fbd9b8d976519fc1ddea1f2e7c0a3c3",
+    "detail512": "ui.detail.TOOL-07",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      384,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-07.LOD0",
+    "meshLOD1": "model.TOOL-07.LOD1"
+  },
+  {
+    "id": "TOOL-08",
+    "canonicalContent": true,
+    "category": "TOOL",
+    "model": "D05_REUSE_EVALUATION",
+    "sourceTeam": "D",
+    "masterPath": "production-originals/masters/FieldLibrary.blend",
+    "masterSHA256": "9659e08b74760d3c19172a721df2f1ee9fb4dbb440e4f6d258fa83498ac38784",
+    "detail512": "ui.detail.TOOL-08",
+    "slotAtlas": "ui.slot.Page3",
+    "slotRect": [
+      512,
+      512,
+      128,
+      128
+    ],
+    "meshLOD0": "model.TOOL-08.LOD0",
+    "meshLOD1": null
+  }
+]

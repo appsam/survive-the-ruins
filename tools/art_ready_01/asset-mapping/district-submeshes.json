@@ -1,0 +1,3887 @@
+[
+  {
+    "key": "district.S01.near.001",
+    "owner": "S01-BL01",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -256.4406939915248,
+      2.6699999280806095,
+      -270.0099962098258
+    ],
+    "triangles": 2666,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.002",
+    "owner": "S01-BL02",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -143.41365780149187,
+      2.6699999280806095,
+      -270.0099962098258
+    ],
+    "triangles": 2416,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.003",
+    "owner": "S01-BL03",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -255.61298727989194,
+      2.6699999280806095,
+      -205.9899994305202
+    ],
+    "triangles": 2506,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.004",
+    "owner": "S01-BL04",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -143.7837881701333,
+      3.610000087480459,
+      -194.00999971798484
+    ],
+    "triangles": 7865,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.005",
+    "owner": "S01-BL05",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -256.3394205910819,
+      4.6950000404779395,
+      -118.01000237464905
+    ],
+    "triangles": 5416,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.006",
+    "owner": "S01-BL06",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -143.9942019326346,
+      4.6950000404779395,
+      -129.99000293867928
+    ],
+    "triangles": 5542,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.007",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -174.7189553188426,
+      2.0833482234073535,
+      -189.7509396076202
+    ],
+    "triangles": 9939,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.008",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -140.00000272478374,
+      2.6712999346532986,
+      -151.04572804910794
+    ],
+    "triangles": 9157,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.009",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -159.82305066926136,
+      6.603757245466113,
+      -186.38496441500524
+    ],
+    "triangles": 9328,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.010",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -179.68002642904008,
+      8.424253395891615,
+      -179.63637028421672
+    ],
+    "triangles": 9853,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.011",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -199.8065412044525,
+      8.424253395891615,
+      -184.73697155714032
+    ],
+    "triangles": 7368,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.012",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -220.87987491062705,
+      8.424253395891615,
+      -142.24869268281117
+    ],
+    "triangles": 9939,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.013",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -240.4049260275704,
+      8.424253395891615,
+      -189.0352272561618
+    ],
+    "triangles": 9259,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.014",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -259.8920140947614,
+      1.7144320865294762,
+      -214.3623011452811
+    ],
+    "triangles": 7801,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.015",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -279.91785407066345,
+      2.6712999346532986,
+      -182.33204867158614
+    ],
+    "triangles": 9203,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.016",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -311.5572639874049,
+      2.6712999346532986,
+      -217.91003090994695
+    ],
+    "triangles": 4950,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.017",
+    "owner": "S01-BL01-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -262.000002179827,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.018",
+    "owner": "S01-BL01-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -250.0,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.019",
+    "owner": "S01-BL01-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -258.9999880109514,
+      0.21250000406455777,
+      -274.000004359654
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.020",
+    "owner": "S01-BL01",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -240.25500076157704,
+      3.857499859961015,
+      -276.0624881301607
+    ],
+    "triangles": 568,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.021",
+    "owner": "S01-BL01",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -264.21249892030437
+    ],
+    "triangles": 548,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.022",
+    "owner": "S01-BL01",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -288.06174227169583
+    ],
+    "triangles": 400,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.023",
+    "owner": "S01-BL01",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -256.0389654976981,
+      10.887500051675097,
+      -275.99999564034596
+    ],
+    "triangles": 1790,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.024",
+    "owner": "S01-BL01",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -271.7450014182499,
+      3.857499859961015,
+      -276.0624881301607
+    ],
+    "triangles": 568,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.025",
+    "owner": "S01-BL02-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -150.0,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.026",
+    "owner": "S01-BL02-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -137.99999782017298,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.027",
+    "owner": "S01-BL02-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -146.99999945504322,
+      0.21250000406455777,
+      -274.000004359654
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.028",
+    "owner": "S01-BL02",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -128.25499943324496,
+      3.857499859961015,
+      -276.0624881301607
+    ],
+    "triangles": 568,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.029",
+    "owner": "S01-BL02",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -143.99999891008648,
+      3.857499859961015,
+      -264.21249892030437
+    ],
+    "triangles": 560,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.030",
+    "owner": "S01-BL02",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -143.99999891008648,
+      3.857499859961015,
+      -288.06174227169583
+    ],
+    "triangles": 400,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.031",
+    "owner": "S01-BL02",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -144.0389633178711,
+      10.887500051675097,
+      -275.99999564034596
+    ],
+    "triangles": 1806,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.032",
+    "owner": "S01-BL02",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -159.744998386928,
+      3.857499859961015,
+      -276.0624881301607
+    ],
+    "triangles": 568,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.033",
+    "owner": "S01-BL03-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -250.0,
+      0.9372000071120314,
+      -195.01424453088214
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.034",
+    "owner": "S01-BL03-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -262.000002179827,
+      0.9372000071120314,
+      -195.01424453088214
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.035",
+    "owner": "S01-BL03-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -252.99998692103793,
+      0.21250000406455777,
+      -202.00000490461076
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.036",
+    "owner": "S01-BL03",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -271.7450014182499,
+      3.857499859961015,
+      -199.9375019754682
+    ],
+    "triangles": 568,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.037",
+    "owner": "S01-BL03",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -211.78749629429404
+    ],
+    "triangles": 548,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.038",
+    "owner": "S01-BL03",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -187.938260606357
+    ],
+    "triangles": 400,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.039",
+    "owner": "S01-BL03",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -255.9610366821289,
+      10.887500051675097,
+      -199.99999999999997
+    ],
+    "triangles": 1790,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.040",
+    "owner": "S01-BL03",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -240.25500076157704,
+      3.857499859961015,
+      -199.9375019754682
+    ],
+    "triangles": 568,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.041",
+    "owner": "S01-BL04-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -150.0,
+      0.9372000071120314,
+      -204.98575546911783
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.042",
+    "owner": "S01-BL04-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -137.99999782017298,
+      0.9372000071120314,
+      -204.98575546911783
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.043",
+    "owner": "S01-BL04-CONTAINER-03",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -133.00000599452426,
+      0.9372000071120314,
+      -199.9857500195503
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.044",
+    "owner": "S01-BL04-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -146.99999945504322,
+      0.21250000406455777,
+      -197.9999950953892
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.045",
+    "owner": "S01-BL04-FLOOR-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -140.00000272478374,
+      0.21250000406455777,
+      -196.00000381469724
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.046",
+    "owner": "S01-BL04",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -124.25500239644731,
+      4.957500173311148,
+      -200.06249802453175
+    ],
+    "triangles": 592,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.047",
+    "owner": "S01-BL04",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -143.99999891008648,
+      6.032500169905168,
+      -183.93750190734863
+    ],
+    "triangles": 1219,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.048",
+    "owner": "S01-BL04",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -143.99999891008648,
+      4.957500173311148,
+      -216.06174281665255
+    ],
+    "triangles": 424,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.049",
+    "owner": "S01-BL04",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -143.99999891008648,
+      10.60000002783324,
+      -198.22500007493153
+    ],
+    "triangles": 2118,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.050",
+    "owner": "S01-BL04",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -163.74499542372564,
+      4.957500173311148,
+      -200.06249802453175
+    ],
+    "triangles": 592,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.051",
+    "owner": "S01-BL05-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -262.000002179827,
+      0.9372000071120314,
+      -128.98574620485306
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.052",
+    "owner": "S01-BL05-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -250.0,
+      0.9372000071120314,
+      -128.98574620485306
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.053",
+    "owner": "S01-BL05-CONTAINER-03",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -244.99999455043246,
+      0.9372000071120314,
+      -123.98575437920434
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.054",
+    "owner": "S01-BL05-CONTAINER-04",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -268.99999891008645,
+      0.9372000071120314,
+      -117.98575328929083
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.055",
+    "owner": "S01-BL05-CONTAINER-05",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -243.0000032697405,
+      0.9372000071120314,
+      -116.98574402502604
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.056",
+    "owner": "S01-BL05-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -258.9999880109514,
+      0.21250000406455777,
+      -121.99999945504324
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.057",
+    "owner": "S01-BL05-FLOOR-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -251.99999128069194,
+      0.21250000406455777,
+      -119.99999455043246
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.058",
+    "owner": "S01-BL05",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -228.25500454221452,
+      4.957500173311148,
+      -124.06250834465027
+    ],
+    "triangles": 912,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.059",
+    "owner": "S01-BL05",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -256.0000079018729,
+      6.032500169905168,
+      -104.18000391551425
+    ],
+    "triangles": 1285,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.060",
+    "owner": "S01-BL05",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -256.0000010899135,
+      6.860000154535685,
+      -103.41000301497323
+    ],
+    "triangles": 56,
+    "material": "light",
+    "channels": {
+      "ColorMap": "pbr.S01.I5",
+      "NormalMap": "pbr.S01.I6",
+      "RoughnessMap": "pbr.S01.I7",
+      "MetalnessMap": "pbr.S01.I8"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.061",
+    "owner": "S01-BL05",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -256.0000087533678,
+      4.957500173311148,
+      -144.06174421310425
+    ],
+    "triangles": 424,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.062",
+    "owner": "S01-BL05",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -256.0000087533678,
+      11.719999828242829,
+      -124.00000095367432
+    ],
+    "triangles": 2280,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.063",
+    "owner": "S01-BL05",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -283.74500274658203,
+      4.957500173311148,
+      -124.06250834465027
+    ],
+    "triangles": 912,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.064",
+    "owner": "S01-BL06-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -137.99999782017298,
+      0.9372000071120314,
+      -119.01424889053615
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.065",
+    "owner": "S01-BL06-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -150.0,
+      0.9372000071120314,
+      -119.01424889053615
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.066",
+    "owner": "S01-BL06-CONTAINER-03",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -155.0000054495675,
+      0.9372000071120314,
+      -124.01425434010369
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.067",
+    "owner": "S01-BL06-CONTAINER-04",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -131.0000010899135,
+      0.9372000071120314,
+      -130.0142554300172
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.068",
+    "owner": "S01-BL06-CONTAINER-05",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -156.99999673025945,
+      0.9372000071120314,
+      -131.01425107036317
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.069",
+    "owner": "S01-BL06-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -140.99999836512973,
+      0.21250000406455777,
+      -125.99999564034597
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.070",
+    "owner": "S01-BL06-FLOOR-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -147.9999950953892,
+      0.21250000406455777,
+      -128.00000054495675
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.071",
+    "owner": "S01-BL06",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -171.74499545778545,
+      4.957500173311148,
+      -123.93750037465776
+    ],
+    "triangles": 1768,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.072",
+    "owner": "S01-BL06",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -143.99999891008648,
+      6.032500169905168,
+      -143.82000820977345
+    ],
+    "triangles": 1201,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.073",
+    "owner": "S01-BL06",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -143.99999891008648,
+      4.957500173311148,
+      -103.93826110022408
+    ],
+    "triangles": 424,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.074",
+    "owner": "S01-BL06",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -143.99999891008648,
+      13.370000298268028,
+      -124.00000776563371
+    ],
+    "triangles": 2604,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.075",
+    "owner": "S01-BL06",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -116.2550023623875,
+      4.957500173311148,
+      -123.93750718661715
+    ],
+    "triangles": 1768,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.076",
+    "owner": "S01-ORE-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -55.917409913880476,
+      1.1366392352751322,
+      -200.64714274236132
+    ],
+    "triangles": 1092,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.077",
+    "owner": "S01-ORE-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -232.28392537151063,
+      1.1366392352751322,
+      -231.80175561990055
+    ],
+    "triangles": 1076,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.078",
+    "owner": "S01-SCRAP-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -263.93737750394,
+      1.2199999864346212,
+      -167.4171639340264
+    ],
+    "triangles": 508,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.079",
+    "owner": "S01-SCRAP-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -87.814554891416,
+      1.2199999864346212,
+      -295.9497581635202
+    ],
+    "triangles": 470,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.080",
+    "owner": "S01-SCRAP-03",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -344.7090970618384,
+      1.2199999864346212,
+      -183.57745515448704
+    ],
+    "triangles": 540,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.081",
+    "owner": "S01-SCRAP-04",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -119.66994819896561,
+      1.2199999864346212,
+      -71.52137096439088
+    ],
+    "triangles": 528,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.082",
+    "owner": "S01-SCRAP-05",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -327.7100976024355,
+      1.2199999864346212,
+      -312.2651788805212
+    ],
+    "triangles": 478,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.083",
+    "owner": "S01-STONE-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -215.88875193681034,
+      1.1366392352751322,
+      -231.97501099535395
+    ],
+    "triangles": 1118,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.084",
+    "owner": "S01-STONE-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -296.7065133154392,
+      1.1366392352751322,
+      -295.38467952183316
+    ],
+    "triangles": 1110,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.085",
+    "owner": "S01-STONE-03",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -104.41902088267462,
+      1.1366392352751322,
+      -199.42536960755075
+    ],
+    "triangles": 1104,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.086",
+    "owner": "S01-WOOD-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -183.8001123496464,
+      7.249453979810433,
+      -56.11410460301808
+    ],
+    "triangles": 1680,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.087",
+    "owner": "S01-WOOD-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -231.8426681416375,
+      7.211462830725524,
+      -72.15719414608819
+    ],
+    "triangles": 1782,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.088",
+    "owner": "S01-WOOD-03",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -343.52472743817737,
+      7.066132231349391,
+      -312.1602324502809
+    ],
+    "triangles": 1742,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.089",
+    "owner": "S01-WOOD-04",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -295.9599633302007,
+      7.420969751131321,
+      -56.01402414696557
+    ],
+    "triangles": 1766,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.090",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -199.99999999999997,
+      12.790000012942722,
+      -203.000014594623
+    ],
+    "triangles": 120,
+    "material": "light",
+    "channels": {
+      "ColorMap": "pbr.S01.I5",
+      "NormalMap": "pbr.S01.I6",
+      "RoughnessMap": "pbr.S01.I7",
+      "MetalnessMap": "pbr.S01.I8"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.091",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -200.3531115395682,
+      0.01800000068864652,
+      -184.25444875444683
+    ],
+    "triangles": 576,
+    "material": "soil",
+    "channels": {
+      "ColorMap": "pbr.S01.I9",
+      "NormalMap": "pbr.S01.I10",
+      "RoughnessMap": "pbr.S01.I11",
+      "MetalnessMap": "pbr.S01.I12"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.092",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -163.43840190342493,
+      5.459964428363101,
+      -180.53000228745594
+    ],
+    "triangles": 9828,
+    "material": "HERO • Market Street",
+    "channels": {
+      "ColorMap": "pbr.S01.I13",
+      "NormalMap": "pbr.S01.I14",
+      "RoughnessMap": "pbr.S01.I15",
+      "MetalnessMap": "pbr.S01.I16"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.093",
+    "owner": "S01-BL04",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -143.99999891008648,
+      4.979999882302113,
+      -199.99999999999997
+    ],
+    "triangles": 8554,
+    "material": "HERO • Market Street",
+    "channels": {
+      "ColorMap": "pbr.S01.I13",
+      "NormalMap": "pbr.S01.I14",
+      "RoughnessMap": "pbr.S01.I15",
+      "MetalnessMap": "pbr.S01.I16"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.094",
+    "owner": "S01-BL04",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -144.37898227146692,
+      4.925521236977406,
+      -181.70250313622608
+    ],
+    "triangles": 1976,
+    "material": "HERO • Market Street",
+    "channels": {
+      "ColorMap": "pbr.S01.I13",
+      "NormalMap": "pbr.S01.I14",
+      "RoughnessMap": "pbr.S01.I15",
+      "MetalnessMap": "pbr.S01.I16"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.near.095",
+    "owner": "S01-BL04",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -150.90000437838688,
+      6.589999794960022,
+      -214.57000374794006
+    ],
+    "triangles": 46,
+    "material": "HERO • Market Street",
+    "channels": {
+      "ColorMap": "pbr.S01.I13",
+      "NormalMap": "pbr.S01.I14",
+      "RoughnessMap": "pbr.S01.I15",
+      "MetalnessMap": "pbr.S01.I16"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.001",
+    "owner": "S01-BL01",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -256.0000010899135,
+      -0.0700000041563596,
+      -270.0099962098258
+    ],
+    "triangles": 416,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.002",
+    "owner": "S01-BL02",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -143.99999891008648,
+      -0.0700000041563596,
+      -270.0099962098258
+    ],
+    "triangles": 416,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.003",
+    "owner": "S01-BL03",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -256.0000010899135,
+      -0.0700000041563596,
+      -205.9899994305202
+    ],
+    "triangles": 416,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.004",
+    "owner": "S01-BL04",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -143.99999891008648,
+      -0.0700000041563596,
+      -194.00999971798484
+    ],
+    "triangles": 432,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.005",
+    "owner": "S01-BL05",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -256.0000079018729,
+      -0.0700000041563596,
+      -118.01000237464905
+    ],
+    "triangles": 400,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.006",
+    "owner": "S01-BL06",
+    "visibilityGroup": "room",
+    "centerStuds": [
+      -143.99999891008648,
+      -0.0700000041563596,
+      -129.99000293867928
+    ],
+    "triangles": 400,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.007",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -199.21707085200717,
+      2.7284999311502487,
+      -199.99999999999997
+    ],
+    "triangles": 8999,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.008",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -140.24000338145663,
+      2.7212427895782247,
+      -254.64499890804288
+    ],
+    "triangles": 8359,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.009",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -179.7688816274915,
+      8.476315892767161,
+      -143.83750089577265
+    ],
+    "triangles": 7528,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.010",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -179.89939280918665,
+      8.473421250736074,
+      -255.9736187968935
+    ],
+    "triangles": 8869,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.011",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -221.15250144686016,
+      8.481453392388564,
+      -143.85865117822374
+    ],
+    "triangles": 8021,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.012",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -240.87797573634555,
+      8.475505178129033,
+      -199.99999999999997
+    ],
+    "triangles": 9862,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.013",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -264.4745162555149,
+      2.132416077490364,
+      -199.99999999999997
+    ],
+    "triangles": 9267,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.014",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -285.8609744480678,
+      2.733717788942158,
+      -216.79718196392056
+    ],
+    "triangles": 3548,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.015",
+    "owner": "S01-BL01-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -262.000002179827,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.016",
+    "owner": "S01-BL01-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -250.0,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.017",
+    "owner": "S01-BL01-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -258.9999880109514,
+      0.21250000406455777,
+      -274.000004359654
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.018",
+    "owner": "S01-BL01",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -240.38500104631692,
+      3.857499859961015,
+      -275.99999564034596
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.019",
+    "owner": "S01-BL01",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -264.21249892030437
+    ],
+    "triangles": 236,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.020",
+    "owner": "S01-BL01",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -287.72999942302704
+    ],
+    "triangles": 100,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.021",
+    "owner": "S01-BL01",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -256.0389654976981,
+      10.887500051675097,
+      -275.99999564034596
+    ],
+    "triangles": 864,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.022",
+    "owner": "S01-BL01",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -271.61500113351,
+      3.857499859961015,
+      -275.99999564034596
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.023",
+    "owner": "S01-BL02-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -150.0,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.024",
+    "owner": "S01-BL02-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -137.99999782017298,
+      0.9372000071120314,
+      -280.98575110946376
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.025",
+    "owner": "S01-BL02-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -146.99999945504322,
+      0.21250000406455777,
+      -274.000004359654
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.026",
+    "owner": "S01-BL02",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -128.38499971798487,
+      3.857499859961015,
+      -275.99999564034596
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.027",
+    "owner": "S01-BL02",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -143.99999891008648,
+      3.857499859961015,
+      -264.21249892030437
+    ],
+    "triangles": 236,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.028",
+    "owner": "S01-BL02",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -143.99999891008648,
+      3.857499859961015,
+      -287.72999942302704
+    ],
+    "triangles": 100,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.029",
+    "owner": "S01-BL02",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -144.0389633178711,
+      10.887500051675097,
+      -275.99999564034596
+    ],
+    "triangles": 880,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.030",
+    "owner": "S01-BL02",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -159.6149981021881,
+      3.857499859961015,
+      -275.99999564034596
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.031",
+    "owner": "S01-BL03-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -250.0,
+      0.9372000071120314,
+      -195.01424453088214
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.032",
+    "owner": "S01-BL03-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -262.000002179827,
+      0.9372000071120314,
+      -195.01424453088214
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.033",
+    "owner": "S01-BL03-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -252.99998692103793,
+      0.21250000406455777,
+      -202.00000490461076
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.034",
+    "owner": "S01-BL03",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -271.61500113351,
+      3.857499859961015,
+      -199.99999999999997
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.035",
+    "owner": "S01-BL03",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -211.78749629429404
+    ],
+    "triangles": 236,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.036",
+    "owner": "S01-BL03",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -256.0000010899135,
+      3.857499859961015,
+      -188.2700034550258
+    ],
+    "triangles": 100,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.037",
+    "owner": "S01-BL03",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -255.9610366821289,
+      10.887500051675097,
+      -199.99999999999997
+    ],
+    "triangles": 864,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.038",
+    "owner": "S01-BL03",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -240.38500104631692,
+      3.857499859961015,
+      -199.99999999999997
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.039",
+    "owner": "S01-BL04-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -150.0,
+      0.9372000071120314,
+      -204.98575546911783
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.040",
+    "owner": "S01-BL04-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -137.99999782017298,
+      0.9372000071120314,
+      -204.98575546911783
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.041",
+    "owner": "S01-BL04-CONTAINER-03",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -133.00000599452426,
+      0.9372000071120314,
+      -199.9857500195503
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.042",
+    "owner": "S01-BL04-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -146.99999945504322,
+      0.21250000406455777,
+      -197.9999950953892
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.043",
+    "owner": "S01-BL04-FLOOR-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -140.00000272478374,
+      0.21250000406455777,
+      -196.00000381469724
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.044",
+    "owner": "S01-BL04",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -124.38500182969229,
+      4.957500173311148,
+      -199.99999999999997
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.045",
+    "owner": "S01-BL04",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -143.99999891008648,
+      6.032500169905168,
+      -184.21250070844377
+    ],
+    "triangles": 599,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.046",
+    "owner": "S01-BL04",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -143.99999891008648,
+      4.957500173311148,
+      -215.72999954223633
+    ],
+    "triangles": 124,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.047",
+    "owner": "S01-BL04",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -143.99999891008648,
+      10.548750251265508,
+      -198.22500007493153
+    ],
+    "triangles": 1374,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.048",
+    "owner": "S01-BL04",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -163.61499599048068,
+      4.957500173311148,
+      -199.99999999999997
+    ],
+    "triangles": 196,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.049",
+    "owner": "S01-BL05-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -262.000002179827,
+      0.9372000071120314,
+      -128.98574620485306
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.050",
+    "owner": "S01-BL05-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -250.0,
+      0.9372000071120314,
+      -128.98574620485306
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.051",
+    "owner": "S01-BL05-CONTAINER-03",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -244.99999455043246,
+      0.9372000071120314,
+      -123.98575437920434
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.052",
+    "owner": "S01-BL05-CONTAINER-04",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -268.99999891008645,
+      0.9372000071120314,
+      -117.98575328929083
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.053",
+    "owner": "S01-BL05-CONTAINER-05",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -243.0000032697405,
+      0.9372000071120314,
+      -116.98574402502604
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.054",
+    "owner": "S01-BL05-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -258.9999880109514,
+      0.21250000406455777,
+      -121.99999945504324
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.055",
+    "owner": "S01-BL05-FLOOR-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -251.99999128069194,
+      0.21250000406455777,
+      -119.99999455043246
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.056",
+    "owner": "S01-BL05",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -228.3850048269544,
+      4.957500173311148,
+      -124.00000095367432
+    ],
+    "triangles": 324,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.057",
+    "owner": "S01-BL05",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -256.0000079018729,
+      6.032500169905168,
+      -104.19250386101858
+    ],
+    "triangles": 673,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.058",
+    "owner": "S01-BL05",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -256.0000079018729,
+      4.957500173311148,
+      -143.73000860214233
+    ],
+    "triangles": 124,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.059",
+    "owner": "S01-BL05",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -256.0000087533678,
+      11.668750051675097,
+      -124.00000095367432
+    ],
+    "triangles": 1328,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.060",
+    "owner": "S01-BL05",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -283.61499054091314,
+      4.957500173311148,
+      -124.00000095367432
+    ],
+    "triangles": 324,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.061",
+    "owner": "S01-BL06-CONTAINER-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -137.99999782017298,
+      0.9372000071120314,
+      -119.01424889053615
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.062",
+    "owner": "S01-BL06-CONTAINER-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -150.0,
+      0.9372000071120314,
+      -119.01424889053615
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.063",
+    "owner": "S01-BL06-CONTAINER-03",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -155.0000054495675,
+      0.9372000071120314,
+      -124.01425434010369
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.064",
+    "owner": "S01-BL06-CONTAINER-04",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -131.0000010899135,
+      0.9372000071120314,
+      -130.0142554300172
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.065",
+    "owner": "S01-BL06-CONTAINER-05",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -156.99999673025945,
+      0.9372000071120314,
+      -131.01425107036317
+    ],
+    "triangles": 152,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.066",
+    "owner": "S01-BL06-FLOOR-01",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -140.99999836512973,
+      0.21250000406455777,
+      -125.99999564034597
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.067",
+    "owner": "S01-BL06-FLOOR-02",
+    "visibilityGroup": "loot",
+    "centerStuds": [
+      -147.9999950953892,
+      0.21250000406455777,
+      -128.00000054495675
+    ],
+    "triangles": 64,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.068",
+    "owner": "S01-BL06",
+    "visibilityGroup": "EastWall",
+    "centerStuds": [
+      -171.61499517304554,
+      4.957500173311148,
+      -124.00000095367432
+    ],
+    "triangles": 324,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.069",
+    "owner": "S01-BL06",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -143.99999891008648,
+      6.032500169905168,
+      -143.80750826426913
+    ],
+    "triangles": 677,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.070",
+    "owner": "S01-BL06",
+    "visibilityGroup": "RearWall",
+    "centerStuds": [
+      -143.99999891008648,
+      4.957500173311148,
+      -104.2700001171657
+    ],
+    "triangles": 124,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.071",
+    "owner": "S01-BL06",
+    "visibilityGroup": "roof",
+    "centerStuds": [
+      -143.99999891008648,
+      11.668750051675097,
+      -124.00000776563371
+    ],
+    "triangles": 1420,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.072",
+    "owner": "S01-BL06",
+    "visibilityGroup": "WestWall",
+    "centerStuds": [
+      -116.38500264712741,
+      4.957500173311148,
+      -124.00001117161341
+    ],
+    "triangles": 324,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.073",
+    "owner": "S01-ORE-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -55.917409913880476,
+      1.1366392352751322,
+      -200.64714274236132
+    ],
+    "triangles": 1092,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.074",
+    "owner": "S01-ORE-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -232.28392537151063,
+      1.1366392352751322,
+      -231.80175561990055
+    ],
+    "triangles": 1076,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.075",
+    "owner": "S01-SCRAP-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -263.93737750394,
+      1.2199999864346212,
+      -167.4171639340264
+    ],
+    "triangles": 508,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.076",
+    "owner": "S01-SCRAP-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -87.814554891416,
+      1.2199999864346212,
+      -295.9497581635202
+    ],
+    "triangles": 470,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.077",
+    "owner": "S01-SCRAP-03",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -344.7090970618384,
+      1.2199999864346212,
+      -183.57745515448704
+    ],
+    "triangles": 540,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.078",
+    "owner": "S01-SCRAP-04",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -119.66994819896561,
+      1.2199999864346212,
+      -71.52137096439088
+    ],
+    "triangles": 528,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.079",
+    "owner": "S01-SCRAP-05",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -327.7100976024355,
+      1.2199999864346212,
+      -312.2651788805212
+    ],
+    "triangles": 478,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.080",
+    "owner": "S01-STONE-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -215.88875193681034,
+      1.1366392352751322,
+      -231.97501099535395
+    ],
+    "triangles": 1118,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.081",
+    "owner": "S01-STONE-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -296.7065133154392,
+      1.1366392352751322,
+      -295.38467952183316
+    ],
+    "triangles": 1110,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.082",
+    "owner": "S01-STONE-03",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -104.41902088267462,
+      1.1366392352751322,
+      -199.42536960755075
+    ],
+    "triangles": 1104,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.083",
+    "owner": "S01-WOOD-01",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -183.8001123496464,
+      7.249453979810433,
+      -56.11410460301808
+    ],
+    "triangles": 1680,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.084",
+    "owner": "S01-WOOD-02",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -231.8426681416375,
+      7.211462830725524,
+      -72.15719414608819
+    ],
+    "triangles": 1782,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.085",
+    "owner": "S01-WOOD-03",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -343.52472743817737,
+      7.066132231349391,
+      -312.1602324502809
+    ],
+    "triangles": 1742,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.086",
+    "owner": "S01-WOOD-04",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -295.9599633302007,
+      7.420969751131321,
+      -56.01402414696557
+    ],
+    "triangles": 1766,
+    "material": "District shared PBR",
+    "channels": {
+      "ColorMap": "pbr.S01.I1",
+      "NormalMap": "pbr.S01.I2",
+      "RoughnessMap": "pbr.S01.I3",
+      "MetalnessMap": "pbr.S01.I4"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.087",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -199.99999999999997,
+      12.790000012942722,
+      -203.000014594623
+    ],
+    "triangles": 120,
+    "material": "light",
+    "channels": {
+      "ColorMap": "pbr.S01.I5",
+      "NormalMap": "pbr.S01.I6",
+      "RoughnessMap": "pbr.S01.I7",
+      "MetalnessMap": "pbr.S01.I8"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.088",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -200.3531115395682,
+      0.01800000068864652,
+      -184.25444875444683
+    ],
+    "triangles": 576,
+    "material": "soil",
+    "channels": {
+      "ColorMap": "pbr.S01.I9",
+      "NormalMap": "pbr.S01.I10",
+      "RoughnessMap": "pbr.S01.I11",
+      "MetalnessMap": "pbr.S01.I12"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.089",
+    "owner": "streets",
+    "visibilityGroup": "static",
+    "centerStuds": [
+      -163.43840190342493,
+      2.1538284673754653,
+      -179.96000477245872
+    ],
+    "triangles": 3736,
+    "material": "HERO • Market Street",
+    "channels": {
+      "ColorMap": "pbr.S01.I13",
+      "NormalMap": "pbr.S01.I14",
+      "RoughnessMap": "pbr.S01.I15",
+      "MetalnessMap": "pbr.S01.I16"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  },
+  {
+    "key": "district.S01.far.090",
+    "owner": "S01-BL04",
+    "visibilityGroup": "FrontWall",
+    "centerStuds": [
+      -144.37898227146692,
+      4.925521236977406,
+      -181.70250313622608
+    ],
+    "triangles": 1976,
+    "material": "HERO • Market Street",
+    "channels": {
+      "ColorMap": "pbr.S01.I13",
+      "NormalMap": "pbr.S01.I14",
+      "RoughnessMap": "pbr.S01.I15",
+      "MetalnessMap": "pbr.S01.I16"
+    },
+    "visualCanCollide": false,
+    "visualCanQuery": false,
+    "visualCanTouch": false
+  }
+]

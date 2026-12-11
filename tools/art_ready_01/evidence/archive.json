@@ -1,0 +1,11 @@
+{
+  "package": "ART-READY-01-FINAL-REVIEW.zip",
+  "sha256": "ec796fff3314d7e20c6a75612f15840b7125d9c21d1d7f91694035757b275481",
+  "entries": 290,
+  "verifiedSourceLock": "8aed3b8fbcb3926dc8db136d398da72498c15212b0bbe988147f83f5781e8345",
+  "externalInputLocations": {
+    "modelPackets": "ART-READY-01-FINAL-REVIEW.zip / kit/{normal,hero}/models",
+    "originals": "ART-READY-01/production-originals/ + asset-mapping/source-files.json",
+    "inputs": "B fd797b569da56afe4ec4040d5a33af0e23e642d1 / C 427d53d48b9bd80835335cc2cea3dc5d2e16c5ae / D 1e52268eecdd7a628652e8af79273645b446e83e"
+  }
+}

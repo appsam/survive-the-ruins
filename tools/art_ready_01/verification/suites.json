@@ -1,0 +1,298 @@
+[
+  {
+    "name": "generate-data",
+    "args": [
+      "python3",
+      "tools/generate_data.py",
+      "--check"
+    ]
+  },
+  {
+    "name": "rojo-build",
+    "args": [
+      "rojo",
+      "build",
+      "default.project.json",
+      "-o",
+      "$BASE"
+    ]
+  },
+  {
+    "name": "compile-sources",
+    "args": [
+      "$COMPILE_FROZEN"
+    ]
+  },
+  {
+    "name": "content02-check_economy",
+    "args": [
+      "python3",
+      "tests/unit/content02/check_economy.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "core01-check_data",
+    "args": [
+      "python3",
+      "tests/unit/core01/check_data.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "core02-check_place",
+    "args": [
+      "python3",
+      "tests/unit/core02/check_place.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "core03-check_place",
+    "args": [
+      "python3",
+      "tests/unit/core03/check_place.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "core04-check_inventory",
+    "args": [
+      "python3",
+      "tests/unit/core04/check_inventory.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "core05-check_save",
+    "args": [
+      "python3",
+      "tests/unit/core05/check_save.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "core06-check_base",
+    "args": [
+      "python3",
+      "tests/unit/core06/check_base.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto01-check_proto",
+    "args": [
+      "python3",
+      "tests/unit/proto01/check_proto.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto02-check_enemy",
+    "args": [
+      "python3",
+      "tests/unit/proto02/check_enemy.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto03-check_resources",
+    "args": [
+      "python3",
+      "tests/unit/proto03/check_resources.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto04-check_crafting",
+    "args": [
+      "python3",
+      "tests/unit/proto04/check_crafting.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto05-check_power",
+    "args": [
+      "python3",
+      "tests/unit/proto05/check_power.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto06-check_robot",
+    "args": [
+      "python3",
+      "tests/unit/proto06/check_robot.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto08-check_client",
+    "args": [
+      "python3",
+      "tests/unit/proto08/check_client.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto09-check_death",
+    "args": [
+      "python3",
+      "tests/unit/proto09/check_death.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto10-check_slice",
+    "args": [
+      "python3",
+      "tests/unit/proto10/check_slice.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto_integration-check_integration",
+    "args": [
+      "python3",
+      "tests/unit/proto_integration/check_integration.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto_ports-check_ports",
+    "args": [
+      "python3",
+      "tests/unit/proto_ports/check_ports.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "review_fix01-check_review",
+    "args": [
+      "python3",
+      "tests/unit/review_fix01/check_review.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "review_fix02-check_review",
+    "args": [
+      "python3",
+      "tests/unit/review_fix02/check_review.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "review_fix03-check_review",
+    "args": [
+      "python3",
+      "tests/unit/review_fix03/check_review.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto07-check_asset",
+    "args": [
+      "python3",
+      "tests/integration/proto07/check_asset.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "content04-check_map",
+    "args": [
+      "python3",
+      "tests/integration/content04/check_map.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "content05-art_cache_check",
+    "args": [
+      "python3",
+      "tests/integration/content05/art_cache_check.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "content05-art_check",
+    "args": [
+      "python3",
+      "tests/integration/content05/art_check.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "content05-feedback_check",
+    "args": [
+      "python3",
+      "tests/integration/content05/feedback_check.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "content05-ui_check",
+    "args": [
+      "python3",
+      "tests/integration/content05/ui_check.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "content06-check_host",
+    "args": [
+      "python3",
+      "tests/integration/content06/check_host.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto10_mobile-check_client",
+    "args": [
+      "python3",
+      "tests/integration/proto10_mobile/check_client.py",
+      "$PLACE"
+    ]
+  },
+  {
+    "name": "proto10_mobile-check_trace",
+    "args": [
+      "python3",
+      "tests/integration/proto10_mobile/check_trace.py"
+    ]
+  },
+  {
+    "name": "ui_redesign_localization-check_catalog",
+    "args": [
+      "python3",
+      "tests/unit/ui_redesign_localization/check_catalog.py"
+    ]
+  },
+  {
+    "name": "ui_implement01-telemetry_spec",
+    "args": [
+      "luau",
+      "tests/unit/ui_implement01/telemetry_spec.luau"
+    ]
+  },
+  {
+    "name": "ui_redesign_localization-recovery_spec",
+    "args": [
+      "luau",
+      "tests/unit/ui_redesign_localization/recovery_spec.luau"
+    ]
+  },
+  {
+    "name": "ui_implement01-rojo-mirror",
+    "args": [
+      "python3",
+      "-c",
+      "from pathlib import Path; import runpy, sys; runpy.run_path(\"tests/unit/core02/check_place.py\")[\"main\"](*(Path(s) for s in sys.argv[1:]))",
+      "$PLACE",
+      "tests/unit/ui_implement01/snapshot_confirmation_spec.luau",
+      "tests/unit/ui_implement01/view_changes_spec.luau",
+      "tests/unit/ui_implement01_r01/meter_freshness_spec.luau"
+    ]
+  }
+]

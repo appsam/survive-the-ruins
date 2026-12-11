@@ -1,0 +1,409 @@
+[
+  {
+    "test": "generate-data",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tools/generate_data.py",
+      "--check"
+    ],
+    "usesPlace": false,
+    "typeReceipt": false
+  },
+  {
+    "test": "rojo-build",
+    "exit": 0,
+    "args": [
+      "rojo",
+      "build",
+      "default.project.json",
+      "-o",
+      "$BASE"
+    ],
+    "usesPlace": false,
+    "typeReceipt": false
+  },
+  {
+    "test": "compile-sources",
+    "exit": 0,
+    "args": [
+      "$COMPILE_FROZEN"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "content02-check_economy",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/content02/check_economy.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "core01-check_data",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/core01/check_data.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "core02-check_place",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/core02/check_place.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "core03-check_place",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/core03/check_place.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "core04-check_inventory",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/core04/check_inventory.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "core05-check_save",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/core05/check_save.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "core06-check_base",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/core06/check_base.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto01-check_proto",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto01/check_proto.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto02-check_enemy",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto02/check_enemy.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto03-check_resources",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto03/check_resources.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto04-check_crafting",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto04/check_crafting.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto05-check_power",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto05/check_power.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto06-check_robot",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto06/check_robot.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto08-check_client",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto08/check_client.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto09-check_death",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto09/check_death.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto10-check_slice",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto10/check_slice.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto_integration-check_integration",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto_integration/check_integration.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto_ports-check_ports",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/proto_ports/check_ports.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "review_fix01-check_review",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/review_fix01/check_review.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "review_fix02-check_review",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/review_fix02/check_review.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "review_fix03-check_review",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/review_fix03/check_review.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto07-check_asset",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/proto07/check_asset.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "content04-check_map",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/content04/check_map.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "content05-art_cache_check",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/content05/art_cache_check.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "content05-art_check",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/content05/art_check.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "content05-feedback_check",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/content05/feedback_check.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "content05-ui_check",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/content05/ui_check.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": false
+  },
+  {
+    "test": "content06-check_host",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/content06/check_host.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto10_mobile-check_client",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/proto10_mobile/check_client.py",
+      "$PLACE"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  },
+  {
+    "test": "proto10_mobile-check_trace",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/integration/proto10_mobile/check_trace.py"
+    ],
+    "usesPlace": false,
+    "typeReceipt": false
+  },
+  {
+    "test": "ui_redesign_localization-check_catalog",
+    "exit": 0,
+    "args": [
+      "python3",
+      "tests/unit/ui_redesign_localization/check_catalog.py"
+    ],
+    "usesPlace": false,
+    "typeReceipt": false
+  },
+  {
+    "test": "ui_implement01-telemetry_spec",
+    "exit": 0,
+    "args": [
+      "luau",
+      "tests/unit/ui_implement01/telemetry_spec.luau"
+    ],
+    "usesPlace": false,
+    "typeReceipt": false
+  },
+  {
+    "test": "ui_redesign_localization-recovery_spec",
+    "exit": 0,
+    "args": [
+      "luau",
+      "tests/unit/ui_redesign_localization/recovery_spec.luau"
+    ],
+    "usesPlace": false,
+    "typeReceipt": false
+  },
+  {
+    "test": "ui_implement01-rojo-mirror",
+    "exit": 0,
+    "args": [
+      "python3",
+      "-c",
+      "from pathlib import Path; import runpy, sys; runpy.run_path(\"tests/unit/core02/check_place.py\")[\"main\"](*(Path(s) for s in sys.argv[1:]))",
+      "$PLACE",
+      "tests/unit/ui_implement01/snapshot_confirmation_spec.luau",
+      "tests/unit/ui_implement01/view_changes_spec.luau",
+      "tests/unit/ui_implement01_r01/meter_freshness_spec.luau"
+    ],
+    "usesPlace": true,
+    "typeReceipt": true
+  }
+]

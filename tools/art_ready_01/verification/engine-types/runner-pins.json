@@ -1,0 +1,9 @@
+{
+  "tests/unit/core02/check_place.py": "d6e774666dfe3a07ba17cd9529b9b5c040f073995c61e098e333159a1821621e",
+  "tests/integration/content06/check_host.py": "e8094009fb86ac7d3581549c1e0207853d72b6a734898fd543ad34fd6615b915",
+  "tests/unit/core02/FakePorts.luau": "7f25c87c0664b5df6acba64bec27e30c8b2ebb51768a9a46c00f0a63f5431abe",
+  "tests/unit/core02/run.luau": "44f8d314f2eabef5350cf52b4ba35b3bd0801a6beda9ef9b29b37045d0e1b220",
+  "tests/unit/proto06/robot_spec.luau": "104f9ffaf72b605c655523405f9f92ef76b2656ba769b329f5d09b1aa68dbbc0",
+  "tests/integration/content03/repair_overlay.luau": "f12904b98b6d0709725bffcb35bab4154e243c0fc3c65c156ff29bae41a93aac",
+  "tests/integration/content06/account.luau": "315529a424898e0ff6dd422584c0c2ab1c50f3f7d936f1662e3338ad19bf1d1d"
+}

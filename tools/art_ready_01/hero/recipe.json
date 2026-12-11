@@ -1,0 +1,79 @@
+{
+  "models": [
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/HeroSceneSelector",
+      "file": "hero/models/HeroSceneSelector.rbxmx",
+      "replace": false,
+      "tail": null
+    },
+    {
+      "target": "/ServerScriptService/Server/MobileFixture",
+      "file": "hero/models/MobileFixture.rbxmx",
+      "replace": false,
+      "tail": null
+    },
+    {
+      "target": "/ServerScriptService/Server/EngineFixture",
+      "file": "hero/models/EngineFixture.rbxmx",
+      "replace": false,
+      "tail": null
+    }
+  ],
+  "sources": [
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Client/Bootstrap",
+      "file": "hero/scripts/StarterPlayer/StarterPlayerScripts/Client/Bootstrap.client.luau",
+      "replacesSHA256": "dcf5b5f3deadb0a332d9b6191adbb6a0ba072c9b995b564cbd6bd8e72c40c74e"
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/HeroSceneSelector",
+      "file": "hero/scripts/StarterPlayer/StarterPlayerScripts/HeroSceneSelector.client.luau",
+      "replacesSHA256": null
+    },
+    {
+      "target": "/ServerScriptService/Server/Main",
+      "file": "hero/scripts/ServerScriptService/Server/Main.server.luau",
+      "replacesSHA256": "ce42afdbbb7b9ed469af4e576272b08b81ed71c8344c0e64d4f6728de40c1b49"
+    },
+    {
+      "target": "/ServerScriptService/Server/MobileFixture",
+      "file": "hero/scripts/ServerScriptService/Server/MobileFixture.luau",
+      "replacesSHA256": null
+    },
+    {
+      "target": "/ServerScriptService/Server/EngineFixture",
+      "file": "hero/scripts/ServerScriptService/Server/EngineFixture.luau",
+      "replacesSHA256": null
+    }
+  ],
+  "attributes": {},
+  "order": {
+    "": [
+      "ReplicatedStorage",
+      "ServerStorage",
+      "StarterPlayer",
+      "@SharedStrings",
+      "ServerScriptService"
+    ],
+    "/StarterPlayer/StarterPlayerScripts": [
+      "Client",
+      "Art02Environment",
+      "HeroWorkwear",
+      "HeroSceneSelector"
+    ],
+    "/ServerScriptService/Server": [
+      "Main",
+      "bootstrap",
+      "config",
+      "network",
+      "persistence",
+      "security",
+      "services",
+      "simulation",
+      "state",
+      "MobileFixture",
+      "EngineFixture"
+    ]
+  },
+  "tails": {}
+}

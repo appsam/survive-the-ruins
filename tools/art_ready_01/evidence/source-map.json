@@ -1,0 +1,1376 @@
+{
+  "profiles": {
+    "normal": {
+      "placeSHA256": "a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121",
+      "sources": [
+        {
+          "instance": "/ReplicatedStorage/Shared/definitions/ContentDisplay",
+          "source": "base/src/shared/definitions/ContentDisplay.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "44189942c4a7ff36932204a48d6111866f2ccf8635801060d3bc2d148f3fea84",
+          "executedSourceSHA256": "44189942c4a7ff36932204a48d6111866f2ccf8635801060d3bc2d148f3fea84"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/protocols/GameplayView",
+          "source": "base/src/shared/protocols/GameplayView.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "d64515fc5ac4f945f0cfc907e145d7d18b6c93b3a99b8b82bf68beda0dd11617",
+          "executedSourceSHA256": "d64515fc5ac4f945f0cfc907e145d7d18b6c93b3a99b8b82bf68beda0dd11617"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/protocols/Protocol",
+          "source": "base/src/shared/protocols/Protocol.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "c3b9f336541a9f8b5cb5a08c08a689b3c64d92004a836372b600f485aa0f52b1",
+          "executedSourceSHA256": "c3b9f336541a9f8b5cb5a08c08a689b3c64d92004a836372b600f485aa0f52b1"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/types/Ids",
+          "source": "base/src/shared/types/Ids.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ad039b121c90b34dba8b030cf3a62ab097db56ad3f3b3d73084c12b4335700ed",
+          "executedSourceSHA256": "ad039b121c90b34dba8b030cf3a62ab097db56ad3f3b3d73084c12b4335700ed"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/types/State",
+          "source": "base/src/shared/types/State.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "eb4ff6d8d23f727ef7c152204d21716e89ac1e979cdb3537e92ec3d5fb73d9dd",
+          "executedSourceSHA256": "eb4ff6d8d23f727ef7c152204d21716e89ac1e979cdb3537e92ec3d5fb73d9dd"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/utils/Value",
+          "source": "base/src/shared/utils/Value.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "d83f5b51823ca7e5c3bf0658eba546aa37eea3440082bea4e311ff09bc40c398",
+          "executedSourceSHA256": "d83f5b51823ca7e5c3bf0658eba546aa37eea3440082bea4e311ff09bc40c398"
+        },
+        {
+          "instance": "/ServerScriptService/Server/Main",
+          "source": "base/src/server/Main.server.luau",
+          "className": "Script",
+          "inputSHA256": "ce42afdbbb7b9ed469af4e576272b08b81ed71c8344c0e64d4f6728de40c1b49",
+          "executedSourceSHA256": "ce42afdbbb7b9ed469af4e576272b08b81ed71c8344c0e64d4f6728de40c1b49"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/Environment",
+          "source": "base/src/server/bootstrap/Environment.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "57f6142a0b75d4f42bf9a2a68e2ecd2e273c897749dcdf7298c0c440d4c0d34a",
+          "executedSourceSHA256": "57f6142a0b75d4f42bf9a2a68e2ecd2e273c897749dcdf7298c0c440d4c0d34a"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/LocalReviveMock",
+          "source": "base/src/server/bootstrap/LocalReviveMock.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "871ce313679444ea7a99747d408924b3d417b746f1b302b2a28f68e5e550de91",
+          "executedSourceSHA256": "871ce313679444ea7a99747d408924b3d417b746f1b302b2a28f68e5e550de91"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/LocalStart",
+          "source": "base/src/server/bootstrap/LocalStart.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "37d8fff54535bd52d42f8b117a8d6b455f34da273c49c7d74c985dbec9f2c1f1",
+          "executedSourceSHA256": "37d8fff54535bd52d42f8b117a8d6b455f34da273c49c7d74c985dbec9f2c1f1"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/ServerSession",
+          "source": "base/src/server/bootstrap/ServerSession.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "dbbd9b7e4b760e224a119761c16f05cd55051dad28008ecb72394f441efc79e7",
+          "executedSourceSHA256": "dbbd9b7e4b760e224a119761c16f05cd55051dad28008ecb72394f441efc79e7"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/VerticalView",
+          "source": "base/src/server/bootstrap/VerticalView.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "594f30a4f4ed0408376d55df9b4afb9eab075632d1b3edb499ec2cd01d977b89",
+          "executedSourceSHA256": "594f30a4f4ed0408376d55df9b4afb9eab075632d1b3edb499ec2cd01d977b89"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/VerticalWorld",
+          "source": "base/src/server/bootstrap/VerticalWorld.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "01b97a0092f1fd14fe42cfb5c06b5b0e5820b3ba4e1b1a6953bc9035bcb57beb",
+          "executedSourceSHA256": "01b97a0092f1fd14fe42cfb5c06b5b0e5820b3ba4e1b1a6953bc9035bcb57beb"
+        },
+        {
+          "instance": "/ServerScriptService/Server/config/RuntimeData",
+          "source": "base/src/server/config/RuntimeData.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "0b497313e90ac2113310f770c3122b127bd5bd19fc51c17c183db266a339f253",
+          "executedSourceSHA256": "0b497313e90ac2113310f770c3122b127bd5bd19fc51c17c183db266a339f253"
+        },
+        {
+          "instance": "/ServerScriptService/Server/network/CommandRouter",
+          "source": "base/src/server/network/CommandRouter.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ea7b94bf0edd993e8b932bb34e3c0620a01761a601f984c568820797dd0a567e",
+          "executedSourceSHA256": "ea7b94bf0edd993e8b932bb34e3c0620a01761a601f984c568820797dd0a567e"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/Codec",
+          "source": "base/src/server/persistence/Codec.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "8fa42228d22a67927f252ec87969bef18f9887981ab73bb451122ad0cb331611",
+          "executedSourceSHA256": "8fa42228d22a67927f252ec87969bef18f9887981ab73bb451122ad0cb331611"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/DataStorePort",
+          "source": "base/src/server/persistence/DataStorePort.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "51b871955ff62c77ef790442301669a66db934ab3d0a7a04e7cd552ca8d553e0",
+          "executedSourceSHA256": "51b871955ff62c77ef790442301669a66db934ab3d0a7a04e7cd552ca8d553e0"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/DevDataStore",
+          "source": "base/src/server/persistence/DevDataStore.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "bb13d73d00334b89c73800a8741526ad32ce61cb0565ce7ee13022be464d8ffa",
+          "executedSourceSHA256": "bb13d73d00334b89c73800a8741526ad32ce61cb0565ce7ee13022be464d8ffa"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/DurableOperations",
+          "source": "base/src/server/persistence/DurableOperations.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "0d88a76cba75f5b8635aed66878c5432fc3f16d445b2f464c9333bfffe079559",
+          "executedSourceSHA256": "0d88a76cba75f5b8635aed66878c5432fc3f16d445b2f464c9333bfffe079559"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/InventorySnapshot",
+          "source": "base/src/server/persistence/InventorySnapshot.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "e0a71ddaa7e16c9e19bee21c2bf1505221d2d7557c2dbc43f7e885328e2bf017",
+          "executedSourceSHA256": "e0a71ddaa7e16c9e19bee21c2bf1505221d2d7557c2dbc43f7e885328e2bf017"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/MemoryDataStore",
+          "source": "base/src/server/persistence/MemoryDataStore.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "78f7b790dc5d6085009f0846f256f67494db62982b377abbfc53d45e647294d9",
+          "executedSourceSHA256": "78f7b790dc5d6085009f0846f256f67494db62982b377abbfc53d45e647294d9"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/ReceiptPort",
+          "source": "base/src/server/persistence/ReceiptPort.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "580b6689478be90df1e21f23d883197475e5a4b2b75e8197ae51085ff97e0c56",
+          "executedSourceSHA256": "580b6689478be90df1e21f23d883197475e5a4b2b75e8197ae51085ff97e0c56"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/SaveCapture",
+          "source": "base/src/server/persistence/SaveCapture.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "77e177abd2b63127a95cc903577e4d2dc46e139db7388c0a06255b3102663031",
+          "executedSourceSHA256": "77e177abd2b63127a95cc903577e4d2dc46e139db7388c0a06255b3102663031"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/SaveSchema",
+          "source": "base/src/server/persistence/SaveSchema.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "03b76e5d267f3f48c90d5df833ab3d8dcbb5de76f85a32fe08b4cbee043682da",
+          "executedSourceSHA256": "03b76e5d267f3f48c90d5df833ab3d8dcbb5de76f85a32fe08b4cbee043682da"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/Sha256",
+          "source": "base/src/server/persistence/Sha256.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "0b1dee6d9b2a39ed9ecebbafbba0c9d734694a4b7c0de65513a2a114dc8966fb",
+          "executedSourceSHA256": "0b1dee6d9b2a39ed9ecebbafbba0c9d734694a4b7c0de65513a2a114dc8966fb"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/WorldSession",
+          "source": "base/src/server/persistence/WorldSession.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "9880dbbdf9401a9f013cb6781ee3e6c97ee999bed6f20ae8d6c4ced600703803",
+          "executedSourceSHA256": "9880dbbdf9401a9f013cb6781ee3e6c97ee999bed6f20ae8d6c4ced600703803"
+        },
+        {
+          "instance": "/ServerScriptService/Server/security/CommandSchema",
+          "source": "base/src/server/security/CommandSchema.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "5d124a448d3f125548135b9284624e5aaf966758ad76a18a0d18237f0986980a",
+          "executedSourceSHA256": "5d124a448d3f125548135b9284624e5aaf966758ad76a18a0d18237f0986980a"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/BuildingService",
+          "source": "base/src/server/services/BuildingService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "035a773ca10a5652312527cd55e25f0a8202af7dc4f9b7291d1d4b2d8fc50ab2",
+          "executedSourceSHA256": "035a773ca10a5652312527cd55e25f0a8202af7dc4f9b7291d1d4b2d8fc50ab2"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/CombatService",
+          "source": "base/src/server/services/CombatService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "466b03c12f2039a1bac52c11bab867c29294f695ad112f064242a5da8f46e003",
+          "executedSourceSHA256": "466b03c12f2039a1bac52c11bab867c29294f695ad112f064242a5da8f46e003"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/CraftingService",
+          "source": "base/src/server/services/CraftingService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "b482c5cc36d4b93885a49b68ae5ff5450b352e280625544d52a09a44beae63a0",
+          "executedSourceSHA256": "b482c5cc36d4b93885a49b68ae5ff5450b352e280625544d52a09a44beae63a0"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/EnemyService",
+          "source": "base/src/server/services/EnemyService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "4d185686d267f54b11fb71efc6598af37a8e5c191de2daa70ab1796b0b5d94dc",
+          "executedSourceSHA256": "4d185686d267f54b11fb71efc6598af37a8e5c191de2daa70ab1796b0b5d94dc"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/InventoryService",
+          "source": "base/src/server/services/InventoryService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "24b14bcff2b9d7742789fbb5100edb2c5aefd4e816977225f049f0c4d1d291ad",
+          "executedSourceSHA256": "24b14bcff2b9d7742789fbb5100edb2c5aefd4e816977225f049f0c4d1d291ad"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/MonetizationService",
+          "source": "base/src/server/services/MonetizationService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "bfd5919c652a9863c0867266c817efac5eece647c8898d1ebc324f1d7b576fa5",
+          "executedSourceSHA256": "bfd5919c652a9863c0867266c817efac5eece647c8898d1ebc324f1d7b576fa5"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/PlayerService",
+          "source": "base/src/server/services/PlayerService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "e1b4a60d4248ec1925a9605e13284703ca4971eadc1a39843a2bc2d3584d27f1",
+          "executedSourceSHA256": "e1b4a60d4248ec1925a9605e13284703ca4971eadc1a39843a2bc2d3584d27f1"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/PowerService",
+          "source": "base/src/server/services/PowerService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "d88ea2b72f3090a638de6b8cc35ea00d37fe5fe4c489b7a2c0b180b0d4d35587",
+          "executedSourceSHA256": "d88ea2b72f3090a638de6b8cc35ea00d37fe5fe4c489b7a2c0b180b0d4d35587"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/ResourceService",
+          "source": "base/src/server/services/ResourceService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "15457376a8bf42be0900285baea0789f55ebd34262371a5a03521475cf2ac144",
+          "executedSourceSHA256": "15457376a8bf42be0900285baea0789f55ebd34262371a5a03521475cf2ac144"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/RobotService",
+          "source": "base/src/server/services/RobotService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "9cc2a23778b7e19ba35256e6939917777a96da00f83b149cca399c34cca53474",
+          "executedSourceSHA256": "9cc2a23778b7e19ba35256e6939917777a96da00f83b149cca399c34cca53474"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/SaveService",
+          "source": "base/src/server/services/SaveService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "2dd63a4825fd8c0d7f63bd7facede3323fced60ec2b3fda9ce5c817e40020ea9",
+          "executedSourceSHA256": "2dd63a4825fd8c0d7f63bd7facede3323fced60ec2b3fda9ce5c817e40020ea9"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/WorldService",
+          "source": "base/src/server/services/WorldService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "38341183f1f34306213271bc8d8eab49e587f95dc637aa4b79bc2e790b73adbc",
+          "executedSourceSHA256": "38341183f1f34306213271bc8d8eab49e587f95dc637aa4b79bc2e790b73adbc"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/DropExpiry",
+          "source": "base/src/server/simulation/DropExpiry.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "145fd9baafda20c98a9f5f435311aa5a02f913e8caee3da44915e808328d1c23",
+          "executedSourceSHA256": "145fd9baafda20c98a9f5f435311aa5a02f913e8caee3da44915e808328d1c23"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/NavigationGeometry",
+          "source": "base/src/server/simulation/NavigationGeometry.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "4a0f817e2471e76c422b15375aa5fdc5cbf67f1fb15d660d6cad0ae89e86af48",
+          "executedSourceSHA256": "4a0f817e2471e76c422b15375aa5fdc5cbf67f1fb15d660d6cad0ae89e86af48"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/PathQueue",
+          "source": "base/src/server/simulation/PathQueue.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ff4908cf991b4b825c5ffc3cbc573d1c9277272c4cf0f9282ddf43f85fa197a0",
+          "executedSourceSHA256": "ff4908cf991b4b825c5ffc3cbc573d1c9277272c4cf0f9282ddf43f85fa197a0"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/Regions",
+          "source": "base/src/server/simulation/Regions.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "53130918b07f375a251c34b7bbdfb9b608b6f9202e1079685f755225fefaee5a",
+          "executedSourceSHA256": "53130918b07f375a251c34b7bbdfb9b608b6f9202e1079685f755225fefaee5a"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/SimulationScheduler",
+          "source": "base/src/server/simulation/SimulationScheduler.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "12bab057e6d2317648067820143a2c74c8db8b5f5e5da08a22a2af2c24054e00",
+          "executedSourceSHA256": "12bab057e6d2317648067820143a2c74c8db8b5f5e5da08a22a2af2c24054e00"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/SpatialIndex",
+          "source": "base/src/server/simulation/SpatialIndex.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "24dd97eaa51a6231d5bf3f66b3f79ef5975c6fc0a203b1c303dcff8345fe40c3",
+          "executedSourceSHA256": "24dd97eaa51a6231d5bf3f66b3f79ef5975c6fc0a203b1c303dcff8345fe40c3"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/WorldClock",
+          "source": "base/src/server/simulation/WorldClock.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "25db3bf4eca17aa0f1d1451f010d3f7640465b8263696b3af2b654dd7c3d3652",
+          "executedSourceSHA256": "25db3bf4eca17aa0f1d1451f010d3f7640465b8263696b3af2b654dd7c3d3652"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/AccountJournal",
+          "source": "base/src/server/state/AccountJournal.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "63cd56291bbdf01f5f58e1aa717fcf206ae91c0e985618fd3345363ae3b528e1",
+          "executedSourceSHA256": "63cd56291bbdf01f5f58e1aa717fcf206ae91c0e985618fd3345363ae3b528e1"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/ChangeSet",
+          "source": "base/src/server/state/ChangeSet.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "e7905cec732db1eead75b40eb57175ce84b08eac77fc6f05d714becc2daae214",
+          "executedSourceSHA256": "e7905cec732db1eead75b40eb57175ce84b08eac77fc6f05d714becc2daae214"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/Coordinator",
+          "source": "base/src/server/state/Coordinator.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "76ca895590b74d5154ecdbd59ee434c43a173a9dac96b3d00b1040758d5ab328",
+          "executedSourceSHA256": "76ca895590b74d5154ecdbd59ee434c43a173a9dac96b3d00b1040758d5ab328"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/PlanDraft",
+          "source": "base/src/server/state/PlanDraft.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "2941d8479e4ee80a8ca66fa7c604b04de874c3dac08475079d08fbc54a16d265",
+          "executedSourceSHA256": "2941d8479e4ee80a8ca66fa7c604b04de874c3dac08475079d08fbc54a16d265"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/ServerState",
+          "source": "base/src/server/state/ServerState.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "5d08f573a9240996a436ff391370ab8868a1f941e43fdbf8c9404d44379eb22e",
+          "executedSourceSHA256": "5d08f573a9240996a436ff391370ab8868a1f941e43fdbf8c9404d44379eb22e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/Bootstrap",
+          "source": "base/src/client/Bootstrap.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "dcf5b5f3deadb0a332d9b6191adbb6a0ba072c9b995b564cbd6bd8e72c40c74e",
+          "executedSourceSHA256": "dcf5b5f3deadb0a332d9b6191adbb6a0ba072c9b995b564cbd6bd8e72c40c74e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/ClientCommands",
+          "source": "base/src/client/ClientCommands.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "12060671bb75b1ee2b6640c619100576cd06425857163d2b74602a3904775ea1",
+          "executedSourceSHA256": "12060671bb75b1ee2b6640c619100576cd06425857163d2b74602a3904775ea1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/ClientState",
+          "source": "base/src/client/ClientState.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "199478c603201b07dff63366e68c3a031c0be41db4dac373ffff1b25f8fae9f9",
+          "executedSourceSHA256": "199478c603201b07dff63366e68c3a031c0be41db4dac373ffff1b25f8fae9f9"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/Projection",
+          "source": "base/src/client/Projection.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "967daddb12b34a81ee94df754e1e1fbb1557418c187ab7903493f2e9d0d157e7",
+          "executedSourceSHA256": "967daddb12b34a81ee94df754e1e1fbb1557418c187ab7903493f2e9d0d157e7"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/ViewChanges",
+          "source": "base/src/client/ViewChanges.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "66c32477ddb4774f73f07681413f98ba100dcd2516efcd035480997726bd9ea2",
+          "executedSourceSHA256": "66c32477ddb4774f73f07681413f98ba100dcd2516efcd035480997726bd9ea2"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/Atlas",
+          "source": "base/src/client/art/Atlas.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "08d8af8d13b31682e7e053ca880385e52785137f38c99f1c352b3e3e174c8988",
+          "executedSourceSHA256": "08d8af8d13b31682e7e053ca880385e52785137f38c99f1c352b3e3e174c8988"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "26108055616c51367826574b5fa88e3ec3018803abe13b3adc6a0ce87a2eed51",
+          "executedSourceSHA256": "26108055616c51367826574b5fa88e3ec3018803abe13b3adc6a0ce87a2eed51"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary/HeroSurface04",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary/HeroSurface04.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "00cf19aaa63e57c59e45b0ea43002527d4d7c0d8a40bda1f14cbe744264768aa",
+          "executedSourceSHA256": "00cf19aaa63e57c59e45b0ea43002527d4d7c0d8a40bda1f14cbe744264768aa"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/Motions",
+          "source": "base/src/client/art/Motions.json",
+          "className": "ModuleScript",
+          "inputSHA256": "b44ad8f2aea0e085410cb322c2e10612229849d88c88ab2929435744795d5c9c",
+          "executedSourceSHA256": "fc07fbb7033549b29c1cd83c7adc4e2131a3531dd346a39ecd13afc330b47b33"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/Scene",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/Scene.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "3ef5070bd7cfa46b349bc0a30492e28b5ef06c742816de2dc3061281f03a9ad1",
+          "executedSourceSHA256": "3ef5070bd7cfa46b349bc0a30492e28b5ef06c742816de2dc3061281f03a9ad1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlatePixels",
+          "source": "base/src/client/art/FieldPlatePixels.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "6b597f43b703e31cb3c94440f317781abd1d0bf221cbc4adcda76ee1b05d91d1",
+          "executedSourceSHA256": "6b597f43b703e31cb3c94440f317781abd1d0bf221cbc4adcda76ee1b05d91d1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/DetailPortrait",
+          "source": "base/src/client/art/DetailPortrait.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "1776511d4524206a1faccf5972c79495c1c78d0654157b262f346539d3b94996",
+          "executedSourceSHA256": "1776511d4524206a1faccf5972c79495c1c78d0654157b262f346539d3b94996"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/DetailRenderer",
+          "source": "base/src/client/art/DetailRenderer.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "e19bb5d93caa1bdd7418a9e735ccbfeccb855a18515d1fbc7160bd6ca3a8871e",
+          "executedSourceSHA256": "e19bb5d93caa1bdd7418a9e735ccbfeccb855a18515d1fbc7160bd6ca3a8871e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/feedback/CueRouting",
+          "source": "base/src/client/feedback/CueRouting.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "cbaa99b2b03e65b65eafe78027bcea4f8bac4c3755068acaf6d62b0cb764d8fa",
+          "executedSourceSHA256": "cbaa99b2b03e65b65eafe78027bcea4f8bac4c3755068acaf6d62b0cb764d8fa"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/feedback/Cues",
+          "source": "base/src/client/feedback/Cues.json",
+          "className": "ModuleScript",
+          "inputSHA256": "bb3d686244fa0e18c79016f00367262eb5007e7c414f3dc679e6226320d2d6b6",
+          "executedSourceSHA256": "592186e30aa6d5802ba8ad0395d55c80bb7e579d1e3afa40cd83f7eec4c6ceb5"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/feedback/Effects",
+          "source": "base/src/client/feedback/Effects.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "28ab62c5365f3aca13bfa0da4d8b3cce676d93460093d9f61290535c4c77f001",
+          "executedSourceSHA256": "28ab62c5365f3aca13bfa0da4d8b3cce676d93460093d9f61290535c4c77f001"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/Collection",
+          "source": "base/src/client/interface/Collection.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "62856767ec6dd04a06ecdecfcdc01e15909fe34b83e6e6f2f18640c728c2606f",
+          "executedSourceSHA256": "62856767ec6dd04a06ecdecfcdc01e15909fe34b83e6e6f2f18640c728c2606f"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/English",
+          "source": "base/src/client/interface/English.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "f3596bb1ea708a42fdd4be627014e443d5ba4cf84eb93dc06528fb5d25e6c1bd",
+          "executedSourceSHA256": "f3596bb1ea708a42fdd4be627014e443d5ba4cf84eb93dc06528fb5d25e6c1bd"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/EquipmentSheetModel",
+          "source": "base/src/client/interface/EquipmentSheetModel.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "34ff47d325a2e5325fc63f28ff49b02ee1ca70b8b2f4cd1cc7af971096bf0ce4",
+          "executedSourceSHA256": "34ff47d325a2e5325fc63f28ff49b02ee1ca70b8b2f4cd1cc7af971096bf0ce4"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/HudDials",
+          "source": "base/src/client/interface/HudDials.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "932aa1ffafa5441093d4ea76772be9fe8ec01068b066e1430af9c3497c55f6d3",
+          "executedSourceSHA256": "932aa1ffafa5441093d4ea76772be9fe8ec01068b066e1430af9c3497c55f6d3"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/ItemNames",
+          "source": "base/src/client/interface/ItemNames.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "8fb9ce4569a276f04485f77f6497205c973b1a463360aedc75cb4d153db07eeb",
+          "executedSourceSHA256": "8fb9ce4569a276f04485f77f6497205c973b1a463360aedc75cb4d153db07eeb"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/Journal",
+          "source": "base/src/client/interface/Journal.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "c676b3e50d770fa743c40c11dd50286f78531652067143dc3ebe98ab7fc8f320",
+          "executedSourceSHA256": "c676b3e50d770fa743c40c11dd50286f78531652067143dc3ebe98ab7fc8f320"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/RecoveryRights",
+          "source": "base/src/client/interface/RecoveryRights.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "b0ce8852c038ca6f0b487ab4a155627018426fc87eefdd419351819060742503",
+          "executedSourceSHA256": "b0ce8852c038ca6f0b487ab4a155627018426fc87eefdd419351819060742503"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/WorkshopTelemetry",
+          "source": "base/src/client/interface/WorkshopTelemetry.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "39cc0e5769873d2a0e11e882a44076d64d83c22d2178fca3c6438e746fed6642",
+          "executedSourceSHA256": "39cc0e5769873d2a0e11e882a44076d64d83c22d2178fca3c6438e746fed6642"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/LegacyKeys",
+          "source": "base/src/client/interface/localization/LegacyKeys.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "52dbb0789c80d1ffda17f94469a4ae7d96f1356e7b3d85ea21602e5cc5577223",
+          "executedSourceSHA256": "52dbb0789c80d1ffda17f94469a4ae7d96f1356e7b3d85ea21602e5cc5577223"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/Localization",
+          "source": "base/src/client/interface/localization/Localization.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "62a7a8d1e7adeb1db7d9a4fdf7ad51d7f0ae0732bec82cc3888ece08847ca109",
+          "executedSourceSHA256": "62a7a8d1e7adeb1db7d9a4fdf7ad51d7f0ae0732bec82cc3888ece08847ca109"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/de",
+          "source": "base/src/client/interface/localization/packs/de.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "efcf9b0f7ca8b42707b0ecd7b6e819bc9c3a5b90211bca50e564bbba922050ec",
+          "executedSourceSHA256": "efcf9b0f7ca8b42707b0ecd7b6e819bc9c3a5b90211bca50e564bbba922050ec"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/en",
+          "source": "base/src/client/interface/localization/packs/en.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "efd843b2a451d319b6eb87c31af2e6ea6be59140633e2c5454fdeea75c78d94e",
+          "executedSourceSHA256": "efd843b2a451d319b6eb87c31af2e6ea6be59140633e2c5454fdeea75c78d94e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/es",
+          "source": "base/src/client/interface/localization/packs/es.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "2aea50ffef1c1ee50e3473d05256fe75c710df66e8be949f92ec827e00e69ebe",
+          "executedSourceSHA256": "2aea50ffef1c1ee50e3473d05256fe75c710df66e8be949f92ec827e00e69ebe"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/fr",
+          "source": "base/src/client/interface/localization/packs/fr.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ed48fa7f4bf55626fb77226164d27531a66ebfc2d0570f769b5eea507c207e16",
+          "executedSourceSHA256": "ed48fa7f4bf55626fb77226164d27531a66ebfc2d0570f769b5eea507c207e16"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/id",
+          "source": "base/src/client/interface/localization/packs/id.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "b1d8f0f2fb5f1f4148bee35fc4f5a23404224383e30dfe59ff4d7f791538e776",
+          "executedSourceSHA256": "b1d8f0f2fb5f1f4148bee35fc4f5a23404224383e30dfe59ff4d7f791538e776"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/ja",
+          "source": "base/src/client/interface/localization/packs/ja.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "fa1b36ceb0d6357404ff391271930e41551f9af113d28bacea203bd7065925d1",
+          "executedSourceSHA256": "fa1b36ceb0d6357404ff391271930e41551f9af113d28bacea203bd7065925d1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/ko",
+          "source": "base/src/client/interface/localization/packs/ko.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "27e3820839afb8e8c6515a76e3071d44085497ac251e69a5e3c8cc88a8aefa3e",
+          "executedSourceSHA256": "27e3820839afb8e8c6515a76e3071d44085497ac251e69a5e3c8cc88a8aefa3e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/pt_BR",
+          "source": "base/src/client/interface/localization/packs/pt_BR.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ae096b4b8e5974a597f775156884c2ff208184e63910f5018575719cafbaa840",
+          "executedSourceSHA256": "ae096b4b8e5974a597f775156884c2ff208184e63910f5018575719cafbaa840"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/th",
+          "source": "base/src/client/interface/localization/packs/th.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "caf625a18b640e0a1604f769448d4a49aaa5966ebbb1c850ae4e41696f78f271",
+          "executedSourceSHA256": "caf625a18b640e0a1604f769448d4a49aaa5966ebbb1c850ae4e41696f78f271"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/vi",
+          "source": "base/src/client/interface/localization/packs/vi.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "04f10342a7cc510c6a5265c34af6105419a9e424c1ff3517857eef7386e7b026",
+          "executedSourceSHA256": "04f10342a7cc510c6a5265c34af6105419a9e424c1ff3517857eef7386e7b026"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/zh_Hans",
+          "source": "base/src/client/interface/localization/packs/zh_Hans.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ff905d7dd56a29a68abb5c4adb76a3844621f66501ac1940cbb6a28056a9293b",
+          "executedSourceSHA256": "ff905d7dd56a29a68abb5c4adb76a3844621f66501ac1940cbb6a28056a9293b"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/zh_Hant",
+          "source": "base/src/client/interface/localization/packs/zh_Hant.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "97c3680bfb303c5dbb8ac2a2c35f33a0a40bfdca7815f2b0c09e1d734437cb7d",
+          "executedSourceSHA256": "97c3680bfb303c5dbb8ac2a2c35f33a0a40bfdca7815f2b0c09e1d734437cb7d"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/Camera",
+          "source": "base/src/client/presentation/Camera.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "af71bdaa4c7d4cf7e90ae848333259bef0c970b26609b692d834b072228bd049",
+          "executedSourceSHA256": "af71bdaa4c7d4cf7e90ae848333259bef0c970b26609b692d834b072228bd049"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/GeneratorIndicator",
+          "source": "base/src/client/presentation/GeneratorIndicator.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "741ffa9d4d63d4f26360403320d52fbf7d63f5c840ea7d85fae65ac4a098f275",
+          "executedSourceSHA256": "741ffa9d4d63d4f26360403320d52fbf7d63f5c840ea7d85fae65ac4a098f275"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/Night",
+          "source": "base/src/client/presentation/Night.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "1d713160a9b77fc448b7eb5fd1773e6bef992dae38b3b7bfd784d9c46f81468d",
+          "executedSourceSHA256": "1d713160a9b77fc448b7eb5fd1773e6bef992dae38b3b7bfd784d9c46f81468d"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/PresentationMath",
+          "source": "base/src/client/presentation/PresentationMath.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ae013dc197d849254dcff92a20a2652aa00932f06f2f4f44b148a3bfa7a3004c",
+          "executedSourceSHA256": "ae013dc197d849254dcff92a20a2652aa00932f06f2f4f44b148a3bfa7a3004c"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Art02Environment",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Art02Environment.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "562d0bc4bd5aa1351126a338813af85f6072221cc946996dce5df93138e6c34c",
+          "executedSourceSHA256": "562d0bc4bd5aa1351126a338813af85f6072221cc946996dce5df93138e6c34c"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/HeroWorkwear",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/HeroWorkwear.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "a86d3659d1128dbfd5075bfea70638087a6aea74c6336251c02a38f7b9279f0b",
+          "executedSourceSHA256": "a86d3659d1128dbfd5075bfea70638087a6aea74c6336251c02a38f7b9279f0b"
+        }
+      ],
+      "duplicateReferentLabels": 591,
+      "nonNullRefProperties": 0
+    },
+    "hero": {
+      "placeSHA256": "e69d98a797d4d26ef50e7218f24bf140d2572b000ae5e6116e2b2d4df7e44272",
+      "sources": [
+        {
+          "instance": "/ReplicatedStorage/Shared/definitions/ContentDisplay",
+          "source": "base/src/shared/definitions/ContentDisplay.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "44189942c4a7ff36932204a48d6111866f2ccf8635801060d3bc2d148f3fea84",
+          "executedSourceSHA256": "44189942c4a7ff36932204a48d6111866f2ccf8635801060d3bc2d148f3fea84"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/protocols/GameplayView",
+          "source": "base/src/shared/protocols/GameplayView.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "d64515fc5ac4f945f0cfc907e145d7d18b6c93b3a99b8b82bf68beda0dd11617",
+          "executedSourceSHA256": "d64515fc5ac4f945f0cfc907e145d7d18b6c93b3a99b8b82bf68beda0dd11617"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/protocols/Protocol",
+          "source": "base/src/shared/protocols/Protocol.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "c3b9f336541a9f8b5cb5a08c08a689b3c64d92004a836372b600f485aa0f52b1",
+          "executedSourceSHA256": "c3b9f336541a9f8b5cb5a08c08a689b3c64d92004a836372b600f485aa0f52b1"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/types/Ids",
+          "source": "base/src/shared/types/Ids.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ad039b121c90b34dba8b030cf3a62ab097db56ad3f3b3d73084c12b4335700ed",
+          "executedSourceSHA256": "ad039b121c90b34dba8b030cf3a62ab097db56ad3f3b3d73084c12b4335700ed"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/types/State",
+          "source": "base/src/shared/types/State.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "eb4ff6d8d23f727ef7c152204d21716e89ac1e979cdb3537e92ec3d5fb73d9dd",
+          "executedSourceSHA256": "eb4ff6d8d23f727ef7c152204d21716e89ac1e979cdb3537e92ec3d5fb73d9dd"
+        },
+        {
+          "instance": "/ReplicatedStorage/Shared/utils/Value",
+          "source": "base/src/shared/utils/Value.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "d83f5b51823ca7e5c3bf0658eba546aa37eea3440082bea4e311ff09bc40c398",
+          "executedSourceSHA256": "d83f5b51823ca7e5c3bf0658eba546aa37eea3440082bea4e311ff09bc40c398"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/Bootstrap",
+          "source": "hero/scripts/StarterPlayer/StarterPlayerScripts/Client/Bootstrap.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "a04a05b4831909efe4a62fb403799a7c7e14ae9952d52a4bec9282bcb88c2353",
+          "executedSourceSHA256": "a04a05b4831909efe4a62fb403799a7c7e14ae9952d52a4bec9282bcb88c2353"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/ClientCommands",
+          "source": "base/src/client/ClientCommands.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "12060671bb75b1ee2b6640c619100576cd06425857163d2b74602a3904775ea1",
+          "executedSourceSHA256": "12060671bb75b1ee2b6640c619100576cd06425857163d2b74602a3904775ea1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/ClientState",
+          "source": "base/src/client/ClientState.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "199478c603201b07dff63366e68c3a031c0be41db4dac373ffff1b25f8fae9f9",
+          "executedSourceSHA256": "199478c603201b07dff63366e68c3a031c0be41db4dac373ffff1b25f8fae9f9"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/Projection",
+          "source": "base/src/client/Projection.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "967daddb12b34a81ee94df754e1e1fbb1557418c187ab7903493f2e9d0d157e7",
+          "executedSourceSHA256": "967daddb12b34a81ee94df754e1e1fbb1557418c187ab7903493f2e9d0d157e7"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/ViewChanges",
+          "source": "base/src/client/ViewChanges.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "66c32477ddb4774f73f07681413f98ba100dcd2516efcd035480997726bd9ea2",
+          "executedSourceSHA256": "66c32477ddb4774f73f07681413f98ba100dcd2516efcd035480997726bd9ea2"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/Atlas",
+          "source": "base/src/client/art/Atlas.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "08d8af8d13b31682e7e053ca880385e52785137f38c99f1c352b3e3e174c8988",
+          "executedSourceSHA256": "08d8af8d13b31682e7e053ca880385e52785137f38c99f1c352b3e3e174c8988"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "26108055616c51367826574b5fa88e3ec3018803abe13b3adc6a0ce87a2eed51",
+          "executedSourceSHA256": "26108055616c51367826574b5fa88e3ec3018803abe13b3adc6a0ce87a2eed51"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary/HeroSurface04",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary/HeroSurface04.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "00cf19aaa63e57c59e45b0ea43002527d4d7c0d8a40bda1f14cbe744264768aa",
+          "executedSourceSHA256": "00cf19aaa63e57c59e45b0ea43002527d4d7c0d8a40bda1f14cbe744264768aa"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/Motions",
+          "source": "base/src/client/art/Motions.json",
+          "className": "ModuleScript",
+          "inputSHA256": "b44ad8f2aea0e085410cb322c2e10612229849d88c88ab2929435744795d5c9c",
+          "executedSourceSHA256": "fc07fbb7033549b29c1cd83c7adc4e2131a3531dd346a39ecd13afc330b47b33"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/Scene",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/Scene.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "3ef5070bd7cfa46b349bc0a30492e28b5ef06c742816de2dc3061281f03a9ad1",
+          "executedSourceSHA256": "3ef5070bd7cfa46b349bc0a30492e28b5ef06c742816de2dc3061281f03a9ad1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlatePixels",
+          "source": "base/src/client/art/FieldPlatePixels.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "6b597f43b703e31cb3c94440f317781abd1d0bf221cbc4adcda76ee1b05d91d1",
+          "executedSourceSHA256": "6b597f43b703e31cb3c94440f317781abd1d0bf221cbc4adcda76ee1b05d91d1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/DetailPortrait",
+          "source": "base/src/client/art/DetailPortrait.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "1776511d4524206a1faccf5972c79495c1c78d0654157b262f346539d3b94996",
+          "executedSourceSHA256": "1776511d4524206a1faccf5972c79495c1c78d0654157b262f346539d3b94996"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/art/DetailRenderer",
+          "source": "base/src/client/art/DetailRenderer.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "e19bb5d93caa1bdd7418a9e735ccbfeccb855a18515d1fbc7160bd6ca3a8871e",
+          "executedSourceSHA256": "e19bb5d93caa1bdd7418a9e735ccbfeccb855a18515d1fbc7160bd6ca3a8871e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/feedback/CueRouting",
+          "source": "base/src/client/feedback/CueRouting.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "cbaa99b2b03e65b65eafe78027bcea4f8bac4c3755068acaf6d62b0cb764d8fa",
+          "executedSourceSHA256": "cbaa99b2b03e65b65eafe78027bcea4f8bac4c3755068acaf6d62b0cb764d8fa"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/feedback/Cues",
+          "source": "base/src/client/feedback/Cues.json",
+          "className": "ModuleScript",
+          "inputSHA256": "bb3d686244fa0e18c79016f00367262eb5007e7c414f3dc679e6226320d2d6b6",
+          "executedSourceSHA256": "592186e30aa6d5802ba8ad0395d55c80bb7e579d1e3afa40cd83f7eec4c6ceb5"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/feedback/Effects",
+          "source": "base/src/client/feedback/Effects.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "28ab62c5365f3aca13bfa0da4d8b3cce676d93460093d9f61290535c4c77f001",
+          "executedSourceSHA256": "28ab62c5365f3aca13bfa0da4d8b3cce676d93460093d9f61290535c4c77f001"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/Collection",
+          "source": "base/src/client/interface/Collection.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "62856767ec6dd04a06ecdecfcdc01e15909fe34b83e6e6f2f18640c728c2606f",
+          "executedSourceSHA256": "62856767ec6dd04a06ecdecfcdc01e15909fe34b83e6e6f2f18640c728c2606f"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/English",
+          "source": "base/src/client/interface/English.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "f3596bb1ea708a42fdd4be627014e443d5ba4cf84eb93dc06528fb5d25e6c1bd",
+          "executedSourceSHA256": "f3596bb1ea708a42fdd4be627014e443d5ba4cf84eb93dc06528fb5d25e6c1bd"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/EquipmentSheetModel",
+          "source": "base/src/client/interface/EquipmentSheetModel.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "34ff47d325a2e5325fc63f28ff49b02ee1ca70b8b2f4cd1cc7af971096bf0ce4",
+          "executedSourceSHA256": "34ff47d325a2e5325fc63f28ff49b02ee1ca70b8b2f4cd1cc7af971096bf0ce4"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/HudDials",
+          "source": "base/src/client/interface/HudDials.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "932aa1ffafa5441093d4ea76772be9fe8ec01068b066e1430af9c3497c55f6d3",
+          "executedSourceSHA256": "932aa1ffafa5441093d4ea76772be9fe8ec01068b066e1430af9c3497c55f6d3"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/ItemNames",
+          "source": "base/src/client/interface/ItemNames.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "8fb9ce4569a276f04485f77f6497205c973b1a463360aedc75cb4d153db07eeb",
+          "executedSourceSHA256": "8fb9ce4569a276f04485f77f6497205c973b1a463360aedc75cb4d153db07eeb"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/Journal",
+          "source": "base/src/client/interface/Journal.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "c676b3e50d770fa743c40c11dd50286f78531652067143dc3ebe98ab7fc8f320",
+          "executedSourceSHA256": "c676b3e50d770fa743c40c11dd50286f78531652067143dc3ebe98ab7fc8f320"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/RecoveryRights",
+          "source": "base/src/client/interface/RecoveryRights.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "b0ce8852c038ca6f0b487ab4a155627018426fc87eefdd419351819060742503",
+          "executedSourceSHA256": "b0ce8852c038ca6f0b487ab4a155627018426fc87eefdd419351819060742503"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/WorkshopTelemetry",
+          "source": "base/src/client/interface/WorkshopTelemetry.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "39cc0e5769873d2a0e11e882a44076d64d83c22d2178fca3c6438e746fed6642",
+          "executedSourceSHA256": "39cc0e5769873d2a0e11e882a44076d64d83c22d2178fca3c6438e746fed6642"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/LegacyKeys",
+          "source": "base/src/client/interface/localization/LegacyKeys.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "52dbb0789c80d1ffda17f94469a4ae7d96f1356e7b3d85ea21602e5cc5577223",
+          "executedSourceSHA256": "52dbb0789c80d1ffda17f94469a4ae7d96f1356e7b3d85ea21602e5cc5577223"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/Localization",
+          "source": "base/src/client/interface/localization/Localization.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "62a7a8d1e7adeb1db7d9a4fdf7ad51d7f0ae0732bec82cc3888ece08847ca109",
+          "executedSourceSHA256": "62a7a8d1e7adeb1db7d9a4fdf7ad51d7f0ae0732bec82cc3888ece08847ca109"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/de",
+          "source": "base/src/client/interface/localization/packs/de.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "efcf9b0f7ca8b42707b0ecd7b6e819bc9c3a5b90211bca50e564bbba922050ec",
+          "executedSourceSHA256": "efcf9b0f7ca8b42707b0ecd7b6e819bc9c3a5b90211bca50e564bbba922050ec"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/en",
+          "source": "base/src/client/interface/localization/packs/en.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "efd843b2a451d319b6eb87c31af2e6ea6be59140633e2c5454fdeea75c78d94e",
+          "executedSourceSHA256": "efd843b2a451d319b6eb87c31af2e6ea6be59140633e2c5454fdeea75c78d94e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/es",
+          "source": "base/src/client/interface/localization/packs/es.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "2aea50ffef1c1ee50e3473d05256fe75c710df66e8be949f92ec827e00e69ebe",
+          "executedSourceSHA256": "2aea50ffef1c1ee50e3473d05256fe75c710df66e8be949f92ec827e00e69ebe"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/fr",
+          "source": "base/src/client/interface/localization/packs/fr.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ed48fa7f4bf55626fb77226164d27531a66ebfc2d0570f769b5eea507c207e16",
+          "executedSourceSHA256": "ed48fa7f4bf55626fb77226164d27531a66ebfc2d0570f769b5eea507c207e16"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/id",
+          "source": "base/src/client/interface/localization/packs/id.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "b1d8f0f2fb5f1f4148bee35fc4f5a23404224383e30dfe59ff4d7f791538e776",
+          "executedSourceSHA256": "b1d8f0f2fb5f1f4148bee35fc4f5a23404224383e30dfe59ff4d7f791538e776"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/ja",
+          "source": "base/src/client/interface/localization/packs/ja.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "fa1b36ceb0d6357404ff391271930e41551f9af113d28bacea203bd7065925d1",
+          "executedSourceSHA256": "fa1b36ceb0d6357404ff391271930e41551f9af113d28bacea203bd7065925d1"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/ko",
+          "source": "base/src/client/interface/localization/packs/ko.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "27e3820839afb8e8c6515a76e3071d44085497ac251e69a5e3c8cc88a8aefa3e",
+          "executedSourceSHA256": "27e3820839afb8e8c6515a76e3071d44085497ac251e69a5e3c8cc88a8aefa3e"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/pt_BR",
+          "source": "base/src/client/interface/localization/packs/pt_BR.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ae096b4b8e5974a597f775156884c2ff208184e63910f5018575719cafbaa840",
+          "executedSourceSHA256": "ae096b4b8e5974a597f775156884c2ff208184e63910f5018575719cafbaa840"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/th",
+          "source": "base/src/client/interface/localization/packs/th.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "caf625a18b640e0a1604f769448d4a49aaa5966ebbb1c850ae4e41696f78f271",
+          "executedSourceSHA256": "caf625a18b640e0a1604f769448d4a49aaa5966ebbb1c850ae4e41696f78f271"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/vi",
+          "source": "base/src/client/interface/localization/packs/vi.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "04f10342a7cc510c6a5265c34af6105419a9e424c1ff3517857eef7386e7b026",
+          "executedSourceSHA256": "04f10342a7cc510c6a5265c34af6105419a9e424c1ff3517857eef7386e7b026"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/zh_Hans",
+          "source": "base/src/client/interface/localization/packs/zh_Hans.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ff905d7dd56a29a68abb5c4adb76a3844621f66501ac1940cbb6a28056a9293b",
+          "executedSourceSHA256": "ff905d7dd56a29a68abb5c4adb76a3844621f66501ac1940cbb6a28056a9293b"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/zh_Hant",
+          "source": "base/src/client/interface/localization/packs/zh_Hant.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "97c3680bfb303c5dbb8ac2a2c35f33a0a40bfdca7815f2b0c09e1d734437cb7d",
+          "executedSourceSHA256": "97c3680bfb303c5dbb8ac2a2c35f33a0a40bfdca7815f2b0c09e1d734437cb7d"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/Camera",
+          "source": "base/src/client/presentation/Camera.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "af71bdaa4c7d4cf7e90ae848333259bef0c970b26609b692d834b072228bd049",
+          "executedSourceSHA256": "af71bdaa4c7d4cf7e90ae848333259bef0c970b26609b692d834b072228bd049"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/GeneratorIndicator",
+          "source": "base/src/client/presentation/GeneratorIndicator.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "741ffa9d4d63d4f26360403320d52fbf7d63f5c840ea7d85fae65ac4a098f275",
+          "executedSourceSHA256": "741ffa9d4d63d4f26360403320d52fbf7d63f5c840ea7d85fae65ac4a098f275"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/Night",
+          "source": "base/src/client/presentation/Night.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "1d713160a9b77fc448b7eb5fd1773e6bef992dae38b3b7bfd784d9c46f81468d",
+          "executedSourceSHA256": "1d713160a9b77fc448b7eb5fd1773e6bef992dae38b3b7bfd784d9c46f81468d"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Client/presentation/PresentationMath",
+          "source": "base/src/client/presentation/PresentationMath.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ae013dc197d849254dcff92a20a2652aa00932f06f2f4f44b148a3bfa7a3004c",
+          "executedSourceSHA256": "ae013dc197d849254dcff92a20a2652aa00932f06f2f4f44b148a3bfa7a3004c"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/Art02Environment",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/Art02Environment.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "562d0bc4bd5aa1351126a338813af85f6072221cc946996dce5df93138e6c34c",
+          "executedSourceSHA256": "562d0bc4bd5aa1351126a338813af85f6072221cc946996dce5df93138e6c34c"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/HeroWorkwear",
+          "source": "normal/scripts/StarterPlayer/StarterPlayerScripts/HeroWorkwear.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "a86d3659d1128dbfd5075bfea70638087a6aea74c6336251c02a38f7b9279f0b",
+          "executedSourceSHA256": "a86d3659d1128dbfd5075bfea70638087a6aea74c6336251c02a38f7b9279f0b"
+        },
+        {
+          "instance": "/StarterPlayer/StarterPlayerScripts/HeroSceneSelector",
+          "source": "hero/scripts/StarterPlayer/StarterPlayerScripts/HeroSceneSelector.client.luau",
+          "className": "LocalScript",
+          "inputSHA256": "9d7513d2daf2d56b4efba9663d76bbf302c034e344eedeab86e089412687285c",
+          "executedSourceSHA256": "9d7513d2daf2d56b4efba9663d76bbf302c034e344eedeab86e089412687285c"
+        },
+        {
+          "instance": "/ServerScriptService/Server/Main",
+          "source": "hero/scripts/ServerScriptService/Server/Main.server.luau",
+          "className": "Script",
+          "inputSHA256": "1e79cf8877f1f944ad6dfc66213b43cf15bbb494242c5ba4f27a516adab2ec24",
+          "executedSourceSHA256": "1e79cf8877f1f944ad6dfc66213b43cf15bbb494242c5ba4f27a516adab2ec24"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/Environment",
+          "source": "base/src/server/bootstrap/Environment.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "57f6142a0b75d4f42bf9a2a68e2ecd2e273c897749dcdf7298c0c440d4c0d34a",
+          "executedSourceSHA256": "57f6142a0b75d4f42bf9a2a68e2ecd2e273c897749dcdf7298c0c440d4c0d34a"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/LocalReviveMock",
+          "source": "base/src/server/bootstrap/LocalReviveMock.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "871ce313679444ea7a99747d408924b3d417b746f1b302b2a28f68e5e550de91",
+          "executedSourceSHA256": "871ce313679444ea7a99747d408924b3d417b746f1b302b2a28f68e5e550de91"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/LocalStart",
+          "source": "base/src/server/bootstrap/LocalStart.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "37d8fff54535bd52d42f8b117a8d6b455f34da273c49c7d74c985dbec9f2c1f1",
+          "executedSourceSHA256": "37d8fff54535bd52d42f8b117a8d6b455f34da273c49c7d74c985dbec9f2c1f1"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/ServerSession",
+          "source": "base/src/server/bootstrap/ServerSession.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "dbbd9b7e4b760e224a119761c16f05cd55051dad28008ecb72394f441efc79e7",
+          "executedSourceSHA256": "dbbd9b7e4b760e224a119761c16f05cd55051dad28008ecb72394f441efc79e7"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/VerticalView",
+          "source": "base/src/server/bootstrap/VerticalView.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "594f30a4f4ed0408376d55df9b4afb9eab075632d1b3edb499ec2cd01d977b89",
+          "executedSourceSHA256": "594f30a4f4ed0408376d55df9b4afb9eab075632d1b3edb499ec2cd01d977b89"
+        },
+        {
+          "instance": "/ServerScriptService/Server/bootstrap/VerticalWorld",
+          "source": "base/src/server/bootstrap/VerticalWorld.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "01b97a0092f1fd14fe42cfb5c06b5b0e5820b3ba4e1b1a6953bc9035bcb57beb",
+          "executedSourceSHA256": "01b97a0092f1fd14fe42cfb5c06b5b0e5820b3ba4e1b1a6953bc9035bcb57beb"
+        },
+        {
+          "instance": "/ServerScriptService/Server/config/RuntimeData",
+          "source": "base/src/server/config/RuntimeData.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "0b497313e90ac2113310f770c3122b127bd5bd19fc51c17c183db266a339f253",
+          "executedSourceSHA256": "0b497313e90ac2113310f770c3122b127bd5bd19fc51c17c183db266a339f253"
+        },
+        {
+          "instance": "/ServerScriptService/Server/network/CommandRouter",
+          "source": "base/src/server/network/CommandRouter.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ea7b94bf0edd993e8b932bb34e3c0620a01761a601f984c568820797dd0a567e",
+          "executedSourceSHA256": "ea7b94bf0edd993e8b932bb34e3c0620a01761a601f984c568820797dd0a567e"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/Codec",
+          "source": "base/src/server/persistence/Codec.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "8fa42228d22a67927f252ec87969bef18f9887981ab73bb451122ad0cb331611",
+          "executedSourceSHA256": "8fa42228d22a67927f252ec87969bef18f9887981ab73bb451122ad0cb331611"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/DataStorePort",
+          "source": "base/src/server/persistence/DataStorePort.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "51b871955ff62c77ef790442301669a66db934ab3d0a7a04e7cd552ca8d553e0",
+          "executedSourceSHA256": "51b871955ff62c77ef790442301669a66db934ab3d0a7a04e7cd552ca8d553e0"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/DevDataStore",
+          "source": "base/src/server/persistence/DevDataStore.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "bb13d73d00334b89c73800a8741526ad32ce61cb0565ce7ee13022be464d8ffa",
+          "executedSourceSHA256": "bb13d73d00334b89c73800a8741526ad32ce61cb0565ce7ee13022be464d8ffa"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/DurableOperations",
+          "source": "base/src/server/persistence/DurableOperations.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "0d88a76cba75f5b8635aed66878c5432fc3f16d445b2f464c9333bfffe079559",
+          "executedSourceSHA256": "0d88a76cba75f5b8635aed66878c5432fc3f16d445b2f464c9333bfffe079559"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/InventorySnapshot",
+          "source": "base/src/server/persistence/InventorySnapshot.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "e0a71ddaa7e16c9e19bee21c2bf1505221d2d7557c2dbc43f7e885328e2bf017",
+          "executedSourceSHA256": "e0a71ddaa7e16c9e19bee21c2bf1505221d2d7557c2dbc43f7e885328e2bf017"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/MemoryDataStore",
+          "source": "base/src/server/persistence/MemoryDataStore.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "78f7b790dc5d6085009f0846f256f67494db62982b377abbfc53d45e647294d9",
+          "executedSourceSHA256": "78f7b790dc5d6085009f0846f256f67494db62982b377abbfc53d45e647294d9"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/ReceiptPort",
+          "source": "base/src/server/persistence/ReceiptPort.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "580b6689478be90df1e21f23d883197475e5a4b2b75e8197ae51085ff97e0c56",
+          "executedSourceSHA256": "580b6689478be90df1e21f23d883197475e5a4b2b75e8197ae51085ff97e0c56"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/SaveCapture",
+          "source": "base/src/server/persistence/SaveCapture.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "77e177abd2b63127a95cc903577e4d2dc46e139db7388c0a06255b3102663031",
+          "executedSourceSHA256": "77e177abd2b63127a95cc903577e4d2dc46e139db7388c0a06255b3102663031"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/SaveSchema",
+          "source": "base/src/server/persistence/SaveSchema.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "03b76e5d267f3f48c90d5df833ab3d8dcbb5de76f85a32fe08b4cbee043682da",
+          "executedSourceSHA256": "03b76e5d267f3f48c90d5df833ab3d8dcbb5de76f85a32fe08b4cbee043682da"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/Sha256",
+          "source": "base/src/server/persistence/Sha256.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "0b1dee6d9b2a39ed9ecebbafbba0c9d734694a4b7c0de65513a2a114dc8966fb",
+          "executedSourceSHA256": "0b1dee6d9b2a39ed9ecebbafbba0c9d734694a4b7c0de65513a2a114dc8966fb"
+        },
+        {
+          "instance": "/ServerScriptService/Server/persistence/WorldSession",
+          "source": "base/src/server/persistence/WorldSession.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "9880dbbdf9401a9f013cb6781ee3e6c97ee999bed6f20ae8d6c4ced600703803",
+          "executedSourceSHA256": "9880dbbdf9401a9f013cb6781ee3e6c97ee999bed6f20ae8d6c4ced600703803"
+        },
+        {
+          "instance": "/ServerScriptService/Server/security/CommandSchema",
+          "source": "base/src/server/security/CommandSchema.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "5d124a448d3f125548135b9284624e5aaf966758ad76a18a0d18237f0986980a",
+          "executedSourceSHA256": "5d124a448d3f125548135b9284624e5aaf966758ad76a18a0d18237f0986980a"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/BuildingService",
+          "source": "base/src/server/services/BuildingService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "035a773ca10a5652312527cd55e25f0a8202af7dc4f9b7291d1d4b2d8fc50ab2",
+          "executedSourceSHA256": "035a773ca10a5652312527cd55e25f0a8202af7dc4f9b7291d1d4b2d8fc50ab2"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/CombatService",
+          "source": "base/src/server/services/CombatService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "466b03c12f2039a1bac52c11bab867c29294f695ad112f064242a5da8f46e003",
+          "executedSourceSHA256": "466b03c12f2039a1bac52c11bab867c29294f695ad112f064242a5da8f46e003"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/CraftingService",
+          "source": "base/src/server/services/CraftingService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "b482c5cc36d4b93885a49b68ae5ff5450b352e280625544d52a09a44beae63a0",
+          "executedSourceSHA256": "b482c5cc36d4b93885a49b68ae5ff5450b352e280625544d52a09a44beae63a0"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/EnemyService",
+          "source": "base/src/server/services/EnemyService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "4d185686d267f54b11fb71efc6598af37a8e5c191de2daa70ab1796b0b5d94dc",
+          "executedSourceSHA256": "4d185686d267f54b11fb71efc6598af37a8e5c191de2daa70ab1796b0b5d94dc"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/InventoryService",
+          "source": "base/src/server/services/InventoryService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "24b14bcff2b9d7742789fbb5100edb2c5aefd4e816977225f049f0c4d1d291ad",
+          "executedSourceSHA256": "24b14bcff2b9d7742789fbb5100edb2c5aefd4e816977225f049f0c4d1d291ad"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/MonetizationService",
+          "source": "base/src/server/services/MonetizationService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "bfd5919c652a9863c0867266c817efac5eece647c8898d1ebc324f1d7b576fa5",
+          "executedSourceSHA256": "bfd5919c652a9863c0867266c817efac5eece647c8898d1ebc324f1d7b576fa5"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/PlayerService",
+          "source": "base/src/server/services/PlayerService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "e1b4a60d4248ec1925a9605e13284703ca4971eadc1a39843a2bc2d3584d27f1",
+          "executedSourceSHA256": "e1b4a60d4248ec1925a9605e13284703ca4971eadc1a39843a2bc2d3584d27f1"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/PowerService",
+          "source": "base/src/server/services/PowerService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "d88ea2b72f3090a638de6b8cc35ea00d37fe5fe4c489b7a2c0b180b0d4d35587",
+          "executedSourceSHA256": "d88ea2b72f3090a638de6b8cc35ea00d37fe5fe4c489b7a2c0b180b0d4d35587"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/ResourceService",
+          "source": "base/src/server/services/ResourceService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "15457376a8bf42be0900285baea0789f55ebd34262371a5a03521475cf2ac144",
+          "executedSourceSHA256": "15457376a8bf42be0900285baea0789f55ebd34262371a5a03521475cf2ac144"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/RobotService",
+          "source": "base/src/server/services/RobotService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "9cc2a23778b7e19ba35256e6939917777a96da00f83b149cca399c34cca53474",
+          "executedSourceSHA256": "9cc2a23778b7e19ba35256e6939917777a96da00f83b149cca399c34cca53474"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/SaveService",
+          "source": "base/src/server/services/SaveService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "2dd63a4825fd8c0d7f63bd7facede3323fced60ec2b3fda9ce5c817e40020ea9",
+          "executedSourceSHA256": "2dd63a4825fd8c0d7f63bd7facede3323fced60ec2b3fda9ce5c817e40020ea9"
+        },
+        {
+          "instance": "/ServerScriptService/Server/services/WorldService",
+          "source": "base/src/server/services/WorldService.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "38341183f1f34306213271bc8d8eab49e587f95dc637aa4b79bc2e790b73adbc",
+          "executedSourceSHA256": "38341183f1f34306213271bc8d8eab49e587f95dc637aa4b79bc2e790b73adbc"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/DropExpiry",
+          "source": "base/src/server/simulation/DropExpiry.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "145fd9baafda20c98a9f5f435311aa5a02f913e8caee3da44915e808328d1c23",
+          "executedSourceSHA256": "145fd9baafda20c98a9f5f435311aa5a02f913e8caee3da44915e808328d1c23"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/NavigationGeometry",
+          "source": "base/src/server/simulation/NavigationGeometry.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "4a0f817e2471e76c422b15375aa5fdc5cbf67f1fb15d660d6cad0ae89e86af48",
+          "executedSourceSHA256": "4a0f817e2471e76c422b15375aa5fdc5cbf67f1fb15d660d6cad0ae89e86af48"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/PathQueue",
+          "source": "base/src/server/simulation/PathQueue.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "ff4908cf991b4b825c5ffc3cbc573d1c9277272c4cf0f9282ddf43f85fa197a0",
+          "executedSourceSHA256": "ff4908cf991b4b825c5ffc3cbc573d1c9277272c4cf0f9282ddf43f85fa197a0"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/Regions",
+          "source": "base/src/server/simulation/Regions.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "53130918b07f375a251c34b7bbdfb9b608b6f9202e1079685f755225fefaee5a",
+          "executedSourceSHA256": "53130918b07f375a251c34b7bbdfb9b608b6f9202e1079685f755225fefaee5a"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/SimulationScheduler",
+          "source": "base/src/server/simulation/SimulationScheduler.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "12bab057e6d2317648067820143a2c74c8db8b5f5e5da08a22a2af2c24054e00",
+          "executedSourceSHA256": "12bab057e6d2317648067820143a2c74c8db8b5f5e5da08a22a2af2c24054e00"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/SpatialIndex",
+          "source": "base/src/server/simulation/SpatialIndex.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "24dd97eaa51a6231d5bf3f66b3f79ef5975c6fc0a203b1c303dcff8345fe40c3",
+          "executedSourceSHA256": "24dd97eaa51a6231d5bf3f66b3f79ef5975c6fc0a203b1c303dcff8345fe40c3"
+        },
+        {
+          "instance": "/ServerScriptService/Server/simulation/WorldClock",
+          "source": "base/src/server/simulation/WorldClock.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "25db3bf4eca17aa0f1d1451f010d3f7640465b8263696b3af2b654dd7c3d3652",
+          "executedSourceSHA256": "25db3bf4eca17aa0f1d1451f010d3f7640465b8263696b3af2b654dd7c3d3652"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/AccountJournal",
+          "source": "base/src/server/state/AccountJournal.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "63cd56291bbdf01f5f58e1aa717fcf206ae91c0e985618fd3345363ae3b528e1",
+          "executedSourceSHA256": "63cd56291bbdf01f5f58e1aa717fcf206ae91c0e985618fd3345363ae3b528e1"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/ChangeSet",
+          "source": "base/src/server/state/ChangeSet.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "e7905cec732db1eead75b40eb57175ce84b08eac77fc6f05d714becc2daae214",
+          "executedSourceSHA256": "e7905cec732db1eead75b40eb57175ce84b08eac77fc6f05d714becc2daae214"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/Coordinator",
+          "source": "base/src/server/state/Coordinator.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "76ca895590b74d5154ecdbd59ee434c43a173a9dac96b3d00b1040758d5ab328",
+          "executedSourceSHA256": "76ca895590b74d5154ecdbd59ee434c43a173a9dac96b3d00b1040758d5ab328"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/PlanDraft",
+          "source": "base/src/server/state/PlanDraft.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "2941d8479e4ee80a8ca66fa7c604b04de874c3dac08475079d08fbc54a16d265",
+          "executedSourceSHA256": "2941d8479e4ee80a8ca66fa7c604b04de874c3dac08475079d08fbc54a16d265"
+        },
+        {
+          "instance": "/ServerScriptService/Server/state/ServerState",
+          "source": "base/src/server/state/ServerState.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "5d08f573a9240996a436ff391370ab8868a1f941e43fdbf8c9404d44379eb22e",
+          "executedSourceSHA256": "5d08f573a9240996a436ff391370ab8868a1f941e43fdbf8c9404d44379eb22e"
+        },
+        {
+          "instance": "/ServerScriptService/Server/MobileFixture",
+          "source": "hero/scripts/ServerScriptService/Server/MobileFixture.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "2c0cdddddd447f99949bc4c5ad9f8651e37f2f4bfd48450d04be31bb7d8666db",
+          "executedSourceSHA256": "2c0cdddddd447f99949bc4c5ad9f8651e37f2f4bfd48450d04be31bb7d8666db"
+        },
+        {
+          "instance": "/ServerScriptService/Server/EngineFixture",
+          "source": "hero/scripts/ServerScriptService/Server/EngineFixture.luau",
+          "className": "ModuleScript",
+          "inputSHA256": "a8336584b7328d16701b54775db76966888f7aa4141ea9ecce3a63e332a93390",
+          "executedSourceSHA256": "a8336584b7328d16701b54775db76966888f7aa4141ea9ecce3a63e332a93390"
+        }
+      ],
+      "duplicateReferentLabels": 591,
+      "nonNullRefProperties": 0
+    }
+  },
+  "priorRuntimeLedger": {
+    "archiveSHA256": "508c0d568d33c00b09888cca464fe752bb60c1bb2ae4e9384bedd1c9eff72f20",
+    "member": "09_MANIFEST/live-source-hashes.json",
+    "ledgerSHA256": "8f1ccbcdd731d365e13d2957971d9821b1a9c76d583494f9d1d5cbf33e6390e7",
+    "matchedAgain": 98,
+    "mode": "ART-PROD-04 warm Studio comparison reused; ART-READY rebuild checked offline"
+  }
+}

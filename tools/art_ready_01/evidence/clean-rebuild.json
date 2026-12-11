@@ -1,0 +1,27 @@
+{
+  "empty checkout 1": {
+    "previousPlaceReadDenied": true,
+    "network": "denied",
+    "rojoSHA256": "8eea1b639c3c4279583f8ece7b94bfb6b2011e5dbb5b95739425dd19b904a105",
+    "outputs": {
+      "S01-ART04-HERO.rbxlx": "e69d98a797d4d26ef50e7218f24bf140d2572b000ae5e6116e2b2d4df7e44272",
+      "S01-ART04-LOCAL.rbxlx": "a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121"
+    },
+    "stdout": "Building project 'Survive the Ruins'\nBuilt project to base.rbxlx\na227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121 S01-ART04-LOCAL.rbxlx\ne69d98a797d4d26ef50e7218f24bf140d2572b000ae5e6116e2b2d4df7e44272 S01-ART04-HERO.rbxlx\n"
+  },
+  "separation": {
+    "normalWithoutHeroSources": "PASS",
+    "tamperedSourceRejected": "PASS",
+    "publishedPartialOutputs": 0
+  },
+  "두 번째 작업 폴더": {
+    "previousPlaceReadDenied": true,
+    "network": "denied",
+    "rojoSHA256": "8eea1b639c3c4279583f8ece7b94bfb6b2011e5dbb5b95739425dd19b904a105",
+    "outputs": {
+      "S01-ART04-HERO.rbxlx": "e69d98a797d4d26ef50e7218f24bf140d2572b000ae5e6116e2b2d4df7e44272",
+      "S01-ART04-LOCAL.rbxlx": "a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121"
+    },
+    "stdout": "Building project 'Survive the Ruins'\nBuilt project to base.rbxlx\na227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121 S01-ART04-LOCAL.rbxlx\ne69d98a797d4d26ef50e7218f24bf140d2572b000ae5e6116e2b2d4df7e44272 S01-ART04-HERO.rbxlx\n"
+  }
+}

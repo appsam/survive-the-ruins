@@ -1,0 +1,2449 @@
+{
+  "models": [
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary/HeroSurface04",
+      "file": "normal/models/HeroSurface04.rbxmx",
+      "replace": false,
+      "tail": null
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Client/art/ProductMeshes",
+      "file": "normal/models/ProductMeshes.rbxmx",
+      "replace": true,
+      "tail": "\n          "
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Art02Environment",
+      "file": "normal/models/Art02Environment.rbxmx",
+      "replace": false,
+      "tail": null
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/HeroWorkwear",
+      "file": "normal/models/HeroWorkwear.rbxmx",
+      "replace": false,
+      "tail": null
+    }
+  ],
+  "sources": [
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary",
+      "file": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary.client.luau",
+      "replacesSHA256": "3b0c3cba359c2fa97a1619fe6696c772724b61c7859142fc5c0b61d976347184"
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary/HeroSurface04",
+      "file": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary/HeroSurface04.luau",
+      "replacesSHA256": null
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Client/art/Scene",
+      "file": "normal/scripts/StarterPlayer/StarterPlayerScripts/Client/art/Scene.client.luau",
+      "replacesSHA256": "9fd6796073122fb3ccdf24b8549fff56f5150f0f24d614c3599ec044415c95ea"
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/Art02Environment",
+      "file": "normal/scripts/StarterPlayer/StarterPlayerScripts/Art02Environment.client.luau",
+      "replacesSHA256": null
+    },
+    {
+      "target": "/StarterPlayer/StarterPlayerScripts/HeroWorkwear",
+      "file": "normal/scripts/StarterPlayer/StarterPlayerScripts/HeroWorkwear.client.luau",
+      "replacesSHA256": null
+    }
+  ],
+  "attributes": {
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates": {
+      "class": "Folder",
+      "referent": "9182"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1": {
+      "class": "Folder",
+      "referent": "9183"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels01": {
+      "class": "StringValue",
+      "referent": "9184"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels02": {
+      "class": "StringValue",
+      "referent": "9185"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels03": {
+      "class": "StringValue",
+      "referent": "9186"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels04": {
+      "class": "StringValue",
+      "referent": "9187"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels05": {
+      "class": "StringValue",
+      "referent": "9188"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels06": {
+      "class": "StringValue",
+      "referent": "9189"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels07": {
+      "class": "StringValue",
+      "referent": "9190"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels08": {
+      "class": "StringValue",
+      "referent": "9191"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels09": {
+      "class": "StringValue",
+      "referent": "9192"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/Pixels10": {
+      "class": "StringValue",
+      "referent": "9193"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/AMMO-01": {
+      "class": "ImageLabel",
+      "referent": "9194"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/AMMO-02": {
+      "class": "ImageLabel",
+      "referent": "9195"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/AMMO-03": {
+      "class": "ImageLabel",
+      "referent": "9196"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/AMMO-04": {
+      "class": "ImageLabel",
+      "referent": "9197"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/AMMO-05": {
+      "class": "ImageLabel",
+      "referent": "9198"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/AMMO-06": {
+      "class": "ImageLabel",
+      "referent": "9199"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-01": {
+      "class": "ImageLabel",
+      "referent": "9200"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-02": {
+      "class": "ImageLabel",
+      "referent": "9201"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-03": {
+      "class": "ImageLabel",
+      "referent": "9202"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-04": {
+      "class": "ImageLabel",
+      "referent": "9203"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-05": {
+      "class": "ImageLabel",
+      "referent": "9204"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-06": {
+      "class": "ImageLabel",
+      "referent": "9205"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-07": {
+      "class": "ImageLabel",
+      "referent": "9206"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ARMOR-08": {
+      "class": "ImageLabel",
+      "referent": "9207"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BAG-01": {
+      "class": "ImageLabel",
+      "referent": "9208"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BAG-02": {
+      "class": "ImageLabel",
+      "referent": "9209"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BAG-03": {
+      "class": "ImageLabel",
+      "referent": "9210"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOSS-01": {
+      "class": "ImageLabel",
+      "referent": "9211"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOSS-02": {
+      "class": "ImageLabel",
+      "referent": "9212"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOSS-03": {
+      "class": "ImageLabel",
+      "referent": "9213"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOSS-04": {
+      "class": "ImageLabel",
+      "referent": "9214"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-01": {
+      "class": "ImageLabel",
+      "referent": "9215"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-01/CSource": {
+      "class": "BoolValue",
+      "referent": "9216"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-01_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9217"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-01_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9218"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-01_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9219"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-02": {
+      "class": "ImageLabel",
+      "referent": "9220"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-02_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9221"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-02_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9222"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-02_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9223"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-03": {
+      "class": "ImageLabel",
+      "referent": "9224"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-03_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9225"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-03_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9226"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-03_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9227"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-04": {
+      "class": "ImageLabel",
+      "referent": "9228"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-04_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9229"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-04_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9230"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-04_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9231"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-05": {
+      "class": "ImageLabel",
+      "referent": "9232"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-05_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9233"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-05_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9234"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-05_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9235"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-06": {
+      "class": "ImageLabel",
+      "referent": "9236"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-06_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9237"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-06_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9238"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/BOT-06_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9239"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ELE-01": {
+      "class": "ImageLabel",
+      "referent": "9240"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ELE-02": {
+      "class": "ImageLabel",
+      "referent": "9241"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ELE-03": {
+      "class": "ImageLabel",
+      "referent": "9242"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ELE-04": {
+      "class": "ImageLabel",
+      "referent": "9243"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ELE-05": {
+      "class": "ImageLabel",
+      "referent": "9244"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ELE-06": {
+      "class": "ImageLabel",
+      "referent": "9245"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ELE-09": {
+      "class": "ImageLabel",
+      "referent": "9246"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-BOSS-A": {
+      "class": "ImageLabel",
+      "referent": "9247"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-BOSS-B": {
+      "class": "ImageLabel",
+      "referent": "9248"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-BREAKER": {
+      "class": "ImageLabel",
+      "referent": "9249"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-BRUTE": {
+      "class": "ImageLabel",
+      "referent": "9250"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-RUNNER": {
+      "class": "ImageLabel",
+      "referent": "9251"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-SPITTER": {
+      "class": "ImageLabel",
+      "referent": "9252"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-WALKER": {
+      "class": "ImageLabel",
+      "referent": "9253"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/ENEMY-WALKER/CSource": {
+      "class": "BoolValue",
+      "referent": "9254"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/FAC-01": {
+      "class": "ImageLabel",
+      "referent": "9255"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/FAC-01/CSource": {
+      "class": "BoolValue",
+      "referent": "9256"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/FAC-02": {
+      "class": "ImageLabel",
+      "referent": "9257"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/FAC-03": {
+      "class": "ImageLabel",
+      "referent": "9258"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/FAC-04": {
+      "class": "ImageLabel",
+      "referent": "9259"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page1/FAC-05": {
+      "class": "ImageLabel",
+      "referent": "9260"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2": {
+      "class": "Folder",
+      "referent": "9261"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels01": {
+      "class": "StringValue",
+      "referent": "9262"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels02": {
+      "class": "StringValue",
+      "referent": "9263"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels03": {
+      "class": "StringValue",
+      "referent": "9264"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels04": {
+      "class": "StringValue",
+      "referent": "9265"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels05": {
+      "class": "StringValue",
+      "referent": "9266"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels06": {
+      "class": "StringValue",
+      "referent": "9267"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels07": {
+      "class": "StringValue",
+      "referent": "9268"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels08": {
+      "class": "StringValue",
+      "referent": "9269"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels09": {
+      "class": "StringValue",
+      "referent": "9270"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/Pixels10": {
+      "class": "StringValue",
+      "referent": "9271"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-06": {
+      "class": "ImageLabel",
+      "referent": "9272"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-06/CSource": {
+      "class": "BoolValue",
+      "referent": "9273"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-07": {
+      "class": "ImageLabel",
+      "referent": "9274"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-08": {
+      "class": "ImageLabel",
+      "referent": "9275"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-09": {
+      "class": "ImageLabel",
+      "referent": "9276"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-10": {
+      "class": "ImageLabel",
+      "referent": "9277"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-11": {
+      "class": "ImageLabel",
+      "referent": "9278"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-12": {
+      "class": "ImageLabel",
+      "referent": "9279"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-13": {
+      "class": "ImageLabel",
+      "referent": "9280"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-14": {
+      "class": "ImageLabel",
+      "referent": "9281"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-14/CSource": {
+      "class": "BoolValue",
+      "referent": "9282"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-15": {
+      "class": "ImageLabel",
+      "referent": "9283"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-16": {
+      "class": "ImageLabel",
+      "referent": "9284"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-17": {
+      "class": "ImageLabel",
+      "referent": "9285"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-17/CSource": {
+      "class": "BoolValue",
+      "referent": "9286"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-18": {
+      "class": "ImageLabel",
+      "referent": "9287"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-19": {
+      "class": "ImageLabel",
+      "referent": "9288"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-19/CSource": {
+      "class": "BoolValue",
+      "referent": "9289"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-20": {
+      "class": "ImageLabel",
+      "referent": "9290"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-20/CSource": {
+      "class": "BoolValue",
+      "referent": "9291"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-21": {
+      "class": "ImageLabel",
+      "referent": "9292"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FAC-21/CSource": {
+      "class": "BoolValue",
+      "referent": "9293"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-01": {
+      "class": "ImageLabel",
+      "referent": "9294"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-02": {
+      "class": "ImageLabel",
+      "referent": "9295"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-03": {
+      "class": "ImageLabel",
+      "referent": "9296"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-04": {
+      "class": "ImageLabel",
+      "referent": "9297"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-05": {
+      "class": "ImageLabel",
+      "referent": "9298"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-06": {
+      "class": "ImageLabel",
+      "referent": "9299"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-07": {
+      "class": "ImageLabel",
+      "referent": "9300"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-08": {
+      "class": "ImageLabel",
+      "referent": "9301"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-09": {
+      "class": "ImageLabel",
+      "referent": "9302"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-10": {
+      "class": "ImageLabel",
+      "referent": "9303"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-11": {
+      "class": "ImageLabel",
+      "referent": "9304"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-12": {
+      "class": "ImageLabel",
+      "referent": "9305"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-13": {
+      "class": "ImageLabel",
+      "referent": "9306"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-14": {
+      "class": "ImageLabel",
+      "referent": "9307"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-15": {
+      "class": "ImageLabel",
+      "referent": "9308"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FOOD-16": {
+      "class": "ImageLabel",
+      "referent": "9309"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/FUEL-01": {
+      "class": "ImageLabel",
+      "referent": "9310"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-01": {
+      "class": "ImageLabel",
+      "referent": "9311"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-01/CSource": {
+      "class": "BoolValue",
+      "referent": "9312"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-02": {
+      "class": "ImageLabel",
+      "referent": "9313"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-03": {
+      "class": "ImageLabel",
+      "referent": "9314"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-03/CSource": {
+      "class": "BoolValue",
+      "referent": "9315"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-04": {
+      "class": "ImageLabel",
+      "referent": "9316"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-05": {
+      "class": "ImageLabel",
+      "referent": "9317"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-06": {
+      "class": "ImageLabel",
+      "referent": "9318"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-07": {
+      "class": "ImageLabel",
+      "referent": "9319"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-08": {
+      "class": "ImageLabel",
+      "referent": "9320"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-09": {
+      "class": "ImageLabel",
+      "referent": "9321"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-10": {
+      "class": "ImageLabel",
+      "referent": "9322"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MAT-12": {
+      "class": "ImageLabel",
+      "referent": "9323"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-01": {
+      "class": "ImageLabel",
+      "referent": "9324"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-03": {
+      "class": "ImageLabel",
+      "referent": "9325"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-05": {
+      "class": "ImageLabel",
+      "referent": "9326"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-06": {
+      "class": "ImageLabel",
+      "referent": "9327"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-07": {
+      "class": "ImageLabel",
+      "referent": "9328"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-08": {
+      "class": "ImageLabel",
+      "referent": "9329"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-09": {
+      "class": "ImageLabel",
+      "referent": "9330"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MEC-11": {
+      "class": "ImageLabel",
+      "referent": "9331"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MED-01": {
+      "class": "ImageLabel",
+      "referent": "9332"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MED-02": {
+      "class": "ImageLabel",
+      "referent": "9333"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MED-03": {
+      "class": "ImageLabel",
+      "referent": "9334"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MED-04": {
+      "class": "ImageLabel",
+      "referent": "9335"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MED-05": {
+      "class": "ImageLabel",
+      "referent": "9336"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MED-06": {
+      "class": "ImageLabel",
+      "referent": "9337"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MELEE-01": {
+      "class": "ImageLabel",
+      "referent": "9338"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MELEE-02": {
+      "class": "ImageLabel",
+      "referent": "9339"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MELEE-03": {
+      "class": "ImageLabel",
+      "referent": "9340"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MELEE-04": {
+      "class": "ImageLabel",
+      "referent": "9341"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MELEE-05": {
+      "class": "ImageLabel",
+      "referent": "9342"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page2/MELEE-06": {
+      "class": "ImageLabel",
+      "referent": "9343"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3": {
+      "class": "Folder",
+      "referent": "9344"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/Pixels01": {
+      "class": "StringValue",
+      "referent": "9345"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/Pixels02": {
+      "class": "StringValue",
+      "referent": "9346"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/Pixels03": {
+      "class": "StringValue",
+      "referent": "9347"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/Pixels04": {
+      "class": "StringValue",
+      "referent": "9348"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/MELEE-07": {
+      "class": "ImageLabel",
+      "referent": "9349"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/MELEE-08": {
+      "class": "ImageLabel",
+      "referent": "9350"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/MELEE-09": {
+      "class": "ImageLabel",
+      "referent": "9351"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/MELEE-10": {
+      "class": "ImageLabel",
+      "referent": "9352"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/PRC-01": {
+      "class": "ImageLabel",
+      "referent": "9353"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/PRC-02": {
+      "class": "ImageLabel",
+      "referent": "9354"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/PRC-04": {
+      "class": "ImageLabel",
+      "referent": "9355"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/PRC-05": {
+      "class": "ImageLabel",
+      "referent": "9356"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/PRC-06": {
+      "class": "ImageLabel",
+      "referent": "9357"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/PRC-08": {
+      "class": "ImageLabel",
+      "referent": "9358"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/PRC-10": {
+      "class": "ImageLabel",
+      "referent": "9359"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-01": {
+      "class": "ImageLabel",
+      "referent": "9360"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-02": {
+      "class": "ImageLabel",
+      "referent": "9361"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-03": {
+      "class": "ImageLabel",
+      "referent": "9362"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-04": {
+      "class": "ImageLabel",
+      "referent": "9363"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-05": {
+      "class": "ImageLabel",
+      "referent": "9364"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-06": {
+      "class": "ImageLabel",
+      "referent": "9365"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-07": {
+      "class": "ImageLabel",
+      "referent": "9366"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-08": {
+      "class": "ImageLabel",
+      "referent": "9367"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/RANGED-09": {
+      "class": "ImageLabel",
+      "referent": "9368"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/SHOE-01": {
+      "class": "ImageLabel",
+      "referent": "9369"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/SHOE-02": {
+      "class": "ImageLabel",
+      "referent": "9370"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/SHOE-03": {
+      "class": "ImageLabel",
+      "referent": "9371"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/SHOE-04": {
+      "class": "ImageLabel",
+      "referent": "9372"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/SHOE-05": {
+      "class": "ImageLabel",
+      "referent": "9373"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/SHOE-06": {
+      "class": "ImageLabel",
+      "referent": "9374"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9375"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9376"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9377"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-01": {
+      "class": "ImageLabel",
+      "referent": "9378"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-02": {
+      "class": "ImageLabel",
+      "referent": "9379"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-03": {
+      "class": "ImageLabel",
+      "referent": "9380"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-04": {
+      "class": "ImageLabel",
+      "referent": "9381"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-05": {
+      "class": "ImageLabel",
+      "referent": "9382"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-06": {
+      "class": "ImageLabel",
+      "referent": "9383"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-07": {
+      "class": "ImageLabel",
+      "referent": "9384"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-07/CSource": {
+      "class": "BoolValue",
+      "referent": "9385"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlates/Page3/TOOL-08": {
+      "class": "ImageLabel",
+      "referent": "9386"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons": {
+      "class": "Folder",
+      "referent": "9387"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-01": {
+      "class": "ImageLabel",
+      "referent": "9388"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-02": {
+      "class": "ImageLabel",
+      "referent": "9389"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-03": {
+      "class": "ImageLabel",
+      "referent": "9390"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-04": {
+      "class": "ImageLabel",
+      "referent": "9391"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-05": {
+      "class": "ImageLabel",
+      "referent": "9392"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-06": {
+      "class": "ImageLabel",
+      "referent": "9393"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-07": {
+      "class": "ImageLabel",
+      "referent": "9394"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-08": {
+      "class": "ImageLabel",
+      "referent": "9395"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-09": {
+      "class": "ImageLabel",
+      "referent": "9396"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-10": {
+      "class": "ImageLabel",
+      "referent": "9397"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MAT-12": {
+      "class": "ImageLabel",
+      "referent": "9398"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/PRC-01": {
+      "class": "ImageLabel",
+      "referent": "9399"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/PRC-02": {
+      "class": "ImageLabel",
+      "referent": "9400"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/PRC-04": {
+      "class": "ImageLabel",
+      "referent": "9401"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/PRC-05": {
+      "class": "ImageLabel",
+      "referent": "9402"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/PRC-06": {
+      "class": "ImageLabel",
+      "referent": "9403"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/PRC-08": {
+      "class": "ImageLabel",
+      "referent": "9404"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/PRC-10": {
+      "class": "ImageLabel",
+      "referent": "9405"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-01": {
+      "class": "ImageLabel",
+      "referent": "9406"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-03": {
+      "class": "ImageLabel",
+      "referent": "9407"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-05": {
+      "class": "ImageLabel",
+      "referent": "9408"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-06": {
+      "class": "ImageLabel",
+      "referent": "9409"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-07": {
+      "class": "ImageLabel",
+      "referent": "9410"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-08": {
+      "class": "ImageLabel",
+      "referent": "9411"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-09": {
+      "class": "ImageLabel",
+      "referent": "9412"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ELE-01": {
+      "class": "ImageLabel",
+      "referent": "9413"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ELE-02": {
+      "class": "ImageLabel",
+      "referent": "9414"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ELE-03": {
+      "class": "ImageLabel",
+      "referent": "9415"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ELE-04": {
+      "class": "ImageLabel",
+      "referent": "9416"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ELE-05": {
+      "class": "ImageLabel",
+      "referent": "9417"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ELE-06": {
+      "class": "ImageLabel",
+      "referent": "9418"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ELE-09": {
+      "class": "ImageLabel",
+      "referent": "9419"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FUEL-01": {
+      "class": "ImageLabel",
+      "referent": "9420"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MEC-11": {
+      "class": "ImageLabel",
+      "referent": "9421"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-01": {
+      "class": "ImageLabel",
+      "referent": "9422"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-02": {
+      "class": "ImageLabel",
+      "referent": "9423"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-03": {
+      "class": "ImageLabel",
+      "referent": "9424"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-04": {
+      "class": "ImageLabel",
+      "referent": "9425"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-05": {
+      "class": "ImageLabel",
+      "referent": "9426"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-06": {
+      "class": "ImageLabel",
+      "referent": "9427"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-07": {
+      "class": "ImageLabel",
+      "referent": "9428"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/TOOL-08": {
+      "class": "ImageLabel",
+      "referent": "9429"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-01": {
+      "class": "ImageLabel",
+      "referent": "9430"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-02": {
+      "class": "ImageLabel",
+      "referent": "9431"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-03": {
+      "class": "ImageLabel",
+      "referent": "9432"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-04": {
+      "class": "ImageLabel",
+      "referent": "9433"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-05": {
+      "class": "ImageLabel",
+      "referent": "9434"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-06": {
+      "class": "ImageLabel",
+      "referent": "9435"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-07": {
+      "class": "ImageLabel",
+      "referent": "9436"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-08": {
+      "class": "ImageLabel",
+      "referent": "9437"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-09": {
+      "class": "ImageLabel",
+      "referent": "9438"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MELEE-10": {
+      "class": "ImageLabel",
+      "referent": "9439"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-01": {
+      "class": "ImageLabel",
+      "referent": "9440"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-02": {
+      "class": "ImageLabel",
+      "referent": "9441"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-03": {
+      "class": "ImageLabel",
+      "referent": "9442"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-04": {
+      "class": "ImageLabel",
+      "referent": "9443"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-05": {
+      "class": "ImageLabel",
+      "referent": "9444"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-06": {
+      "class": "ImageLabel",
+      "referent": "9445"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-07": {
+      "class": "ImageLabel",
+      "referent": "9446"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-08": {
+      "class": "ImageLabel",
+      "referent": "9447"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/RANGED-09": {
+      "class": "ImageLabel",
+      "referent": "9448"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/AMMO-01": {
+      "class": "ImageLabel",
+      "referent": "9449"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/AMMO-02": {
+      "class": "ImageLabel",
+      "referent": "9450"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/AMMO-03": {
+      "class": "ImageLabel",
+      "referent": "9451"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/AMMO-04": {
+      "class": "ImageLabel",
+      "referent": "9452"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/AMMO-05": {
+      "class": "ImageLabel",
+      "referent": "9453"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/AMMO-06": {
+      "class": "ImageLabel",
+      "referent": "9454"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-01": {
+      "class": "ImageLabel",
+      "referent": "9455"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-02": {
+      "class": "ImageLabel",
+      "referent": "9456"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-03": {
+      "class": "ImageLabel",
+      "referent": "9457"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-04": {
+      "class": "ImageLabel",
+      "referent": "9458"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-05": {
+      "class": "ImageLabel",
+      "referent": "9459"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-06": {
+      "class": "ImageLabel",
+      "referent": "9460"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-07": {
+      "class": "ImageLabel",
+      "referent": "9461"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-08": {
+      "class": "ImageLabel",
+      "referent": "9462"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-09": {
+      "class": "ImageLabel",
+      "referent": "9463"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-10": {
+      "class": "ImageLabel",
+      "referent": "9464"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-11": {
+      "class": "ImageLabel",
+      "referent": "9465"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-12": {
+      "class": "ImageLabel",
+      "referent": "9466"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-13": {
+      "class": "ImageLabel",
+      "referent": "9467"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-14": {
+      "class": "ImageLabel",
+      "referent": "9468"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-15": {
+      "class": "ImageLabel",
+      "referent": "9469"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FOOD-16": {
+      "class": "ImageLabel",
+      "referent": "9470"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MED-01": {
+      "class": "ImageLabel",
+      "referent": "9471"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MED-02": {
+      "class": "ImageLabel",
+      "referent": "9472"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MED-03": {
+      "class": "ImageLabel",
+      "referent": "9473"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MED-04": {
+      "class": "ImageLabel",
+      "referent": "9474"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MED-05": {
+      "class": "ImageLabel",
+      "referent": "9475"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/MED-06": {
+      "class": "ImageLabel",
+      "referent": "9476"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-01": {
+      "class": "ImageLabel",
+      "referent": "9477"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-02": {
+      "class": "ImageLabel",
+      "referent": "9478"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-03": {
+      "class": "ImageLabel",
+      "referent": "9479"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-04": {
+      "class": "ImageLabel",
+      "referent": "9480"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-05": {
+      "class": "ImageLabel",
+      "referent": "9481"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-06": {
+      "class": "ImageLabel",
+      "referent": "9482"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-07": {
+      "class": "ImageLabel",
+      "referent": "9483"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ARMOR-08": {
+      "class": "ImageLabel",
+      "referent": "9484"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/SHOE-01": {
+      "class": "ImageLabel",
+      "referent": "9485"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/SHOE-02": {
+      "class": "ImageLabel",
+      "referent": "9486"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/SHOE-03": {
+      "class": "ImageLabel",
+      "referent": "9487"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/SHOE-04": {
+      "class": "ImageLabel",
+      "referent": "9488"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/SHOE-05": {
+      "class": "ImageLabel",
+      "referent": "9489"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/SHOE-06": {
+      "class": "ImageLabel",
+      "referent": "9490"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BAG-01": {
+      "class": "ImageLabel",
+      "referent": "9491"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BAG-02": {
+      "class": "ImageLabel",
+      "referent": "9492"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BAG-03": {
+      "class": "ImageLabel",
+      "referent": "9493"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOSS-01": {
+      "class": "ImageLabel",
+      "referent": "9494"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOSS-02": {
+      "class": "ImageLabel",
+      "referent": "9495"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOSS-03": {
+      "class": "ImageLabel",
+      "referent": "9496"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOSS-04": {
+      "class": "ImageLabel",
+      "referent": "9497"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-01": {
+      "class": "ImageLabel",
+      "referent": "9498"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-02": {
+      "class": "ImageLabel",
+      "referent": "9499"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-03": {
+      "class": "ImageLabel",
+      "referent": "9500"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-04": {
+      "class": "ImageLabel",
+      "referent": "9501"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-05": {
+      "class": "ImageLabel",
+      "referent": "9502"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-06": {
+      "class": "ImageLabel",
+      "referent": "9503"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-01": {
+      "class": "ImageLabel",
+      "referent": "9504"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-02": {
+      "class": "ImageLabel",
+      "referent": "9505"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-03": {
+      "class": "ImageLabel",
+      "referent": "9506"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-04": {
+      "class": "ImageLabel",
+      "referent": "9507"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-05": {
+      "class": "ImageLabel",
+      "referent": "9508"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-06": {
+      "class": "ImageLabel",
+      "referent": "9509"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-07": {
+      "class": "ImageLabel",
+      "referent": "9510"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-08": {
+      "class": "ImageLabel",
+      "referent": "9511"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-09": {
+      "class": "ImageLabel",
+      "referent": "9512"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-10": {
+      "class": "ImageLabel",
+      "referent": "9513"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-11": {
+      "class": "ImageLabel",
+      "referent": "9514"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-12": {
+      "class": "ImageLabel",
+      "referent": "9515"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-13": {
+      "class": "ImageLabel",
+      "referent": "9516"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-14": {
+      "class": "ImageLabel",
+      "referent": "9517"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-15": {
+      "class": "ImageLabel",
+      "referent": "9518"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-16": {
+      "class": "ImageLabel",
+      "referent": "9519"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-17": {
+      "class": "ImageLabel",
+      "referent": "9520"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-18": {
+      "class": "ImageLabel",
+      "referent": "9521"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-19": {
+      "class": "ImageLabel",
+      "referent": "9522"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-20": {
+      "class": "ImageLabel",
+      "referent": "9523"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/FAC-21": {
+      "class": "ImageLabel",
+      "referent": "9524"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9525"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-01_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9526"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-02_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9527"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-03_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9528"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-04_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9529"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-05_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9530"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-06_THEME-01": {
+      "class": "ImageLabel",
+      "referent": "9531"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9532"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-01_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9533"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-02_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9534"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-03_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9535"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-04_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9536"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-05_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9537"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-06_THEME-02": {
+      "class": "ImageLabel",
+      "referent": "9538"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9539"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-01_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9540"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-02_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9541"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-03_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9542"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-04_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9543"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-05_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9544"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/BOT-06_THEME-03": {
+      "class": "ImageLabel",
+      "referent": "9545"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ENEMY-WALKER": {
+      "class": "ImageLabel",
+      "referent": "9546"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ENEMY-RUNNER": {
+      "class": "ImageLabel",
+      "referent": "9547"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ENEMY-BRUTE": {
+      "class": "ImageLabel",
+      "referent": "9548"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ENEMY-SPITTER": {
+      "class": "ImageLabel",
+      "referent": "9549"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ENEMY-BREAKER": {
+      "class": "ImageLabel",
+      "referent": "9550"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ENEMY-BOSS-A": {
+      "class": "ImageLabel",
+      "referent": "9551"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/ENEMY-BOSS-B": {
+      "class": "ImageLabel",
+      "referent": "9552"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Icons/Pixels": {
+      "class": "StringValue",
+      "referent": "9553"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary": {
+      "class": "LocalScript",
+      "referent": "9554"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets": {
+      "class": "Folder",
+      "referent": "9555"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-01": {
+      "class": "StringValue",
+      "referent": "9556"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-02": {
+      "class": "StringValue",
+      "referent": "9557"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-03": {
+      "class": "StringValue",
+      "referent": "9558"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-04": {
+      "class": "StringValue",
+      "referent": "9559"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-05": {
+      "class": "StringValue",
+      "referent": "9560"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-06": {
+      "class": "StringValue",
+      "referent": "9561"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-07": {
+      "class": "StringValue",
+      "referent": "9562"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-08": {
+      "class": "StringValue",
+      "referent": "9563"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-09": {
+      "class": "StringValue",
+      "referent": "9564"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-10": {
+      "class": "StringValue",
+      "referent": "9565"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MAT-12": {
+      "class": "StringValue",
+      "referent": "9566"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/PRC-01": {
+      "class": "StringValue",
+      "referent": "9567"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/PRC-02": {
+      "class": "StringValue",
+      "referent": "9568"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/PRC-04": {
+      "class": "StringValue",
+      "referent": "9569"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/PRC-05": {
+      "class": "StringValue",
+      "referent": "9570"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/PRC-06": {
+      "class": "StringValue",
+      "referent": "9571"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/PRC-08": {
+      "class": "StringValue",
+      "referent": "9572"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/PRC-10": {
+      "class": "StringValue",
+      "referent": "9573"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-01": {
+      "class": "StringValue",
+      "referent": "9574"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-03": {
+      "class": "StringValue",
+      "referent": "9575"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-05": {
+      "class": "StringValue",
+      "referent": "9576"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-06": {
+      "class": "StringValue",
+      "referent": "9577"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-07": {
+      "class": "StringValue",
+      "referent": "9578"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-08": {
+      "class": "StringValue",
+      "referent": "9579"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-09": {
+      "class": "StringValue",
+      "referent": "9580"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ELE-01": {
+      "class": "StringValue",
+      "referent": "9581"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ELE-02": {
+      "class": "StringValue",
+      "referent": "9582"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ELE-03": {
+      "class": "StringValue",
+      "referent": "9583"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ELE-04": {
+      "class": "StringValue",
+      "referent": "9584"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ELE-05": {
+      "class": "StringValue",
+      "referent": "9585"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ELE-06": {
+      "class": "StringValue",
+      "referent": "9586"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ELE-09": {
+      "class": "StringValue",
+      "referent": "9587"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FUEL-01": {
+      "class": "StringValue",
+      "referent": "9588"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MEC-11": {
+      "class": "StringValue",
+      "referent": "9589"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-01": {
+      "class": "StringValue",
+      "referent": "9590"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-02": {
+      "class": "StringValue",
+      "referent": "9591"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-03": {
+      "class": "StringValue",
+      "referent": "9592"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-04": {
+      "class": "StringValue",
+      "referent": "9593"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-05": {
+      "class": "StringValue",
+      "referent": "9594"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-06": {
+      "class": "StringValue",
+      "referent": "9595"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-07": {
+      "class": "StringValue",
+      "referent": "9596"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/TOOL-08": {
+      "class": "StringValue",
+      "referent": "9597"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-01": {
+      "class": "StringValue",
+      "referent": "9598"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-02": {
+      "class": "StringValue",
+      "referent": "9599"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-03": {
+      "class": "StringValue",
+      "referent": "9600"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-04": {
+      "class": "StringValue",
+      "referent": "9601"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-05": {
+      "class": "StringValue",
+      "referent": "9602"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-06": {
+      "class": "StringValue",
+      "referent": "9603"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-07": {
+      "class": "StringValue",
+      "referent": "9604"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-08": {
+      "class": "StringValue",
+      "referent": "9605"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-09": {
+      "class": "StringValue",
+      "referent": "9606"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MELEE-10": {
+      "class": "StringValue",
+      "referent": "9607"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-01": {
+      "class": "StringValue",
+      "referent": "9608"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-02": {
+      "class": "StringValue",
+      "referent": "9609"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-03": {
+      "class": "StringValue",
+      "referent": "9610"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-04": {
+      "class": "StringValue",
+      "referent": "9611"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-05": {
+      "class": "StringValue",
+      "referent": "9612"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-06": {
+      "class": "StringValue",
+      "referent": "9613"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-07": {
+      "class": "StringValue",
+      "referent": "9614"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-08": {
+      "class": "StringValue",
+      "referent": "9615"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/RANGED-09": {
+      "class": "StringValue",
+      "referent": "9616"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/AMMO-01": {
+      "class": "StringValue",
+      "referent": "9617"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/AMMO-02": {
+      "class": "StringValue",
+      "referent": "9618"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/AMMO-03": {
+      "class": "StringValue",
+      "referent": "9619"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/AMMO-04": {
+      "class": "StringValue",
+      "referent": "9620"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/AMMO-05": {
+      "class": "StringValue",
+      "referent": "9621"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/AMMO-06": {
+      "class": "StringValue",
+      "referent": "9622"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-01": {
+      "class": "StringValue",
+      "referent": "9623"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-02": {
+      "class": "StringValue",
+      "referent": "9624"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-03": {
+      "class": "StringValue",
+      "referent": "9625"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-04": {
+      "class": "StringValue",
+      "referent": "9626"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-05": {
+      "class": "StringValue",
+      "referent": "9627"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-06": {
+      "class": "StringValue",
+      "referent": "9628"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-07": {
+      "class": "StringValue",
+      "referent": "9629"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-08": {
+      "class": "StringValue",
+      "referent": "9630"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-09": {
+      "class": "StringValue",
+      "referent": "9631"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-10": {
+      "class": "StringValue",
+      "referent": "9632"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-11": {
+      "class": "StringValue",
+      "referent": "9633"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-12": {
+      "class": "StringValue",
+      "referent": "9634"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-13": {
+      "class": "StringValue",
+      "referent": "9635"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-14": {
+      "class": "StringValue",
+      "referent": "9636"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-15": {
+      "class": "StringValue",
+      "referent": "9637"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FOOD-16": {
+      "class": "StringValue",
+      "referent": "9638"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MED-01": {
+      "class": "StringValue",
+      "referent": "9639"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MED-02": {
+      "class": "StringValue",
+      "referent": "9640"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MED-03": {
+      "class": "StringValue",
+      "referent": "9641"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MED-04": {
+      "class": "StringValue",
+      "referent": "9642"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MED-05": {
+      "class": "StringValue",
+      "referent": "9643"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/MED-06": {
+      "class": "StringValue",
+      "referent": "9644"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-01": {
+      "class": "StringValue",
+      "referent": "9645"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-02": {
+      "class": "StringValue",
+      "referent": "9646"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-03": {
+      "class": "StringValue",
+      "referent": "9647"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-04": {
+      "class": "StringValue",
+      "referent": "9648"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-05": {
+      "class": "StringValue",
+      "referent": "9649"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-06": {
+      "class": "StringValue",
+      "referent": "9650"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-07": {
+      "class": "StringValue",
+      "referent": "9651"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ARMOR-08": {
+      "class": "StringValue",
+      "referent": "9652"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/SHOE-01": {
+      "class": "StringValue",
+      "referent": "9653"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/SHOE-02": {
+      "class": "StringValue",
+      "referent": "9654"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/SHOE-03": {
+      "class": "StringValue",
+      "referent": "9655"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/SHOE-04": {
+      "class": "StringValue",
+      "referent": "9656"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/SHOE-05": {
+      "class": "StringValue",
+      "referent": "9657"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/SHOE-06": {
+      "class": "StringValue",
+      "referent": "9658"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BAG-01": {
+      "class": "StringValue",
+      "referent": "9659"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BAG-02": {
+      "class": "StringValue",
+      "referent": "9660"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BAG-03": {
+      "class": "StringValue",
+      "referent": "9661"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOSS-01": {
+      "class": "StringValue",
+      "referent": "9662"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOSS-02": {
+      "class": "StringValue",
+      "referent": "9663"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOSS-03": {
+      "class": "StringValue",
+      "referent": "9664"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOSS-04": {
+      "class": "StringValue",
+      "referent": "9665"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-01": {
+      "class": "StringValue",
+      "referent": "9666"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-02": {
+      "class": "StringValue",
+      "referent": "9667"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-03": {
+      "class": "StringValue",
+      "referent": "9668"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-04": {
+      "class": "StringValue",
+      "referent": "9669"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-05": {
+      "class": "StringValue",
+      "referent": "9670"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-06": {
+      "class": "StringValue",
+      "referent": "9671"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-01": {
+      "class": "StringValue",
+      "referent": "9672"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-02": {
+      "class": "StringValue",
+      "referent": "9673"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-03": {
+      "class": "StringValue",
+      "referent": "9674"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-04": {
+      "class": "StringValue",
+      "referent": "9675"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-05": {
+      "class": "StringValue",
+      "referent": "9676"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-06": {
+      "class": "StringValue",
+      "referent": "9677"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-07": {
+      "class": "StringValue",
+      "referent": "9678"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-08": {
+      "class": "StringValue",
+      "referent": "9679"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-09": {
+      "class": "StringValue",
+      "referent": "9680"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-10": {
+      "class": "StringValue",
+      "referent": "9681"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-11": {
+      "class": "StringValue",
+      "referent": "9682"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-12": {
+      "class": "StringValue",
+      "referent": "9683"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-13": {
+      "class": "StringValue",
+      "referent": "9684"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-14": {
+      "class": "StringValue",
+      "referent": "9685"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-15": {
+      "class": "StringValue",
+      "referent": "9686"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-16": {
+      "class": "StringValue",
+      "referent": "9687"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-17": {
+      "class": "StringValue",
+      "referent": "9688"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-18": {
+      "class": "StringValue",
+      "referent": "9689"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-19": {
+      "class": "StringValue",
+      "referent": "9690"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-20": {
+      "class": "StringValue",
+      "referent": "9691"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/FAC-21": {
+      "class": "StringValue",
+      "referent": "9692"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/THEME-01": {
+      "class": "StringValue",
+      "referent": "9693"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-01_THEME-01": {
+      "class": "StringValue",
+      "referent": "9694"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-02_THEME-01": {
+      "class": "StringValue",
+      "referent": "9695"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-03_THEME-01": {
+      "class": "StringValue",
+      "referent": "9696"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-04_THEME-01": {
+      "class": "StringValue",
+      "referent": "9697"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-05_THEME-01": {
+      "class": "StringValue",
+      "referent": "9698"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-06_THEME-01": {
+      "class": "StringValue",
+      "referent": "9699"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/THEME-02": {
+      "class": "StringValue",
+      "referent": "9700"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-01_THEME-02": {
+      "class": "StringValue",
+      "referent": "9701"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-02_THEME-02": {
+      "class": "StringValue",
+      "referent": "9702"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-03_THEME-02": {
+      "class": "StringValue",
+      "referent": "9703"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-04_THEME-02": {
+      "class": "StringValue",
+      "referent": "9704"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-05_THEME-02": {
+      "class": "StringValue",
+      "referent": "9705"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-06_THEME-02": {
+      "class": "StringValue",
+      "referent": "9706"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/THEME-03": {
+      "class": "StringValue",
+      "referent": "9707"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-01_THEME-03": {
+      "class": "StringValue",
+      "referent": "9708"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-02_THEME-03": {
+      "class": "StringValue",
+      "referent": "9709"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-03_THEME-03": {
+      "class": "StringValue",
+      "referent": "9710"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-04_THEME-03": {
+      "class": "StringValue",
+      "referent": "9711"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-05_THEME-03": {
+      "class": "StringValue",
+      "referent": "9712"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/BOT-06_THEME-03": {
+      "class": "StringValue",
+      "referent": "9713"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ENEMY-WALKER": {
+      "class": "StringValue",
+      "referent": "9714"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ENEMY-RUNNER": {
+      "class": "StringValue",
+      "referent": "9715"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ENEMY-BRUTE": {
+      "class": "StringValue",
+      "referent": "9716"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ENEMY-SPITTER": {
+      "class": "StringValue",
+      "referent": "9717"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ENEMY-BREAKER": {
+      "class": "StringValue",
+      "referent": "9718"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ENEMY-BOSS-A": {
+      "class": "StringValue",
+      "referent": "9719"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshPackets/ENEMY-BOSS-B": {
+      "class": "StringValue",
+      "referent": "9720"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Motions": {
+      "class": "ModuleScript",
+      "referent": "9721"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons": {
+      "class": "Folder",
+      "referent": "9722"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/BOT-01": {
+      "class": "ImageLabel",
+      "referent": "9723"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/ENEMY-WALKER": {
+      "class": "ImageLabel",
+      "referent": "9724"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/FAC-01": {
+      "class": "ImageLabel",
+      "referent": "9725"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/FAC-06": {
+      "class": "ImageLabel",
+      "referent": "9726"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/FAC-14": {
+      "class": "ImageLabel",
+      "referent": "9727"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/FAC-17": {
+      "class": "ImageLabel",
+      "referent": "9728"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/FAC-19": {
+      "class": "ImageLabel",
+      "referent": "9729"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/FAC-20": {
+      "class": "ImageLabel",
+      "referent": "9730"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/FAC-21": {
+      "class": "ImageLabel",
+      "referent": "9731"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/MAT-01": {
+      "class": "ImageLabel",
+      "referent": "9732"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/MAT-03": {
+      "class": "ImageLabel",
+      "referent": "9733"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/TOOL-07": {
+      "class": "ImageLabel",
+      "referent": "9734"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/ProductIcons/Pixels": {
+      "class": "StringValue",
+      "referent": "9735"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/Scene": {
+      "class": "LocalScript",
+      "referent": "9752"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/art/FieldPlatePixels": {
+      "class": "ModuleScript",
+      "referent": "RBXART03FIELDPLATEPIXELS"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/feedback": {
+      "class": "Folder",
+      "referent": "9753"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/feedback/CueRouting": {
+      "class": "ModuleScript",
+      "referent": "9754"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/feedback/Cues": {
+      "class": "ModuleScript",
+      "referent": "9755"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/feedback/Effects": {
+      "class": "LocalScript",
+      "referent": "9756"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface": {
+      "class": "Folder",
+      "referent": "9757"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/Collection": {
+      "class": "ModuleScript",
+      "referent": "9758"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/English": {
+      "class": "ModuleScript",
+      "referent": "9759"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/EquipmentSheetModel": {
+      "class": "ModuleScript",
+      "referent": "9760"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/HudDials": {
+      "class": "ModuleScript",
+      "referent": "9761"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/ItemNames": {
+      "class": "ModuleScript",
+      "referent": "9762"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/Journal": {
+      "class": "ModuleScript",
+      "referent": "9763"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/RecoveryRights": {
+      "class": "ModuleScript",
+      "referent": "9764"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/WorkshopTelemetry": {
+      "class": "ModuleScript",
+      "referent": "9765"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization": {
+      "class": "Folder",
+      "referent": "9766"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/LegacyKeys": {
+      "class": "ModuleScript",
+      "referent": "9767"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/Localization": {
+      "class": "ModuleScript",
+      "referent": "9768"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs": {
+      "class": "Folder",
+      "referent": "9769"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/de": {
+      "class": "ModuleScript",
+      "referent": "9770"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/en": {
+      "class": "ModuleScript",
+      "referent": "9771"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/es": {
+      "class": "ModuleScript",
+      "referent": "9772"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/fr": {
+      "class": "ModuleScript",
+      "referent": "9773"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/id": {
+      "class": "ModuleScript",
+      "referent": "9774"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/ja": {
+      "class": "ModuleScript",
+      "referent": "9775"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/ko": {
+      "class": "ModuleScript",
+      "referent": "9776"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/pt_BR": {
+      "class": "ModuleScript",
+      "referent": "9777"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/th": {
+      "class": "ModuleScript",
+      "referent": "9778"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/vi": {
+      "class": "ModuleScript",
+      "referent": "9779"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/zh_Hans": {
+      "class": "ModuleScript",
+      "referent": "9780"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/interface/localization/packs/zh_Hant": {
+      "class": "ModuleScript",
+      "referent": "9781"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/presentation": {
+      "class": "Folder",
+      "referent": "9782"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/presentation/Camera": {
+      "class": "LocalScript",
+      "referent": "9783"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/presentation/GeneratorIndicator": {
+      "class": "ModuleScript",
+      "referent": "9784"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/presentation/Night": {
+      "class": "LocalScript",
+      "referent": "9785"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/presentation/PresentationMath": {
+      "class": "ModuleScript",
+      "referent": "9786"
+    },
+    "/StarterPlayer/StarterPlayerScripts/Client/visuals": {
+      "class": "Folder",
+      "referent": "9787"
+    }
+  },
+  "order": {
+    "/StarterPlayer/StarterPlayerScripts": [
+      "Client",
+      "Art02Environment",
+      "HeroWorkwear"
+    ],
+    "/StarterPlayer/StarterPlayerScripts/Client/art": [
+      "Atlas",
+      "Catalog",
+      "ConsoleFrame",
+      "FieldPlates",
+      "Icons",
+      "MeshLibrary",
+      "MeshPackets",
+      "Motions",
+      "ProductIcons",
+      "ProductMeshes",
+      "Scene",
+      "FieldPlatePixels",
+      "DetailPlates",
+      "DetailPortrait",
+      "DetailRenderer"
+    ],
+    "/StarterPlayer/StarterPlayerScripts/Client/art/MeshLibrary": [
+      "HeroSurface04"
+    ]
+  },
+  "tails": {}
+}

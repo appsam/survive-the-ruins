@@ -1,0 +1,74 @@
+{
+  "placeSha256": "a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121",
+  "moduleSha256": "00cf19aaa63e57c59e45b0ea43002527d4d7c0d8a40bda1f14cbe744264768aa",
+  "tools": {
+    "luau": {
+      "sha256": "3afbb34e116b41f039adbe6e65ec7711030b145fa6983868441278e1f7a81208"
+    },
+    "luau-analyze": {
+      "sha256": "9289c4fd586b7fef75f4db98a2520beedf48c0928168159f348a558ab2f097e2"
+    },
+    "luau-compile": {
+      "sha256": "22322377adccd6cc5c3848c5f1a7302526d87c434096a02cf0a94b38b2495a22"
+    }
+  },
+  "suites": {
+    "core02": {
+      "beforeExit": 1,
+      "afterExit": 0,
+      "entry": "tests/unit/core02/check_place.py",
+      "runtimeTests": [
+        "run.luau"
+      ]
+    },
+    "content06": {
+      "beforeExit": 1,
+      "afterExit": 0,
+      "entry": "tests/integration/content06/check_host.py",
+      "runtimeTests": [
+        "run.luau",
+        "robot_spec.luau",
+        "repair_overlay.luau",
+        "account.luau"
+      ]
+    }
+  },
+  "negative": {
+    "mesh-method": {
+      "lineInView": 152,
+      "compileExit": 0,
+      "analyzerExit": 1,
+      "mutation": [
+        "mesh:SetFaceUVs(face,",
+        "mesh:SetFaceUVZ(face,"
+      ]
+    },
+    "service-return": {
+      "lineInView": 88,
+      "compileExit": 0,
+      "analyzerExit": 1,
+      "mutation": [
+        "return Encoding:Base64Decode(buffer.fromstring(table.concat(chunks)))",
+        "local bad: string = Encoding:Base64Decode(buffer.fromstring(table.concat(chunks)))\n    return buffer.fromstring(bad)"
+      ]
+    },
+    "mesh-return": {
+      "lineInView": 157,
+      "compileExit": 0,
+      "analyzerExit": 1,
+      "mutation": [
+        "part=p",
+        "local _bad: EditableMesh = p; part=p"
+      ]
+    },
+    "image-argument": {
+      "lineInView": 101,
+      "compileExit": 0,
+      "analyzerExit": 1,
+      "mutation": [
+        "im:WritePixelsBuffer(Vector2.zero,im.Size,unpackFolder(v))",
+        "im:WritePixelsBuffer(Vector2.zero,im.Size,\"wrong\")"
+      ]
+    }
+  }
+}

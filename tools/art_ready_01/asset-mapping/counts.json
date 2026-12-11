@@ -1,0 +1,22 @@
+{
+  "rows": 566,
+  "originalFiles": 397,
+  "scope": {
+    "Image": 198,
+    "MeshModel": 177,
+    "SkinnedMeshModel": 4,
+    "EnvironmentImport": 2,
+    "MeshPart": 185
+  },
+  "models": {
+    "D05_REUSE_EVALUATION": 153,
+    "HIGH_QUALITY_CANDIDATE": 12
+  },
+  "slotPages": 3,
+  "detailSource": {
+    "C03": 9,
+    "C04": 3,
+    "D05": 153
+  },
+  "chargeableOperations": 0
+}

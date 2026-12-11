@@ -1,0 +1,89 @@
+{
+  "frozenPlaceSha256": "a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121",
+  "librarySha256": "26108055616c51367826574b5fa88e3ec3018803abe13b3adc6a0ce87a2eed51",
+  "heroSourceSha256": "00cf19aaa63e57c59e45b0ea43002527d4d7c0d8a40bda1f14cbe744264768aa",
+  "legacyOracleSha256": "3f2a2be90575b955618df90b87728587db18898ae7530df1766ffd4a5147afe4",
+  "legacyLiteralSha256": {
+    "ENGINE": "76f6f99548b5d56d5e6f27771cf97dee42caf658f18733a5d62b56257c9410f2",
+    "ALLOCATOR": "597218d526114debe46964f8c5eddd6271e0fc877e96404a80082937114b0941",
+    "SCENARIOS": "7a0f31a1cd913d3ec702a83da04935a1e77327de5e290769107c07404a9c29e9"
+  },
+  "legacyScenarioAsserts": 7,
+  "legacyAllocatorAsserts": 2,
+  "changedOriginalAssertions": 0,
+  "excludedOriginalAssertions": 0,
+  "runs": [
+    {
+      "case": "original",
+      "exit": 0,
+      "assertionsPassed": true,
+      "logSha256": "19f4cd748b708a4fd5891c3ea4cc14bf1f4881ffcc1f1ab6a45ff2edc3e8dd9a"
+    },
+    {
+      "case": "same-key",
+      "exit": 0,
+      "assertionsPassed": true,
+      "logSha256": "1b3128e63967bc8141bf5924df51ddab6ce4803d291fb1a9eeb9f7955aeafcc9"
+    },
+    {
+      "case": "different-key",
+      "exit": 0,
+      "assertionsPassed": true,
+      "logSha256": "4f4317ca65f69ff3359d7342f2cc1dab637f14f595bed332bd75c04eff298f06"
+    },
+    {
+      "case": "hero-image-and-lod",
+      "exit": 0,
+      "assertionsPassed": true,
+      "logSha256": "17a52a2dab64a601ceffd0e07915f6035c15679c0163a4307b070bbb3919cec0"
+    },
+    {
+      "case": "eviction",
+      "exit": 0,
+      "assertionsPassed": true,
+      "logSha256": "5a70262009628104977511a864fa7afb408fe544ba70ee007213024220b63279"
+    },
+    {
+      "case": "input-invalidation",
+      "exit": 0,
+      "assertionsPassed": true,
+      "logSha256": "1d798fe86cd096da6021cb2e02a0dea21252362036d543e88f12408c1141e360"
+    },
+    {
+      "case": "part-failure",
+      "exit": 0,
+      "assertionsPassed": true,
+      "logSha256": "dabf90a8430c4a0697b62b07dd818806dbd6a8cbb1d8c8354fcc2bfb8322ddd0"
+    }
+  ],
+  "negativeControls": [
+    {
+      "case": "old-oracle-no-eviction",
+      "compiled": true,
+      "exit": 1,
+      "failedInScenario": true,
+      "scenarioLine": 4
+    },
+    {
+      "case": "no-negative-cache",
+      "compiled": true,
+      "exit": 1,
+      "failedInScenario": true,
+      "scenarioLine": 5
+    },
+    {
+      "case": "collapsed-lod-keys",
+      "compiled": true,
+      "exit": 1,
+      "failedInScenario": true,
+      "scenarioLine": 5
+    },
+    {
+      "case": "clear-global-on-success",
+      "compiled": true,
+      "exit": 1,
+      "failedInScenario": true,
+      "scenarioLine": 30
+    }
+  ]
+}

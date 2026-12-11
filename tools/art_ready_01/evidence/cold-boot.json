@@ -1,0 +1,35 @@
+{
+  "studio": "0.750.0.7502041",
+  "normalSHA256": "a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121",
+  "displaySession": "Aqua",
+  "qpaOffscreenBundled": true,
+  "path": "direct executable, Qt offscreen, isolated new process",
+  "policy": "deny mach lookup, Apple Events, IOKit, forks, network and writes outside the private trial directory",
+  "persistentFileWrites": false,
+  "policyValidationExit": 0,
+  "exit": -11,
+  "elapsedS": 0.291,
+  "freshPid": 15436,
+  "diagnosticCategories": {
+    "not permitted": 0,
+    "windowserver": 0,
+    "bootstrap": 0,
+    "sandbox": 0,
+    "offscreen": 0,
+    "failed": 0,
+    "fatal": 0,
+    "[core06][local_fake] initialized": 0
+  },
+  "verifiedPlay": false,
+  "gates": {
+    "emptyBag": "NOT_OBSERVED",
+    "normalClock": "NOT_OBSERVED",
+    "rig": "NOT_OBSERVED",
+    "environment": "NOT_OBSERVED",
+    "facilitiesAndRobots": "NOT_OBSERVED",
+    "icons": "NOT_OBSERVED",
+    "serverSession": "NOT_OBSERVED",
+    "loadingTime": "NOT_OBSERVED",
+    "fallback": "NOT_OBSERVED"
+  }
+}
