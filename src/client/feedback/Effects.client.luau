@@ -240,18 +240,22 @@ local function play(name: string?, at: Vector3?, forward: Vector3?)
     audio:Play()
 end
 
-local hud = gui:WaitForChild("SurvivalHUD")
+local hud = gui:WaitForChild("SurvivalHUD") :: ScreenGui
 local cueEvent = hud:WaitForChild("Content05CommandCue") :: BindableEvent
 local function showReceipt(quantity: number)
     local panel = hud:FindFirstChild("Panel")
     if not panel or not panel:IsA("Frame") or not panel.Visible then return end
-    local previous = panel:FindFirstChild("TransferReceipt")
+    local previous = hud:FindFirstChild("TransferReceipt")
     if previous then previous:Destroy() end
 
+    -- With Sibling ZIndexBehavior a child of Panel cannot be drawn above the HUD's status notice.
+    local origin = panel.AbsolutePosition - hud.AbsolutePosition
+    local center = origin + panel.AbsoluteSize * .5
+    local target = UDim2.fromOffset(center.X, center.Y)
     local badge = Instance.new("CanvasGroup")
     badge.Name = "TransferReceipt"
     badge.AnchorPoint = Vector2.new(.5, .5)
-    badge.Position = UDim2.new(.5, 0, .71, 12)
+    badge.Position = target + UDim2.fromOffset(0, 8)
     badge.Size = UDim2.fromOffset(78 + 11 * #tostring(quantity), 38)
     badge.Active = false
     badge.Interactable = false
@@ -259,7 +263,11 @@ local function showReceipt(quantity: number)
     badge.BackgroundColor3 = Color3.fromRGB(30, 54, 48)
     badge.BorderSizePixel = 0
     badge.GroupTransparency = .65
-    badge.Parent = panel
+    badge.Parent = hud
+    local closed = panel:GetPropertyChangedSignal("Visible"):Connect(function()
+        if not panel.Visible then badge:Destroy() end
+    end)
+    badge.Destroying:Once(function() closed:Disconnect() end)
     local edge = Instance.new("UIStroke")
     edge.Color = Color3.fromRGB(157, 209, 179)
     edge.Parent = badge
@@ -288,7 +296,7 @@ local function showReceipt(quantity: number)
     count.Text = "+" .. tostring(quantity)
     count.Parent = badge
     TweenService:Create(badge, TweenInfo.new(.13, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-        {Position = UDim2.fromScale(.5, .71), GroupTransparency = 0}):Play()
+        {Position = target, GroupTransparency = 0}):Play()
     task.delay(.84, function()
         if badge.Parent then
             TweenService:Create(badge, TweenInfo.new(.21), {GroupTransparency = 1}):Play()
