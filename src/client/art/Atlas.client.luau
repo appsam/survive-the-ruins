@@ -39,40 +39,67 @@ end
 
 local family = script.Parent:FindFirstChild("FieldPlates")
 if family then
-	-- Packed pages reserve device image memory only when their first item is shown.
-	for _, page in family:GetChildren() do
-		local started = false
+	local Pixels=require("./FieldPlatePixels")
+	local input=game:GetService("UserInputService")
+	local scales=if input.TouchEnabled and not input.KeyboardEnabled then {2,4,8} else {1,2,4,8}
+	for _,page in family:GetChildren() do
+		local started=false
 		local function prepare()
-			if started or page:GetAttribute("Wanted") ~= true then return end
-			started = true
-			local ok, result = pcall(function()
-				local chunks = {}
-				for _, value in page:GetChildren() do
-					if value:IsA("StringValue") then table.insert(chunks, value) end
+			if started or page:GetAttribute("Wanted")~=true then return end
+			started=true
+			local image: EditableImage? = nil
+			local ok, failure=pcall(function()
+				local chunks={}
+				for _,value in page:GetChildren() do
+					if value:IsA("StringValue") then table.insert(chunks,value) end
 				end
-				table.sort(chunks, function(a,b) return a.Name < b.Name end)
-				local parts = {}
-				for _, chunk in chunks do
-					table.insert(parts, buffer.tostring(encoding:Base64Decode(buffer.fromstring(chunk.Value))))
+				table.sort(chunks,function(a,b) return a.Name<b.Name end)
+				local parts={}
+				for _,chunk in chunks do
+					table.insert(parts,buffer.tostring(encoding:Base64Decode(buffer.fromstring(chunk.Value))))
 				end
-				local raw = encoding:DecompressBuffer(buffer.fromstring(table.concat(parts)), Enum.CompressionAlgorithm.Zstd)
-				local width, height = buffer.readu16(raw,0), buffer.readu16(raw,2)
-				assert(width <= 1024 and height <= 1024 and buffer.len(raw) == 4 + width*height*4)
-				local rgba = buffer.create(width*height*4)
-				buffer.copy(rgba,0,raw,4)
-				local image = assert(assets:CreateEditableImage({Size=Vector2.new(width,height)}))
-				image:WritePixelsBuffer(Vector2.zero,Vector2.new(width,height),rgba)
-				return image
+				local raw=encoding:DecompressBuffer(buffer.fromstring(table.concat(parts)),Enum.CompressionAlgorithm.Zstd)
+				local width,height=buffer.readu16(raw,0),buffer.readu16(raw,2)
+				assert(width<=1024 and height<=1024 and buffer.len(raw)==4+width*height*4)
+				local slice=os.clock()
+				local function checkpoint()
+					if os.clock()-slice>.005 then task.wait();slice=os.clock() end
+				end
+				for _,step in scales do
+					local dimensions=Vector2.new(width/step,height/step)
+					local allocated,candidate=pcall(function() return assets:CreateEditableImage({Size=dimensions}) end)
+					if allocated and candidate then
+						image=candidate
+						local rgba=Pixels.resize(raw,width,0,0,width,height,step,checkpoint)
+						candidate:WritePixelsBuffer(Vector2.zero,dimensions,rgba)
+						local content=Content.fromObject(candidate)
+						for _,label in page:GetChildren() do
+							if label:IsA("ImageLabel") then
+								label.ImageRectOffset/=step
+								label.ImageRectSize/=step
+								label.ImageContent=content
+							end
+						end
+						page:SetAttribute("TilePixels",128/step)
+						page:SetAttribute("DisplayMode","EditableImage")
+						return
+					end
+				end
+				for _,label in page:GetChildren() do
+					if label:IsA("ImageLabel") then
+						local at=label.ImageRectOffset
+						local rgba=Pixels.resize(raw,width,at.X,at.Y,128,128,4,checkpoint)
+						label:SetAttribute("FieldMarkup",Pixels.markup(rgba,32))
+					end
+				end
+				page:SetAttribute("TilePixels",32)
+				page:SetAttribute("DisplayMode","NativeRaster")
 			end)
-			if ok then
-				local content = Content.fromObject(result)
-				for _, label in page:GetChildren() do
-					if label:IsA("ImageLabel") then label.ImageContent = content end
-				end
-				script.Destroying:Once(function() result:Destroy() end)
-			else
-				page:SetAttribute("Failure",tostring(result))
+			if image then
+				local owned=image
+				if ok then script.Destroying:Once(function() owned:Destroy() end) else owned:Destroy() end
 			end
+			if not ok then page:SetAttribute("Failure",tostring(failure)) end
 			page:SetAttribute("Ready",ok)
 		end
 		page:GetAttributeChangedSignal("Wanted"):Connect(prepare)

@@ -771,13 +771,45 @@ local function artIn(parent: GuiObject, id: string, size: UDim2, position: UDim2
 			tile:SetAttribute("IconFamily","FieldPlate03")
 			tile:SetAttribute("RenderPath",if plate:FindFirstChild("CSource") then "C_ModelRender" else "CatalogModelRender")
 			tile.Visible, tile.Parent = true, parent
-			if page:GetAttribute("Ready") ~= true then
+			local function bindPlate()
+				tile.ImageRectOffset,tile.ImageRectSize=plate.ImageRectOffset,plate.ImageRectSize
+				tile.ImageContent=plate.ImageContent
+				tile:SetAttribute("DisplayMode",page:GetAttribute("DisplayMode"))
+				tile:SetAttribute("TilePixels",page:GetAttribute("TilePixels"))
+				local markup=plate:GetAttribute("FieldMarkup")
+				if type(markup)~="string" then return end
+				-- Shape the full mosaic at a readable reference font size, then scale
+				-- its complete canvas. TextScaled alone stops at Roblox's font floor.
+				local raster=Instance.new("TextLabel")
+				raster.Name,raster.RichText,raster.Text="FieldRaster",true,markup
+				raster.BackgroundTransparency,raster.TextTransparency=1,tile.ImageTransparency
+				raster.Font,raster.TextSize,raster.TextWrapped=Enum.Font.Code,24,false
+				raster.TextXAlignment,raster.TextYAlignment=Enum.TextXAlignment.Center,Enum.TextYAlignment.Center
+				raster.AnchorPoint,raster.Position=Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
+				raster.Size=UDim2.fromOffset(504,468)
+				raster.ClipsDescendants,tile.ClipsDescendants=true,true
+				local scale=Instance.new("UIScale")
+				scale.Scale,scale.Parent=1,raster
+				raster.Parent=tile
+				local function fit()
+					local edge=math.min(tile.AbsoluteSize.X,tile.AbsoluteSize.Y)
+					if edge>0 then scale.Scale=edge/504 end
+				end
+				tile:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+				fit()
+				tile:GetPropertyChangedSignal("ImageTransparency"):Connect(function()
+					raster.TextTransparency=tile.ImageTransparency
+				end)
+			end
+			if page:GetAttribute("Ready") == true then
+				bindPlate()
+			else
 				local ready: RBXScriptConnection?
 				ready = page:GetAttributeChangedSignal("Ready"):Connect(function()
 					if ready then ready:Disconnect() end
 					if not tile.Parent then return end
 					if page:GetAttribute("Ready") then
-						tile.ImageContent = plate.ImageContent
+						bindPlate()
 					else
 						tile:Destroy()
 						if parent.Parent then artIn(parent,id,size,position,true,true) end
