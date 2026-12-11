@@ -155,6 +155,9 @@ local Instrument = (function()
 		local caption=lettering(cap,"Caption",control.Text,if stack then UDim2.new(1,-4,1,-21) else UDim2.new(1,-32,1,-4),
 			if stack then UDim2.fromOffset(2,20) else UDim2.fromOffset(29,2),if stack then 13 else 14)
 		caption.TextXAlignment,caption.TextColor3 = Enum.TextXAlignment.Center,color
+		caption.TextScaled,caption.TextWrapped=true,true
+		local font=Instance.new("UITextSizeConstraint")
+		font.MinTextSize,font.MaxTextSize,font.Parent=11,14,caption
 		local lamp=plate(cap,"Travel",UDim2.new(0,14,0,2),UDim2.new(.5,-7,1,-3),if amberKey then ink else brass)
 		lamp.Visible=false
 		control:GetPropertyChangedSignal("Text"):Connect(function() caption.Text=control.Text end)
@@ -166,29 +169,32 @@ local Instrument = (function()
 		end)
 	end
 
-	-- A concentric thumb control keeps the icon inside its actual input target.
+	local function capsule(surface: GuiObject)
+		local rim=surface:FindFirstChildOfClass("UICorner") or Instance.new("UICorner")
+		rim.CornerRadius,rim.Parent=UDim.new(.5,0),surface
+	end
+
+	-- Both rings are the actual Roblox input surfaces. The attack button has a second rim.
 	function Instrument.thumb(control: TextButton, primary: boolean)
 		control.AutoButtonColor,control.TextTransparency=false,1
-		control.BackgroundColor3=if primary then brass else ink
-		local rim=control:FindFirstChildOfClass("UICorner")
-		if rim then rim.CornerRadius=UDim.new(1,0) end
-		local face=plate(control,"ThumbPlate",UDim2.new(1,-8,1,-8),UDim2.fromOffset(4,4),if primary then Color3.fromRGB(69,51,31) else Color3.fromRGB(37,55,49))
-		local cut=Instance.new("UICorner")
-		cut.CornerRadius,cut.Parent=UDim.new(1,0),face
-		Instrument.edge(face,if primary then brass else cyan,.12)
-		local caption=lettering(control,"Legend",control.Text,UDim2.new(1,10,0,27),UDim2.new(.5,0,1,2),13)
-		caption.TextColor3=if primary then bone else cyan
-		caption.BackgroundColor3,caption.BackgroundTransparency=ink,.24
-		local tagEdge=Instance.new("UICorner")
-		tagEdge.CornerRadius,tagEdge.Parent=UDim.new(0,5),caption
-		caption.AnchorPoint,caption.TextXAlignment=Vector2.new(.5,0),Enum.TextXAlignment.Center
-		caption.TextStrokeTransparency,caption.TextStrokeColor3=.12,ink
-		local function press()
+		local signal=if primary then brass else cyan
+		control.BackgroundColor3,control.BackgroundTransparency=ink,.09
+		capsule(control)
+		local edge=control:FindFirstChildOfClass("UIStroke")
+		if edge then edge.Color,edge.Transparency,edge.Thickness=signal,.07,2 end
+		local face=plate(control,"ThumbPlate",UDim2.new(1,-8,1,-8),UDim2.fromOffset(4,4),ink)
+		face.BackgroundTransparency=1
+		capsule(face)
+		if primary then Instrument.edge(face,signal,.25) end
+		local caption=lettering(control,"Legend",control.Text,UDim2.fromOffset(116,30),UDim2.fromOffset(-6,0),13)
+		caption.TextColor3,caption.TextXAlignment,caption.BackgroundColor3,caption.BackgroundTransparency=signal,Enum.TextXAlignment.Center,ink,.05
+		capsule(caption)
+		control:GetPropertyChangedSignal("GuiState"):Connect(function()
 			local down=control.GuiState==Enum.GuiState.Press
-			face.Position=if down then UDim2.fromOffset(5,6) else UDim2.fromOffset(4,4)
-			face.BackgroundColor3=if down then Color3.fromRGB(92,76,43) elseif primary then Color3.fromRGB(69,51,31) else Color3.fromRGB(37,55,49)
-		end
-		control:GetPropertyChangedSignal("GuiState"):Connect(press)
+			if primary then caption.Visible=down or control.GuiState==Enum.GuiState.Hover end
+			face.BackgroundTransparency=if down then .15 else 1
+			face.BackgroundColor3=if primary then Color3.fromRGB(85,65,34) else Color3.fromRGB(42,78,67)
+		end)
 		control:GetPropertyChangedSignal("Text"):Connect(function() caption.Text=control.Text end)
 	end
 
@@ -201,52 +207,80 @@ local Instrument = (function()
 		Instrument.punch(face,kind,UDim2.fromScale(.5,.5),if control.Name=="Action" then 32 else 25,if control.Name=="Action" then brass else cyan)
 	end
 
-	function Instrument.navKey(control: TextButton,kind: string)
+	function Instrument.navKey(control: TextButton, kind: string, shortcut: string)
 		control.AutoButtonColor,control.TextTransparency=false,1
-		control.BackgroundColor3,control.BackgroundTransparency=ink,.24
-		local rim=control:FindFirstChildOfClass("UICorner")
-		if rim then rim.CornerRadius=UDim.new(0,9) end
-		local glyph=Instrument.punch(control,kind,UDim2.new(.5,0,0,16),23,bone)
-		local cap=lettering(control,"Legend",control.Text,UDim2.new(1,-2,0,17),UDim2.new(0,1,1,-18),13)
-		cap.TextXAlignment=Enum.TextXAlignment.Center
-		control:GetPropertyChangedSignal("Text"):Connect(function() cap.Text=control.Text end)
-		control:GetPropertyChangedSignal("GuiState"):Connect(function()
-			local down=control.GuiState==Enum.GuiState.Press
-			glyph.Position=UDim2.new(.5,0,0,if down then 18 else 16)
-			control.BackgroundColor3=if down then Color3.fromRGB(71,79,58) else ink
-		end)
+		control.BackgroundColor3,control.BackgroundTransparency=ink,.1
+		capsule(control)
+		local edge=control:FindFirstChildOfClass("UIStroke")
+		if edge then edge.Color,edge.Transparency=bone,.45 end
+		local glyph=Instrument.punch(control,kind,UDim2.fromScale(.5,.5),21,bone)
+		local text=lettering(control,"Legend",control.Text,UDim2.fromOffset(142,38),UDim2.new(0,-5,.5,0),13)
+		text.AnchorPoint,text.TextXAlignment=Vector2.new(1,.5),Enum.TextXAlignment.Center
+		text.BackgroundColor3,text.BackgroundTransparency=ink,.04
+		capsule(text)
+		local function update()
+			local active=control.GuiState==Enum.GuiState.Press or control.GuiState==Enum.GuiState.Hover
+			text.Visible=active
+			text.Text=if Input.TouchEnabled then control.Text else shortcut.."  ·  "..control.Text
+			glyph.Rotation=if control.GuiState==Enum.GuiState.Press then -5 else 0
+		end
+		update()
+		control:GetPropertyChangedSignal("GuiState"):Connect(update)
+		control:GetPropertyChangedSignal("Text"):Connect(update)
 	end
 
 	function Instrument.weaponBand(band: TextLabel)
-		band.TextTransparency=1
-		band.BackgroundColor3,band.BackgroundTransparency=ink,.12
-		local track=plate(band,"MagazineTrack",UDim2.new(1,-10,0,3),UDim2.new(0,5,1,-4),steel)
-		track.Visible=false
-		plate(track,"Load",UDim2.fromScale(0,1),UDim2.fromOffset(0,0),brass)
-		local primary=lettering(band,"Charge","",UDim2.new(1,-10,.52,0),UDim2.fromOffset(5,0),16)
-		local detail=lettering(band,"Condition","",UDim2.new(1,-10,.48,-4),UDim2.new(0,5,.52,0),13)
-		primary.TextColor3,detail.TextColor3=bone,cyan
-		for _,line in {primary,detail} do
-			line.TextScaled=true
-			local size=Instance.new("UITextSizeConstraint")
-			size.MinTextSize,size.MaxTextSize,size.Parent=12,if line==primary then 17 else 14,line
+		capsule(band)
+		band.TextTransparency,band.BackgroundTransparency=1,0
+		Instrument.punch(band,"craft",UDim2.new(0,13,0,12),15,bone).Name="ToolMark"
+		Instrument.punch(band,"reload",UDim2.new(0,13,0,12),15,brass).Name="AmmoMark"
+		local track=plate(band,"MagazineTrack",UDim2.fromOffset(27,3),UDim2.new(1,-35,0,11),steel)
+		plate(track,"Load",UDim2.fromScale(0,1),UDim2.fromOffset(0,0),cyan)
+		local numbers=lettering(band,"Charge","",UDim2.new(1,-62,0,23),UDim2.fromOffset(23,0),17)
+		numbers.Font,numbers.TextWrapped,numbers.TextScaled=Enum.Font.RobotoMono,false,true
+		local fontSize=Instance.new("UITextSizeConstraint")
+		fontSize.MinTextSize,fontSize.MaxTextSize,fontSize.Parent=12,17,numbers
+		local service=lettering(band,"Condition","",UDim2.new(1,-29,0,20),UDim2.fromOffset(23,22),15)
+		service.TextColor3=Color3.fromRGB(166,234,215)
+		numbers.TextColor3=Color3.fromRGB(255,245,210)
+		numbers.TextStrokeColor3,numbers.TextStrokeTransparency=ink,.45
+		service.Font,service.TextWrapped=Enum.Font.RobotoMono,false
+	end
+
+	function Instrument.weaponReading(band: TextLabel, gun: boolean, reading: string, health: string?, fraction: number?)
+		local tool=band:FindFirstChild("ToolMark") :: Frame
+		local ammo=band:FindFirstChild("AmmoMark") :: Frame
+		local main=band:FindFirstChild("Charge") :: TextLabel
+		local second=band:FindFirstChild("Condition") :: TextLabel
+		local track=band:FindFirstChild("MagazineTrack") :: Frame
+		local load=track:FindFirstChild("Load") :: Frame
+		local double=health~=nil
+		tool.Visible,ammo.Visible=not gun or double,gun
+		tool.Position=UDim2.new(0,13,0,if double then 32 else 12)
+		main.Text,second.Text,second.Visible=reading,health or "",double
+		track.Visible=fraction~=nil
+		main.Size=UDim2.new(1,if fraction and not gun then -63 else -30,0,23)
+		if gun then
+			track.Position,track.Size=UDim2.new(1,-37,1,-11),UDim2.fromOffset(28,3)
+			if not double then track.Position=UDim2.new(1,-37,0,11) main.Size=UDim2.new(1,-63,0,23) end
+		else
+			track.Position,track.Size=UDim2.new(1,-35,0,11),UDim2.fromOffset(27,3)
 		end
-		band:GetPropertyChangedSignal("Text"):Connect(function()
-			local split=string.find(band.Text,"\n",1,true)
-			primary.Size=UDim2.new(1,-10,if split then .52 else 1,0)
-			primary.Text=if split then string.sub(band.Text,1,split-1) else band.Text
-			detail.Text=if split then string.sub(band.Text,split+1) else ""
-		end)
+		if fraction then load.Size=UDim2.fromScale(math.clamp(fraction,0,1),1) end
+		load.BackgroundColor3=if fraction==0 then Color3.fromRGB(234,138,106) else cyan
+		band.Size=UDim2.fromOffset(if gun then 182 else 139,if double then 43 else 24)
 	end
 
 	function Instrument.socket(cell: TextButton)
 		-- The index stays legible when an icon or count occupies the lower right of the well.
 		cell.AutoButtonColor=false
+		local socket=cell:FindFirstChildOfClass("UICorner")
+		if socket then socket.CornerRadius=UDim.new(0,7) end
 		local rim=cell:FindFirstChildOfClass("UIStroke")
 		if rim then rim.Color,rim.Transparency=steel,.55 end
 		local rail=plate(cell,"Lip",UDim2.new(1,-4,0,2),UDim2.new(0,2,1,-4),steel)
 		rail.BackgroundTransparency=.48
-		local rivet=plate(cell,"Selector",UDim2.new(1,-6,0,3),UDim2.fromOffset(3,0),brass)
+		local rivet=plate(cell,"Selector",UDim2.new(1,-5,0,3),UDim2.new(0,2,1,-3),bone)
 		local index=lettering(cell,"Index",cell.Text,UDim2.fromOffset(16,16),UDim2.fromOffset(3,3),12)
 		index.TextXAlignment,index.ZIndex,index.TextStrokeTransparency=Enum.TextXAlignment.Center,4,.25
 		local itemLabel=lettering(cell,"FallbackName","",UDim2.new(1,-6,1,-18),UDim2.fromOffset(3,15),12)
@@ -265,49 +299,79 @@ local Instrument = (function()
 		screen.Name, screen.ResetOnSpawn, screen.DisplayOrder = "RunEntry", false, 8
 		screen.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 		screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-		local panel = plate(screen, "LoadingCard", UDim2.new(.78, 0, 0, 108), UDim2.fromScale(.5,.52), ink)
+		local shade = plate(screen,"EntryShade",UDim2.fromScale(1,1),UDim2.fromOffset(0,0),ink)
+		shade.BackgroundTransparency = .30
+		local panel = plate(shade,"LoadingCard",UDim2.new(.88,0,0,162),UDim2.fromScale(.5,.5),ink)
 		panel.AnchorPoint = Vector2.new(.5,.5)
 		local limit = Instance.new("UISizeConstraint")
-		limit.MaxSize, limit.Parent = Vector2.new(486,108), panel
-		Instrument.edge(panel, steel, .12)
-		plate(panel, "Stripe", UDim2.fromOffset(5,108), UDim2.fromOffset(0,0), brass)
-		local heading = lettering(panel,"Title",title,UDim2.new(1,-42,0,49),UDim2.fromOffset(22,12),27)
-		local detail = lettering(panel,"State",message,UDim2.new(1,-42,0,38),UDim2.fromOffset(22,60),16)
-		detail.TextColor3 = cyan
+		limit.MaxSize, limit.Parent = Vector2.new(550,162), panel
+		Instrument.chassis(panel)
+		local stock=plate(panel,"FieldStock",UDim2.new(1,-20,0,82),UDim2.fromOffset(10,10),bone)
+		local seal=plate(stock,"SurveySeal",UDim2.fromOffset(60,60),UDim2.fromOffset(10,11),ink)
+		Instrument.edge(seal,steel,.1)
+		Instrument.punch(seal,"explore",UDim2.fromScale(.5,.5),46,brass)
+		for _,corner in {0,1} do
+			plate(seal,"Sight",UDim2.fromOffset(8,2),UDim2.new(corner,-corner*8,.5,-1),bone)
+			plate(seal,"Sight",UDim2.fromOffset(2,8),UDim2.new(.5,-1,corner,-corner*8),bone)
+		end
+		local heading=lettering(stock,"Title",title,UDim2.new(1,-98,1,-14),UDim2.fromOffset(83,7),36)
+		heading.Font,heading.TextColor3,heading.TextScaled=Enum.Font.RobotoCondensed,ink,true
+		local titleLimit=Instance.new("UITextSizeConstraint")
+		titleLimit.MinTextSize,titleLimit.MaxTextSize,titleLimit.Parent=15,37,heading
+		local radio=plate(panel,"Receiver",UDim2.new(1,-20,0,54),UDim2.fromOffset(10,98),ink)
+		-- A status lamp signals a pending connection. Its size never implies a load percentage.
+		local lamp=plate(radio,"Signal",UDim2.fromOffset(8,8),UDim2.fromOffset(14,23),brass)
+		capsule(lamp)
+		local detail=lettering(radio,"State",message,UDim2.new(1,-54,1,-6),UDim2.fromOffset(34,3),17)
+		detail.TextColor3,detail.TextScaled=cyan,true
+		local detailLimit=Instance.new("UITextSizeConstraint")
+		detailLimit.MinTextSize,detailLimit.MaxTextSize,detailLimit.Parent=12,17,detail
 		screen.Parent = playerGui
 		return function(ready: boolean, nextTitle: string, phase: string)
 			screen.Enabled = not ready
-			if not ready then heading.Text, detail.Text = nextTitle, phase end
+			if not ready then
+				heading.Text,detail.Text=nextTitle,phase
+				lamp.BackgroundColor3=cyan
+			end
 		end
 	end
 
-	function Instrument.vitals(parent: Frame)
-		parent.BackgroundColor3,parent.BackgroundTransparency=ink,.16
-		local seam=plate(parent,"Spine",UDim2.fromOffset(3,20),UDim2.fromOffset(0,3),cyan)
-		seam.BorderSizePixel=0
-		plate(parent,"RationSpine",UDim2.fromOffset(3,20),UDim2.fromOffset(0,28),brass)
-		local recess=plate(parent,"IconRail",UDim2.new(0,27,1,-6),UDim2.fromOffset(5,3),ink)
-		recess.BackgroundTransparency=.42
-		Instrument.punch(recess,"health",UDim2.new(.5,0,0,12),18,cyan)
-		Instrument.punch(recess,"ration",UDim2.new(.5,0,0,36),16,brass)
+	function Instrument.vitals(parent: Frame): (TextLabel, Frame, TextLabel, Frame)
+		parent.BackgroundTransparency=1
+		local function gauge(name: string, glyph: string, y: number, color: Color3): (TextLabel, Frame)
+			local pill=plate(parent,name.."Instrument",UDim2.new(1,0,0,23),UDim2.fromOffset(0,y),ink)
+			pill.BackgroundTransparency=.09
+			capsule(pill)
+			Instrument.punch(pill,glyph,UDim2.new(0,13,.5,0),15,color)
+			local value=lettering(pill,name,"—",UDim2.fromOffset(38,23),UDim2.fromOffset(26,0),15)
+			value.Font,value.TextWrapped=Enum.Font.RobotoMono,false
+			local rail=plate(pill,"Track",UDim2.new(1,-73,0,4),UDim2.new(0,63,.5,-2),steel)
+			return value,plate(rail,"Fill",UDim2.fromScale(0,1),UDim2.fromOffset(0,0),color)
+		end
+		local health,healthFill=gauge("HP","health",0,cyan)
+		local food,foodFill=gauge("Hunger","ration",26,brass)
+		local warning=lettering(parent,"RationWarning","",UDim2.new(1,0,0,28),UDim2.fromOffset(0,51),13)
+		warning.TextXAlignment,warning.TextColor3=Enum.TextXAlignment.Center,brass
+		warning.BackgroundColor3,warning.BackgroundTransparency,warning.Visible=ink,.06,false
+		capsule(warning)
+		return health,healthFill,food,foodFill
 	end
 
-	function Instrument.dial(parent: Frame): Frame
-		local face = plate(parent,"Dial",UDim2.fromOffset(42,42),UDim2.fromOffset(4,4),ink)
-		local rim = Instance.new("UICorner")
-		rim.CornerRadius, rim.Parent = UDim.new(1,0), face
-		Instrument.edge(face,steel,.15)
-		-- Nine daylight divisions and three night divisions represent the world cycle.
-		for tick = 0,11 do
-			local angle = math.rad(30*tick-90)
-			local mark = plate(face,"Tick",UDim2.fromOffset(2,4),
-				UDim2.fromOffset(21 + 17*math.cos(angle),21 + 17*math.sin(angle)), if tick < 9 then brass else cyan)
-			mark.AnchorPoint, mark.Rotation = Vector2.new(.5,.5), 30*tick
+	function Instrument.dial(parent: Frame)
+		capsule(parent)
+		local sun=plate(parent,"Sun",UDim2.fromOffset(8,8),UDim2.new(0,16,.5,0),brass)
+		sun.AnchorPoint=Vector2.new(.5,.5)
+		capsule(sun)
+		for index=0,7 do
+			local angle=math.rad(index*45)
+			local ray=plate(sun,"Ray",UDim2.fromOffset(1,3),UDim2.new(.5,math.cos(angle)*7,.5,math.sin(angle)*7),bone)
+			ray.AnchorPoint,ray.Rotation=Vector2.new(.5,.5),index*45+90
 		end
-		local hand = plate(face,"Pointer",UDim2.fromOffset(2,28),UDim2.fromScale(.5,.5),ink)
-		hand.BackgroundTransparency, hand.AnchorPoint = 1, Vector2.new(.5,.5)
-		plate(hand,"Needle",UDim2.fromOffset(2,14),UDim2.fromOffset(0,0),bone)
-		return hand
+		local moon=plate(parent,"Moon",UDim2.fromOffset(13,13),UDim2.new(0,10,.5,-6),cyan)
+		capsule(moon)
+		local shadow=plate(moon,"Umbra",UDim2.fromOffset(11,11),UDim2.fromOffset(5,-2),ink)
+		capsule(shadow)
+		moon.Visible,sun.Visible=false,false
 	end
 
 	function Instrument.band(parent: GuiObject, name: string, size: UDim2, pos: UDim2): TextLabel
@@ -445,36 +509,28 @@ task.spawn(function()
 end)
 
 local status = box(gui, "Vitals", UDim2.fromOffset(193, 67), UDim2.fromOffset(12, 8))
-Instrument.vitals(status)
-local hp = label(status, "HP", tx("ui.common.hp.2"), UDim2.new(1, -45, 0, 19), UDim2.fromOffset(37, 0))
-local hunger = label(status, "Hunger", tx("ui.common.hunger.2"), UDim2.new(1, -45, 0, 18), UDim2.fromOffset(37, 27))
-local armorBand = Instrument.band(status, "Armor", UDim2.new(1,0,0,26), UDim2.new(0,0,1,4))
-hp.TextColor3, hunger.TextColor3 = palette.green, palette.amber
-hp.TextXAlignment, hunger.TextXAlignment = Enum.TextXAlignment.Left, Enum.TextXAlignment.Left
-for _,reading in {hp,hunger} do
-	reading.TextScaled=true
-	local constraint=Instance.new("UITextSizeConstraint")
-	constraint.MinTextSize,constraint.MaxTextSize,constraint.Parent=13,16,reading
-end
+local hp,hpFill,hunger,hungerFill=Instrument.vitals(status)
+local armorBand = Instrument.band(status, "Armor", UDim2.new(1,0,0,25), UDim2.fromOffset(0,51))
 local reload = button(gui, "Reload", "", UDim2.fromOffset(103, 44), UDim2.new(1, -12, 0, 82))
 reload.AnchorPoint, reload.Visible = Vector2.new(1, 0), false
 local clock = box(gui, "Clock", UDim2.fromOffset(136, 67), UDim2.new(1, -12, 0, 8))
 clock.AnchorPoint = Vector2.new(1, 0)
-clock.BackgroundColor3,clock.BackgroundTransparency=palette.ink,.25
-local clockHand = Instrument.dial(clock)
-local day = label(clock, "Day", tx("ui.common.connecting"), UDim2.new(1,-56,.48,0), UDim2.fromOffset(53, 3))
-day.Font = Enum.Font.GothamBold
-local phase = label(clock, "Phase", "—", UDim2.new(1,-56,.44,0), UDim2.new(0,53,.50,0))
-phase.TextColor3, phase.TextSize = palette.paper, 14
-day.TextWrapped, phase.TextWrapped = true, true
+clock.BackgroundColor3,clock.BackgroundTransparency=palette.ink,.16
+Instrument.dial(clock)
+local day=label(clock,"Day","—",UDim2.new(.56,-28,1,0),UDim2.fromOffset(27,0))
+local phase=label(clock,"Phase","—",UDim2.new(.44,-3,1,0),UDim2.fromScale(.56,0))
+for _,readout in {day,phase} do
+	readout.Font,readout.TextScaled,readout.TextWrapped=Enum.Font.RobotoMono,true,true
+	local size=Instance.new("UITextSizeConstraint")
+	size.MinTextSize,size.MaxTextSize,size.Parent=12,15,readout
+end
 
 local bar = box(gui, "Quickslots", UDim2.fromOffset(252, 56), UDim2.new(0.5, 0, 1, -12))
 bar.AnchorPoint = Vector2.new(0.5, 1)
-local weaponBand = Instrument.band(bar, "WeaponReadout", UDim2.fromOffset(282,40), UDim2.new(.5,0,0,-3))
+local weaponBand = Instrument.band(bar, "WeaponReadout", UDim2.fromOffset(139,24), UDim2.new(.5,0,0,-3))
 weaponBand.AnchorPoint = Vector2.new(.5,1)
 Instrument.weaponBand(weaponBand)
-bar.BackgroundColor3,bar.BackgroundTransparency=palette.ink,.18
-	Instrument.edge(bar,Color3.fromRGB(86,101,88),.72)
+bar.BackgroundTransparency = 1
 local slots: { TextButton } = {}
 local action = button(gui, "Action", tx("ui.common.attack"), UDim2.fromOffset(103, 54), UDim2.new(1, -14, 1, -110))
 action.AnchorPoint = Vector2.new(1, 1)
@@ -494,75 +550,81 @@ local openFacilities =
 
 local openMenu = button(toolbar, "Menu", tx("ui.common.menu"), UDim2.fromOffset(70, 44), UDim2.fromOffset(169, 3))
 toolbar.BackgroundTransparency=1
-Instrument.navKey(openBag,"bag")
-Instrument.navKey(openFacilities,"workshop")
-Instrument.navKey(openMenu,"menu")
+Instrument.navKey(openBag,"bag","I")
+Instrument.navKey(openFacilities,"workshop","F")
+Instrument.navKey(openMenu,"menu","M")
 Instrument.thumb(action,true)
 Instrument.thumb(interact,false)
 Instrument.thumbGlyph(action,"attack")
 Instrument.thumbGlyph(interact,"use")
-Instrument.keycap(reload,"reload",true)
+Instrument.navKey(reload,"reload","R")
 local function arrangeHud()
 	local width,height=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
 	local m=Dials.measure(width,height)
-	status.Size,status.Position=UDim2.fromOffset(m.status,53),UDim2.fromOffset(m.margin,6)
-	clock.Size,clock.AnchorPoint=UDim2.fromOffset(m.clock,50),Vector2.zero
-	clock.Position=UDim2.fromOffset(m.margin+m.status+5,6)
-	local sizes=if m.compact then {54,76,54} else {66,94,66}
-	local navWidth=sizes[1]+sizes[2]+sizes[3]+8
-	toolbar.Size,toolbar.AnchorPoint=UDim2.fromOffset(navWidth,46),Vector2.new(1,0)
-	local secondRow=m.margin*2+m.status+m.clock+navWidth+13>width
-	toolbar.Position=UDim2.new(1,-m.margin,0,if secondRow then 60 else 6)
-	local left=0
-	for i,key in {openBag,openFacilities,openMenu} do
-		key.Size,key.Position=UDim2.fromOffset(sizes[i],46),UDim2.fromOffset(left,0)
-		left+=sizes[i]+4
-	end
-	bar.Size,bar.AnchorPoint=UDim2.fromOffset(m.tray,m.trayHeight),Vector2.new(.5,1)
-	bar.Position=UDim2.new(.5,0,1,-m.bottom)
-	for index,slot in slots do
-		slot.Size=UDim2.fromOffset(m.slot,m.trayHeight-12)
-		slot.Position=UDim2.fromOffset(10+(index-1)*(m.slot+5),6)
-	end
-	local below=UDim2.new(.5,m.tray/2,1,-m.bottom-m.trayHeight-4)
-	reload.Size=UDim2.fromOffset(if m.compact then 67 else 84,46)
-	reload.AnchorPoint=Vector2.new(1,1)
-	if m.compact then
-		weaponBand.Size,weaponBand.Position=UDim2.fromOffset(m.tray-71,46),UDim2.fromOffset(0,-4)
-		weaponBand.AnchorPoint=Vector2.new(0,1)
-		reload.Position=below
-	else
-		weaponBand.Size,weaponBand.Position=UDim2.fromOffset(194,51),UDim2.new(0,-7,1,-4)
-		weaponBand.AnchorPoint=Vector2.new(1,1)
-		reload.Position=UDim2.new(.5,-m.tray/2-7,1,-m.bottom-59)
-	end
-	local primary=if m.compact then 68 else 82
-	local secondary=if m.compact then 52 else 62
 	local touch=Input.TouchEnabled
-	local floor=if touch then 104 elseif m.compact then 80 else 70
+	local margin=if m.compact then 9 else 22
+	local gutter=if m.compact then 3 else 4
+	local diameter=if m.compact then 44 else 48
+	local clockWidth=if m.compact then 128 else 150
+	local vitalsWidth=if m.compact then math.clamp(math.floor((width-clockWidth)*.5-margin-6),105,128) else 168
+	status.Size,status.AnchorPoint=UDim2.fromOffset(vitalsWidth,49),Vector2.zero
+	status.Position=UDim2.fromOffset(margin,7)
+	clock.AnchorPoint=Vector2.new(.5,0)
+	clock.Size=UDim2.fromOffset(clockWidth,if m.compact then 26 else 32)
+	local clockLine=if width*.5-clockWidth*.5<margin+vitalsWidth+2 then 60 else 7
+	clock.Position=UDim2.new(.5,0,0,clockLine)
+
+	local slot=if m.compact then 44 else 52
+	local trayWidth=5*slot+4*gutter
+	local centered=m.compact or touch
+	bar.Size=UDim2.fromOffset(trayWidth,slot)
+	bar.AnchorPoint=Vector2.new(if centered then .5 else 0,1)
+	bar.Position=if centered then UDim2.new(.5,0,1,-m.bottom) else UDim2.new(0,margin,1,-m.bottom)
+	for index,cell in slots do
+		cell.Size,cell.Position=UDim2.fromOffset(slot,slot),UDim2.fromOffset((index-1)*(slot+gutter),0)
+	end
+	weaponBand.AnchorPoint,weaponBand.Position=Vector2.new(0,1),UDim2.fromOffset(0,-4)
+	reload.Size,reload.AnchorPoint=UDim2.fromOffset(44,44),Vector2.new(1,1)
+	reload.Position=if centered then UDim2.new(.5,math.floor(trayWidth/2),1,-m.bottom-slot-4) else UDim2.new(0,margin+trayWidth,1,-m.bottom-slot-4)
+
+	local primary=if touch then 57 else 55
+	local secondary=if touch then 47 else 46
+	local floor=if width<565 then slot+42 else m.bottom+4
 	if touch then
 		local controls=playerGui:FindFirstChild("TouchGui")
 		local jump=if controls then controls:FindFirstChild("JumpButton",true) else nil
 		if jump and jump:IsA("GuiObject") and jump.Visible and jump.AbsoluteSize.Y>0 then
-			local clearance=gui.AbsolutePosition.Y+height-jump.AbsolutePosition.Y+12
-			if clearance>0 and clearance<height*.55 then floor=math.max(floor,clearance) end
+			local clearance=gui.AbsolutePosition.Y+height-jump.AbsolutePosition.Y+8
+			if clearance>0 and clearance<height*.6 then floor=math.max(floor,clearance) end
 		end
 	end
+	action.Size,action.Position=UDim2.fromOffset(primary,primary),UDim2.new(1,-margin,1,-floor)
+	interact.Size,interact.Position=UDim2.fromOffset(secondary,secondary),UDim2.new(1,-margin-primary-8,1,-floor-12)
 	local attackLegend=action:FindFirstChild("Legend") :: TextLabel
 	local useLegend=interact:FindFirstChild("Legend") :: TextLabel
-	attackLegend.Visible=not touch or preview~=nil
 	for _,legend in {attackLegend,useLegend} do
-		legend.AnchorPoint=if touch then Vector2.new(1,.5) else Vector2.new(.5,0)
-		legend.Position=if touch then UDim2.new(0,-4,.5,0) else UDim2.new(.5,0,1,2)
-		legend.Size=if touch then UDim2.fromOffset(94,32) else UDim2.new(1,10,0,27)
-		legend.TextXAlignment=if touch then Enum.TextXAlignment.Right else Enum.TextXAlignment.Center
+		legend.AnchorPoint,legend.Position=Vector2.new(1,1),UDim2.new(1,0,0,-3)
 	end
-	action.Size,action.Position=UDim2.fromOffset(primary,primary),UDim2.new(1,-m.margin-4,1,-floor)
-	interact.Size=UDim2.fromOffset(secondary,secondary)
-	interact.Position=if width<540 then UDim2.new(1,-m.margin-8,1,-floor-primary-12)
-		else UDim2.new(1,-m.margin-primary-14,1,-floor-29)
-	notice.Size=UDim2.new(0,math.min(440,math.max(180,width-240)),0,34)
-	notice.Position=UDim2.new(.5,0,1,-m.bottom-m.trayHeight-54)
+	attackLegend.Visible=preview~=nil
+	useLegend.Visible=true
+
+	-- Keep the three thumb targets clear of native jump even on a short landscape viewport.
+	local horizontal=height-floor-primary<7+(diameter*3+2*gutter)+4
+	local stackLength=diameter*3+gutter*2
+	toolbar.Size=if horizontal then UDim2.fromOffset(stackLength,diameter) else UDim2.fromOffset(diameter,stackLength)
+	toolbar.AnchorPoint=Vector2.new(1,0)
+	local navY=if horizontal and width-margin-stackLength<width*.5+clockWidth*.5+3 then clockLine+33 else 7
+	toolbar.Position=UDim2.new(1,-margin,0,navY)
+	for index,key in {openBag,openFacilities,openMenu} do
+		key.Size=UDim2.fromOffset(diameter,diameter)
+		local offset=(index-1)*(diameter+gutter)
+		key.Position=if horizontal then UDim2.fromOffset(offset,0) else UDim2.fromOffset(0,offset)
+		local legend=key:FindFirstChild("Legend") :: TextLabel
+		legend.AnchorPoint=if horizontal then Vector2.new(1,0) else Vector2.new(1,.5)
+		legend.Position=if horizontal then UDim2.new(1,0,1,3) else UDim2.new(0,-5,.5,0)
+	end
+	notice.Size=UDim2.new(0,math.min(420,math.max(170,width-200)),0,34)
+	notice.Position=UDim2.new(.5,0,1,-m.bottom-slot-53)
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeHud)
 Input:GetPropertyChangedSignal("TouchEnabled"):Connect(arrangeHud)
@@ -592,7 +654,12 @@ end
 
 local recoveryShade = box(gui,"RecoveryShade",UDim2.fromScale(1,1),UDim2.fromOffset(0,0))
 recoveryShade.Visible, recoveryShade.Active, recoveryShade.ZIndex = false, false, 4
-recoveryShade.BackgroundColor3, recoveryShade.BackgroundTransparency = Color3.fromRGB(15,23,20), .53
+recoveryShade.BackgroundColor3, recoveryShade.BackgroundTransparency = Color3.fromRGB(12,19,18), .1
+do
+	local fade=Instance.new("UIGradient")
+	fade.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.55,.48),NumberSequenceKeypoint.new(1,.05)})
+	fade.Rotation,fade.Parent=90,recoveryShade
+end
 local panel = box(gui, "Panel", UDim2.new(1, -24, 1, -20), UDim2.fromScale(0.5, 0.50))
 panel.AnchorPoint, panel.Visible, panel.Active = Vector2.new(0.5, 0.5), false, true
 panel.BackgroundColor3 = palette.panel
@@ -608,6 +675,23 @@ local close = button(panel, "Close", tx("ui.common.close"), UDim2.fromOffset(88,
 local back = button(panel, "Back", tx("ui.common.back"), UDim2.fromOffset(88, 44), UDim2.new(1, -187, 0, 4))
 panel.ZIndex = 5
 notice.ZIndex = 6
+-- Route replies to the unused title area of an open sheet. Never shift its controls.
+do
+	local slip=label(panel,"ResultSlip","",title.Size,title.Position)
+	slip.TextWrapped,slip.TextScaled,slip.TextColor3=true,true,palette.green
+	slip.TextXAlignment,slip.Font=Enum.TextXAlignment.Left,Enum.Font.GothamBold
+	local limit=Instance.new("UITextSizeConstraint")
+	limit.MinTextSize,limit.MaxTextSize,limit.Parent=12,17,slip
+	local function sync()
+		local active=panel.Visible and notice.Text~=""
+		slip.Visible,title.Visible,notice.Visible=active,not active,not panel.Visible
+		slip.Size,slip.Position,slip.Text=title.Size,title.Position,notice.Text
+	end
+	for _,prop in {"Position","Size"} do title:GetPropertyChangedSignal(prop):Connect(sync) end
+	notice:GetPropertyChangedSignal("Text"):Connect(sync)
+	panel:GetPropertyChangedSignal("Visible"):Connect(sync)
+	sync()
+end
 local list = Instance.new("ScrollingFrame")
 list.Name = "Rows"
 list.BackgroundTransparency = 1
@@ -625,6 +709,169 @@ local stack = Instance.new("UIListLayout")
 stack.Padding = UDim.new(0, 6)
 stack.SortOrder = Enum.SortOrder.LayoutOrder
 stack.Parent = list
+
+-- One local sheet of edge metal, weave and control stamps for the equipment screens.
+-- It is loaded once on first entry. Text and original controls work without it.
+local FieldShell = (function()
+	local stock = require("./interface/FieldFinish")
+	local attempted = false
+	local texture: EditableImage? = nil
+	local function prepare()
+		if attempted then return end
+		attempted = true
+		local ok = pcall(function()
+			local codec = game:GetService("EncodingService")
+			local raw = codec:DecompressBuffer(codec:Base64Decode(buffer.fromstring(stock.rgbaZstd)), Enum.CompressionAlgorithm.Zstd)
+			assert(buffer.len(raw) == stock.edge * stock.edge * 4)
+			local size = Vector2.new(stock.edge, stock.edge)
+			local img = game:GetService("AssetService"):CreateEditableImage({Size=size})
+			if not img then return end
+			texture = img
+			img:WritePixelsBuffer(Vector2.zero, size, raw)
+		end)
+		if not ok and texture then
+			texture:Destroy()
+			texture = nil
+		end
+		panel:SetAttribute("FieldFinish", if texture then "LocalAtlas" else "Native")
+	end
+	gui.Destroying:Once(function()
+		if texture then texture:Destroy() end
+		texture = nil
+	end)
+
+	local function printTile(parent: GuiObject, name: string, x: number, y: number, size: number): ImageLabel
+		local tile = Instance.new("ImageLabel")
+		tile.Name, tile.BackgroundTransparency = name, 1
+		tile.ImageRectOffset, tile.ImageRectSize = Vector2.new(x,y), Vector2.new(size,size)
+		tile.ImageContent = Content.fromObject(assert(texture))
+		tile.Size, tile.Parent = UDim2.fromScale(1,1), parent
+		return tile
+	end
+	local function stamp(parent: GuiObject, name: string, centre: UDim2, edge: number, tint: Color3)
+		local index = stock.glyphs[name]
+		local mark = printTile(parent,"Stamp",index%8*32,192+math.floor(index/8)*32,32)
+		mark.AnchorPoint, mark.Position = Vector2.new(.5,.5), centre
+		mark.Size, mark.ImageColor3 = UDim2.fromOffset(edge,edge), tint
+		mark.ZIndex = 2
+		return mark
+	end
+
+	local casing: ImageLabel? = nil
+	local emblem: ImageLabel? = nil
+	local function seat()
+		local rim = printTile(panel, "PressedRim", 0, 0, 192)
+		rim.ScaleType, rim.SliceCenter = Enum.ScaleType.Slice, Rect.new(53,59,140,148)
+		rim.ZIndex = 0
+		local weave = printTile(rim,"Twill",192,0,64)
+		weave.ScaleType, weave.TileSize = Enum.ScaleType.Tile, UDim2.fromOffset(64,64)
+		weave.Size, weave.Position = UDim2.new(1,-22,1,-66), UDim2.fromOffset(11,54)
+		weave.ImageTransparency = .45
+		emblem = stamp(rim,"Bag",UDim2.fromOffset(32,28),28,palette.amber)
+		casing = rim
+	end
+	local function edgeKey(key: TextButton, usePlate: boolean)
+		local plate = key:FindFirstChild("Die") :: ImageLabel?
+		local surface = key:FindFirstChildOfClass("UIStroke")
+		if not usePlate then
+			if plate then plate.Visible=false end
+			key.BackgroundTransparency, key.TextTransparency = 0, 0
+			if surface then surface.Enabled=true end
+			return
+		end
+		if surface then surface.Enabled=false end
+		key.BackgroundTransparency, key.TextTransparency = 1, 1
+		local cap = plate or printTile(key, "Die", 192, 128, 64)
+		if not plate then
+			local symbol = stamp(cap,key.Name,UDim2.fromScale(.5,.5),24,palette.paper)
+			key:GetPropertyChangedSignal("GuiState"):Connect(function()
+				local pressed = key.GuiState == Enum.GuiState.Press
+				symbol.ImageColor3 = if key.GuiState == Enum.GuiState.Idle then palette.paper else palette.amber
+				cap.Position = UDim2.fromOffset(0,if pressed then 2 else 0)
+			end)
+		end
+		cap.Visible = true
+	end
+
+	local function update(kind: string?)
+		local active = kind ~= nil
+		if active then
+			prepare()
+			if texture and not casing then seat() end
+		end
+		local usePlate = active and texture ~= nil
+		if casing then casing.Visible = usePlate end
+		if usePlate and kind and emblem then
+			local ix = stock.glyphs[kind]
+			emblem.ImageRectOffset = Vector2.new(ix%8*32,192+math.floor(ix/8)*32)
+			emblem.ImageColor3 = if kind=="Death" then Color3.fromRGB(255,147,112) else palette.amber
+		end
+		local oldCase = panel:FindFirstChild("FieldCase")
+		if oldCase and oldCase:IsA("ImageLabel") then oldCase.Visible = active and not usePlate end
+		panel.BackgroundTransparency = if usePlate then 1 else 0
+		outline.Enabled = not usePlate
+		for _,name in {"BrassEdge","Seam"} do
+			local seam = panel:FindFirstChild(name)
+			if seam and seam:IsA("GuiObject") then seam.Visible = not usePlate end
+		end
+		local compact = gui.AbsoluteSize.Y<500 or gui.AbsoluteSize.X<780
+		local width = if usePlate then 45 else 88
+		for i,key in {close,back} do
+			key.Size = UDim2.fromOffset(width,44)
+			key.Position = UDim2.new(1,-i*(width+5)-(if usePlate then 10 else 1),0,if usePlate then 5 else 4)
+			edgeKey(key,usePlate)
+		end
+		local left = if usePlate then 54 else 14
+		local right = if kind=="Death" then 14 else 2*(width+5)+18
+		title.Position, title.Size = UDim2.fromOffset(left,1), UDim2.new(1,-left-right,0,49)
+		title.Font = if active then Enum.Font.RobotoCondensed else Enum.Font.GothamBold
+		title.TextSize = if not active then 20 elseif compact then 23 else 28
+		title.TextColor3 = if active then Color3.fromRGB(248,240,216) else palette.paper
+		title.TextScaled = active
+		local limit = title:FindFirstChildOfClass("UITextSizeConstraint")
+		if not limit then
+			limit = Instance.new("UITextSizeConstraint")
+			limit.Parent = title
+		end
+		limit.MinTextSize,limit.MaxTextSize = 13,title.TextSize
+	end
+
+	local function section(control: TextButton, key: string, selected: boolean)
+		control.AutoButtonColor = false
+		local edge = control:FindFirstChildOfClass("UIStroke")
+		if edge then edge.Enabled=false end
+		local dark = Color3.fromRGB(32,33,26)
+		local tint = if selected then dark else palette.paper
+		local keyColour = if selected then Color3.fromRGB(255,200,113) else Color3.fromRGB(69,92,80)
+		control.BackgroundColor3 = keyColour
+		control.TextTransparency = 1
+		local face: GuiObject = control
+		if texture then
+			local cap = printTile(control,"Selector",192,64,64)
+			cap.ImageColor3 = keyColour
+			cap.Size, cap.Position = UDim2.new(1,0,1,-1),UDim2.fromOffset(0,0)
+			control.BackgroundTransparency = 1
+			face = cap
+			stamp(cap,key,UDim2.new(0,19,.5,0),23,if selected then dark else palette.amber)
+		end
+		local inset = if texture then 34 else 6
+		local caption = label(control,"Caption",control.Text,UDim2.new(1,-inset-6,1,-5),UDim2.fromOffset(inset,2))
+		caption.Font,caption.TextColor3 = Enum.Font.GothamBold,tint
+		caption.TextScaled,caption.TextWrapped,caption.ZIndex = true,true,2
+		local cap = Instance.new("UITextSizeConstraint")
+		cap.MinTextSize,cap.MaxTextSize,cap.Parent = 11,15,caption
+		if selected then
+			local latch = box(control,"Latch",UDim2.new(.38,0,0,3),UDim2.new(.31,0,1,-3))
+			latch.BackgroundColor3,latch.ZIndex = Color3.fromRGB(255,225,153),3
+		end
+		control:GetPropertyChangedSignal("GuiState"):Connect(function()
+			local pressed = control.GuiState==Enum.GuiState.Press
+			if face~=control then face.Position = UDim2.fromOffset(0,if pressed then 2 else 0) end
+			caption.TextColor3 = if not selected and control.GuiState==Enum.GuiState.Hover then palette.amber else tint
+		end)
+	end
+	return table.freeze({update=update, section=section})
+end)()
 
 local noticeIndex = 0
 local function message(text: string)
@@ -764,18 +1011,6 @@ local phaseLabels: { [string]: string } = {
 	DEAD_PENDING = "ui.common.run.ended",
 	CLOSING = "ui.common.closing",
 }
-local function meter(y: number, color: Color3)
-	local rail = box(status, "Track", UDim2.new(1, -48, 0, 6), UDim2.fromOffset(37, y-5))
-	rail.BackgroundColor3 = palette.control
-	local fill = box(rail, "Fill", UDim2.fromScale(0, 1), UDim2.fromOffset(0, 0))
-	fill.BackgroundColor3 = color
-	for segment=1,7 do
-		local mark=box(rail,"Division",UDim2.fromOffset(2,6),UDim2.fromScale(segment/8,0))
-		mark.BackgroundColor3,mark.ZIndex=palette.ink,2
-	end
-	return fill
-end
-local hpFill, hungerFill = meter(26, palette.green), meter(52, palette.amber)
 local function selectedMap(): Model?
 	local selected = Workspace:GetAttribute("ActiveMapName")
 	for _, name in { if type(selected) == "string" then selected else "", "RuinsDistrict", "DEV-PROTO-07" } do
@@ -906,55 +1141,55 @@ local function showHud()
 	local full = if not unavailable and current and current ~= unavailableSnapshot then current.fullSnapshot else nil
 	if full then unavailableSnapshot = nil end
 	local data = if full then projection else nil
-	hp.Text = if full then tx("ui.hud.health") .. "   " .. formatNumber(math.ceil(full.hp)) .. " / " .. formatNumber(100) else tx("ui.common.hp.2")
-	hunger.Text = if full then tx("ui.common.hunger") .. "   " .. formatNumber(math.ceil(full.hunger)) .. " / " .. formatNumber(100) else tx("ui.common.hunger.2")
+	hp.Text=if full then formatNumber(math.ceil(full.hp)) else "—"
+	hunger.Text=if full then formatNumber(math.ceil(full.hunger)) else "—"
+	local warning=status:FindFirstChild("RationWarning") :: TextLabel
+	warning.Visible=full~=nil and full.hunger<=30
+	if warning.Visible and full then
+		warning.Text=tx(if full.hunger<=0 then "ui.common.starving" elseif full.hunger<=10 then "ui.common.very.hungry" else "ui.common.hungry")
+	end
+	armorBand.Position=UDim2.fromOffset(0,if warning.Visible then 81 else 51)
 	hpFill.Size = UDim2.fromScale(if full then math.clamp(full.hp / 100, 0, 1) else 0, 1)
 	hungerFill.Size = UDim2.fromScale(if full then math.clamp(full.hunger / 100, 0, 1) else 0, 1)
-	if full and full.hunger <= 30 then
-		hunger.Text = tx(if full.hunger <= 0 then "ui.common.starving" elseif full.hunger <= 10 then "ui.common.very.hungry" else "ui.common.hungry") .. "   " .. formatNumber(math.ceil(full.hunger)) .. " / " .. formatNumber(100)
-	end
 	hungerFill.BackgroundColor3 = if full and full.hunger <= 10 then palette.red else palette.amber
 	local currentDay, period = world:GetAttribute("Day"), world:GetAttribute("Period")
 	local activeSeconds, statusPhase = world:GetAttribute("ActiveSeconds"), world:GetAttribute("Phase")
 	local knownTime = full ~= nil and type(activeSeconds) == "number" and type(currentDay) == "number" and (period == "DAY" or period == "NIGHT")
-	clockHand.Visible = knownTime
-	if type(activeSeconds) == "number" then clockHand.Rotation = (activeSeconds % 720) * .5 end
-	day.Text = if knownTime and type(currentDay) == "number" then tx("ui.hud.day.value", {value=currentDay}) else tx("ui.common.connecting")
-	local minutes = if type(activeSeconds) == "number" then math.floor(PresentationMath.clockHours(activeSeconds) * 60) % 1440 else nil
-	phase.Text = if statusPhase == "ACTIVE" and knownTime and minutes
-		then tx(if period == "NIGHT" then "ui.common.night" else "ui.common.day.2") .. "  " .. string.format("%02d:%02d", math.floor(minutes / 60), minutes % 60)
-		else tx(phaseLabels[tostring(statusPhase)] or "status.IDLE")
+	local sun=clock:FindFirstChild("Sun") :: Frame
+	local moon=clock:FindFirstChild("Moon") :: Frame
+	sun.Visible,moon.Visible=knownTime and period=="DAY",knownTime and period=="NIGHT"
+	day.Visible=knownTime
+	day.Text=if knownTime and type(currentDay)=="number" then tx("ui.hud.day.value",{value=currentDay}) else "—"
+	local minutes=if knownTime and type(activeSeconds)=="number" then math.floor(PresentationMath.clockHours(activeSeconds)*60)%1440 else nil
+	local running=statusPhase=="ACTIVE" and minutes~=nil
+	phase.Position=if running then UDim2.fromScale(.56,0) else UDim2.fromOffset(4,0)
+	phase.Size=if running then UDim2.new(.44,-3,1,0) else UDim2.new(1,-8,1,0)
+	if not running then day.Visible,sun.Visible,moon.Visible=false,false,false end
+	phase.Text=if running and minutes then string.format("%02d:%02d",math.floor(minutes/60),minutes%60) else tx(phaseLabels[tostring(statusPhase)] or "ui.common.connecting")
 	entryDisplay(full ~= nil and (statusPhase == "ACTIVE" or statusPhase == "DEAD_PENDING"),
 		tx("ui.start.survive.the.ruins"), if statusPhase == "ACTIVE" then tx("ui.load.checking.the.previous.run") else phase.Text)
 	local weapon = if data then data.weapon else nil
-	local magazine=weaponBand:FindFirstChild("MagazineTrack") :: Frame
-	magazine.Visible=weapon~=nil and weapon.capacity>0
-	if weapon and weapon.capacity>0 then
-		local load=magazine:FindFirstChild("Load") :: Frame
-		load.Size=UDim2.fromScale(math.clamp(weapon.loaded/weapon.capacity,0,1),1)
-		load.BackgroundColor3=if weapon.loaded==0 then palette.red else palette.amber
-	end
-	reload.Visible = weapon ~= nil and page == nil
-	weaponBand.Visible = weapon ~= nil and page == nil
+	reload.Visible=weapon~=nil and page==nil
+	weaponBand.Visible=weapon~=nil and page==nil
 	if weapon then
-		local detail = if data then data.weaponDetail else nil
-		reload.Text = if detail and detail.reloading then tx("ui.common.reloading") else tx("ui.common.reload.loaded.capacity", {loaded=weapon.loaded, capacity=weapon.capacity})
-		weaponBand.Text = if detail and detail.reserve ~= nil
-			then tx("ui.hud.ammunition", {loaded=weapon.loaded, capacity=weapon.capacity, reserve=detail.reserve})
-			else tx("ui.common.reload.loaded.capacity", {loaded=weapon.loaded, capacity=weapon.capacity})
+		local detail=if data then data.weaponDetail else nil
+		reload.Text=if detail and detail.reloading then tx("ui.common.reloading") else tx("ui.common.reload.loaded.capacity",{loaded=weapon.loaded,capacity=weapon.capacity})
+		local reading=formatNumber(weapon.loaded).." / "..formatNumber(weapon.capacity)
+		local condition: string?=nil
+		if detail and detail.reserve~=nil then reading..="  +"..formatNumber(detail.reserve) end
+		weaponBand.Text=if detail and detail.reserve~=nil then tx("ui.hud.ammunition",{loaded=weapon.loaded,capacity=weapon.capacity,reserve=detail.reserve}) else reload.Text
 		if data then
-			for _, item in data.items do
-				if item.id ~= weapon.id then continue end
-				local cap = if data.durabilityCaps then data.durabilityCaps[item.id] else nil
-				if item.durability ~= nil and cap and cap > 0 then
-					weaponBand.Text ..= "\n" .. tx("ui.common.item.durability.value", {
-						item=publicContentName(item.contentId or tr(item.name),tr(item.name)),
-						value=formatNumber(item.durability) .. "/" .. formatNumber(cap),
-					})
-				end
+			for _,item in data.items do
+				if item.id~=weapon.id then continue end
+				local cap=if data.durabilityCaps then data.durabilityCaps[item.id] else nil
+				if item.durability~=nil and cap and cap>0 then condition=formatNumber(item.durability).." / "..formatNumber(cap) end
 				break
 			end
 		end
+		Instrument.weaponReading(weaponBand,true,reading,condition,if weapon.capacity>0 then weapon.loaded/weapon.capacity else nil)
+		-- The reload request only exposes progress when the server reports it.
+		local cap=reload:FindFirstChild("Glyph") :: Frame
+		cap.Rotation=if detail and detail.reloading then -24 else 0
 	end
 	armorBand.Visible = false
 	local hudItems: { [string]: Projection.Item } = {}
@@ -974,7 +1209,13 @@ local function showHud()
 	end
 	for index, cell in slots do
 		local selected = full ~= nil and full.selectedSlot == index
-		cell.BackgroundColor3 = if selected then Color3.fromRGB(96,74,39) else Color3.fromRGB(26,38,34)
+		cell.BackgroundColor3 = if selected then Color3.fromRGB(42,52,47) else Color3.fromRGB(21,32,29)
+		cell.BackgroundTransparency = if selected then .05 else .29
+		local bezel = cell:FindFirstChildOfClass("UIStroke")
+		if bezel then
+			bezel.Color = if selected then palette.paper else palette.muted
+			bezel.Transparency = if selected then .05 else .48
+		end
 		cell.TextColor3 = if selected then palette.amber else palette.paper
 		local selector=cell:FindFirstChild("Selector") :: Frame
 		selector.Visible=selected
@@ -982,12 +1223,10 @@ local function showHud()
 		local item = if ref then hudItems[ref] else nil
 		if selected and not weapon and item and data and item.durability~=nil and page==nil then
 			local cap=if data.durabilityCaps then data.durabilityCaps[item.id] else nil
-			local id=Projection.itemContentId(item)
 			weaponBand.Visible=true
-			weaponBand.Text=tx("ui.common.item.durability.value",{
-				item=publicContentName(id or tr(item.name),tr(item.name)),
-				value=formatNumber(item.durability)..(if cap and cap>0 then " / "..formatNumber(cap) else ""),
-			})
+			local reading=formatNumber(item.durability)..(if cap and cap>0 then " / "..formatNumber(cap) else "")
+			weaponBand.Text=tx("ui.common.item.durability.value",{item=publicContentName(Projection.itemContentId(item) or tr(item.name),tr(item.name)),value=reading})
+			Instrument.weaponReading(weaponBand,false,reading,nil,if cap and cap>0 then item.durability/cap else nil)
 		end
 		local fault=cell:FindFirstChild("Fault") :: Frame
 		fault.Visible=item ~= nil and item.durability == 0
@@ -1026,6 +1265,8 @@ local function showHud()
 	end
 end
 
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(showHud)
+
 local function row(text: string, key: string?, callback: (() -> ())?)
 	local order = #list:GetChildren()
 	if key and callback then
@@ -1038,8 +1279,8 @@ local function row(text: string, key: string?, callback: (() -> ())?)
 		elseif key == "Claim" or key == "RunRecipe" then
 			control.BackgroundColor3, control.TextColor3 = palette.amber, palette.ink
 		end
-        if page == "Bag" or page == "Recipes" or page == "Facilities" then
-            local kind = ({Assign="assign", Equip="equip", Unequip="equip", Use="use", Drop="drop", RunRecipe="craft", Claim="claim"})[key]
+        if page == "Bag" or page == "Recipes" or page == "Facilities" or page=="Collect" or page=="Destination" then
+            local kind = ({ApplyCollect="assign",ChooseStorage="bag",Repair="craft",CancelCraft="drop",BackToJob="bag",ReturnBench="workshop",Assign="assign", Equip="equip", Unequip="equip", Use="use", Drop="drop", RunRecipe="craft", Claim="claim"})[key]
             if kind then
                 -- A full-height press cap must not participate in automatic row height.
                 control.AutomaticSize = Enum.AutomaticSize.None
@@ -1067,14 +1308,73 @@ end
 local EquipmentSheetModel = require("./interface/EquipmentSheetModel")
 local DetailPortrait = require("./art/DetailPortrait")
 
+-- Drafting paper and pressed metal are shared by the pack and the pattern bench.
+-- All marks are passive GUI primitives. The selected model still uses the LOCAL detail cache.
+local FieldKit = (function()
+	local Kit = {
+		paper = Color3.fromRGB(230,222,196), ink = Color3.fromRGB(30,43,39),
+		sage = Color3.fromRGB(191,201,178), etched = Color3.fromRGB(78,97,85),
+		rubber = Color3.fromRGB(25,36,35), rim = Color3.fromRGB(90,106,94),
+		brass = Color3.fromRGB(248,190,98), mint = Color3.fromRGB(137,208,182),
+	}
+	local function mark(parent: GuiObject,name: string,size: UDim2,position: UDim2,color: Color3,alpha: number): Frame
+		local frame=Instance.new("Frame")
+		frame.Name,frame.Size,frame.Position=name,size,position
+		frame.BackgroundColor3,frame.BackgroundTransparency,frame.BorderSizePixel=color,alpha,0
+		frame.Parent=parent
+		return frame
+	end
+	function Kit.socket(parent: GuiObject, selected: boolean)
+		parent.BackgroundColor3 = Kit.rubber
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode,edge.Thickness=Enum.ApplyStrokeMode.Border,if selected then 2 else 1
+		edge.Color,edge.Transparency,edge.Parent=if selected then Kit.brass else Kit.rim,if selected then 0 else .18,parent
+		if selected then
+			mark(parent,"SelectionLip",UDim2.new(1,-4,0,3),UDim2.new(0,2,1,-4),Kit.brass,0)
+		end
+	end
+	function Kit.draft(parent: GuiObject, ring: boolean)
+		parent.BackgroundColor3=if ring then Kit.sage else Kit.paper
+		-- Absolute pixel spacing keeps horizontal and vertical ruling square at every aspect ratio.
+		local ruling=mark(parent,"DraftGrid",UDim2.fromScale(1,1),UDim2.fromOffset(0,0),Kit.ink,1)
+		ruling.ClipsDescendants=true
+		for axis=1,2 do
+			local count=if axis==1 then 16 else 10
+			for i=1,count do
+				local p=(i-1)*22+9
+				mark(ruling,"Rule",if axis==1 then UDim2.new(0,1,1,0) else UDim2.new(1,0,0,1),
+					if axis==1 then UDim2.fromOffset(p,0) else UDim2.fromOffset(0,p),Kit.etched,if i%4==1 then .80 else .91)
+			end
+		end
+		if ring then
+			local ringFace=mark(ruling,"Gauge",UDim2.fromScale(.76,.76),UDim2.fromScale(.5,.5),Kit.sage,1)
+			ringFace.AnchorPoint=Vector2.new(.5,.5)
+			local aspect=Instance.new("UIAspectRatioConstraint")
+			aspect.AspectRatio,aspect.Parent=1,ringFace
+			local corner=Instance.new("UICorner")
+			corner.CornerRadius,corner.Parent=UDim.new(1,0),ringFace
+			local stroke=Instance.new("UIStroke")
+			stroke.Color,stroke.Transparency,stroke.Parent=Kit.etched,.65,ringFace
+			mark(ruling,"DatumX",UDim2.new(.87,0,0,1),UDim2.fromScale(.065,.5),Kit.etched,.70)
+			mark(ruling,"DatumY",UDim2.new(0,1,.87,0),UDim2.fromScale(.50,.065),Kit.etched,.70)
+		end
+	end
+	function Kit.clips(parent: GuiObject)
+		for _,x in {0,1} do
+			mark(parent,"Binding",UDim2.fromOffset(22,3),UDim2.new(x,if x==0 then 9 else -31,0,1),Kit.etched,.16)
+		end
+	end
+	return table.freeze(Kit)
+end)()
+
 local function itemCard(item: Projection.Item, expanded: boolean?, equipped: boolean?)
 	local id = Projection.itemContentId(item)
 	local name = publicContentName(id or tr(item.name),tr(item.name))
 	local hero = expanded == true
 	local camera = Workspace.CurrentCamera
-	local sideBySide = hero and camera ~= nil and (camera.ViewportSize.X < 780 or camera.ViewportSize.Y < 500)
+	local sideBySide = hero and gui.AbsoluteSize.X > 0 and (gui.AbsoluteSize.X < 780 or gui.AbsoluteSize.Y < 440)
 	local showcase = hero and page == "Bag"
-	local plateHeight = if sideBySide then (if showcase then 102 else 122)
+	local plateHeight = if sideBySide then (if showcase then if list.AbsoluteSize.X>=520 then math.clamp(math.floor(list.AbsoluteSize.Y-16),150,268) else 118 else 122)
 		elseif showcase and camera then math.clamp(math.floor(camera.ViewportSize.Y*.43),220,322)
 		elseif hero then 158 else 66
 	local height = if sideBySide then plateHeight+12 elseif hero then plateHeight+66 else 78
@@ -1082,23 +1382,24 @@ local function itemCard(item: Projection.Item, expanded: boolean?, equipped: boo
 	frame.LayoutOrder = #list:GetChildren()-1
 	frame.BackgroundColor3 = palette.panel
 	local photoHeight = plateHeight
-	local photoWidth = if sideBySide then UDim.new(.41,-8) elseif hero then UDim.new(1,-12) else UDim.new(0,70)
+	local photoWidth = if sideBySide then UDim.new(.42,-8) elseif hero then UDim.new(1,-12) else UDim.new(0,70)
 	local photo = box(frame, "EquipmentPortrait", UDim2.new(photoWidth,UDim.new(0,photoHeight)), UDim2.fromOffset(6,6))
 	photo.BackgroundColor3 = Color3.fromRGB(48,61,53)
 	if showcase then
-		Instrument.edge(frame,Color3.fromRGB(143,154,133),.23)
-		frame.BackgroundColor3=Color3.fromRGB(42,53,48)
-		photo.BackgroundColor3=Color3.fromRGB(84,97,86)
+		frame.BackgroundColor3 = FieldKit.paper
+		FieldKit.draft(photo,true)
+		FieldKit.clips(frame)
+	else
+		local light = Instance.new("UIGradient")
+		light.Color = ColorSequence.new(Color3.fromRGB(227,234,227),Color3.fromRGB(103,125,108))
+		light.Rotation, light.Parent = 110, photo
 	end
-	local light = Instance.new("UIGradient")
-	light.Color = ColorSequence.new(Color3.fromRGB(227,234,227),Color3.fromRGB(103,125,108))
-	light.Rotation, light.Parent = 110, photo
 	if id then
 		local edge = if hero then plateHeight-10 else 62
 		local size=UDim2.fromOffset(edge,edge)
 		local position=UDim2.new(.5,-math.floor(edge/2),.5,-math.floor(edge/2))
 		if showcase then
-			DetailPortrait.bind(photo,id,size,position,artIn)
+			DetailPortrait.bind(photo,id,UDim2.new(1,-12,1,-12),UDim2.fromOffset(6,6),artIn)
 		else
 			artIn(photo,id,size,position)
 		end
@@ -1111,50 +1412,96 @@ local function itemCard(item: Projection.Item, expanded: boolean?, equipped: boo
 	local quantity = label(photo,"Quantity","×" .. formatNumber(item.quantity),UDim2.new(0,60,0,23),UDim2.new(1,-63,1,-26))
 	quantity.TextXAlignment, quantity.Font = Enum.TextXAlignment.Right,Enum.Font.GothamBold
 	if showcase then
-		quantity.TextSize,quantity.TextColor3,quantity.ZIndex=if sideBySide then 16 else 22,palette.paper,photo.ZIndex+2
+		quantity.Visible=false -- The paper specification carries the full stack count.
 	end
 	local x, y = if sideBySide then 7 elseif hero then 10 else 84, if sideBySide then 10 elseif hero then plateHeight+13 else 4
 	local details = Instance.new("Frame")
 	details.Name,details.BackgroundTransparency = "EquipmentDetails",1
-	details.Position = UDim2.new(if sideBySide then .41 else 0,x,0,y)
-	details.Size = UDim2.new(if sideBySide then .59 else 1,-x-8,0,0)
+	details.Position = UDim2.new(if sideBySide then .42 else 0,x,0,y)
+	details.Size = UDim2.new(if sideBySide then .58 else 1,-x-8,0,0)
 	details.AutomaticSize,details.Parent = Enum.AutomaticSize.Y,frame
 	local layout = Instance.new("UIListLayout")
 	layout.SortOrder,layout.Padding,layout.Parent = Enum.SortOrder.LayoutOrder,UDim.new(0,3),details
 	local function fitDetails()
-		frame.Size = UDim2.new(1,-8,0,math.max(height,y+layout.AbsoluteContentSize.Y+8))
+		local well=frame:FindFirstChild("InspectorActionWell")
+		local extra=if well and well:IsA("Frame") then well.Size.Y.Offset+8 else 0
+		frame.Size = UDim2.new(1,-8,0,math.max(height,y+layout.AbsoluteContentSize.Y+8+extra))
 	end
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitDetails)
 	local title = label(details,"Name",name,UDim2.new(1,0,0,24),UDim2.fromOffset(0,0))
 	title.AutomaticSize,title.TextSize,title.Font = Enum.AutomaticSize.Y,if showcase and not sideBySide then 24 elseif hero then 18 else 15,Enum.Font.GothamBold
 	title.TextXAlignment,title.TextWrapped = Enum.TextXAlignment.Left,true
+	if showcase then
+		title.TextColor3,title.Font = FieldKit.ink,Enum.Font.RobotoCondensed
+		title.TextSize=if sideBySide then 25 else 28
+		if not sideBySide then
+			-- The equipment name is the document title, with the proof and specification below.
+			title.Parent,title.Position,title.Size=frame,UDim2.fromOffset(12,6),UDim2.new(1,-24,0,32)
+			local function bindTitle()
+				local top=math.max(32,title.AbsoluteSize.Y)+10
+				photo.Position=UDim2.fromOffset(6,top)
+				y=top+photoHeight+5
+				details.Position=UDim2.fromOffset(10,y)
+				fitDetails()
+			end
+			title:GetPropertyChangedSignal("AbsoluteSize"):Connect(bindTitle)
+			bindTitle()
+		end
+		local prefix=if id then id:match("^([A-Z]+)") else nil
+		local categories: {[string]:string}={ARMOR="ui.bag.armor",SHOE="ui.bag.footwear",BAG="ui.common.bag",TOOL="ui.common.tools",
+			MELEE="ui.common.weapons.ammo",RANGED="ui.common.weapons.ammo",AMMO="ui.common.ammo",BOT="ui.common.robots",
+			FAC="ui.common.construction",MAT="ui.common.components",PRC="ui.common.components",FOOD="ui.common.consumables",MED="ui.common.consumables"}
+		local key = if equipped then "ui.bag.equipped" elseif prefix then categories[prefix] else nil
+		if key then
+			local stamp = label(details,"InspectionLabel",tx(key),UDim2.new(1,0,0,17),UDim2.fromOffset(0,0))
+			stamp.LayoutOrder,stamp.TextXAlignment,stamp.Font=-1,Enum.TextXAlignment.Left,Enum.Font.GothamBold
+			stamp.TextColor3,stamp.TextSize,stamp.TextWrapped=FieldKit.etched,13,true
+			stamp.AutomaticSize=Enum.AutomaticSize.Y
+		end
+		local stock=label(details,"Stack",tx("ui.loot.quantity").."    "..formatNumber(item.quantity),UDim2.new(1,0,0,22),UDim2.fromOffset(0,0))
+		stock.LayoutOrder,stock.TextColor3,stock.TextXAlignment=1,FieldKit.ink,Enum.TextXAlignment.Left
+		stock.AutomaticSize,stock.TextWrapped=Enum.AutomaticSize.Y,true
+	end
 	if item.durability == nil then return end
 	local cap = if projection and projection.durabilityCaps then projection.durabilityCaps[item.id] else nil
 	local text = tx("ui.repair.durability") .. "   " .. formatNumber(item.durability)
 	if cap then text ..= "/" .. formatNumber(cap) end
 	if item.durability == 0 then text = "×  " .. text end
 	local condition = label(details,"Condition",text,UDim2.new(1,0,0,20),UDim2.fromOffset(0,0))
-	condition.AutomaticSize,condition.LayoutOrder = Enum.AutomaticSize.Y,1
+	condition.AutomaticSize,condition.LayoutOrder = Enum.AutomaticSize.Y,2
 	condition.TextSize, condition.TextXAlignment, condition.TextWrapped = 14,Enum.TextXAlignment.Left,true
-	condition.TextColor3 = if item.durability == 0 then palette.red else palette.muted
+	condition.TextColor3 = if showcase then (if item.durability == 0 then Color3.fromRGB(138,48,35) else Color3.fromRGB(56,69,58))
+		else (if item.durability == 0 then palette.red else palette.muted)
 	local ratio = EquipmentSheetModel.ratio(item.durability,cap)
 	if ratio then
 		local rail = box(details,"Durability",UDim2.new(1,0,0,4),UDim2.fromOffset(0,0))
-		rail.LayoutOrder = 2
-		rail.BackgroundColor3 = palette.ink
+		rail.LayoutOrder = 3
+		rail.BackgroundColor3 = if showcase then Color3.fromRGB(186,184,159) else palette.ink
 		local fill = box(rail,"Remaining",UDim2.fromScale(ratio,1),UDim2.fromOffset(0,0))
-		fill.BackgroundColor3 = if ratio <= .2 then palette.red else palette.green
+		fill.BackgroundColor3 = if ratio <= .2 then palette.red elseif showcase then Color3.fromRGB(71,126,102) else palette.green
 	end
 end
 
-local function changeRow(key: string, caption: string, value: string, callback: () -> ())
-	local panelRow = button(list, key, "", UDim2.new(1, -8, 0, 48), UDim2.fromOffset(0, 0))
-	panelRow.LayoutOrder = #list:GetChildren() - 1
-	local left = label(panelRow, "Caption", caption, UDim2.new(.48, -16, 1, 0), UDim2.fromOffset(12, 0))
-	left.TextWrapped, left.TextXAlignment = true, Enum.TextXAlignment.Left
-	local right = label(panelRow, "Value", value .. "  ›", UDim2.new(.52, -12, 1, 0), UDim2.fromScale(.48, 0))
-	right.TextWrapped, right.TextXAlignment, right.TextColor3 = true, Enum.TextXAlignment.Right, palette.green
-	panelRow.Activated:Connect(callback)
+local function changeRow(key: string, caption: string, value: string, callback: () -> ()): TextButton
+	local control = button(list,key,"",UDim2.new(1,-8,0,50),UDim2.fromOffset(0,0))
+	control.LayoutOrder = #list:GetChildren()-1
+	local well = box(control,"Readout",UDim2.new(.53,-8,1,-8),UDim2.new(.47,4,0,4))
+	well.BackgroundColor3 = Color3.fromRGB(19,31,30)
+	local left = label(control,"Caption",caption,UDim2.new(.47,-14,1,-6),UDim2.fromOffset(10,3))
+	local right = label(well,"Value",value,UDim2.new(1,-30,1,-4),UDim2.fromOffset(6,2))
+	for _,text in {left,right} do
+		text.TextWrapped,text.TextScaled = true,true
+		local cap = Instance.new("UITextSizeConstraint")
+		cap.MinTextSize,cap.MaxTextSize,cap.Parent = 12,16,text
+	end
+	left.TextXAlignment,right.TextXAlignment = Enum.TextXAlignment.Left,Enum.TextXAlignment.Right
+	right.Font,right.TextColor3 = Enum.Font.GothamBold,palette.green
+	for _,side in {-1,1} do
+		local tick = box(well,"Index",UDim2.fromOffset(8,2),UDim2.new(1,-15,.5,side*3-1))
+		tick.BackgroundColor3,tick.Rotation = palette.amber,-side*45
+	end
+	control.Activated:Connect(callback)
+	return control
 end
 
 local RecoveryRights = require("./interface/RecoveryRights")
@@ -1173,9 +1520,11 @@ local function mapPage(redraw: () -> ())
 	local span = math.max(ground.Size.X, ground.Size.Z)
 	local width = math.max(150, list.AbsoluteSize.X - 8)
 	local base = math.max(148, math.min(width - 12, list.AbsoluteSize.Y - 12, 430))
-	local sideLegend = width - base >= 150 and base >= 185
+	local legendWidth=width-base-20
+	local sideLegend=legendWidth>=245 and base>=195 and (base>=286 or legendWidth>=354)
 	local holder = box(list, "MapCanvas", UDim2.new(1, -8, 0, base + 8), UDim2.fromOffset(0, 0))
 	holder.LayoutOrder = #list:GetChildren() - 1
+	Instrument.chassis(holder)
 	local chart = Instance.new("Frame")
 	chart.Name, chart.Size = "Map", UDim2.fromOffset(base, base)
 	chart.AnchorPoint = Vector2.new(if sideLegend then 0 else .5, .5)
@@ -1183,7 +1532,7 @@ local function mapPage(redraw: () -> ())
 	local border = Instance.new("UIStroke")
 	border.Thickness, border.Color, border.Parent = 1, Color3.fromRGB(129,149,135), chart
 	chart.ClipsDescendants, chart.BorderSizePixel = true, 0
-	chart.BackgroundColor3, chart.Parent = Color3.fromRGB(59, 79, 69), holder
+	chart.BackgroundColor3, chart.Parent = Color3.fromRGB(43, 66, 60), holder
 	local root = rootPart()
 	local center = if mapZoom > 1 and root then root.Position else origin
 	local size = span / mapZoom
@@ -1217,13 +1566,13 @@ local function mapPage(redraw: () -> ())
 		for _, part in streets:GetChildren() do
 			if part:IsA("BasePart") and (not formal or part.Name == "Road") then
 				local w, d = footprint(part)
-				patch("Road", part.Position.X, part.Position.Z, w, d, Color3.fromRGB(99, 110, 98), 1)
+				patch("Road", part.Position.X, part.Position.Z, w, d, Color3.fromRGB(123, 137, 115), 1)
 			end
 		end
 	end
 	if formal then
 		-- Show the full territorial outline, with no streets or sites revealed inside a locked district.
-		local dim = {Color3.fromRGB(54,67,68), Color3.fromRGB(65,72,68), Color3.fromRGB(47,62,61), Color3.fromRGB(54,66,66)}
+		local dim = {Color3.fromRGB(38,52,52), Color3.fromRGB(47,55,51), Color3.fromRGB(32,43,42), Color3.fromRGB(38,47,46)}
 		for i, region in {"A","B","C","D"} do
 			local sx, sz = if i % 2 == 1 then -1 else 1, if i < 3 then -1 else 1
 			if not unlocked(region) then
@@ -1252,17 +1601,23 @@ local function mapPage(redraw: () -> ())
 		end
 	end
 	local function tag(name: string, at: Vector3, text: string, color: Color3)
-		local mark = label(chart, name, text, UDim2.fromOffset(38, 18), coord(at.X, at.Z))
+		local mark = label(chart, name, text, UDim2.fromOffset(if name=="PlayerSpawn" then 32 else 20, 18), coord(at.X, at.Z))
 		mark.AnchorPoint, mark.ZIndex = Vector2.new(.5,.5), 4
 		mark.TextSize, mark.TextColor3, mark.Font = 13, color, Enum.Font.GothamBold
 		mark.BackgroundTransparency, mark.BackgroundColor3 = .15, palette.ink
-		round(mark, 3)
+		if text=="" then
+			mark.Size,mark.Rotation=UDim2.fromOffset(9,9),45
+			mark.BackgroundColor3,mark.BackgroundTransparency=color,0
+		else
+			round(mark, 3)
+		end
+		Instrument.edge(mark,color,.62)
 		return mark
 	end
 	local startArea = map:FindFirstChild("Start")
 	local spawn = map:FindFirstChild("PlayerSpawn") or (if startArea then startArea:FindFirstChild("PlayerSpawn") else nil)
 	if spawn and spawn:IsA("SpawnLocation") then
-		local pin = tag("PlayerSpawn", spawn.Position, tx("ui.map.s.2"), palette.paper)
+		local pin = tag("PlayerSpawn", spawn.Position, tx("ui.map.s"), palette.paper)
 		pin.AnchorPoint = Vector2.new(.5, 1)
 	end
 	local gates = map:FindFirstChild("Gates")
@@ -1283,20 +1638,27 @@ local function mapPage(redraw: () -> ())
 	if arenas then
 		for _, arena in arenas:GetChildren() do
 			if arena:IsA("BasePart") and (arena.Name == "A" or arena.Name == "B") and unlocked(arena.Name) then
-				tag("Arena" .. arena.Name, arena.Position, "◆", palette.red)
+				tag("Arena" .. arena.Name, arena.Position, "", palette.red)
 			end
 		end
 	else
 		local trial = map:FindFirstChild("BossArena")
 		local floor = if trial then trial:FindFirstChild("ArenaFloor") else nil
-		if floor and floor:IsA("BasePart") and unlocked("A") then tag("ArenaA", floor.Position, "◆", palette.red) end
+		if floor and floor:IsA("BasePart") and unlocked("A") then tag("ArenaA", floor.Position, "", palette.red) end
 		local gate = if trial then trial:FindFirstChild("ExpansionBarrier") else nil
 		if gate and gate:IsA("Model") then tag("GateA", gate:GetPivot().Position, "A", palette.amber) end
 	end
 	local marker = box(chart, "Player", UDim2.fromOffset(10, 10), UDim2.fromScale(.5, .5))
 	marker.AnchorPoint, marker.ZIndex, marker.BackgroundColor3 = Vector2.new(.5,.5), 5, palette.green
+	local cap=marker:FindFirstChildOfClass("UICorner")
+	if cap then cap.CornerRadius=UDim.new(.5,0) end
 	local line = Instance.new("UIStroke")
-	line.Color, line.Thickness, line.Parent = palette.paper, 1.5, marker
+	line.Color, line.Thickness, line.Parent = palette.ink, 2, marker
+	local ring = box(marker,"Locator",UDim2.fromOffset(20,20),UDim2.fromScale(.5,.5))
+	ring.AnchorPoint,ring.BackgroundTransparency=Vector2.new(.5,.5),1
+	local rim=ring:FindFirstChildOfClass("UICorner")
+	if rim then rim.CornerRadius=UDim.new(.5,0) end
+	Instrument.edge(ring,palette.paper,.05)
 	updateMapPosition = function()
 		local avatar = rootPart()
 		marker.Visible = avatar ~= nil
@@ -1308,39 +1670,72 @@ local function mapPage(redraw: () -> ())
 		redraw()
 	end
 	local legendText = {HOUSE="ui.common.house", GROCERY="ui.common.grocery", REPAIR_SHOP="ui.common.garage", WAREHOUSE="ui.common.warehouse", MEDICAL="ui.common.clinic", POLICE="ui.common.police"}
-	local function keyLine(parent: Frame, n: number, name: string, tint: Color3)
-		local swatch = box(parent, "Swatch", UDim2.fromOffset(8,8), UDim2.fromOffset(7, n*20+7))
-		swatch.BackgroundColor3 = tint
-		local text = label(parent, "Key", tx(name), UDim2.new(1,-25,0,20), UDim2.fromOffset(21,n*20))
-		text.TextSize, text.TextXAlignment = 13, Enum.TextXAlignment.Left
-	end
-	local detail
+	local detail: Frame
 	if sideLegend then
 		detail = box(holder,"Legend",UDim2.new(1,-base-20,1,-10),UDim2.fromOffset(base+14,5))
 	else
-		detail = box(list,"Legend",UDim2.new(1,-8,0,188),UDim2.fromOffset(0,0))
+		detail = box(list,"Legend",UDim2.new(1,-8,0,300),UDim2.fromOffset(0,0))
 		detail.LayoutOrder = #list:GetChildren()-1
+		legendWidth=width
 	end
-	detail.BackgroundColor3 = Color3.fromRGB(30, 46, 38)
-	keyLine(detail,0,"ui.common.your.position",palette.green)
-	keyLine(detail,1,"ui.common.gate",palette.amber)
-	keyLine(detail,2,"ui.common.arena",palette.red)
-	local visibleKinds = {"HOUSE","GROCERY","REPAIR_SHOP","WAREHOUSE","MEDICAL","POLICE"}
-	for i, kind in visibleKinds do keyLine(detail, i+2, legendText[kind], colors[kind]) end
-	if sideLegend and base >= 232 then
-		local toggle = button(detail,"MapZoom",tx(if mapZoom == 1 then "ui.common.zoom.in" else "ui.common.zoom.out") .. "    " .. mapZoom .. "×",UDim2.new(1,-8,0,44),UDim2.new(0,0,1,-44))
-		toggle.Activated:Connect(zoom)
-	else
-		changeRow("MapZoom",tx(if mapZoom == 1 then "ui.common.zoom.in" else "ui.common.zoom.out"), mapZoom .. "×", zoom)
+	detail.BackgroundColor3=palette.ink
+	local function fitText(node: TextLabel, fontSize: number)
+		node.TextScaled,node.TextWrapped=true,true
+		local limit=Instance.new("UITextSizeConstraint")
+		limit.MinTextSize,limit.MaxTextSize,limit.Parent=11,fontSize,node
 	end
-	local summary = {}
-	for _, key in if formal then {"A","B","C","D"} else {"A"} do
-		local access = regionState(key)
-		table.insert(summary, key .. "  " .. (if access == nil then "—" elseif access then tx("ui.common.open") else tx("ui.common.locked")))
+	-- Zoom stays beside the chart, ahead of any scrollable district details.
+	local toolbar=box(detail,"SurveyTools",UDim2.new(1,-8,0,44),UDim2.fromOffset(4,4))
+	local toggle = button(toolbar,"MapZoom",tx(if mapZoom == 1 then "ui.common.zoom.in" else "ui.common.zoom.out") .. "    " .. mapZoom .. "×",UDim2.new(.5,-1,1,0),UDim2.fromScale(.5,0))
+	toggle.BackgroundColor3,toggle.TextColor3=palette.amber,palette.ink
+	toggle.TextScaled=true
+	local zoomLimit=Instance.new("UITextSizeConstraint")
+	zoomLimit.MinTextSize,zoomLimit.MaxTextSize,zoomLimit.Parent=11,16,toggle
+	toggle.Activated:Connect(zoom)
+	local districtTitle=label(toolbar,"Survey",tx("ui.map.district.access"),UDim2.new(.5,-10,1,-6),UDim2.fromOffset(3,3))
+	districtTitle.TextXAlignment,districtTitle.Font=Enum.TextXAlignment.Left,Enum.Font.GothamBold
+	fitText(districtTitle,17)
+	local regions=if formal then {"A","B","C","D"} else {"A"}
+	local tall=sideLegend and base>=335
+	local perRow=if not tall and legendWidth>=354 then 3 else 2
+	local badges=if legendWidth>=354 then 4 else 2
+	local badgeHeight=if tall then 52 else 39
+	local pitch=math.ceil(#regions/badges)*badgeHeight
+	for i,key in regions do
+		local access=regionState(key)
+		local tint=if access==nil then palette.muted elseif access then palette.green else palette.amber
+		local chip=box(detail,"Access"..key,UDim2.new(1/badges,-5,0,badgeHeight-3),
+			UDim2.new(((i-1)%badges)/badges,3,0,53+math.floor((i-1)/badges)*badgeHeight))
+		chip.BackgroundColor3=palette.control
+		local letter=label(chip,"District",key,UDim2.fromOffset(21,badgeHeight-3),UDim2.fromOffset(0,0))
+		letter.Font,letter.TextSize,letter.TextColor3=Enum.Font.RobotoMono,18,tint
+		local accessLabel=label(chip,"State",if access==nil then "—" elseif access then tx("ui.common.open") else tx("ui.common.locked"),
+			UDim2.new(1,-24,1,-4),UDim2.fromOffset(21,2))
+		accessLabel.TextColor3=tint
+		fitText(accessLabel,14)
 	end
-	row(table.concat(summary, "    ·    "), nil, nil)
-	if formal then row(tx("ui.map.boss.arena.no.access"), nil, nil) end
+	local top=56+pitch
+	local band=math.floor(((if sideLegend then base-2 else 300)-top-4)/math.ceil(9/perRow))
+	local function keyLine(n: number, name: string, tint: Color3)
+		local line=box(detail,"KeyCell",UDim2.new(1/perRow,-6,0,band-3),
+			UDim2.new((n%perRow)/perRow,3,0,top+math.floor(n/perRow)*band))
+		line.BackgroundColor3=Color3.fromRGB(34,49,45)
+		local swatch=box(line,"Swatch",UDim2.fromOffset(9,9),UDim2.new(0,6,.5,-4))
+		swatch.BackgroundColor3=tint
+		if n==0 then Instrument.edge(swatch,palette.paper,.25)
+		elseif n==2 then swatch.Rotation=45 end
+		local text=label(line,"Key",tx(name),UDim2.new(1,-23,1,-2),UDim2.fromOffset(20,1))
+		text.TextXAlignment=Enum.TextXAlignment.Left
+		fitText(text,if tall then 15 else 13)
+	end
+	keyLine(0,"ui.common.your.position",palette.green)
+	keyLine(1,"ui.common.gate",palette.amber)
+	keyLine(2,"ui.common.arena",palette.red)
+	for i,kind in {"HOUSE","GROCERY","REPAIR_SHOP","WAREHOUSE","MEDICAL","POLICE"} do
+		keyLine(i+2,legendText[kind],colors[kind])
+	end
 end
+
 local metricLabel = { lifetimeActiveSeconds="ui.common.total.survival.time", lifetimeCrafts="ui.common.crafts.completed", lifetimeDeaths="ui.common.total.deaths", successfulRevives="ui.common.successful.revives",
 	bestCompletedDays = "ui.common.best.completed.days", bestNoDeathDays = "ui.common.best.deathless.days", lifetimeEnemyKills = "ui.common.enemies.defeated",
 	lifetimeHarvestUnits = "ui.common.resources.gathered", lifetimeFacilitiesPlaced = "ui.common.facilities.placed", lifetimeRobotsClaimed = "ui.common.robots.crafted",
@@ -1362,14 +1757,32 @@ end
 local function journalPage(data: View?, achievements: boolean)
 	local journal = if data then data.journal else nil
 	if not journal then
-		row(tx("ui.journal.waiting.for.account.records"), nil, nil)
+		dossier(tx("ui.journal.field.archive"), tx("ui.journal.waiting.for.account.records"))
 		return
+	end
+	local width = list.AbsoluteSize.X
+	local columns = if width >= 600 then 3 elseif width >= 365 then 2 else 1
+	local function entry(parent: Frame, name: string, value: string, size: UDim2, pos: UDim2, tint: Color3, limit: number)
+		local caption = label(parent,name,value,size,pos)
+		caption.TextColor3,caption.TextXAlignment = tint,Enum.TextXAlignment.Left
+		caption.TextScaled,caption.TextWrapped = true,true
+		local constraint = Instance.new("UITextSizeConstraint")
+		constraint.MinTextSize,constraint.MaxTextSize,constraint.Parent = 12,limit,caption
+		return caption
 	end
 	if achievements then
 		local lastMetric = ""
+		local strip: Frame? = nil
+		local index = 0
 		for _, milestone in Journal do
-			if lastMetric ~= milestone.metric then heading(metricLabel[milestone.metric]) end
-			lastMetric = milestone.metric
+			if lastMetric ~= milestone.metric then
+				heading(metricLabel[milestone.metric])
+				lastMetric,index = milestone.metric,0
+			end
+			if index == 0 or not strip then
+				strip = box(list,"MilestoneStrip",UDim2.new(1,-6,0,60),UDim2.fromOffset(0,0))
+				strip.LayoutOrder,strip.BackgroundTransparency = #list:GetChildren()-1,1
+			end
 			local target = milestone.targetId
 			local args: {[string]: string | number} = {count = milestone.threshold}
 			if target then
@@ -1377,21 +1790,56 @@ local function journalPage(data: View?, achievements: boolean)
 					elseif target == "A" or target == "B" then target else contentName(target)
 			end
 			local attained = journal.milestones[milestone.id]
-			row((if attained == nil then "—" elseif attained then "✓" else "○") .. "    " .. tx("achievement." .. milestone.metric, args), nil, nil)
+			local stamp = box(strip,"Milestone",UDim2.new(1/columns,-5,1,0),UDim2.fromScale(index/columns,0))
+			index = (index+1)%columns
+			-- Empty, punched and unreported seals are separate states. No progress is inferred from lifetime totals.
+			local seal = box(stamp,"Seal",UDim2.fromOffset(18,18),UDim2.new(0,10,.5,-9))
+			Instrument.edge(seal,if attained then palette.green else palette.muted,.24)
+			if attained then
+				Instrument.punch(seal,"explore",UDim2.fromScale(.5,.5),17,palette.green)
+				stamp.BackgroundColor3 = palette.control
+			elseif attained == nil then
+				box(seal,"Unknown",UDim2.fromOffset(12,2),UDim2.fromOffset(3,8)).BackgroundColor3 = palette.amber
+			end
+			entry(stamp,"Condition",tx("achievement." .. milestone.metric,args),UDim2.new(1,-45,1,-6),UDim2.fromOffset(36,3),
+				if attained then palette.green else palette.paper,15)
 		end
 		return
 	end
+
+	local short = list.AbsoluteSize.Y < 380
+	local band = box(list,"FieldLog",UDim2.new(1,-8,0,if short then 78 else 100),UDim2.fromOffset(0,0))
+	band.LayoutOrder = #list:GetChildren()-1
 	local best = journal.records.bestCompletedDays
-	dossier(tx("ui.journal.best.completed.run"), if best ~= nil then tx("ui.journal.value.days", {value=best}) else "—")
-	row(tx("ui.journal.view.milestones") .. "   ›", "Milestones", function() setPage("Milestones") end)
-	heading("ui.common.current.run")
 	local current = ClientState.read()
-	row(if current then tx("ui.hud.day.value", {value=current.fullSnapshot.day}) else "—", nil, nil)
+	local function reading(i: number, caption: string, value: string, primary: boolean)
+		local card = box(band,"Record",UDim2.new(.5,-2,1,0),UDim2.fromScale(i*.5,0))
+		card.BackgroundColor3 = if primary then FieldKit.paper else palette.ink
+		if primary then FieldKit.clips(card) end
+		local tint = if primary then FieldKit.ink else palette.green
+		entry(card,"Subject",tx(caption),UDim2.new(1,-20,.43,-5),UDim2.fromOffset(12,5),tint,15)
+		local score = entry(card,"Value",value,UDim2.new(1,-22,.57,-7),UDim2.new(0,11,.43,0),tint,if short then 26 else 34)
+		score.Font = Enum.Font.RobotoCondensed
+	end
+	reading(0,"ui.journal.best.completed.run",if best ~= nil then tx("ui.journal.value.days",{value=best}) else "—",true)
+	reading(1,"ui.common.current.run",if current then tx("ui.hud.day.value",{value=current.fullSnapshot.day}) else "—",false)
+	local link = button(list,"Milestones",tx("ui.journal.view.milestones"),UDim2.new(1,-8,0,46),UDim2.fromOffset(0,0))
+	link.LayoutOrder = #list:GetChildren()-1
+	Instrument.keycap(link,"explore",false)
+	link.Activated:Connect(function() setPage("Milestones") end)
 	heading("ui.common.account.records")
-	for _, field in {"bestNoDeathDays","lifetimeEnemyKills","lifetimeHarvestUnits","lifetimeFacilitiesPlaced","lifetimeRobotsClaimed","lifetimeActiveSeconds","lifetimeCrafts","lifetimeDeaths","successfulRevives"} do
+	local fields = {"bestNoDeathDays","lifetimeEnemyKills","lifetimeHarvestUnits","lifetimeFacilitiesPlaced","lifetimeRobotsClaimed","lifetimeActiveSeconds","lifetimeCrafts","lifetimeDeaths","successfulRevives"}
+	local motifs = {"explore","attack","harvest","workshop","claim","menu","craft","health","use"}
+	local height = if short then 57 else 74
+	local rack = box(list,"Totals",UDim2.new(1,-5,0,math.ceil(#fields/columns)*(height+5)-5),UDim2.fromOffset(0,0))
+	rack.LayoutOrder,rack.BackgroundTransparency = #list:GetChildren()-1,1
+	for i,field in fields do
 		local count = journal.records[field]
-		local value = if count == nil then "—" elseif field == "lifetimeActiveSeconds" then tx("ui.craft.value.s", {value=count}) else formatNumber(count)
-		row(tx(metricLabel[field]) .. "     " .. value, nil, nil)
+		local value = if count == nil then "—" elseif field == "lifetimeActiveSeconds" then tx("ui.craft.value.s",{value=count}) else formatNumber(count)
+		local cell = box(rack,"Counter",UDim2.new(1/columns,-5,0,height),UDim2.new(((i-1)%columns)/columns,0,0,math.floor((i-1)/columns)*(height+5)))
+		Instrument.punch(cell,motifs[i],UDim2.new(0,20,.5,0),21,palette.amber)
+		entry(cell,"Metric",tx(metricLabel[field]),UDim2.new(1,-44,.52,-3),UDim2.fromOffset(38,2),palette.muted,14)
+		entry(cell,"Value",value,UDim2.new(1,-44,.48,-2),UDim2.new(0,38,.52,0),palette.paper,19).Font = Enum.Font.RobotoMono
 	end
 end
 
@@ -1407,27 +1855,65 @@ local function shopPage(data: View?, redraw: () -> ())
 		local offer = if offers then offers[key] else nil
 		return if not offer or offer.owned == nil then "—" elseif offer.owned then tx("ui.common.owned") else tx("ui.common.not.owned")
 	end
-	heading("ui.common.skin.preview")
-	local card = box(list, "SkinPreview", UDim2.new(1, -8, 0, 155), UDim2.fromOffset(0, 0))
-	card.LayoutOrder = #list:GetChildren() - 1
+	local function text(parent: GuiObject, name: string, value: string, size: UDim2, pos: UDim2, tint: Color3, limit: number)
+		local caption = label(parent,name,value,size,pos)
+		caption.TextColor3,caption.TextWrapped,caption.TextScaled = tint,true,true
+		local bounds = Instance.new("UITextSizeConstraint")
+		bounds.MinTextSize,bounds.MaxTextSize,bounds.Parent = 12,limit,caption
+		return caption
+	end
+	local narrow = list.AbsoluteSize.X < 470
+	local compact = list.AbsoluteSize.Y < 380
+	local h = if compact then 213 else 289
+	local card = box(list,"SkinPreview",UDim2.new(1,-8,0,if narrow then h+151 else h),UDim2.fromOffset(0,0))
+	card.LayoutOrder = #list:GetChildren()-1
+	local portrait = box(card,"WardrobePlate",if narrow then UDim2.new(1,0,0,146) else UDim2.new(.39,-4,1,0),UDim2.fromOffset(0,0))
+	FieldKit.draft(portrait,true)
+	DetailPortrait.bind(portrait,skin,UDim2.new(1,-8,1,-8),UDim2.fromOffset(4,4),artIn)
+	local panelRight = box(card,"Fitting",if narrow then UDim2.new(1,0,0,h) else UDim2.new(.61,0,1,0),
+		if narrow then UDim2.fromOffset(0,151) else UDim2.fromScale(.39,0))
+	panelRight.BackgroundColor3 = FieldKit.paper
+	FieldKit.clips(panelRight)
+	local themeButton = button(panelRight,"Theme","",UDim2.new(1,-16,0,47),UDim2.fromOffset(8,6))
+	themeButton.BackgroundColor3 = FieldKit.rubber
+	text(themeButton,"SkinName",tx("skin."..theme..".name"),UDim2.new(1,-42,1,-4),UDim2.fromOffset(8,2),palette.paper,24).Font=Enum.Font.RobotoCondensed
+	text(themeButton,"Next","›",UDim2.fromOffset(25,40),UDim2.new(1,-29,0,2),palette.amber,23)
+	themeButton.Activated:Connect(function() themeIndex = themeIndex % 3 + 1 redraw() end)
+	for i=1,3 do
+		local id = string.format("THEME-%02d",i)
+		local sample = button(panelRight,"PreviewTheme","",UDim2.new(1/3,-10,1,-165),UDim2.new((i-1)/3,7,0,58))
+		sample:SetAttribute("ThemeIndex",i)
+		sample.BackgroundColor3 = if i==themeIndex then FieldKit.rubber else palette.control
+		if i==themeIndex then
+			box(sample,"SelectionLip",UDim2.new(1,-4,0,3),UDim2.new(0,2,1,-4)).BackgroundColor3 = palette.amber
+		end
+		local previewId = if subject==0 then id else bot.."_"..id
+		local art = box(sample,"Swatch",UDim2.fromOffset(44,42),UDim2.fromScale(.5,.46))
+		art.AnchorPoint,art.BackgroundTransparency=Vector2.new(.5,.5),1
+		if not artIn(art,previewId,UDim2.fromScale(1,1),UDim2.fromOffset(0,0),true) then
+			text(art,"ModelStatus",formatNumber(i),UDim2.fromScale(1,1),UDim2.fromOffset(0,0),palette.paper,14)
+		end
+		sample.Activated:Connect(function() themeIndex = i redraw() end)
+	end
 	local subjectName = if subject == 0 then tx("ui.common.survivor") else contentName(bot)
-	local skinArt = artIn(card, skin, UDim2.fromScale(.52,1), UDim2.fromScale(.45,0), true)
-	local caption = label(card, "SkinName", tx("skin." .. theme .. ".name"), UDim2.fromScale(.48,.36), UDim2.fromScale(.04,.17))
-	caption.TextSize, caption.TextWrapped, caption.Font = 21, true, Enum.Font.GothamBold
-	caption.TextXAlignment, caption.TextColor3 = Enum.TextXAlignment.Left, palette.paper
-	local detail = label(card, "Subject", subjectName .. "   /   " .. offerText(string.format("PASS_SKIN_%02d", themeIndex)), UDim2.fromScale(.44,.35), UDim2.fromScale(.04,.51))
-	detail.TextWrapped, detail.TextXAlignment, detail.TextColor3 = true, Enum.TextXAlignment.Left, palette.green
-	if not skinArt then label(card, "ModelStatus", tx("ui.common.model.unavailable"), UDim2.fromScale(.48,1), UDim2.fromScale(.50,0)).TextWrapped = true end
-	changeRow("Theme", tx("ui.common.skin.preview"), tx("skin." .. theme .. ".name"), function() themeIndex = themeIndex % 3 + 1 redraw() end)
-	changeRow("SkinSubject", tx("ui.common.select"), subjectName, function() subject = (subject + 1) % 7 redraw() end)
+	local choose = button(panelRight,"SkinSubject","",UDim2.new(1,-16,0,46),UDim2.new(0,8,1,-102))
+	Instrument.punch(choose,"equip",UDim2.new(0,20,.5,0),21,palette.amber)
+	text(choose,"Subject",subjectName,UDim2.new(1,-66,1,-4),UDim2.fromOffset(36,2),palette.paper,16)
+	text(choose,"Next","›",UDim2.fromOffset(25,40),UDim2.new(1,-29,0,2),palette.amber,23)
+	choose.Activated:Connect(function() subject = (subject + 1) % 7 redraw() end)
+	local function status(key: string)
+		text(panelRight,"Entitlement",tx(key),UDim2.new(1,-16,0,46),UDim2.new(0,8,1,-52),FieldKit.ink,16).Font=Enum.Font.GothamBold
+	end
 	local skinOffer = if offers then offers[string.format("PASS_SKIN_%02d", themeIndex)] else nil
-	if not wardrobe or not skinOffer or skinOffer.owned == nil then row(tx("ui.common.awaiting.entitlements"), nil, nil)
-	elseif not skinOffer.owned then row(tx("ui.common.not.owned"), nil, nil)
-	elseif not wardrobe.owned[theme] then row(tx("ui.common.awaiting.entitlements"), nil, nil)
-	elseif not target then row(tx("ui.common.approach.a.robot.to.equip.its.skin"), nil, nil)
-	elseif wardrobe.equipped[target] == theme then row(tx("ui.common.equipped"), nil, nil)
+	if not wardrobe or not skinOffer or skinOffer.owned == nil then status("ui.common.awaiting.entitlements")
+	elseif not skinOffer.owned then status("ui.common.not.owned")
+	elseif not wardrobe.owned[theme] then status("ui.common.awaiting.entitlements")
+	elseif not target then status("ui.common.approach.a.robot.to.equip.its.skin")
+	elseif wardrobe.equipped[target] == theme then status("ui.common.equipped")
 	elseif wardrobe.canSelect then
-		row(tx("ui.common.wear.selected.skin"), "EquipSkin", function()
+		local equip = button(panelRight,"EquipSkin",tx("ui.common.wear.selected.skin"),UDim2.new(1,-16,0,46),UDim2.new(0,8,1,-52))
+		equip.BackgroundColor3,equip.TextColor3 = palette.amber,FieldKit.ink
+		equip.Activated:Connect(function()
 			local live = projection
 			if not live or not data or live.runId ~= data.runId or live.sessionNonce ~= data.sessionNonce or world:GetAttribute("Phase") ~= "ACTIVE" then return end
 			local rights = live.wardrobe
@@ -1435,10 +1921,18 @@ local function shopPage(data: View?, redraw: () -> ())
 			if subject > 0 and (not live or not live.robot or live.robot.id ~= target or live.robot.definitionId ~= bot) then return end
 			requests.send("Skin.Select", { targetKind = if subject == 0 then "PLAYER" else "ROBOT", targetId = if subject > 0 then target else nil, themeId = theme })
 		end)
-	else row(tx("ui.common.owned"), nil, nil) end
+	else status("ui.common.owned") end
 	heading("ui.common.capacity.upgrades")
-	row(tx("ui.common.bag.slots.6") .. "     " .. offerText("PASS_INV_06"), nil, nil)
-	row(tx("ui.common.storage.slots.12") .. "     " .. offerText("PASS_STORAGE_12"), nil, nil)
+	local offersRack = box(list,"SupplyPasses",UDim2.new(1,-8,0,if narrow then 136 else 66),UDim2.fromOffset(0,0))
+	offersRack.LayoutOrder,offersRack.BackgroundTransparency = #list:GetChildren()-1,1
+	for i,key in {"PASS_INV_06","PASS_STORAGE_12"} do
+		local pass = box(offersRack,"Capacity",UDim2.new(if narrow then 1 else .5,-4,0,64),
+			if narrow then UDim2.fromOffset(0,(i-1)*68) else UDim2.fromScale((i-1)*.5,0))
+		artIn(pass,if i==1 then "BAG-01" else "FAC-14",UDim2.fromOffset(44,44),UDim2.fromOffset(5,10))
+		text(pass,"Caption",tx(if i==1 then "ui.common.bag.slots.6" else "ui.common.storage.slots.12"),
+			UDim2.new(1,-60,0,32),UDim2.fromOffset(54,1),palette.paper,15).TextXAlignment = Enum.TextXAlignment.Left
+		text(pass,"Owned",offerText(key),UDim2.new(1,-60,0,27),UDim2.fromOffset(54,33),palette.green,14).TextXAlignment = Enum.TextXAlignment.Left
+	end
 	row(if offers then tx("ui.shop.sales.unavailable") else tx("ui.shop.waiting.for.offer.and.ownership"), nil, nil)
 	row(tx("ui.common.view.revive.options.after.a.run.ends"), nil, nil)
 end
@@ -1447,45 +1941,74 @@ local choosingLanguage = false
 local function settingsPage(redraw: () -> ())
 	local preference = playerGui:GetAttribute("Content05Language")
 	local languageName = if type(preference) == "string" then Localization.names[preference] else nil
-	changeRow("Language", tx("ui.common.language"), languageName or tx("ui.settings.auto"), function()
+	local language = changeRow("Language",tx("ui.common.language"),languageName or tx("ui.settings.auto"),function()
 		choosingLanguage = not choosingLanguage
+		list.CanvasPosition = Vector2.zero
 		redraw()
 	end)
+	local width = list.AbsoluteSize.X
 	if choosingLanguage then
-		for index = 1, #Localization.order, 3 do
-			local group = box(list, "Languages", UDim2.new(1, -8, 0, 48), UDim2.fromOffset(0, 0))
-			group.LayoutOrder = #list:GetChildren() - 1
-			group.BackgroundTransparency = 1
-			for column = 0, 2 do
+		local selected = if languageName then preference else "auto"
+		local columns = math.clamp(math.floor((width-8)/136),1,5)
+		for index = 1, #Localization.order, columns do
+			local group = box(list,"Languages",UDim2.new(1,-8,0,46),UDim2.fromOffset(0,0))
+			group.LayoutOrder,group.BackgroundTransparency = #list:GetChildren()-1,1
+			for column = 0, columns-1 do
 				local choice = Localization.order[index + column]
 				if not choice then break end
 				local name = Localization.names[choice] or tx("ui.settings.auto")
-				local option = button(group, "Language_" .. choice, name, UDim2.new(1/3, -4, 1, 0), UDim2.fromScale(column/3, 0))
-				option.TextWrapped = true
-				if choice == preference then option.TextColor3 = palette.amber end
+				local option = button(group,"Language_"..choice,name,UDim2.new(1/columns,-5,1,0),UDim2.fromScale(column/columns,0))
+				option.TextWrapped,option.TextScaled = true,true
+				local size = Instance.new("UITextSizeConstraint")
+				size.MinTextSize,size.MaxTextSize,size.Parent = 12,15,option
+				if choice == selected then
+					option.BackgroundColor3,option.TextColor3 = palette.amber,palette.ink
+					local latch = box(option,"SelectionLip",UDim2.new(1,-14,0,2),UDim2.new(0,7,1,-5))
+					latch.BackgroundColor3 = palette.ink
+				end
 				option.Activated:Connect(function()
 					choosingLanguage = false
+					list.CanvasPosition = Vector2.zero
 					if choice == preference then redraw() else playerGui:SetAttribute("Content05Language", choice) end
 				end)
 			end
 		end
+		return
 	end
 	local levels = {"Auto","Low","Medium","High"}
 	local labels = { Auto = "ui.common.auto", Low = "ui.common.low", Medium = "ui.common.medium", High = "ui.common.high" }
 	local quality = playerGui:GetAttribute("Content05Quality")
-	changeRow("Quality", tx("ui.common.graphics.quality"), tx(labels[quality] or "ui.common.auto"), function()
+	local graphics = changeRow("Quality",tx("ui.common.graphics.quality"),tx(labels[quality] or "ui.common.auto"),function()
 		playerGui:SetAttribute("Content05Quality", levels[(table.find(levels, quality) or 0) % #levels + 1])
 		redraw()
 	end)
+	if width >= 585 then
+		local pair = box(list,"Selectors",UDim2.new(1,-8,0,52),UDim2.fromOffset(0,0))
+		pair.BackgroundTransparency,pair.LayoutOrder = 1,language.LayoutOrder
+		for index,control in {language,graphics} do
+			control.Size,control.Position = UDim2.new(.5,-4,1,0),UDim2.new((index-1)*.5,(index-1)*4,0,0)
+			control.Parent = pair
+		end
+	end
 	for _, preference in { {"MasterVolume","ui.common.master.volume"}, {"EffectsVolume","ui.common.effects"}, {"AmbientVolume","ui.common.ambience"} } do
 		local attribute = "Content05" .. preference[1]
 		local value = math.round((playerGui:GetAttribute(attribute) or 1) * 100)
-		local card = box(list, preference[1], UDim2.new(1, -8, 0, 50), UDim2.fromOffset(0, 0))
-		card.LayoutOrder = #list:GetChildren() - 1
-		local text = label(card, "Caption", tx(preference[2]) .. "   " .. formatNumber(value) .. "%", UDim2.new(1, -120, 1, 0), UDim2.fromOffset(12, 0))
-		text.TextXAlignment = Enum.TextXAlignment.Left
+		local card = box(list,preference[1],UDim2.new(1,-8,0,if list.AbsoluteSize.Y<300 then 52 else 66),UDim2.fromOffset(0,0))
+		card.LayoutOrder = #list:GetChildren()-1
+		Instrument.chassis(card)
+		local text = label(card,"Caption",tx(preference[2]),UDim2.new(1,-175,1,-18),UDim2.fromOffset(14,3))
+		text.TextXAlignment,text.TextWrapped,text.TextScaled = Enum.TextXAlignment.Left,true,true
+		local size = Instance.new("UITextSizeConstraint")
+		size.MinTextSize,size.MaxTextSize,size.Parent = 12,16,text
+		local display = label(card,"Value",formatNumber(value).."%",UDim2.fromOffset(52,26),UDim2.new(1,-162,.5,-16))
+		display.Font,display.TextColor3 = Enum.Font.RobotoMono,palette.green
+		local track = box(card,"Level",UDim2.new(1,-124,0,5),UDim2.new(0,14,1,-13))
+		local fill = box(track,"Fill",UDim2.fromScale(math.clamp(value/100,0,1),1),UDim2.fromOffset(0,0))
+		fill.BackgroundColor3 = if preference[1]=="MasterVolume" then palette.amber else palette.green
 		for i, delta in {-10, 10} do
-			local adjust = button(card, if delta < 0 then "Lower" else "Raise", if delta < 0 then "−" else "+", UDim2.fromOffset(44,44), UDim2.new(1, -99 + (i-1)*50, 0,3))
+			local adjust = button(card, if delta < 0 then "Lower" else "Raise", if delta < 0 then "−" else "+", UDim2.fromOffset(44,44), UDim2.new(1,-101+(i-1)*50,.5,-22))
+			adjust.TextSize = 22
+			adjust.TextColor3 = if value+delta<0 or value+delta>100 then palette.muted else palette.amber
 			adjust.Activated:Connect(function()
 				playerGui:SetAttribute(attribute, math.clamp(value + delta, 0, 100) / 100)
 				redraw()
@@ -1497,63 +2020,344 @@ end
 local collectSelection: Collection.Selection = {}
 local collectRobot: string? = nil
 local recallReceipt: {robotId: string, token: string, nonce: string, runId: string}? = nil
-local function instrument(definitionId: string?, name: string, detail: string, model: boolean?)
-	local height = if model then 112 else 72
-	local card = box(list, "Instrument", UDim2.new(1,-8,0,height), UDim2.fromOffset(0,0))
-	card.LayoutOrder = #list:GetChildren() - 1
-	card.BackgroundColor3 = palette.control
-	local left = 12
-	if definitionId then
-		local side = if model then 96 else 54
-		if artIn(card, definitionId, UDim2.fromOffset(side,side), UDim2.fromOffset(8,8), model) then left += side + 4 end
+local FieldSwitchboard = (function()
+	local Layout = require("./interface/FieldSwitchboard")
+	local Board = {circuits=Layout.circuits, chargeFraction=Layout.chargeFraction}
+	type Entry = {node: GuiObject, minHeight: number}
+
+	-- Each row follows its tallest translation. Only the panel subtree owns listeners.
+	function Board.rack(parent: GuiObject, name: string, minimum: number, limit: number): (GuiObject) -> ()
+		local host = Instance.new("Frame")
+		host.Name, host.BackgroundTransparency = name, 1
+		host.LayoutOrder, host.Size = #parent:GetChildren(), UDim2.new(1,-8,0,0)
+		host.Visible, host.Parent = false, parent
+		local entries: {Entry} = {}
+		local queued = false
+		local function arrange()
+			if not host.Parent then return end
+			local width = math.floor(host.AbsoluteSize.X)
+			if width <= 0 then return end
+			local cols, cellWidth = Layout.columns(width, #entries, minimum, limit)
+			local y, rowHeight = 0, 0
+			for i, entry in entries do
+				local col = (i-1) % cols
+				local node = entry.node
+				node.Size = UDim2.fromOffset(cellWidth,entry.minHeight)
+				node.Position = UDim2.fromOffset(col*(cellWidth+6),y)
+				rowHeight = math.max(rowHeight, entry.minHeight, math.ceil(node.AbsoluteSize.Y))
+				if col+1 == cols or i == #entries then
+					y += rowHeight+6
+					rowHeight = 0
+				end
+			end
+			host.Size = UDim2.new(1,-8,0,math.max(0,y-6))
+		end
+		local function queue()
+			if queued then return end
+			queued = true
+			task.defer(function()
+				queued = false
+				arrange()
+			end)
+		end
+		host:GetPropertyChangedSignal("AbsoluteSize"):Connect(queue)
+		return function(node)
+			table.insert(entries, {node = node, minHeight = node.Size.Y.Offset})
+			node.Parent, host.Visible = host, true
+			node:GetPropertyChangedSignal("AbsoluteSize"):Connect(queue)
+			queue()
+		end
 	end
-	local caption = label(card, "InstrumentName", name, UDim2.new(1,-left-8,.5,0),UDim2.fromOffset(left,0))
-	caption.TextColor3, caption.Font = palette.paper, Enum.Font.GothamBold
-	caption.TextWrapped, caption.TextXAlignment = true, Enum.TextXAlignment.Left
-	local value = label(card, "Reading", detail, UDim2.new(1,-left-8,.5,0),UDim2.new(0,left,.5,0))
-	value.TextColor3, value.TextWrapped, value.TextXAlignment = palette.amber, true, Enum.TextXAlignment.Left
+
+	-- Electrical symbols are stroked on the switch itself. They need no image allocation.
+	local symbols: {[string]: {{number}}} = {
+		run = {{5,3,20,12,5,21,5,3}},
+		stop = {{5,5,19,5,19,19,5,19,5,5}},
+		plug = {{7,2,7,8},{16,2,16,8},{4,8,19,8,19,12,15,16,9,16,4,12,4,8},{12,16,12,22}},
+		recall = {{3,12,12,3,21,12},{6,10,6,21,18,21,18,10},{12,19,12,10},{9,13,12,10,15,13}},
+		cancel = {{5,5,19,19},{5,19,19,5}},
+	}
+	function Board.mark(parent: GuiObject, kind: string, color: Color3): boolean
+		local paths = symbols[kind]
+		if not paths then return false end
+		local mark = Instance.new("Frame")
+		mark.Name, mark.Size = "SwitchSymbol", UDim2.fromOffset(22,22)
+		mark.AnchorPoint, mark.Position = Vector2.new(.5,.5),UDim2.fromScale(.5,.5)
+		mark.BackgroundTransparency, mark.Parent = 1, parent
+		for _, path in paths do
+			for i=3,#path,2 do
+				local x,y=path[i-2],path[i-1]
+				local dx,dy=path[i]-x,path[i+1]-y
+				local trace=Instance.new("Frame")
+				trace.Name,trace.BorderSizePixel="Stroke",0
+				trace.Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy)*22/24,2)
+				trace.AnchorPoint,trace.Position=Vector2.new(.5,.5),UDim2.fromScale((x+dx/2)/24,(y+dy/2)/24)
+				trace.Rotation,trace.BackgroundColor3,trace.Parent=math.deg(math.atan2(dy,dx)),color,mark
+			end
+		end
+		return true
+	end
+
+	function Board.readout(parent: GuiObject, name: string, color: Color3, inset: number): Frame
+		local strip = Instance.new("Frame")
+		strip.Name = name
+		strip.BorderSizePixel, strip.BackgroundColor3 = 0, color
+		strip.AutomaticSize = Enum.AutomaticSize.Y
+		strip.Size = UDim2.new(1,-8,0,0)
+		strip.LayoutOrder, strip.Parent = #parent:GetChildren(), parent
+		local padding = Instance.new("UIPadding")
+		padding.PaddingLeft, padding.PaddingRight = UDim.new(0,inset), UDim.new(0,8)
+		padding.PaddingTop, padding.PaddingBottom = UDim.new(0,6), UDim.new(0,6)
+		padding.Parent = strip
+		local stack = Instance.new("UIListLayout")
+		stack.SortOrder, stack.Padding, stack.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0,2), strip
+		return strip
+	end
+
+	function Board.line(parent: GuiObject, value: string, size: number, color: Color3, headline: boolean?)
+		local text = Instance.new("TextLabel")
+		text.Name = if headline then "InstrumentName" else "Reading"
+		text.BackgroundTransparency, text.TextWrapped = 1, true
+		text.AutomaticSize, text.Size = Enum.AutomaticSize.Y, UDim2.new(1,0,0,size+2)
+		text.Text, text.TextSize, text.TextColor3 = value, size, color
+		text.Font = if headline then Enum.Font.GothamBold else Enum.Font.GothamMedium
+		text.TextXAlignment = Enum.TextXAlignment.Left
+		text.LayoutOrder, text.Parent = #parent:GetChildren(), parent
+		return text
+	end
+
+	-- Stamped chassis, recessed glass and mechanical links share one light direction.
+	local steelTop = Color3.fromRGB(91,103,98)
+	local steelBottom = Color3.fromRGB(39,48,48)
+	local glass = Color3.fromRGB(16,27,29)
+	local ivory = Color3.fromRGB(240,235,214)
+	local copper = Color3.fromRGB(214,158,79)
+	Board.glass,Board.ivory,Board.copper=glass,ivory,copper
+
+	function Board.rail(parent: GuiObject, name: string, size: UDim2, pos: UDim2, color: Color3): Frame
+		local rail=Instance.new("Frame")
+		rail.Name,rail.BorderSizePixel=name,0
+		rail.Size,rail.Position,rail.BackgroundColor3,rail.Parent=size,pos,color,parent
+		return rail
+	end
+	function Board.finish(panel: GuiObject, upper: Color3?, lower: Color3?)
+		panel.BackgroundColor3=Color3.new(1,1,1)
+		local material=Instance.new("UIGradient")
+		material.Color=ColorSequence.new(upper or steelTop,lower or steelBottom)
+		material.Rotation,material.Parent=103,panel
+	end
+	function Board.socket(parent: GuiObject, color: Color3, kind: string): Frame
+		local socket=Board.rail(parent,"Actuator",UDim2.fromOffset(28,28),UDim2.new(0,5,.5,-14),glass)
+		round(socket,if kind=="stop" or kind=="cancel" then 3 else 14)
+		Instrument.edge(socket,color,.3)
+		-- Slight bevel makes the symbol remain visible against both brass and steel.
+		Board.finish(socket,Color3.fromRGB(51,60,61),Color3.fromRGB(18,27,29))
+		return socket
+	end
+	function Board.counter(parent: GuiObject, caption: string, reading: string, position: UDim2, size: UDim2, accent: Color3)
+		local well=Board.readout(parent,"Register",glass,9)
+		well.Size,well.Position=size,position
+		Board.line(well,caption,13,palette.muted)
+		local digits=Board.line(well,reading,20,accent,true)
+		digits.Font=Enum.Font.RobotoMono
+		return well
+	end
+	function Board.lamp(parent: GuiObject, name: string, color: Color3)
+		local rim=Board.rail(parent,name,UDim2.fromOffset(10,10),UDim2.new(1,-16,0,5),glass)
+		round(rim,5)
+		local lamp=Board.rail(rim,"Signal",UDim2.fromOffset(6,6),UDim2.fromOffset(2,2),color)
+		round(lamp,3)
+	end
+	function Board.chargeGauge(parent: GuiObject, fraction: number)
+		local rail=Board.rail(parent,"CellLevel",UDim2.new(1,-14,0,5),UDim2.new(0,7,1,-8),glass)
+		local fill=Board.rail(rail,"StoredEnergy",UDim2.fromScale(fraction,1),UDim2.fromOffset(0,0),palette.green)
+		fill:SetAttribute("Fraction",fraction)
+		for i=1,5 do
+			Board.rail(rail,"Separator",UDim2.fromOffset(2,5),UDim2.fromScale(i/6,0),steelBottom)
+		end
+	end
+
+	return table.freeze(Board)
+end)()
+local function instrument(parent: GuiObject, definitionId: string?, name: string, readings: {string}, selected: boolean?): Frame
+	local portrait = if selected then (if gui.AbsoluteSize.Y<480 then 66 else 102) else 38
+	local card = box(parent, "Instrument", UDim2.new(1,-8,0,portrait+12), UDim2.fromOffset(0,0))
+	card.LayoutOrder, card.BackgroundColor3 = #parent:GetChildren()-1, FieldSwitchboard.glass
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	local photo = box(card, "Portrait", UDim2.fromOffset(portrait,portrait), UDim2.fromOffset(5,5))
+	FieldSwitchboard.finish(photo,Color3.fromRGB(108,121,113),Color3.fromRGB(43,57,54))
+	FieldSwitchboard.rail(photo,"BedLip",UDim2.new(1,0,0,1),UDim2.new(0,0,1,-1),palette.muted)
+	if definitionId then
+		local size = UDim2.fromOffset(portrait-4,portrait-4)
+		if selected then
+			DetailPortrait.bind(photo,definitionId,size,UDim2.fromOffset(2,2),artIn)
+		else
+			artIn(photo,definitionId,size,UDim2.fromOffset(2,2))
+		end
+	else
+		Instrument.punch(photo,"explore",UDim2.fromScale(.5,.5),18,palette.paper)
+	end
+	if selected then
+		-- Fiducials stay on the inspection glass, outside the portrait's silhouette.
+		for _,right in {false,true} do
+			local x=if right then UDim.new(1,-13) else UDim.new(0,3)
+			FieldSwitchboard.rail(photo,"Sight",UDim2.fromOffset(10,1),UDim2.new(x,UDim.new(0,3)),palette.paper)
+			FieldSwitchboard.rail(photo,"Sight",UDim2.fromOffset(1,7),UDim2.new(if right then UDim.new(1,-4) else x,UDim.new(0,3)),palette.paper)
+		end
+	end
+	local face = FieldSwitchboard.readout(card,"Telemetry",FieldSwitchboard.glass,5)
+	face.Size = UDim2.new(1,-portrait-(if selected then 27 else 14),0,0)
+	face.Position = UDim2.fromOffset(portrait+8,0)
+	FieldSwitchboard.line(face,name,if selected then 21 else 15,palette.paper,true)
+	for _, reading in readings do FieldSwitchboard.line(face,reading,14,FieldSwitchboard.ivory) end
+	return card
 end
 
-local function displaySerial(id: string): string
-	local uuid = id:match("([%x%-]+)$")
-	if uuid and #uuid == 36 and uuid:sub(9, 9) == "-" then
-		return uuid:sub(1, 8) .. "…" .. uuid:sub(-4)
+-- Button names and callbacks are the same ports used by pointer, touch and controller.
+local function inactiveTerminal(key: string, glyph: string)
+	local card = box(list,"TerminalStandby",UDim2.new(1,-8,0,62),UDim2.fromOffset(0,0))
+	card.LayoutOrder, card.AutomaticSize = #list:GetChildren()-1,Enum.AutomaticSize.Y
+	card.BackgroundColor3 = palette.ink
+	Instrument.punch(card,glyph,UDim2.fromOffset(23,27),25,palette.muted)
+	local note = FieldSwitchboard.readout(card,"Status",palette.ink,4)
+	note.Position, note.Size = UDim2.fromOffset(45,8),UDim2.new(1,-56,0,0)
+	FieldSwitchboard.line(note,tx(key),16,palette.paper,true)
+end
+
+local function switchKeys(name: string, limit: number)
+	local append = FieldSwitchboard.rack(list,name,152,limit)
+	return function(caption: string, key: string, callback: ()->(), glyph: string?, primary: boolean?)
+		local control = button(list,key,caption,UDim2.fromOffset(152,46),UDim2.fromOffset(0,0))
+		control.AutomaticSize,control.AutoButtonColor = Enum.AutomaticSize.Y,false
+		-- Keep the native button's full accessible label. Its visible legend measures
+		-- independently of the socket and the child's strokes, including wrapped scripts.
+		control.TextTransparency=1
+		local color = if primary then FieldSwitchboard.ivory else FieldSwitchboard.copper
+		local upper = if primary then Color3.fromRGB(223,164,83) else Color3.fromRGB(83,97,95)
+		local lower = if primary then Color3.fromRGB(153,105,56) else Color3.fromRGB(49,60,60)
+		FieldSwitchboard.finish(control,upper,lower)
+		local kind = glyph or "explore"
+		local socket = FieldSwitchboard.socket(control,color,kind)
+		if kind:match("^MAT%-") then
+			artIn(socket,kind,UDim2.fromOffset(26,26),UDim2.fromOffset(1,1))
+		elseif not FieldSwitchboard.mark(socket,kind,color) then
+			Instrument.punch(socket,kind,UDim2.fromScale(.5,.5),19,color)
+		end
+		local tread = FieldSwitchboard.rail(control,"Travel",UDim2.new(1,-12,0,1),UDim2.new(0,6,1,-3),palette.ink)
+		local text = label(control,"Legend",caption,UDim2.new(1,-44,0,36),UDim2.fromOffset(38,5))
+		text.AutomaticSize,text.TextWrapped=Enum.AutomaticSize.Y,true
+		text.TextColor3=if primary then palette.ink else FieldSwitchboard.ivory
+		text.Font,text.TextSize,text.TextXAlignment=Enum.Font.GothamBold,14,Enum.TextXAlignment.Left
+		if key=="Harvest" then
+			-- The complete resource name can need a third line at phone width.
+			text.Size=UDim2.new(1,-44,0,46)
+		end
+		control:GetPropertyChangedSignal("GuiState"):Connect(function()
+			local pressed = control.GuiState==Enum.GuiState.Press
+			text.Position=UDim2.fromOffset(38,if pressed then 6 else 5)
+			tread.BackgroundColor3=if pressed then palette.amber else palette.ink
+		end)
+		control.Activated:Connect(callback)
+		append(control)
 	end
-	return id
+end
+
+-- Public display labels are chosen independently from the IDs sent with commands.
+local function storageLabel(s: Collection.Storage, options: {Collection.Storage}): string
+	local name = if s.definitionId then contentName(s.definitionId) else tr(s.name)
+	if #options==1 then return name end
+	for index,entry in options do
+		if entry.id==s.id then return name .. "  ·  " .. formatNumber(index) end
+	end
+	return name
+end
+local function chargerName(data: View, stationId: string): string
+	local power=data.power
+	if power then
+		for _,meter in power.meters do
+			if meter.facilityId==stationId then
+				local index,count=0,0
+				for _,other in power.meters do
+					if other.definitionId==meter.definitionId then
+						count+=1
+						if other.facilityId<=stationId then index+=1 end
+					end
+				end
+				local name=contentName(meter.definitionId)
+				return if count>1 then name .. "  ·  " .. formatNumber(index) else name
+			end
+		end
+	end
+	return tx("ui.power.robot.charger")
 end
 local function powerReadings(data: View)
 	local supply = data.power
 	if not supply then
-		row(tx("ui.power.notMetered"), nil, nil)
+		inactiveTerminal("ui.power.notMetered","health")
 		return
 	end
-	local function flow(key: string, amount: number): string
+	local function rateText(amount: number): string
 		local rate = WorkshopTelemetry.perMinute(amount, supply.windowStartMs, supply.windowEndMs)
-		return tx(key) .. "  " .. (if rate then tx("ui.power.value.e.min", {value=rate}) else "—")
+		return if rate then tx("ui.power.value.e.min", {value=rate}) else tx("ui.power.notMetered")
 	end
-	for _, grid in WorkshopTelemetry.subtotals(supply.meters) do
-		local text = {}
-		if grid.generatedE ~= nil then table.insert(text, flow("ui.power.actual.output", grid.generatedE)) end
-		if grid.consumedE ~= nil then table.insert(text, flow("ui.power.actual.draw", grid.consumedE)) end
-		row(tx("ui.power.partial") .. "  ·  " .. displaySerial(grid.id), nil, nil)
-		row(if #text > 0 then table.concat(text, "   /   ") else tx("ui.power.notMetered"), nil, nil)
+	local subtotals: {[string]: WorkshopTelemetry.Grid} = {}
+	for _, total in WorkshopTelemetry.subtotals(supply.meters) do subtotals[total.id] = total end
+	local circuits = FieldSwitchboard.circuits(supply.meters)
+	local gridCount=0
+	for _,circuit in circuits do
+		if circuit.id then gridCount+=1 end
 	end
-	for _, meter in supply.meters do
-		local values = {}
-		if meter.generatedE ~= nil then table.insert(values, flow("ui.power.actual.output", meter.generatedE)) end
-		if meter.consumedE ~= nil then table.insert(values, flow("ui.power.actual.draw", meter.consumedE)) end
-		if meter.storedE ~= nil then
-			table.insert(values, if meter.capacityE then tx("ui.power.value.value2.e", {value=meter.storedE, value2=meter.capacityE})
-				else tx("ui.power.value.e", {value=meter.storedE}))
+	for index, circuit in circuits do
+		-- Only endpoints with the same published battery share a conductor.
+		local id = circuit.id
+		if id then
+			local subtotal = subtotals[id]
+			local header = box(list,"CircuitBus",UDim2.new(1,-8,0,56),UDim2.fromOffset(0,0))
+			header.LayoutOrder,header.AutomaticSize=#list:GetChildren()-1,Enum.AutomaticSize.Y
+			FieldSwitchboard.finish(header)
+			local plaque=FieldSwitchboard.readout(header,"BusIdentity",FieldSwitchboard.glass,10)
+			plaque.Size,plaque.Position=UDim2.new(.35,-8,0,48),UDim2.fromOffset(4,4)
+			FieldSwitchboard.line(plaque,tx("ui.power.battery") .. "  ·  " .. formatNumber(index) .. (if gridCount>1 then " / "..formatNumber(gridCount) else ""),15,FieldSwitchboard.ivory,true)
+			FieldSwitchboard.line(plaque,tx("ui.power.partial"),13,palette.muted)
+			local function rateWindow(x: number, key: string, value: number?, accent: Color3)
+				local reading=if value~=nil then rateText(value) else tx("ui.power.notMetered")
+				FieldSwitchboard.counter(header,tx(key),reading,UDim2.new(x,1,0,4),UDim2.new(.325,-6,0,48),accent)
+			end
+			rateWindow(.35,"ui.power.actual.output",if subtotal then subtotal.generatedE else nil,palette.green)
+			rateWindow(.675,"ui.power.actual.draw",if subtotal then subtotal.consumedE else nil,FieldSwitchboard.copper)
 		end
-		local state = meter.generationStatus or meter.chargerSupply
-		if state and WorkshopTelemetry.meterKey[state] then table.insert(values, tx(WorkshopTelemetry.meterKey[state])) end
-		instrument(meter.definitionId, contentName(meter.definitionId) .. " · " .. displaySerial(meter.facilityId), if #values > 0 then table.concat(values, "   /   ") else tx("ui.power.notMetered"))
+		local add = FieldSwitchboard.rack(list,if id then "CircuitEndpoints" else "UnlinkedMeter",202,3)
+		local names: {[string]: number} = {}
+		local duplicates: {[string]: number} = {}
+		for _,meter in circuit.meters do duplicates[meter.definitionId]=(duplicates[meter.definitionId] or 0)+1 end
+		for _, meter in circuit.meters do
+			local values = {}
+			if meter.generatedE ~= nil then table.insert(values, tx("ui.power.actual.output") .. "  " .. rateText(meter.generatedE)) end
+			if meter.storedE ~= nil then
+				table.insert(values, if meter.capacityE then tx("ui.power.value.value2.e", {value=meter.storedE, value2=meter.capacityE})
+					else tx("ui.power.value.e", {value=meter.storedE}))
+			end
+			if meter.consumedE ~= nil then table.insert(values, tx("ui.power.actual.draw") .. "  " .. rateText(meter.consumedE)) end
+			local state = meter.generationStatus or meter.chargerSupply
+			if state and WorkshopTelemetry.meterKey[state] then table.insert(values,tx(WorkshopTelemetry.meterKey[state])) end
+			if #values == 0 then table.insert(values,tx("ui.power.notMetered")) end
+			local key=meter.definitionId
+			names[key]=(names[key] or 0)+1
+			local title=contentName(key)
+			if duplicates[key]>1 then title ..= "  ·  " .. formatNumber(names[key]) end
+			local card = instrument(list,key,title,values)
+			if id then
+				local conductor=FieldSwitchboard.rail(card,"BusTap",UDim2.new(1,0,0,2),UDim2.fromOffset(0,0),FieldSwitchboard.copper)
+				FieldSwitchboard.rail(conductor,"Terminal",UDim2.fromOffset(3,7),UDim2.fromOffset(22,0),FieldSwitchboard.copper)
+			end
+			local fraction=FieldSwitchboard.chargeFraction(meter.storedE,meter.capacityE)
+			if fraction then
+				card.Size=UDim2.new(1,-8,0,66)
+				FieldSwitchboard.chargeGauge(card,fraction)
+			end
+			add(card)
+		end
 	end
-end
-
-local function storageLabel(s: Collection.Storage): string
-	return (if s.definitionId then contentName(s.definitionId) else tr(s.name)) .. "  ·  " .. displaySerial(s.id)
 end
 
 local function collectionPage(data: View?, redraw: () -> ())
@@ -1580,9 +2384,24 @@ local function collectionPage(data: View?, redraw: () -> ())
 	Collection.normalize(options, collectSelection)
 	if page == "Destination" then
 		if #options.storages == 0 then row(tx("ui.common.awaiting.storage"), nil, nil) end
+		local append = FieldSwitchboard.rack(list,"Destinations",224,3)
 		for _, destination in options.storages do
-			local mark = if destination.id == collectSelection.storage then "◆   " else ""
-			row(mark .. storageLabel(destination), "ChooseStorage", function()
+			local selected = destination.id == collectSelection.storage
+			local key = button(list,"ChooseStorage","",UDim2.fromOffset(224,60),UDim2.fromOffset(0,0))
+			local accent = if selected then palette.amber else palette.muted
+			FieldSwitchboard.finish(key)
+			FieldSwitchboard.rail(key,"Selection",UDim2.new(0,4,1,-8),UDim2.fromOffset(2,4),accent)
+			local well = box(key,"Bin",UDim2.fromOffset(45,45),UDim2.new(0,10,.5,-22))
+			if not destination.definitionId or not artIn(well,destination.definitionId,UDim2.fromScale(1,1),UDim2.fromOffset(0,0)) then
+				Instrument.punch(well,"claim",UDim2.fromScale(.5,.5),22,accent)
+			end
+			local caption = label(key,"Caption",storageLabel(destination,options.storages),UDim2.new(1,-70,1,-8),UDim2.fromOffset(61,4))
+			caption.TextWrapped,caption.TextScaled,caption.TextXAlignment = true,true,Enum.TextXAlignment.Left
+			caption.Font,caption.TextColor3 = Enum.Font.GothamBold,if selected then palette.amber else palette.paper
+			local limit = Instance.new("UITextSizeConstraint")
+			limit.MinTextSize,limit.MaxTextSize,limit.Parent = 12,17,caption
+			append(key)
+			key.Activated:Connect(function()
 				local current = projection
 				if not preview and (not current or not current.robot or current.robot.id ~= robotId) then return end
 				collectSelection.storage = destination.id
@@ -1597,44 +2416,74 @@ local function collectionPage(data: View?, redraw: () -> ())
 		for i,entry in entries do if match(entry) then return entries[i % #entries + 1] end end
 		return entries[1]
 	end
-	changeRow("Producer", tx("ui.common.producer.type"), if producer then contentName(producer.definitionId) else "—", function()
+	local producerKey = changeRow("Producer", tx("ui.common.producer.type"), if producer then contentName(producer.definitionId) else "—", function()
 		local nextEntry = nextChoice(options.producers, function(p) return p.definitionId == collectSelection.producer end)
 		collectSelection.producer = if nextEntry then nextEntry.definitionId else nil
 		Collection.normalize(options, collectSelection)
 		redraw()
 	end)
-	changeRow("Output", tx("ui.common.output.item"), if collectSelection.output then contentName(collectSelection.output) else "—", function()
+	local outputKey = changeRow("Output", tx("ui.common.output.item"), if collectSelection.output then contentName(collectSelection.output) else "—", function()
 		if producer then collectSelection.output = nextChoice(producer.outputs, function(id) return id == collectSelection.output end) end
 		redraw()
 	end)
 	local storageName = "—"
-	for _, s in options.storages do if s.id == collectSelection.storage then storageName = storageLabel(s) end end
-	changeRow("Storage", tx("ui.robot.storage"), storageName, function() setPage("Destination") end)
-	if authority and authority.enabled and robotId and collectSelection.storage then
-		local destination = collectSelection.storage
-		for _, resource in {"MAT-01", "MAT-02", "MAT-03", "MAT-04"} do
-			row(tx("ui.common.harvest.deliver.target", {target=contentName(resource)}), "Harvest", function()
-				requests.send("Robot.Configure", {robotId=robotId, mode="HARVEST", resourceId=resource, storageId=destination})
-			end)
+	local storageArt: string? = nil
+	for _, s in options.storages do
+		if s.id == collectSelection.storage then storageName,storageArt = storageLabel(s,options.storages),s.definitionId end
+	end
+	local storageKey = changeRow("Storage", tx("ui.robot.storage"), storageName, function() setPage("Destination") end)
+	if list.AbsoluteSize.X>=540 then
+		local route = box(list,"Route",UDim2.new(1,-8,0,if list.AbsoluteSize.Y<300 then 104 else 128),UDim2.fromOffset(0,0))
+		route.BackgroundTransparency,route.LayoutOrder = 1,producerKey.LayoutOrder
+		local images: {string?} = {if producer then producer.definitionId else nil,collectSelection.output,storageArt}
+		for i,key in {producerKey,outputKey,storageKey} do
+			local channel = (i-1)/3
+			key.Size,key.Position = UDim2.new(1/3,-8,1,0),UDim2.fromScale(channel,0)
+			key.Parent = route
+			FieldSwitchboard.finish(key)
+			local caption = key:FindFirstChild("Caption") :: TextLabel
+			local well = key:FindFirstChild("Readout") :: Frame
+			caption.Size,caption.Position = UDim2.new(1,-65,0,47),UDim2.fromOffset(54,3)
+			well.Size,well.Position = UDim2.new(1,-10,1,-57),UDim2.fromOffset(5,52)
+			local id = images[i]
+			if not id or not artIn(key,id,UDim2.fromOffset(43,43),UDim2.fromOffset(5,5)) then
+				Instrument.punch(key,if i==1 then "workshop" elseif i==2 then "assign" else "claim",UDim2.fromOffset(26,26),23,palette.amber)
+			end
+			if i<3 then
+				FieldSwitchboard.rail(route,"Bus",UDim2.fromOffset(8,3),UDim2.new(i/3,-8,.5,-1),palette.amber)
+			end
 		end
 	end
 	if Collection.payload(authority, collectSelection, robotId) then
-		row(tx("ui.common.apply.collection.route"), "ApplyCollect", function()
+		local apply = switchKeys("RouteControl",1)
+		apply(tx("ui.common.apply.collection.route"), "ApplyCollect", function()
 			local live = projection
 			if not live or not live.robot or live.robot.id ~= robotId then return end
 			local payload = Collection.payload(live.collectOptions, collectSelection, robotId)
 			if payload then requests.send("Robot.Configure", table.clone(payload) :: ClientCommands.Payload) end
-		end)
+		end,"run",true)
 	elseif options.enabled then row(tx(if robotId then "ui.common.awaiting.storage" else "ui.common.no.eligible.worker.nearby"), nil, nil) end
+	if authority and authority.enabled and robotId and collectSelection.storage then
+		local destination = collectSelection.storage
+		local harvest = switchKeys("HarvestRoutes",4)
+		for _, resource in {"MAT-01", "MAT-02", "MAT-03", "MAT-04"} do
+			harvest(tx("ui.common.harvest.deliver.target", {target=contentName(resource)}), "Harvest", function()
+				requests.send("Robot.Configure", {robotId=robotId, mode="HARVEST", resourceId=resource, storageId=destination})
+			end,resource)
+		end
+	end
 end
 local function menuButton(key: Sheet, caption: string, motif: string?)
 	local tile = button(list, key, "", UDim2.fromOffset(0,0), UDim2.fromOffset(0,0))
 	tile.LayoutOrder = #list:GetChildren() - 1
-	local decorated = motif ~= nil and artIn(tile, motif, UDim2.fromOffset(43, 43), UDim2.fromOffset(4, 7))
+	FieldSwitchboard.finish(tile,Color3.fromRGB(69,84,77),Color3.fromRGB(34,46,43))
+	local bed = box(tile,"Recess",UDim2.fromOffset(43,43),UDim2.new(0,6,.5,-21))
+	local lip = FieldSwitchboard.rail(tile,"Latch",UDim2.fromOffset(23,2),UDim2.new(0,16,1,-3),palette.muted)
+	local decorated = motif ~= nil and artIn(bed, motif, UDim2.fromScale(1,1), UDim2.fromOffset(0,0))
 	if not decorated then
 		local icon = Instance.new("Frame")
 		icon.Name, icon.BackgroundTransparency = "Symbol", 1
-		icon.Size, icon.Position, icon.Parent = UDim2.fromOffset(34,34), UDim2.fromOffset(9,11), tile
+		icon.Size, icon.Position, icon.Parent = UDim2.fromOffset(34,34), UDim2.fromOffset(4,4), bed
 		local function shape(x: number, y: number, w: number, h: number, color: Color3, angle: number?)
 			local stroke = Instance.new("Frame")
 			stroke.Size, stroke.Position = UDim2.fromOffset(w,h), UDim2.fromOffset(x,y)
@@ -1662,11 +2511,20 @@ local function menuButton(key: Sheet, caption: string, motif: string?)
 			shape(11,11,12,12,palette.control,45)
 		end
 	end
-	local name = label(tile, "Caption", tx(caption), UDim2.new(1, -69, 1, -6), UDim2.fromOffset(50, 3))
-	name.TextWrapped, name.TextXAlignment = true, Enum.TextXAlignment.Left
+	local name = label(tile,"Caption",tx(caption),UDim2.new(1,-78,1,-7),UDim2.fromOffset(56,3))
+	name.TextWrapped,name.TextScaled,name.TextXAlignment = true,true,Enum.TextXAlignment.Left
 	name.Font = Enum.Font.GothamBold
-	local arrow = label(tile, "Open", "›", UDim2.fromOffset(16, 56), UDim2.new(1, -18, 0, 0))
-	arrow.TextSize, arrow.TextColor3 = 20, palette.muted
+	local size = Instance.new("UITextSizeConstraint")
+	size.MinTextSize,size.MaxTextSize,size.Parent = 12,17,name
+	for _,side in {-1,1} do
+		local arrow=FieldSwitchboard.rail(tile,"Open",UDim2.fromOffset(9,2),UDim2.new(1,-17,.5,side*3-1),palette.amber)
+		arrow.Rotation=-side*45
+	end
+	tile:GetPropertyChangedSignal("GuiState"):Connect(function()
+		local pressed = tile.GuiState == Enum.GuiState.Press
+		bed.Position = UDim2.new(0,6,.5,if pressed then -20 else -21)
+		lip.BackgroundColor3 = if pressed or tile.GuiState == Enum.GuiState.Hover then palette.amber else palette.muted
+	end)
 	tile.Activated:Connect(function() setPage(key) end)
 end
 local FieldSheets = (function()
@@ -1736,15 +2594,22 @@ local FieldSheets = (function()
 	end
 
 	function FieldSheets.capacity(parent: ScrollingFrame, used: number, capacity: number)
-		local frame = box(parent,"PackCapacity",UDim2.new(1,-8,0,42),UDim2.fromOffset(0,0))
-		frame.LayoutOrder,frame.BackgroundColor3 = #parent:GetChildren()-1,metal
-		local caption = label(frame,"PackLoad",tx("ui.common.bag.used.capacity",{used=used,capacity=capacity}),UDim2.new(1,-18,0,26),UDim2.fromOffset(9,2))
-		caption.TextWrapped,caption.TextXAlignment,caption.Font = true,Enum.TextXAlignment.Left,Enum.Font.GothamBold
-		local fraction = EquipmentSheetModel.ratio(used,capacity)
-		if fraction then
-			local rail = box(frame,"SlotCapacity",UDim2.new(1,-18,0,4),UDim2.fromOffset(9,31))
-			local fill = box(rail,"Occupied",UDim2.fromScale(fraction,1),UDim2.fromOffset(0,0))
-			fill.BackgroundColor3 = if used >= capacity then palette.amber else palette.green
+		local frame=box(parent,"PackCapacity",UDim2.new(1,-5,0,32),UDim2.fromOffset(0,0))
+		frame.LayoutOrder,frame.BackgroundColor3=#parent:GetChildren()-1,FieldKit.rubber
+		artIn(frame,"BAG-01",UDim2.fromOffset(25,25),UDim2.fromOffset(4,2))
+		local caption=label(frame,"PackLoad",tx("ui.common.carried.items"),UDim2.new(.69,-36,1,-5),UDim2.fromOffset(32,1))
+		caption.TextWrapped,caption.TextXAlignment,caption.Font=true,Enum.TextXAlignment.Left,Enum.Font.RobotoCondensed
+		caption.TextSize=18
+		local count=label(frame,"Count",formatNumber(used).." / "..formatNumber(capacity),
+			UDim2.new(.31,-7,1,-5),UDim2.fromScale(.69,0))
+		count.Font,count.TextSize,count.TextXAlignment=Enum.Font.RobotoMono,15,Enum.TextXAlignment.Right
+		count.TextColor3=if used>=capacity then FieldKit.brass else FieldKit.mint
+		local ratio=EquipmentSheetModel.ratio(used,capacity)
+		if ratio then
+			local rail=box(frame,"SlotCapacity",UDim2.new(1,-8,0,2),UDim2.new(0,4,1,-3))
+			rail.BackgroundColor3=FieldKit.rim
+			local fill=box(rail,"Occupied",UDim2.fromScale(ratio,1),UDim2.fromOffset(0,0))
+			fill.BackgroundColor3=count.TextColor3
 		end
 	end
 
@@ -1753,73 +2618,115 @@ local FieldSheets = (function()
 		local rail=box(parent,"BagActionRail",UDim2.new(1,-8,0,52),UDim2.fromOffset(0,0))
 		rail.LayoutOrder,rail.BackgroundTransparency=#parent:GetChildren()-1,1
 		rail:SetAttribute("Compact",compact)
-		local grid=Instance.new("UIGridLayout")
-		grid.SortOrder,grid.CellPadding,grid.Parent=Enum.SortOrder.LayoutOrder,UDim2.fromOffset(6,6),rail
-		local count=0
-		local height=if compact then 48 else 64
+		local keys: {TextButton} = {}
+		local height = if compact then 48 else 64
+		local gap = 6
 		local function fit()
-			local width=rail.AbsoluteSize.X
-			if width<=0 or count==0 then return end
-			local maxCols=if compact then 5 else 3
-			local columns=math.min(count,math.clamp(math.floor((width+6)/92),1,maxCols))
-			grid.CellSize=UDim2.new(1/columns,-6+6/columns,0,height)
-			rail.Size=UDim2.new(1,-8,0,math.ceil(count/columns)*(height+6)-6)
+			local width = math.floor(rail.AbsoluteSize.X)
+			if width <= 0 or #keys == 0 then return end
+			local maxColumns = if compact then 5 else 3
+			local columns = math.min(#keys, math.clamp(math.floor((width+gap)/92),1,maxColumns))
+			-- Round the two edges, not each width independently. The fourth action must
+			-- remain inside its rail even when four equal cells cannot occupy whole pixels.
+			for index,key in keys do
+				local col = (index-1)%columns
+				local left = math.floor(col*(width+gap)/columns)
+				local right = math.floor((col+1)*(width+gap)/columns)-gap
+				key.Position = UDim2.fromOffset(left, math.floor((index-1)/columns)*(height+gap))
+				key.Size = UDim2.fromOffset(right-left,height)
+			end
+			rail.Size = UDim2.new(1,-8,0,math.ceil(#keys/columns)*(height+gap)-gap)
 		end
 		rail:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 		return function(caption: string, name: string, glyph: string, onPress: ()->())
-			count+=1
-			local key=button(rail,name,caption,UDim2.fromOffset(82,height),UDim2.fromOffset(0,0))
-			key.LayoutOrder=count
-			Instrument.keycap(key,glyph,true)
+			local key = button(rail,name,caption,UDim2.fromOffset(82,height),UDim2.fromOffset(0,0))
+			table.insert(keys,key)
+			key.LayoutOrder = #keys
+			Instrument.keycap(key,glyph,not compact)
 			key.Activated:Connect(onPress)
 			fit()
 		end
 	end
 
-	function FieldSheets.worn(parent: ScrollingFrame, data: View, selected: string?, selectItem: (string)->())
-		local rack = box(parent,"WornSlots",UDim2.new(1,-8,0,86),UDim2.fromOffset(0,0))
-		rack.LayoutOrder, rack.BackgroundTransparency = #parent:GetChildren()-1,1
-		local layout = Instance.new("UIListLayout")
-		layout.FillDirection,layout.Padding,layout.SortOrder = Enum.FillDirection.Horizontal,UDim.new(0,6),Enum.SortOrder.LayoutOrder
-		layout.Parent = rack
-		local slots = {
-			{"ARMOR","ui.bag.armor","ARMOR-01"},
-			{"SHOE","ui.bag.footwear","SHOE-01"},
-			{"BAG","ui.common.bag","BAG-01"},
-		}
-		for i, spec in slots do
-			local worn: Projection.Item? = nil
-			for _, item in data.equipped do
-				if item.equipSlot == spec[1] then worn=item break end
-			end
-			local socket = Instance.new("TextButton")
-			socket.Name, socket.Text, socket.AutoButtonColor = "Worn"..spec[1],"",worn~=nil
+	function FieldSheets.worn(parent: ScrollingFrame, data: View, selected: string?, selectItem: (string)->(), nameOf: (Projection.Item)->string)
+		local docked=parent.AbsoluteSize.X>=440
+		local rowHeight=if docked and gui.AbsoluteSize.Y<440 then 44 elseif gui.AbsoluteSize.Y>=520 then 64 else 52
+		local rack=box(parent,"WornSlots",UDim2.new(1,-5,0,if docked then rowHeight*3+4 else 78),UDim2.fromOffset(0,0))
+		rack.LayoutOrder,rack.BackgroundColor3=#parent:GetChildren()-1,FieldKit.rubber
+		local specs={{"ARMOR","ui.bag.armor"},{"SHOE","ui.bag.footwear"},{"BAG","ui.common.bag"}}
+		for i,spec in specs do
+			local worn: Projection.Item?=nil
+			for _,item in data.equipped do if item.equipSlot==spec[1] then worn=item break end end
+			local socket=Instance.new("TextButton")
+			socket.Name,socket.Text,socket.AutoButtonColor="Worn"..spec[1],"",worn~=nil
 			socket:SetAttribute("EquipSlot",spec[1])
 			socket:SetAttribute("Occupied",worn~=nil)
-			socket.BackgroundColor3 = if worn then metal else Color3.fromRGB(32,39,37)
-			socket.Size, socket.LayoutOrder, socket.BorderSizePixel = UDim2.new(1/3,-4,1,0),i,0
+			socket.BackgroundTransparency,socket.BorderSizePixel=1,0
+			socket.Size=if docked then UDim2.new(1,0,0,rowHeight) else UDim2.new(1/3,-3,1,0)
+			socket.Position=if docked then UDim2.fromOffset(0,(i-1)*(rowHeight+2)) else UDim2.fromScale((i-1)/3,0)
 			socket.Parent=rack
-			local imageId = if worn then Projection.itemContentId(worn) else spec[3]
-			if imageId then artIn(socket,imageId,UDim2.new(1,-16,0,55),UDim2.fromOffset(8,3)) end
-			if not worn then
-				local ghost = socket:FindFirstChild("Art")
-				if ghost and ghost:IsA("ImageLabel") then
-					ghost.ImageColor3,ghost.ImageTransparency = Color3.fromRGB(203,213,199),.37
-				end
+			local aperture=box(socket,"EquipmentSocket",if docked then UDim2.fromOffset(36,36) else UDim2.new(1,-9,0,37),
+				if docked then UDim2.new(0,4,.5,-18) else UDim2.fromOffset(4,3))
+			FieldKit.socket(aperture,worn~=nil and worn.id==selected)
+			local id=if worn then Projection.itemContentId(worn) else nil
+			if id then
+				artIn(aperture,id,UDim2.new(1,-2,1,-2),UDim2.fromOffset(1,1))
+			else
+				local dash=label(aperture,"Vacancy","–",UDim2.fromScale(1,1),UDim2.fromOffset(0,0))
+				dash.TextColor3=FieldKit.rim
 			end
-			local tag = label(socket,"SlotLabel",tx(spec[2]),UDim2.new(1,-6,0,26),UDim2.new(0,3,1,-28))
-			tag.TextWrapped,tag.TextSize,tag.Font=true,14,Enum.Font.GothamMedium
-			tag.TextColor3 = if worn then palette.paper else palette.muted
-			local edge=box(socket,"Occupancy",UDim2.new(1,0,0,2),UDim2.new(0,0,1,-2))
-			edge.BackgroundColor3=if worn and worn.id==selected then amber elseif worn then palette.green else Color3.fromRGB(68,79,71)
+			local tag=label(socket,"SlotLabel",if worn then nameOf(worn) else tx(spec[2]),
+				if docked then UDim2.new(1,-48,1,-2) else UDim2.new(1,-5,0,36),
+				if docked then UDim2.fromOffset(45,1) else UDim2.fromOffset(3,42))
+			tag.TextWrapped,tag.TextScaled,tag.TextXAlignment=true,true,Enum.TextXAlignment.Left
+			tag.TextColor3=if worn then palette.paper else palette.muted
+			local bounds=Instance.new("UITextSizeConstraint")
+			bounds.MinTextSize,bounds.MaxTextSize,bounds.Parent=12,15,tag
 			if worn then
-				local id=worn.id
-				socket:SetAttribute("ItemId",id)
-				socket.Activated:Connect(function() selectItem(id) end)
+				local itemId=worn.id
+				socket:SetAttribute("ItemId",itemId)
+				socket.Activated:Connect(function() selectItem(itemId) end)
 			else
 				socket.Selectable=false
 			end
 		end
+	end
+
+	function FieldSheets.belt(parent: ScrollingFrame,data: View)
+		local stacked=gui.AbsoluteSize.X>=780 and gui.AbsoluteSize.Y>=480
+		local belt=box(parent,"QuickslotBelt",UDim2.new(1,-6,0,if stacked then 115 else 37),UDim2.fromOffset(0,0))
+		belt.LayoutOrder,belt.BackgroundTransparency=#parent:GetChildren()-1,1
+		local current=ClientState.read()
+		local selected=if current and current.runId==data.runId and current.sessionNonce==data.sessionNonce then current.fullSnapshot.selectedSlot else nil
+		local byId: {[string]: Projection.Item}={}
+		for _,item in data.items do byId[item.id]=item end
+		for _,item in data.equipped do byId[item.id]=item end
+		for i=1,5 do
+			local size=if stacked then UDim2.new(1/3,-5,0,54) else UDim2.new(.2,-3,1,0)
+			local pos=if stacked then UDim2.new(((i-1)%3)/3,0,0,if i>3 then 60 else 0) else UDim2.fromScale((i-1)*.2,0)
+			local socket=box(belt,"AssignedSlot",size,pos)
+			socket:SetAttribute("SlotIndex",i)
+			FieldKit.socket(socket,i==selected)
+			local instanceId=data.quickslots[i]
+			local item=if instanceId then byId[instanceId] else nil
+			local id=if item then Projection.itemContentId(item) else nil
+			if id then artIn(socket,id,UDim2.new(1,-4,1,-7),UDim2.fromOffset(2,4)) end
+			local tag=label(socket,"Number",formatNumber(i),UDim2.fromOffset(12,14),UDim2.fromOffset(0,0))
+			tag.Font,tag.TextSize,tag.ZIndex=Enum.Font.RobotoMono,11,socket.ZIndex+2
+		end
+	end
+
+	function FieldSheets.summary(parent: ScrollingFrame,item: Projection.Item,inspect: ()->())
+		local strip=button(parent,"InspectItem","",UDim2.new(1,-5,0,48),UDim2.fromOffset(0,0))
+		strip.LayoutOrder,strip.BackgroundColor3=#parent:GetChildren()-1,FieldKit.rubber
+		local id=Projection.itemContentId(item)
+		if id then artIn(strip,id,UDim2.fromOffset(40,40),UDim2.fromOffset(5,4)) end
+		local title=label(strip,"SelectedName",publicContentName(id or tr(item.name),tr(item.name)),
+			UDim2.new(.66,-50,1,-4),UDim2.fromOffset(49,2))
+		title.Font,title.TextWrapped,title.TextSize,title.TextXAlignment=Enum.Font.RobotoCondensed,true,18,Enum.TextXAlignment.Left
+		local open=label(strip,"Inspect",tx("ui.hud.inspect").."  ›",UDim2.new(.34,-5,1,-4),UDim2.new(.66,0,0,2))
+		open.TextWrapped,open.TextColor3,open.Font=true,FieldKit.brass,Enum.Font.GothamBold
+		strip.Activated:Connect(inspect)
 	end
 
 	function FieldSheets.tray(
@@ -1836,8 +2743,17 @@ local FieldSheets = (function()
 		local function fit()
 			local width = tray.AbsoluteSize.X
 			if width <= 0 then return end
-			local columns = math.clamp(math.floor((width+5)/75),2,6)
-			grid.CellSize = UDim2.new(1/columns,-5,0,70)
+			if page~="Bag" then
+				local columns=math.clamp(math.floor((width+5)/65),1,8)
+				grid.CellSize=UDim2.new(1/columns,-5,0,math.clamp(math.floor((width+5)/columns)-5,48,76))
+				return
+			end
+			local wide=gui.AbsoluteSize.X>=780 and gui.AbsoluteSize.Y>=440
+			local columns=math.clamp(math.floor((width+5)/58),1,if wide then 4 else 6)
+			grid.FillDirectionMaxCells=columns
+			local cellWidth=math.floor((width-5*(columns-1))/columns)
+			local side=math.clamp(cellWidth,48,if gui.AbsoluteSize.Y<440 then 69 else 84)
+			grid.CellSize=UDim2.fromOffset(cellWidth,side)
 		end
 		tray:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 		fit()
@@ -1852,6 +2768,12 @@ local FieldSheets = (function()
 				local empty = Instance.new("Frame")
 				empty.Name, empty.BackgroundColor3, empty.BackgroundTransparency = "Empty", metal, .64
 				empty.BorderSizePixel, empty.LayoutOrder, empty.Parent = 0, index, tray
+				if page=="Bag" then
+					empty.BackgroundTransparency=.15
+					FieldKit.socket(empty,false)
+					local dash=label(empty,"Vacancy","–",UDim2.fromScale(1,1),UDim2.fromOffset(0,0))
+					dash.TextColor3,dash.TextSize=FieldKit.rim,16
+				end
 				continue
 			end
 			local tile = Instance.new("TextButton")
@@ -1863,14 +2785,24 @@ local FieldSheets = (function()
 			stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 			stroke.Color = if selected == item.id then amber else Color3.fromRGB(85,104,89)
 			stroke.Thickness, stroke.Parent = if selected == item.id then 2 else 1, tile
+			if page=="Bag" then
+				tile.BackgroundColor3=FieldKit.rubber
+				if selected==item.id then
+					local toe=box(tile,"SelectionLip",UDim2.new(1,-3,0,3),UDim2.new(0,2,1,-3))
+					toe.BackgroundColor3=FieldKit.brass
+				end
+			end
 			local id = Projection.itemContentId(item)
-			if not id or not artIn(tile,id,UDim2.fromOffset(58,58),UDim2.new(.5,-29,0,1)) then
+			if not id or not artIn(tile,id,UDim2.new(1,-8,1,-8),UDim2.fromOffset(4,1)) then
 				tile.Text, tile.TextSize, tile.TextWrapped = nameOf(item), 14, true
 				tile.TextColor3 = Color3.fromRGB(239,237,218)
 			end
 			if selected == item.id then
-				local indexTab = label(tile,"Selected","◆",UDim2.fromOffset(20,19),UDim2.fromOffset(0,0))
-				indexTab.TextColor3,indexTab.ZIndex = amber,tile.ZIndex+2
+				-- A corner registration mark stays legible even when font fallback lacks arrow glyphs.
+				local tab=box(tile,"Selected",UDim2.fromOffset(12,3),UDim2.fromOffset(3,3))
+				local edge=box(tab,"Notch",UDim2.fromOffset(3,12),UDim2.fromOffset(0,0))
+				tab.BackgroundColor3,edge.BackgroundColor3=amber,amber
+				tab.ZIndex,edge.ZIndex=tile.ZIndex+2,tile.ZIndex+2
 			end
 			local cap = if projection and projection.durabilityCaps then projection.durabilityCaps[item.id] else nil
 			local ratio = EquipmentSheetModel.ratio(item.durability,cap)
@@ -1881,6 +2813,7 @@ local FieldSheets = (function()
 			end
 			local count = Instance.new("TextLabel")
 			count.Name, count.Text = "Quantity", numberText(item.quantity)
+			count.Visible = item.quantity~=1 or page~="Bag"
 			count.Font, count.TextSize = Enum.Font.GothamBold, 14
 			count.TextColor3, count.BackgroundColor3 = Color3.fromRGB(243,239,219), ink
 			count.BackgroundTransparency, count.BorderSizePixel = .14, 0
@@ -1892,9 +2825,60 @@ local FieldSheets = (function()
 		resize()
 	end
 
-	-- Group the same interactive controls into a tray and an adjacent detail sheet in landscape.
+	-- A rail for worn gear, a bin for loose stacks and a separate illuminated inspection surface.
+	-- Each keeps the existing button instance and server callback when the panel is laid out.
+	local function packColumns(parent: ScrollingFrame, inspect: boolean)
+		local spread = box(parent,"FieldSpread",UDim2.new(1,-5,0,0),UDim2.fromOffset(0,0))
+		spread.AutomaticSize,spread.BackgroundTransparency = Enum.AutomaticSize.Y,1
+		local dockWidth = if inspect then math.clamp(math.floor(parent.AbsoluteSize.X*.20),136,182)
+			else math.clamp(math.floor(parent.AbsoluteSize.X*.26),126,192)
+		local function section(name: string, width: UDim, x: UDim): Frame
+			local pane = box(spread,name,UDim2.new(width,UDim.new()),UDim2.new(x,UDim.new()))
+			pane.AutomaticSize,pane.BackgroundTransparency = Enum.AutomaticSize.Y,1
+			column(pane,5)
+			return pane
+		end
+		local dock = section("LoadoutDock",UDim.new(0,dockWidth),UDim.new())
+		local fraction = if inspect then .57 else 1
+		local tray = section("Tray",UDim.new(fraction,-dockWidth-7),UDim.new(0,dockWidth+6))
+		local details = if inspect then section("Details",UDim.new(1-fraction,-4),UDim.new(fraction,4)) else nil
+		local group = dock
+		for _,child in parent:GetChildren() do
+			if child == spread or not child:IsA("GuiObject") then continue end
+			if child.Name == "PackCapacity" then group = tray end
+			if child.Name == "Item" and details then group = details end
+			child.Parent = group
+		end
+	end
+
+	-- Loot retains the two-sided source/destination spread.
 	function FieldSheets.arrange(parent: ScrollingFrame)
 		local rail=parent:FindFirstChild("BagActionRail")
+		if page == "Bag" then
+			if rail and rail:IsA("Frame") and rail:GetAttribute("Compact") and parent.AbsoluteSize.X>=520 then
+				local card=parent:FindFirstChild("Item")
+				local notes=if card then card:FindFirstChild("EquipmentDetails") else nil
+				if card and card:IsA("Frame") and notes and notes:IsA("Frame") then
+					local well=box(card,"InspectorActionWell",UDim2.new(.58,-14,0,rail.Size.Y.Offset),UDim2.fromOffset(0,0))
+					well.BackgroundTransparency=1
+					rail.Parent=well
+					local function align()
+						local y=notes.Position.Y.Offset+notes.AbsoluteSize.Y+8
+						well.Position,well.Size=UDim2.new(.42,7,0,y),UDim2.new(.58,-14,0,rail.Size.Y.Offset)
+						local photo=card:FindFirstChild("EquipmentPortrait")
+						local h=if photo and photo:IsA("GuiObject") then photo.Size.Y.Offset+12 else 100
+						card.Size=UDim2.new(1,-8,0,math.max(h,y+rail.Size.Y.Offset+6))
+					end
+					notes:GetPropertyChangedSignal("AbsoluteSize"):Connect(align)
+					rail:GetPropertyChangedSignal("AbsoluteSize"):Connect(align)
+					align()
+				end
+			end
+			if parent.AbsoluteSize.X >= 440 and parent:FindFirstChild("WornSlots") then
+				packColumns(parent,parent:FindFirstChild("Item") ~= nil and parent.AbsoluteSize.X >= 560)
+			end
+			return
+		end
 		if parent.AbsoluteSize.X < 560 or (rail and rail:GetAttribute("Compact")) then return end
 		local before, after = {}, {}
 		local detail = false
@@ -1922,11 +2906,12 @@ local FieldSheets = (function()
 
 	return table.freeze(FieldSheets)
 end)()
-local workSelection = { bag = "", inspecting = false, loot = "", source = "", run = "", nonce = "", cancelJob = "", quantity = 1 }
+local workSelection = { service = false, bag = "", inspecting = false, loot = "", source = "", run = "", nonce = "", cancelJob = "", quantity = 1 }
 
 local function selectContext(data: View)
 	if workSelection.run ~= data.runId or workSelection.nonce ~= data.sessionNonce then
 		workSelection.run, workSelection.nonce = data.runId, data.sessionNonce
+		workSelection.service=false
 		workSelection.bag, workSelection.loot, workSelection.source, workSelection.cancelJob = "", "", "", ""
 		workSelection.quantity, workSelection.inspecting = 1, false
 	end
@@ -1953,8 +2938,7 @@ local function bagPage(data: View, redraw: () -> ())
 		chosen = data.items[1] or data.equipped[1]
 		equipped = #data.items == 0 and chosen ~= nil
 	end
-	local camera = Workspace.CurrentCamera
-	local compact = camera ~= nil and (camera.ViewportSize.X < 780 or camera.ViewportSize.Y < 500)
+	local compact = gui.AbsoluteSize.X > 0 and (gui.AbsoluteSize.X < 780 or gui.AbsoluteSize.Y < 440)
 	local function selectItem(id: string)
 		workSelection.bag,workSelection.inspecting = id,true
 		if compact then list.CanvasPosition = Vector2.zero end
@@ -1962,11 +2946,16 @@ local function bagPage(data: View, redraw: () -> ())
 	end
 	if not compact or not workSelection.inspecting or not chosen then
 		heading("ui.common.equipment")
-		FieldSheets.worn(list,data,if chosen then chosen.id else nil,selectItem)
+		FieldSheets.worn(list,data,if chosen then chosen.id else nil,selectItem,itemTitle)
+		FieldSheets.belt(list,data)
 		FieldSheets.capacity(list,#data.items,data.bagCapacity)
 		if #data.items == 0 then row(tx("ui.common.your.bag.is.empty"),nil,nil) end
 		FieldSheets.tray(list,data.items,data.bagCapacity,if chosen then chosen.id else nil,artIn,itemTitle,formatNumber,selectItem)
-		if compact and chosen then return end
+		if compact and chosen then
+			local chosenId=chosen.id
+			FieldSheets.summary(list,chosen,function() selectItem(chosenId) end)
+			return
+		end
 	end
 	if not chosen then FieldSheets.emptyRack(list) return end
 	local item = chosen
@@ -2043,42 +3032,117 @@ end
 local function lootPage(data: View, redraw: () -> ())
 	selectContext(data)
 	local loot = data.loot
-	if not loot then row(tx("ui.common.no.open.loot.source"), nil, nil) return end
-	local source = if loot.kind == "SITE" then loot.siteId or loot.name elseif loot.kind == "BOSS" then tx("ui.common.boss.reward") elseif loot.kind ~= nil then tx("ui.common.dropped.items") else tr(loot.name)
-	FieldSheets.manifest(list, tx("ui.loot.salvage"), {
-		{caption=tx("ui.robot.source"),value=source},
-		{caption=tx("ui.common.bag"),value=tx("ui.common.bag.used.capacity",{used=#data.items,capacity=data.bagCapacity})},
-	})
-	if #loot.items == 0 then row(tx("ui.common.no.items.remain"), nil, nil) return end
+	local source = if not loot or loot.kind == "SITE" then tx("ui.loot.salvage")
+		elseif loot.kind == "BOSS" then tx("ui.common.boss.reward")
+		else tx("ui.common.dropped.items")
+	local function fit(node: TextLabel, maximum: number)
+		node.TextScaled, node.TextWrapped = true, true
+		local bounds = Instance.new("UITextSizeConstraint")
+		bounds.MinTextSize, bounds.MaxTextSize, bounds.Parent = 12, maximum, node
+	end
+	-- Scrolling the source should never move the receiver or either transfer control.
+	local spread = box(list,"SalvageSpread",UDim2.new(1,-6,1,-5),UDim2.fromOffset(0,0))
+	spread.BackgroundTransparency = 1
+	local bin = box(spread,"SourceBin",UDim2.new(.43,-4,1,0),UDim2.fromOffset(0,0))
+	bin.BackgroundColor3 = FieldKit.rubber
+	local header = box(bin,"Source",UDim2.new(1,-8,0,38),UDim2.fromOffset(4,4))
+	Instrument.chassis(header)
+	Instrument.punch(header,"claim",UDim2.new(0,20,.5,0),21,FieldKit.brass)
+	local caption = label(header,"SourceName",source,UDim2.new(1,-46,1,-4),UDim2.fromOffset(38,2))
+	caption.TextXAlignment, caption.Font = Enum.TextXAlignment.Left, Enum.Font.GothamBold
+	fit(caption,17)
+	local bag = box(bin,"Destination",UDim2.new(1,-8,0,46),UDim2.new(0,4,1,-50))
+	local used = #data.items
+	local signal = if used >= data.bagCapacity then palette.red else FieldKit.mint
+	Instrument.punch(bag,"bag",UDim2.new(0,20,.5,-2),21,signal)
+	local stock = label(bag,"BagCapacity",tx("ui.common.bag.used.capacity",{used=used,capacity=data.bagCapacity}),
+		UDim2.new(1,-46,1,-9),UDim2.fromOffset(38,1))
+	stock.TextColor3, stock.TextXAlignment = signal, Enum.TextXAlignment.Left
+	fit(stock,16)
+	local gauge = box(bag,"Capacity",UDim2.new(1,-16,0,4),UDim2.new(0,8,1,-7))
+	gauge.BackgroundColor3 = FieldKit.rim
+	if data.bagCapacity>0 then
+		local fill = box(gauge,"Used",UDim2.fromScale(math.clamp(used/data.bagCapacity,0,1),1),UDim2.fromOffset(0,0))
+		fill.BackgroundColor3 = signal
+	end
+	local ticket = box(spread,"TransferSlip",UDim2.new(.57,-4,1,0),UDim2.new(.43,4,0,0))
+	ticket.BackgroundColor3 = FieldKit.paper
+	FieldKit.clips(ticket)
+	if not loot or #loot.items==0 then
+		local empty = label(ticket,"Empty",tx(if loot then "ui.common.no.items.remain" else "ui.common.no.open.loot.source"),
+			UDim2.new(1,-24,1,-24),UDim2.fromOffset(12,12))
+		empty.TextColor3, empty.Font = FieldKit.ink, Enum.Font.GothamBold
+		fit(empty,17)
+		return
+	end
 	if workSelection.source ~= loot.id then
 		workSelection.source, workSelection.loot, workSelection.quantity = loot.id, "", 1
 	end
 	local selected = loot.items[1]
-	for _, item in loot.items do if item.id == workSelection.loot then selected = item break end end
+	for _,item in loot.items do if item.id == workSelection.loot then selected = item break end end
 	if workSelection.loot ~= selected.id then workSelection.loot, workSelection.quantity = selected.id, selected.quantity end
 	local quantity = math.clamp(workSelection.quantity, 1, selected.quantity)
-	FieldSheets.tray(list, loot.items, #loot.items, selected.id, artIn, itemTitle, formatNumber, function(id)
-		workSelection.loot, workSelection.quantity = id, 1
+	local slots = Instance.new("ScrollingFrame")
+	slots.Name, slots.BackgroundTransparency, slots.BorderSizePixel = "SalvageSlots",1,0
+	slots.Size, slots.Position = UDim2.new(1,-12,1,-104),UDim2.fromOffset(7,48)
+	slots.CanvasSize, slots.AutomaticCanvasSize = UDim2.fromOffset(0,0),Enum.AutomaticSize.Y
+	slots.ScrollingDirection, slots.ScrollBarThickness, slots.ScrollBarImageColor3 = Enum.ScrollingDirection.Y,4,FieldKit.mint
+	slots.Parent = bin
+	local function refresh()
+		local at=slots.CanvasPosition
 		redraw()
+		local nextSlots=list:FindFirstChild("SalvageSlots",true)
+		if nextSlots and nextSlots:IsA("ScrollingFrame") then nextSlots.CanvasPosition=at end
+	end
+	FieldSheets.tray(slots,loot.items,#loot.items,selected.id,artIn,itemTitle,formatNumber,function(id)
+		workSelection.loot, workSelection.quantity = id, 1
+		refresh()
 	end)
-	itemCard(selected,true)
-	if selected.quantity > 1 then
-		local adjust = box(list, "LootQuantity", UDim2.new(1,-8,0,48), UDim2.fromOffset(0,0))
-		adjust.LayoutOrder = #list:GetChildren()-1
-		local caption = label(adjust, "Quantity", tx("ui.loot.quantity") .. "  " .. formatNumber(quantity) .. " / " .. formatNumber(selected.quantity), UDim2.new(1,-124,1,0), UDim2.fromOffset(8,0))
-		caption.TextWrapped, caption.TextXAlignment = true, Enum.TextXAlignment.Left
-		for offset, delta in {-1,1} do
-			local control = button(adjust, if delta == 1 then "More" else "Less", if delta == 1 then "+" else "−", UDim2.fromOffset(46,44), UDim2.new(1,-110+(offset-1)*53,0,2))
-			control.Activated:Connect(function()
-				workSelection.quantity = math.clamp(quantity+delta, 1, selected.quantity)
-				redraw()
+	local mount = box(ticket,"ProofMount",UDim2.new(.41,-6,1,-115),UDim2.fromOffset(6,6))
+	FieldKit.draft(mount,true)
+	local contentId=Projection.itemContentId(selected)
+	if contentId then DetailPortrait.bind(mount,contentId,UDim2.new(1,-6,1,-6),UDim2.fromOffset(3,3),artIn) end
+	local name = label(ticket,"SelectedName",itemTitle(selected),UDim2.new(.59,-14,.58,-68),UDim2.new(.41,8,0,7))
+	name.TextColor3, name.Font, name.TextXAlignment = FieldKit.ink,Enum.Font.RobotoCondensed,Enum.TextXAlignment.Left
+	fit(name,25)
+	local description = tx("ui.loot.quantity") .. "  ×" .. formatNumber(selected.quantity)
+	if selected.durability ~= nil then
+		local cap=if data.durabilityCaps then data.durabilityCaps[selected.id] else nil
+		description ..= "\n" .. tx("ui.repair.durability") .. "  " .. formatNumber(selected.durability)
+		if cap then description ..= "/" .. formatNumber(cap) end
+	end
+	local detail=label(ticket,"Stack",description,UDim2.new(.59,-14,.42,-50),UDim2.new(.41,8,.58,-60))
+	detail.TextColor3, detail.TextXAlignment = FieldKit.ink,Enum.TextXAlignment.Left
+	fit(detail,15)
+	local adjust = box(ticket,"LootQuantity",UDim2.new(1,-12,0,44),UDim2.new(0,6,1,-103))
+	local count=label(adjust,"Quantity",formatNumber(quantity).." / "..formatNumber(selected.quantity),
+		UDim2.new(1,-96,1,0),UDim2.fromOffset(48,0))
+	count.Font=Enum.Font.RobotoMono
+	fit(count,18)
+	for _,delta in {-1,1} do
+		local key=button(adjust,if delta==1 then "More" else "Less",if delta==1 then "+" else "−",
+			UDim2.fromOffset(44,44),if delta==1 then UDim2.new(1,-44,0,0) else UDim2.fromOffset(0,0))
+		local enabled=quantity+delta>=1 and quantity+delta<=selected.quantity
+		key.TextColor3,key.TextSize=if enabled then FieldKit.brass else FieldKit.rim,22
+		key.AutoButtonColor,key.Selectable=enabled,enabled
+		if enabled then
+			key.Activated:Connect(function()
+				workSelection.quantity=quantity+delta
+				refresh()
 			end)
 		end
 	end
-	row(tx("ui.common.target.take",{target=itemTitle(selected)}) .. "   ×" .. formatNumber(quantity), "Take", function()
+	-- Occupied slots do not rule out merging stacks. Only the server can refuse a transfer.
+	local take=button(ticket,"Take",tx("ui.loot.take").."  ×"..formatNumber(quantity),
+		UDim2.new(.5,-9,0,48),UDim2.new(0,6,1,-54))
+	local all=button(ticket,"TakeAll",tx("ui.loot.take.all"),
+		UDim2.new(.5,-9,0,48),UDim2.new(.5,3,1,-54))
+	Instrument.keycap(take,"claim",false)
+	Instrument.keycap(all,"bag",false)
+	take.Activated:Connect(function()
 		requests.send("Loot.Take",{sourceContainerId=loot.id,itemId=selected.id,quantity=quantity})
 	end)
-	row(tx("ui.loot.take.all"), "TakeAll", function()
+	all.Activated:Connect(function()
 		requests.send("Loot.TakeAll",{sourceContainerId=loot.id})
 	end)
 end
@@ -2138,41 +3202,46 @@ end)()
 local Fabrication = (function()
 	type Recipe = { id: string, outputId: string, stationTypeId: string?, durationSeconds: number?,
 		ingredients: {{contentId: string, required: number, bag: number, storage: number?}}?, canStart: boolean?, reason: string? }
-	type Job = { status: string, remainingSeconds: number, totalSeconds: number?, receipt: string?, partial: boolean, claim: (() -> ())? }
+	type Job = { repairId: string?, status: string, remainingSeconds: number, totalSeconds: number?, receipt: string?, partial: boolean, claim: (() -> ())? }
 	type Input = {
 		categories: {string}, category: number, choices: {Recipe}, current: Recipe?, page: number, pages: number, columns: number,
 		selectCategory: (number) -> (), selectRecipe: (string) -> (), turn: (number) -> (), act: (() -> ())?, verb: string, reason: string?,
-		instant: boolean, job: Job?, inset: number, scroll: { x: number, y: number, detail: number },
+		instant: boolean, job: Job?, offerState: {[string]: string}, inset: number, scroll: { x: number, y: number, detail: number },
 		tx: (string) -> string, content: (string) -> string, num: (number) -> string, time: (number) -> string,
 		art: (GuiObject,string,UDim2,UDim2,boolean?) -> boolean,
 	}
 	local icons = {"FAC-01","MELEE-01","TOOL-01","ARMOR-01","FOOD-01","FAC-03","BOT-01","MAT-03"}
+	-- A thumb-scrollable tool index leaves the top of the bench free for the work order.
 	local function categories(parent: Frame, m: Input, compact: boolean)
-		local pane = FieldPrint.scroll(parent,"RecipeCategories",UDim2.new(1,-4,0,46),UDim2.fromOffset(2,0),true)
-		FieldPrint.flow(pane,4,true)
+		local pane = FieldPrint.scroll(parent,"RecipeCategories",UDim2.new(1,0,1,0),UDim2.fromOffset(0,0))
+		FieldPrint.flow(pane,4)
 		for index,key in m.categories do
-			local on = index == m.category
-			local size = if on then (if compact then 118 else 146) else (if compact then 47 else 66)
-			local tab = FieldPrint.button(pane,"RecipeCategory",m.tx(key),UDim2.fromOffset(size,44),UDim2.fromOffset(0,0),
-				if on then FieldPrint.brass else FieldPrint.steel, FieldPrint.white, function() m.selectCategory(index) end)
-			tab.LayoutOrder,tab.TextTransparency = index,1
+			local selected = index == m.category
+			local tab = FieldPrint.button(pane,"RecipeCategory",m.tx(key),UDim2.new(1,-4,0,if compact then 44 else 49),
+				UDim2.fromOffset(0,0),if selected then FieldPrint.brass else FieldPrint.steel,FieldPrint.white,function() m.selectCategory(index) end)
+			tab.LayoutOrder=index
 			tab:SetAttribute("CategoryIndex",index)
-			m.art(tab,icons[index],UDim2.fromOffset(36,36),if on then UDim2.fromOffset(2,3) else UDim2.new(.5,-18,0,3))
-			if on then
-				local name = FieldPrint.text(tab,"SelectedCategory",m.tx(key),UDim2.new(1,-43,1,-4),UDim2.fromOffset(40,2),13,FieldPrint.ink)
-				name.Font = Enum.Font.GothamBold
+			if m.art(tab,icons[index],UDim2.fromOffset(35,35),UDim2.new(.5,-17,.5,-17)) then tab.TextTransparency=1 end
+			if selected then
+				FieldPrint.block(tab,"IndexTongue",UDim2.fromOffset(4,19),UDim2.new(0,1,.5,-9),FieldPrint.ink)
+				tab.TextColor3=FieldPrint.ink
 			end
 		end
-		pane.CanvasPosition = Vector2.new(m.scroll.x,0)
-		pane:GetPropertyChangedSignal("CanvasPosition"):Connect(function() m.scroll.x=pane.CanvasPosition.X end)
+		pane.CanvasPosition=Vector2.new(0,m.scroll.x)
+		pane:GetPropertyChangedSignal("CanvasPosition"):Connect(function() m.scroll.x=pane.CanvasPosition.Y end)
 	end
 	local function gallery(parent: Frame, m: Input, compact: boolean)
-		local gridPane = FieldPrint.scroll(parent,"RecipeGallery",UDim2.new(1,-7,1,-47),UDim2.fromOffset(3,1))
+		local caption = FieldPrint.text(parent,"SelectedCategory",m.tx(m.categories[m.category]),UDim2.new(1,-8,0,32),
+			UDim2.fromOffset(4,0),if compact then 14 else 18,FieldPrint.white)
+		caption.Font=Enum.Font.GothamBold
+		local gridPane = FieldPrint.scroll(parent,"RecipeGallery",UDim2.new(1,-7,1,-79),UDim2.fromOffset(3,33))
+		gridPane.ScrollingEnabled=gridPane.AbsoluteSize.Y<44
 		local grid = Instance.new("UIGridLayout")
 		grid.FillDirectionMaxCells, grid.SortOrder = m.columns, Enum.SortOrder.LayoutOrder
 		local function fit()
-			local rows=if compact then 2 else 3
-			local height=math.clamp(math.floor((gridPane.AbsoluteSize.Y-5*(rows-1))/rows),if compact then 48 else 76,if compact then 78 else 128)
+			local rows=math.clamp(math.floor((gridPane.AbsoluteSize.Y+5)/49),1,if compact then 2 else 3)
+			gridPane.ScrollingEnabled=#m.choices>rows*m.columns or gridPane.AbsoluteSize.Y<44
+			local height=math.clamp(math.floor((gridPane.AbsoluteSize.Y-5*(rows-1))/rows),44,if compact then 78 else 128)
 			grid.CellSize=UDim2.new(1/m.columns,-5,0,height)
 		end
 		grid.CellPadding=UDim2.fromOffset(4,5)
@@ -2185,10 +3254,15 @@ local Fabrication = (function()
 				if on then Color3.fromRGB(94,82,53) else Color3.fromRGB(43,56,48), FieldPrint.white, function() m.selectRecipe(entry.id) end)
 			tile.LayoutOrder = index
 			tile:SetAttribute("RecipeId",entry.id)
-			if m.art(tile,entry.outputId,UDim2.new(1,-9,1,-7),UDim2.fromOffset(4,3)) then tile.TextTransparency=1 end
-			if on then
-				FieldPrint.line(tile,FieldPrint.brass,2)
-				FieldPrint.block(tile,"Selection",UDim2.fromOffset(13,4),UDim2.fromOffset(0,0),FieldPrint.brass)
+			FieldKit.socket(tile,on)
+			if m.art(tile,entry.outputId,UDim2.new(1,-10,1,-9),UDim2.fromOffset(5,3)) then tile.TextTransparency=1 end
+			local offer=m.offerState[entry.id]
+			if offer then
+				local symbol=if offer=="AVAILABLE" then "+" elseif offer=="SHORT" then "!" else "–"
+				local mark=FieldPrint.text(tile,"OfferState",symbol,UDim2.fromOffset(15,16),UDim2.new(1,-16,0,1),13,
+					if offer=="AVAILABLE" then FieldKit.mint elseif offer=="SHORT" then FieldKit.brass else FieldKit.rim)
+				mark.Font,mark.TextXAlignment=Enum.Font.RobotoMono,Enum.TextXAlignment.Center
+				mark:SetAttribute("Offer",offer)
 			end
 		end
 		gridPane.CanvasPosition=Vector2.new(0,m.scroll.y)
@@ -2203,47 +3277,83 @@ local Fabrication = (function()
 		end
 	end
 	local function preview(parent: ScrollingFrame, recipe: Recipe, m: Input, compact: boolean)
-		local height = if compact then 88 else math.clamp(math.floor(parent.AbsoluteSize.Y*.45),155,228)
+		local height = if compact then (if m.job then 46 else 64) else math.clamp(math.floor(parent.AbsoluteSize.Y*.46),120,220)
 		local plate=FieldPrint.block(parent,"RecipeDetail",UDim2.new(1,-3,0,height),UDim2.fromOffset(0,0),Color3.fromRGB(53,68,58))
 		plate.LayoutOrder=1
-		for i=1,5 do
-			local line=FieldPrint.block(plate,"Rule",UDim2.new(.48,0,0,1),UDim2.fromScale(.01,i/6),FieldPrint.mint)
-			line.BackgroundTransparency=.88
-		end
-		DetailPortrait.bind(plate,recipe.outputId,UDim2.new(.51,-4,1,-4),UDim2.fromOffset(2,2),artIn)
-		local text=FieldPrint.text(plate,"OutputName",m.content(recipe.outputId),UDim2.new(.48,-6,.64,0),UDim2.fromScale(.52,0),if compact then 17 else 23,FieldPrint.white)
-		text.Font=Enum.Font.GothamBold
+		local mount=FieldPrint.block(plate,"ProofMount",UDim2.new(.38,0,1,0),UDim2.fromOffset(0,0),FieldPrint.steel)
+		FieldKit.draft(mount,true)
+		DetailPortrait.bind(mount,recipe.outputId,UDim2.new(1,-6,1,-8),UDim2.fromOffset(3,4),artIn)
+		local slip=FieldPrint.block(plate,"OutputTicket",UDim2.new(.62,-2,1,0),UDim2.new(.38,2,0,0),FieldPrint.paper)
+		FieldKit.clips(slip)
+		local text=FieldPrint.text(slip,"OutputName",m.content(recipe.outputId),UDim2.new(1,-14,.59,0),UDim2.fromOffset(8,1),
+			if compact then 17 else 22,FieldPrint.ink)
+		text.Font=Enum.Font.RobotoCondensed
+		text.TextSize=if compact then 22 else 28
 		local spec = {}
 		if recipe.stationTypeId then table.insert(spec,m.content(recipe.stationTypeId)) end
 		if recipe.durationSeconds then table.insert(spec,m.time(recipe.durationSeconds)) end
-		FieldPrint.text(plate,"Specification",table.concat(spec,"  ·  "),UDim2.new(.48,-6,.36,0),UDim2.fromScale(.52,.63),13,FieldPrint.brass)
+		FieldPrint.text(slip,"Specification",table.concat(spec,"  ·  "),UDim2.new(1,-14,.41,-1),UDim2.new(0,8,.59,0),13,FieldPrint.ink)
 		local costs=recipe.ingredients
 		if not costs then
-			local pending=FieldPrint.text(parent,"Pending",m.tx("ui.common.awaiting.ingredient.and.timing.details"),UDim2.new(1,-8,0,48),UDim2.fromOffset(0,0),14,FieldPrint.paper)
+			local pending=FieldPrint.text(parent,"Pending",m.tx("ui.common.awaiting.ingredient.and.timing.details"),UDim2.new(1,-8,0,48),UDim2.fromOffset(0,0),14,FieldPrint.ink)
 			pending.LayoutOrder=2
 			return
 		end
 		if #costs == 0 then return end
-		local header=FieldPrint.text(parent,"Ingredients",m.tx("ui.common.ingredients"),UDim2.new(1,-6,0,23),UDim2.fromOffset(0,0),14,FieldPrint.brass)
-		header.Font,header.LayoutOrder=Enum.Font.GothamBold,2
-		for i,cost in costs do
+		local rack=FieldPrint.block(parent,"MaterialLedger",UDim2.new(1,-3,0,0),UDim2.fromOffset(0,0),FieldPrint.paper)
+		rack.AutomaticSize,rack.LayoutOrder=Enum.AutomaticSize.Y,2
+		FieldPrint.flow(rack,2)
+		if not compact then
+			local header=FieldPrint.text(rack,"Ingredients",m.tx("ui.common.ingredients"),UDim2.new(1,-9,0,24),
+				UDim2.fromOffset(0,0),14,FieldPrint.ink)
+			header.Font=Enum.Font.GothamBold
+		end
+		local function material(line: Frame, cost: {contentId: string, required: number, bag: number, storage: number?}, pos: number, width: number)
 			local stock=EquipmentSheetModel.stock(cost,m.instant)
-			local row=FieldPrint.block(parent,"Ingredient",UDim2.new(1,-3,0,53),UDim2.fromOffset(0,0),FieldPrint.paper)
-			row.LayoutOrder=i+2
+			local row=FieldPrint.block(line,"Ingredient",UDim2.new(width,-1,1,0),UDim2.fromScale(pos,0),FieldPrint.paper)
 			row:SetAttribute("ContentId",cost.contentId)
-			FieldPrint.block(row,"StockFlag",UDim2.new(0,4,1,0),UDim2.fromOffset(0,0),if stock=="SHORT" then FieldPrint.rust else FieldPrint.steel)
-			m.art(row,cost.contentId,UDim2.fromOffset(41,41),UDim2.fromOffset(5,3))
+			row:SetAttribute("Stock",stock)
+			local iconSize=if compact then 26 else 40
+			m.art(row,cost.contentId,UDim2.fromOffset(iconSize,iconSize),UDim2.fromOffset(3,3))
+			local left=iconSize+7
 			local held=if m.instant or stock=="IN_BAG" and cost.storage==nil then m.num(cost.bag)
 				elseif cost.storage~=nil then m.num(cost.bag+cost.storage) else "—"
-			local text=FieldPrint.text(row,"Material",m.content(cost.contentId),UDim2.new(1,-130,.54,-1),UDim2.fromOffset(48,0),14,FieldPrint.ink)
-			text.Font=Enum.Font.GothamBold
+			local qty=FieldPrint.text(row,"AvailableRequired",held.." / "..m.num(cost.required),UDim2.new(.31,-5,0,28),
+				UDim2.new(.69,0,0,0),if compact then 13 else 15,if stock=="SHORT" then FieldPrint.rust else FieldPrint.ink)
+			qty.TextXAlignment,qty.Font,qty.AutomaticSize=Enum.TextXAlignment.Right,Enum.Font.RobotoMono,Enum.AutomaticSize.Y
+			local name=FieldPrint.text(row,"Material",m.content(cost.contentId),UDim2.new(.69,-left-2,0,28),
+				UDim2.fromOffset(left,0),if compact then 14 else 16,FieldPrint.ink)
+			name.Font,name.AutomaticSize=Enum.Font.GothamBold,Enum.AutomaticSize.Y
 			local origin=m.tx("ui.common.bag").." "..m.num(cost.bag)
 			if not m.instant then
 				origin..="  ·  "..m.tx("ui.common.storage").." "..(if cost.storage~=nil then m.num(cost.storage) else "—")
 			end
-			FieldPrint.text(row,"StockSources",origin,UDim2.new(1,-54,.46,-1),UDim2.new(0,48,.54,0),12,FieldPrint.ink)
-			local qty=FieldPrint.text(row,"AvailableRequired",held.." / "..m.num(cost.required),UDim2.fromOffset(75,30),UDim2.new(1,-80,0,0),14,if stock=="SHORT" then FieldPrint.rust else FieldPrint.ink)
-			qty.TextXAlignment=Enum.TextXAlignment.Right
+			local source=FieldPrint.text(row,"StockSources",origin,UDim2.new(1,-9,0,18),UDim2.fromOffset(5,29),13,FieldKit.etched)
+			source.AutomaticSize=Enum.AutomaticSize.Y
+			local function typeset()
+				local top=math.max(iconSize+3,name.AbsoluteSize.Y,qty.AbsoluteSize.Y)+1
+				source.Position=UDim2.fromOffset(5,top)
+				local required=top+source.AbsoluteSize.Y+6
+				if required>line.Size.Y.Offset then line.Size=UDim2.new(1,0,0,required) end
+			end
+			for _,word in {name,qty,source} do word:GetPropertyChangedSignal("AbsoluteSize"):Connect(typeset) end
+			typeset()
+			local amount=if m.instant then cost.bag elseif cost.storage~=nil then cost.bag+cost.storage else nil
+			local fraction=EquipmentSheetModel.ratio(amount,cost.required)
+			if fraction then
+				local track=FieldPrint.block(row,"MaterialCapacity",UDim2.new(1,-8,0,3),UDim2.new(0,4,1,-4),Color3.fromRGB(188,181,158))
+				FieldPrint.block(track,"InStock",UDim2.fromScale(fraction,1),UDim2.fromOffset(0,0),
+					if stock=="SHORT" then FieldPrint.rust else Color3.fromRGB(66,115,90))
+			end
+		end
+		local columns=if parent.AbsoluteSize.X >= 290 then 2 else 1
+		for startIndex=1,#costs,columns do
+			local line=FieldPrint.block(rack,"MaterialLine",UDim2.new(1,0,0,if compact then 54 else 69),UDim2.fromOffset(0,0),FieldPrint.ink)
+			line.LayoutOrder=startIndex
+			local cells = math.min(columns,#costs-startIndex+1)
+			for offset=0,cells-1 do
+				material(line,costs[startIndex+offset],offset/cells,1/cells)
+			end
 		end
 	end
 	local function controls(parent: Frame, content: ScrollingFrame, m: Input)
@@ -2272,23 +3382,35 @@ local Fabrication = (function()
 			Instrument.keycap(execute,if m.verb=="ui.common.preview" then "workshop" else "craft",false)
 		elseif not claim then
 			local condition=m.reason or (if job then m.tx(EquipmentSheetModel.jobStatus(job.status)) else m.tx("ui.common.approach.the.required.station"))
+			FieldPrint.block(footer,"Interlock",UDim2.fromOffset(4,22),UDim2.new(0,3,.5,-11),if job then FieldKit.mint else FieldKit.brass)
 			local note=FieldPrint.text(footer,"StartCondition",condition,UDim2.new(1,-12,1,0),UDim2.fromOffset(6,0),14,FieldPrint.paper)
 			note.TextXAlignment=Enum.TextXAlignment.Center
 		end
 	end
 	local function draw(parent: ScrollingFrame, m: Input)
 		local compact=parent.AbsoluteSize.Y<380 or parent.AbsoluteSize.X<630
-		local board=FieldPrint.block(parent,"FabricationBench",UDim2.new(1,-5,0,math.max(192,parent.AbsoluteSize.Y-m.inset-5)),UDim2.fromOffset(0,0),FieldPrint.ink)
+		local board=FieldPrint.block(parent,"FabricationBench",UDim2.new(1,-5,1,-m.inset-4),UDim2.fromOffset(0,0),FieldPrint.ink)
 		board.LayoutOrder=#parent:GetChildren()
-		categories(board,m,compact)
-		local split=if compact then .42 else .48
-		local rack=FieldPrint.block(board,"Patterns",UDim2.new(split,-4,1,-53),UDim2.fromOffset(0,51),FieldPrint.ink)
+		local indexWidth=if compact then 50 else 60
+		local spine=FieldPrint.block(board,"ToolIndex",UDim2.new(0,indexWidth,1,0),UDim2.fromOffset(0,0),FieldPrint.ink)
+		categories(spine,m,compact)
+		local split=if compact then .40 else .44
+		local rack=FieldPrint.block(board,"Patterns",UDim2.new(split,-indexWidth-5,1,0),UDim2.fromOffset(indexWidth+3,0),FieldPrint.ink)
 		gallery(rack,m,compact)
-		local sheet=FieldPrint.block(board,"WorkOrder",UDim2.new(1-split,-2,1,-53),UDim2.new(split,2,0,51),FieldPrint.ink)
-		local content=FieldPrint.scroll(sheet,"Blueprint",UDim2.new(1,0,1,-49),UDim2.fromOffset(0,0))
+		local sheet=FieldPrint.block(board,"WorkOrder",UDim2.new(1-split,-4,1,0),UDim2.new(split,3,0,0),FieldPrint.ink)
+		FieldKit.draft(sheet,false)
+		local content=FieldPrint.scroll(sheet,"Blueprint",UDim2.new(1,-8,1,-53),UDim2.fromOffset(4,4))
 		FieldPrint.flow(content,3)
-		if m.current then preview(content,m.current,m,compact) else
-			FieldPrint.text(content,"Empty",m.tx("ui.common.no.recipes.available.in.this.category"),UDim2.new(1,-5,0,62),UDim2.fromOffset(0,0),15,FieldPrint.paper)
+		if m.job and m.job.repairId and not m.current then
+			local id=m.job.repairId
+			local work=FieldPrint.block(content,"RepairOrder",UDim2.new(1,-4,0,if compact then 76 else 146),UDim2.fromOffset(0,0),FieldPrint.paper)
+			work.LayoutOrder=1
+			DetailPortrait.bind(work,id,UDim2.new(.36,-6,1,-8),UDim2.fromOffset(3,4),artIn)
+			FieldPrint.text(work,"Service",m.tx(if m.job.status=="READY" then "ui.repair.repaired" else "ui.bag.repair.order"),UDim2.new(.64,-8,.4,0),UDim2.fromScale(.36,0),14,FieldPrint.ink)
+			local target=FieldPrint.text(work,"ServiceItem",m.content(id),UDim2.new(.64,-8,.6,0),UDim2.fromScale(.36,.4),if compact then 17 else 22,FieldPrint.ink)
+			target.Font=Enum.Font.GothamBold
+		elseif m.current then preview(content,m.current,m,compact) else
+			FieldPrint.text(content,"Empty",m.tx("ui.common.no.recipes.available.in.this.category"),UDim2.new(1,-5,0,62),UDim2.fromOffset(0,0),15,FieldPrint.ink)
 		end
 		controls(sheet,content,m)
 		content.CanvasPosition=Vector2.new(0,m.scroll.detail)
@@ -2302,90 +3424,116 @@ local RecoverySheet = (function()
 		pending: boolean, failed: boolean, note: string?, tx: (string) -> string,
 		revive: (() -> ())?, reviveText: string?, reset: () -> (), cancel: () -> (),
 	}
-	local function fitText(label: TextLabel)
-		label.AutomaticSize=Enum.AutomaticSize.Y
+
+	local function copy(parent: Frame, name: string, value: string, size: number, color: Color3, order: number): TextLabel
+		local line=FieldPrint.text(parent,name,value,UDim2.new(1,0,0,size+5),UDim2.fromOffset(0,0),size,color)
+		line.AutomaticSize,line.LayoutOrder=Enum.AutomaticSize.Y,order
+		return line
 	end
+
+	local function column(parent: Frame, name: string, size: UDim2, position: UDim2, color: Color3, order: number): Frame
+		local area=FieldPrint.block(parent,name,size,position,color)
+		area.AutomaticSize,area.LayoutOrder=Enum.AutomaticSize.Y,order
+		local inset=Instance.new("UIPadding")
+		inset.PaddingTop,inset.PaddingBottom=UDim.new(0,8),UDim.new(0,9)
+		inset.PaddingLeft,inset.PaddingRight=UDim.new(0,12),UDim.new(0,12)
+		inset.Parent=area
+		FieldPrint.flow(area,6)
+		return area
+	end
+
+	local function incident(parent: Frame, m: Model, width: number)
+		local narrow=width<440
+		local small=width<725
+		local height=if narrow then 104 elseif small then 84 else 106
+		local strip=FieldPrint.block(parent,"IncidentTag",UDim2.new(1,0,0,height),UDim2.fromOffset(0,0),Color3.fromRGB(99,69,54))
+		strip.LayoutOrder,strip.ClipsDescendants=1,true
+		local shade=Instance.new("UIGradient")
+		shade.Color=ColorSequence.new(Color3.fromRGB(246,184,137),Color3.fromRGB(74,92,86))
+		shade.Rotation,shade.Parent=12,strip
+		local emblemWidth=if narrow then 60 elseif small then 78 else 97
+		local emblem=FieldPrint.block(strip,"RecoveredTags",UDim2.fromOffset(emblemWidth,height),UDim2.fromOffset(0,0),FieldPrint.ink)
+		emblem.BackgroundTransparency=.3
+		-- Two stamped tags share one broken tether. Entirely native geometry stays readable without an image allocation.
+		local function tag(name: string, x: number, rotation: number, color: Color3): Frame
+			local size=if small then 28 else 35
+			local tag=FieldPrint.block(emblem,name,UDim2.fromOffset(size,math.floor(size*1.48)),UDim2.new(.5,x,.5,-2),color)
+			tag.AnchorPoint,tag.Rotation=Vector2.new(.5,.5),rotation
+			round(tag,5)
+			local eye=FieldPrint.block(tag,"Eyelet",UDim2.fromOffset(5,5),UDim2.new(.5,-2,0,4),FieldPrint.ink)
+			round(eye,3)
+			return tag
+		end
+		tag("UnderTag",-8,13,FieldPrint.steel)
+		local metal=tag("StampedTag",4,-14,FieldPrint.paper)
+		for index,length in {14,12,8} do
+			FieldPrint.block(metal,"Die"..index,UDim2.fromOffset(length,2),UDim2.new(.5,-8,.44,5*(index-1)),FieldPrint.rust)
+		end
+		local knot=FieldPrint.block(emblem,"BrokenTether",UDim2.fromOffset(2,23),UDim2.new(.5,-6,.5,-32),FieldPrint.brass)
+		knot.Rotation=22
+		local stampWidth=if narrow then 1 else .55
+		local left=emblemWidth+13
+		local heading=FieldPrint.text(strip,"Run",m.tx("ui.death.run.ended"),UDim2.new(stampWidth,-left-5,0,20),UDim2.fromOffset(left,4),14,FieldPrint.brass)
+		heading.Font=Enum.Font.GothamBold
+		local day=FieldPrint.text(strip,"SurvivedTo",m.day,UDim2.new(stampWidth,-left-5,0,if narrow then 46 else height-33),UDim2.fromOffset(left-1,22),if small then 39 else 53,FieldPrint.white)
+		day.Font,day.TextScaled=Enum.Font.GothamBlack,true
+		local scale=Instance.new("UITextSizeConstraint")
+		scale.MinTextSize,scale.MaxTextSize,scale.Parent=19,if small then 39 else 53,day
+		local time=FieldPrint.text(strip,"ActiveTime",m.survivalTime,if narrow then UDim2.new(1,-left-8,0,26) else UDim2.new(.45,-28,1,-20),if narrow then UDim2.fromOffset(left,70) else UDim2.new(.55,14,0,10),15,FieldPrint.paper)
+		time.Font,time.TextScaled,time.TextWrapped=Enum.Font.RobotoMono,true,true
+		local size=Instance.new("UITextSizeConstraint")
+		size.MinTextSize,size.MaxTextSize,size.Parent=12,17,time
+		if not narrow then FieldPrint.block(strip,"StampFold",UDim2.new(0,1,1,-29),UDim2.new(.55,0,0,14),FieldPrint.brass).BackgroundTransparency=.55 end
+		FieldPrint.block(strip,"CutEdge",UDim2.new(1,0,0,2),UDim2.new(0,0,1,-2),FieldPrint.rust)
+	end
+
 	local function draw(parent: ScrollingFrame, m: Model)
-		local compact=parent.AbsoluteSize.X<680 or parent.AbsoluteSize.Y<390
-		local wide=parent.AbsoluteSize.X>=495
-		local field=FieldPrint.block(parent,"RecoveryRecord",UDim2.new(1,-5,0,0),UDim2.fromOffset(0,0),FieldPrint.ink)
+		local field=FieldPrint.block(parent,"RecoveryRecord",UDim2.new(1,-6,0,0),UDim2.fromOffset(0,0),FieldPrint.ink)
 		field.AutomaticSize,field.BackgroundTransparency=Enum.AutomaticSize.Y,1
-		if not wide then FieldPrint.flow(field,7) end
-		local header=FieldPrint.block(field,"IncidentTag",if wide then UDim2.new(.365,-6,0,if compact then 194 else 250) else UDim2.new(1,0,0,140),UDim2.fromOffset(0,0),FieldPrint.paper)
-		header.LayoutOrder=1
-		local band=FieldPrint.block(header,"Seal",UDim2.new(1,0,0,32),UDim2.fromOffset(0,0),FieldPrint.rust)
-		local cross=FieldPrint.block(band,"Cross",UDim2.fromOffset(20,6),UDim2.fromOffset(10,13),FieldPrint.paper)
-		FieldPrint.block(cross,"Stem",UDim2.fromOffset(6,20),UDim2.fromOffset(7,-7),FieldPrint.paper)
-		local head=FieldPrint.text(band,"Run",m.tx("ui.death.run.ended"),UDim2.new(1,-42,1,-2),UDim2.fromOffset(38,1),15,FieldPrint.white)
-		head.Font=Enum.Font.GothamBold
-		local day=FieldPrint.text(header,"SurvivedTo",m.day,UDim2.new(1,-26,0,if compact then 48 else 65),UDim2.fromOffset(13,39),if compact then 28 else 39,FieldPrint.ink)
-		day.Font=Enum.Font.GothamBlack
-		local ruled=if compact then 92 else 114
-		FieldPrint.block(header,"Perforation",UDim2.new(1,-26,0,1),UDim2.fromOffset(13,ruled),FieldPrint.steel)
-		local time=FieldPrint.text(header,"ActiveTime",m.survivalTime,UDim2.new(1,-26,0,40),UDim2.fromOffset(13,ruled+3),15,FieldPrint.ink)
-		time.Font=Enum.Font.RobotoMono
-		if wide then
-			-- A stitched tag uses the same punched language as the HUD. The cut aligns with the panel backing.
-			for i=1,9 do FieldPrint.block(header,"TearLine",UDim2.new(.066,0,0,1),UDim2.new((i-1)/9+.022,0,1,-22),FieldPrint.steel) end
-			for i=0,1 do
-				local notch=FieldPrint.block(header,"Notch",UDim2.fromOffset(10,10),UDim2.new(i,-5,1,-27),FieldPrint.ink)
-				notch.Rotation=45
-			end
+		FieldPrint.flow(field,8)
+		incident(field,m,parent.AbsoluteSize.X)
+		if m.pending or m.failed then
+			local state=if m.pending then (if m.confirming then "ui.death.saving" else "ui.craft.pending") else "ui.death.request.failed.refresh.rights.and.state"
+			copy(field,if m.pending then "Pending" else "Failure",m.tx(state),15,FieldPrint.brass,2)
+			if m.pending then return end
 		end
-		local body=FieldPrint.block(field,"RightsAndRecovery",if wide then UDim2.new(.635,-6,0,0) else UDim2.new(1,0,0,0),
-			if wide then UDim2.new(.365,6,0,0) else UDim2.fromOffset(0,0),FieldPrint.ink)
-		body.AutomaticSize,body.LayoutOrder,body.BackgroundTransparency=Enum.AutomaticSize.Y,2,1
-		FieldPrint.flow(body,8)
-		local function strip(name: string, text: string, color: Color3, order: number)
-			local label=FieldPrint.text(body,name,text,UDim2.new(1,-10,0,25),UDim2.fromOffset(0,0),15,color)
-			fitText(label)
-			label.LayoutOrder=order
-		end
-		if m.pending then
-			strip("Pending",m.tx(if m.confirming then "ui.death.saving" else "ui.craft.pending"),FieldPrint.brass,2)
-			return
-		end
-		if m.failed then strip("Failure",m.tx("ui.death.request.failed.refresh.rights.and.state"),FieldPrint.brass,2) end
+		local route=FieldPrint.block(field,"RightsAndRecovery",UDim2.new(1,0,0,0),UDim2.fromOffset(0,0),FieldPrint.ink)
+		route.AutomaticSize,route.BackgroundTransparency,route.LayoutOrder=Enum.AutomaticSize.Y,1,3
+		local split=parent.AbsoluteSize.X>=530
 		if m.confirming then
-			local question=FieldPrint.text(body,"ConfirmationTitle",m.tx("ui.death.start.a.new.run"),UDim2.new(1,0,0,31),UDim2.fromOffset(0,0),20,FieldPrint.brass)
-			question.Font,question.LayoutOrder=Enum.Font.GothamBold,2
-			fitText(question)
-			local danger=FieldPrint.text(body,"ResetConsequences",m.tx("ui.death.resetConsequences"),UDim2.new(1,0,0,48),UDim2.fromOffset(0,0),16,FieldPrint.paper)
-			fitText(danger)
-			danger.LayoutOrder=3
-			local actions=FieldPrint.block(body,"ConfirmRecovery",UDim2.new(1,0,0,53),UDim2.fromOffset(0,0),FieldPrint.ink)
-			actions.LayoutOrder=4
-			FieldPrint.button(actions,"CancelNewRun",m.tx("ui.action.cancel"),UDim2.new(.48,-3,1,0),UDim2.fromOffset(0,0),FieldPrint.steel,FieldPrint.white,m.cancel)
-			FieldPrint.button(actions,"NewRun",m.tx("ui.death.confirm.free.reset"),UDim2.new(.52,-3,1,0),UDim2.new(.48,3,0,0),FieldPrint.rust,FieldPrint.white,m.reset)
+			local form=column(route,"ConfirmRecovery",UDim2.new(1,0,0,0),UDim2.fromOffset(0,0),FieldPrint.ink,1)
+			FieldPrint.line(form,FieldPrint.rust,1)
+			copy(form,"ConfirmationTitle",m.tx("ui.death.start.a.new.run"),22,FieldPrint.brass,1).Font=Enum.Font.GothamBold
+			copy(form,"ResetConsequences",m.tx("ui.death.resetConsequences"),15,FieldPrint.paper,2)
+			local h=if split then 49 else 104
+			local actions=FieldPrint.block(form,"ResetActions",UDim2.new(1,0,0,h),UDim2.fromOffset(0,0),FieldPrint.ink)
+			actions.LayoutOrder=3
+			local width=if split then UDim2.new(.5,-4,0,49) else UDim2.new(1,0,0,49)
+			FieldPrint.button(actions,"CancelNewRun",m.tx("ui.action.cancel"),width,UDim2.fromOffset(0,0),FieldPrint.steel,FieldPrint.white,m.cancel)
+			FieldPrint.button(actions,"NewRun",m.tx("ui.death.confirm.free.reset"),width,if split then UDim2.new(.5,4,0,0) else UDim2.fromOffset(0,55),FieldPrint.rust,FieldPrint.white,m.reset)
 			return
 		end
-		local pass=FieldPrint.block(body,"ReviveTicket",UDim2.new(1,0,0,0),UDim2.fromOffset(0,0),FieldPrint.steel)
-		pass.LayoutOrder,pass.AutomaticSize=3,Enum.AutomaticSize.Y
-		local pad=Instance.new("UIPadding")
-		pad.PaddingLeft,pad.PaddingRight,pad.PaddingTop,pad.PaddingBottom=UDim.new(0,12),UDim.new(0,12),UDim.new(0,7),UDim.new(0,8)
-		pad.Parent=pass
-		FieldPrint.flow(pass,4)
-		local rights=FieldPrint.text(pass,"Rights",m.rights,UDim2.new(1,0,0,26),UDim2.fromOffset(0,0),17,if m.state=="CONFIRMED" then FieldPrint.white else FieldPrint.brass)
-		rights.Font,rights.LayoutOrder=Enum.Font.GothamBold,1
-		fitText(rights)
-		if m.note then
-			local note=FieldPrint.text(pass,"Terms",m.note,UDim2.new(1,0,0,22),UDim2.fromOffset(0,0),14,FieldPrint.paper)
-			fitText(note)
-			note.LayoutOrder=2
-		end
+		if not split then FieldPrint.flow(route,7) end
+		local size=if split then UDim2.new(.5,-4,0,0) else UDim2.new(1,0,0,0)
+		local pass=column(route,"ReviveTicket",size,UDim2.fromOffset(0,0),FieldPrint.ink,1)
+		FieldPrint.line(pass,if m.state=="CONFIRMED" then FieldPrint.steel else FieldPrint.brass,1)
+		local rightsColor=if m.revive then FieldPrint.mint elseif m.state=="CONFIRMED" then FieldPrint.paper else FieldPrint.brass
+		copy(pass,"Rights",m.rights,16,rightsColor,1).Font=Enum.Font.GothamBold
+		if m.note then copy(pass,"Terms",m.note,14,FieldPrint.paper,2) end
 		if m.revive and m.reviveText then
-			local use=FieldPrint.button(pass,"Revive",m.reviveText,UDim2.new(1,0,0,44),UDim2.fromOffset(0,0),FieldPrint.mint,FieldPrint.ink,m.revive)
+			local use=FieldPrint.button(pass,"Revive",m.reviveText,UDim2.new(1,0,0,49),UDim2.fromOffset(0,0),FieldPrint.mint,FieldPrint.ink,m.revive)
 			use.LayoutOrder=3
 		end
-		strip("ResetMeaning",m.tx("ui.death.resetConsequences"),FieldPrint.paper,4)
-		local reset=FieldPrint.button(body,"NewRun",m.tx("ui.death.free.new.game"),UDim2.new(1,0,0,47),UDim2.fromOffset(0,0),FieldPrint.ink,FieldPrint.white,m.reset)
-		reset.LayoutOrder=5
+		local reset=column(route,"RestartSlip",size,if split then UDim2.new(.5,4,0,0) else UDim2.fromOffset(0,0),Color3.fromRGB(58,49,41),2)
 		FieldPrint.line(reset,FieldPrint.rust,1)
+		copy(reset,"ResetMeaning",m.tx("ui.death.resetConsequences"),15,FieldPrint.paper,1)
+		local begin=FieldPrint.button(reset,"NewRun",m.tx("ui.death.free.new.game"),UDim2.new(1,0,0,49),UDim2.fromOffset(0,0),FieldPrint.paper,FieldPrint.ink,m.reset)
+		begin.LayoutOrder=2
 	end
 	return table.freeze({draw=draw})
 end)()
 local recipeScroll = { x=0, y=0, detail=0 }
-local jobReceipts: {[string]: {id: string, seconds: number}} = {}
+local jobReceipts: {[string]: {id: string, seconds: number?, repairId: string?}} = {}
 local selectedRecipe: string? = nil
 local recipeCategory, recipeSheet = 1, 1
 local categories = {"ui.common.all", "ui.common.weapons.ammo", "ui.common.tools", "ui.common.equipment", "ui.common.consumables", "ui.common.construction", "ui.common.robots", "ui.common.components"}
@@ -2443,8 +3591,9 @@ local function recipePage(data: View, redraw: () -> (), inset: number)
 		if recipeCategory == 1 or (categoryByPrefix[prefix] or 8) == recipeCategory then table.insert(visible, entry) end
 	end
 	local compact = list.AbsoluteSize.Y<380 or list.AbsoluteSize.X<630
-	local columns = if compact then 3 else 4
-	local perSheet = columns * (if compact then 2 else 3)
+	local gridWidth = list.AbsoluteSize.X*(if compact then .40 else .44) - (if compact then 62 else 72)
+	local columns = math.clamp(math.floor(gridWidth/52),1,if compact then 3 else 4)
+	local perSheet = columns * math.clamp(math.floor((list.AbsoluteSize.Y-inset-78)/49),1,if compact then 2 else 3)
 	local pages = math.max(1, math.ceil(#visible/perSheet))
 	recipeSheet = math.clamp(recipeSheet,1,pages)
 	local choices: {RecipeInfo} = {}
@@ -2458,9 +3607,9 @@ local function recipePage(data: View, redraw: () -> (), inset: number)
 	local reason: string? = nil
 	if current and current.canStart==false then
 		reason=tx(if current.reason and Localization.has("error."..current.reason) then "error."..current.reason else "error.INVALID_STATE")
-	elseif current and instant[current.id] then
+	elseif current and (instant[current.id] or (station and actions[current.id] and not placements[current.id])) then
 		for _,cost in current.ingredients or {} do
-			if cost.bag<cost.required then reason=tx("error.INSUFFICIENT_ITEMS") break end
+			if EquipmentSheetModel.stock(cost,instant[current.id]==true)=="SHORT" then reason=tx("error.INSUFFICIENT_ITEMS") break end
 		end
 	end
 	local job = nil
@@ -2479,15 +3628,34 @@ local function recipePage(data: View, redraw: () -> (), inset: number)
 				claimText=tx("ui.crafting.claimResult",{accepted=claimed.accepted,remaining=claimed.remaining})
 			end
 		end
+		-- A repair target is known only for an acknowledged job in this session.
+		local repairId=if receipt and receipt.id==id then receipt.repairId else nil
+		if repairId and not selectedRecipe then current,reason=nil,nil end
 		job={
-			receipt=claimText,partial=partial,
+			repairId=repairId,receipt=claimText,partial=partial,
 			status=progress.status,remainingSeconds=progress.remainingSeconds,
 			totalSeconds=if receipt and receipt.id==id then receipt.seconds else nil,
 			claim=if station.ready==true then function() requests.send("Craft.Claim",{stationId=station.id,jobId=id}) end else nil,
 		}
 	end
+	-- A bench can offer execution separately from reporting a stock shortfall. A missing
+	-- reading never turns into an affirmative mark; all executions still go to the server.
+	local offerState: {[string]: string}={}
+	for _,entry in choices do
+		if entry.canStart==false then
+			offerState[entry.id]=if entry.reason=="INSUFFICIENT_ITEMS" then "SHORT" else "UNAVAILABLE"
+		elseif not actions[entry.id] then
+			offerState[entry.id]="UNAVAILABLE"
+		elseif entry.canStart==true then
+			offerState[entry.id]="AVAILABLE"
+		else
+			for _,cost in entry.ingredients or {} do
+				if EquipmentSheetModel.stock(cost,instant[entry.id]==true)=="SHORT" then offerState[entry.id]="SHORT" break end
+			end
+		end
+	end
 	Fabrication.draw(list,{
-		categories=categories, category=recipeCategory, choices=choices, current=current, page=recipeSheet, pages=pages, columns=columns,
+		offerState=offerState,categories=categories, category=recipeCategory, choices=choices, current=current, page=recipeSheet, pages=pages, columns=columns,
 		selectCategory=function(index) recipeCategory,recipeSheet,selectedRecipe=index,1,nil recipeScroll.y,recipeScroll.detail=0,0 redraw() end,
 		selectRecipe=function(id) selectedRecipe=id recipeScroll.detail=0 redraw() end,
 		turn=function(step) recipeSheet+=step selectedRecipe=nil recipeScroll.y,recipeScroll.detail=0,0 redraw() end,
@@ -2510,7 +3678,7 @@ local function renderPanel()
 	end
 	if page == "Menu" then
 		stack.Parent = nil
-		menuGrid.CellSize = if list.AbsoluteSize.X >= 840 then UDim2.new(1/3,-7,0,68) elseif list.AbsoluteSize.X >= 380 then UDim2.new(.5,-7,0,60) else UDim2.new(1,-8,0,54)
+		menuGrid.CellSize = if list.AbsoluteSize.X >= 840 then UDim2.new(1/3,-7,0,68) elseif list.AbsoluteSize.X >= 380 then UDim2.new(.5,-7,0,if list.AbsoluteSize.Y<270 then 55 else 60) else UDim2.new(1,-8,0,54)
 		menuGrid.Parent = list
 	else
 		menuGrid.Parent = nil
@@ -2521,26 +3689,38 @@ local function renderPanel()
 	gui.DisplayOrder = if page and touchGui and touchGui:IsA("ScreenGui") then touchGui.DisplayOrder + 1 else 0
 	panel.Visible = page ~= nil
 	recoveryShade.Visible = page=="Death"
+	status.Visible,clock.Visible,bar.Visible=page==nil,page==nil,page==nil
+	if page then
+		action.Visible,interact.Visible,reload.Visible=false,false,false
+	end
+	panel.AnchorPoint=if page=="Death" then Vector2.new(.5,1) else Vector2.new(.5,.5)
+	panel.Position=if page=="Death" then UDim2.new(.5,0,1,-8) else UDim2.fromScale(.5,.5)
 	if page~="Death" then bounds.MaxSize=Vector2.new(880,640) end
-    local case = panel:FindFirstChild("FieldCase")
-    if case and case:IsA("ImageLabel") then
-        case.Visible = page == "Bag" or page == "Recipes" or (page == "Facilities" and workshopFilter == "Craft")
-        panel.BackgroundTransparency = if case.Visible then .3 else 0
-    end
+	local panelKind = if page == "Bag" or page == "Death" then page
+		elseif page == "Recipes" then "Craft"
+		elseif page == "Facilities" then workshopFilter
+		else nil
+	local face = ({Loot="Bag", Map="All", Settings="Power", Menu="All", Shop="Bag",
+		Records="All", Milestones="All", Collect="Robot", Destination="Bag"})[page or ""]
+	FieldShell.update(panelKind or face or (if page=="Facilities" then workshopFilter else nil))
 	close.Visible = page ~= "Death"
 	back.Visible = page ~= "Death" and page ~= "Menu"
 	toolbar.Visible = page == nil
 	if not page then
+		showHud()
 		return
 	end
 	local data = projection
 	local sheetName = ({
-		Bag = tx("ui.common.inventory"),
+		Bag = tx("ui.inventory.title"),
 		Loot = tx("ui.common.loot.salvage"),
 		Facilities = tx("ui.common.workshop"),
 		Death = tx("ui.death.run.recovery"), Menu = tx("ui.common.menu"), Map = tx("ui.common.district.map"), Records = tx("ui.common.run.records"),
 		Milestones = tx("ui.common.milestones"), Shop = tx("ui.common.store.wardrobe"), Settings = tx("ui.settings.title"), Collect = tx("ui.common.collection.route"), Destination = tx("ui.settings.storagePicker"), Recipes = tx("ui.common.recipe.book"),
 	})[page]
+	if panelKind=="Craft" then sheetName=tx("ui.crafting.title")
+	elseif panelKind=="Robot" then sheetName=tx("ui.common.robots")
+	elseif panelKind=="Power" then sheetName=tx("ui.common.facilities.power") end
 	title.Text = if preview then tx("ui.common.target.sim", {target=sheetName}) else sheetName
 	if page == "Death" then
 		local current = ClientState.read()
@@ -2608,7 +3788,8 @@ local function renderPanel()
 		end
 		RecoverySheet.draw(list,{
 			day=tx("ui.hud.day.value",{value=current.fullSnapshot.day}),
-			survivalTime=tx("ui.common.survival").."  ·  "..tx("ui.craft.value.s",{value=math.floor(current.fullSnapshot.activeTimeMs/1000)}),
+			survivalTime=tx("ui.common.survival").."  ·  "..string.format("%02d:%02d:%02d",
+				math.floor(current.fullSnapshot.activeTimeMs/3600000),math.floor(current.fullSnapshot.activeTimeMs/60000)%60,math.floor(current.fullSnapshot.activeTimeMs/1000)%60),
 			state=status, rights=rightText, note=note, pending=recovery.pending, failed=recovery.failed,
 			confirming=confirmReset, revive=revive, reviveText=reviveText, tx=tx,
 			reset=function()
@@ -2650,7 +3831,6 @@ local function renderPanel()
 		FieldSheets.arrange(list)
 	elseif page == "Loot" then
 		lootPage(data, renderPanel)
-		FieldSheets.arrange(list)
 	elseif page == "Facilities" then
 		local station, robot = data.station, data.robot
 		local filters = {"All", "Craft", "Build", "Power", "Robot"}
@@ -2660,24 +3840,68 @@ local function renderPanel()
 		for i, key in filters do
 			local control = button(tabs, key, tx(labels[key]), UDim2.new(.2,-3,1,0), UDim2.fromScale((i-1)*.2,0))
 			control.TextSize = 13
-			if workshopFilter=="Craft" then
-				local symbols={All="BAG-01",Craft="FAC-01",Build="TOOL-07",Power="FAC-17",Robot="BOT-01"}
-				if artIn(control,symbols[key],UDim2.fromOffset(34,34),UDim2.fromOffset(4,6)) then
-					control.TextTransparency=1
-					local text=label(control,"Caption",tx(labels[key]),UDim2.new(1,-41,1,-2),UDim2.fromOffset(39,1))
-					text.TextWrapped,text.TextSize=true,13
-					text.TextColor3=if key=="Craft" then palette.ink else palette.paper
-				end
+			if panelKind then
+				FieldShell.section(control,key,workshopFilter==key)
+			elseif workshopFilter == key then
+				control.BackgroundColor3,control.TextColor3 = palette.green,palette.ink
 			end
-			if workshopFilter == key then control.BackgroundColor3, control.TextColor3 = palette.green, palette.ink end
-			control.Activated:Connect(function() workshopFilter = key list.CanvasPosition = Vector2.zero renderPanel() end)
+			control.Activated:Connect(function() workshopFilter = key workSelection.service=false workSelection.cancelJob="" list.CanvasPosition = Vector2.zero renderPanel() end)
 		end
 		local all = workshopFilter == "All"
 		local craft, buildTab, power, robotTab = all or workshopFilter == "Craft", all or workshopFilter == "Build", all or workshopFilter == "Power", all or workshopFilter == "Robot"
-		if craft then recipePage(data, renderPanel, 53) end
+		if craft then
+			selectContext(data)
+			local canReview=station and station.jobId and station.ready==false
+			local canRepair=station and not station.jobId and station.repairItems and #station.repairItems>0
+			local needsClaim=station and station.jobId and station.ready and (not data.jobProgress or data.jobProgress.jobId~=station.jobId or data.jobProgress.stationId~=station.id)
+			if not (canReview or canRepair) then workSelection.service=false end
+			if not all and station and workSelection.service and ((canReview and workSelection.cancelJob==station.jobId) or (canRepair and workSelection.cancelJob=="")) then
+				if not canReview then
+					row(tx("ui.common.crafting"),"ReturnBench",function()
+					workSelection.service=false
+					workSelection.cancelJob=""
+					list.CanvasPosition=Vector2.zero
+					renderPanel()
+				end)
+				end
+			else
+				recipePage(data, renderPanel, 53)
+				if not all and not preview and not needsClaim then
+					-- The main action and access to service stay above the bottom edge even on short screens.
+					local footer=list:FindFirstChild("WorkbenchControl",true)
+					if footer and footer:IsA("Frame") and (canReview or canRepair) then
+						for _,child in footer:GetChildren() do
+							if child:IsA("GuiObject") and child.Name~="Interlock" then
+								child.Size=UDim2.new(.61,child.Size.X.Offset-1,1,0)
+							end
+						end
+						local service=button(footer,"Service",tx(if canReview then "ui.common.cancel.job" else "ui.common.repair"),
+							UDim2.new(.39,-4,1,0),UDim2.new(.61,3,0,0))
+						Instrument.keycap(service,"workshop",false)
+						service.Activated:Connect(function()
+							workSelection.service=true
+							if station and canReview and station.jobId then workSelection.cancelJob=station.jobId end
+							list.CanvasPosition=Vector2.zero
+							renderPanel()
+						end)
+					end
+					return
+				end
+			end
+		end
 		if buildTab then heading("ui.common.construction") end
 		for _, build in if buildTab then data.builds or (if data.build then { data.build } else {}) else {} do
-			row(tx("ui.common.preview.target",{target=if build.contentId then contentName(build.contentId) else tr(build.name)}), "Preview", function()
+			local card=button(list,"Preview","",UDim2.new(1,-7,0,58),UDim2.fromOffset(0,0))
+			card.LayoutOrder=#list:GetChildren()-1
+			card.BackgroundColor3=FieldKit.rubber
+			local well=box(card,"Part",UDim2.fromOffset(50,50),UDim2.fromOffset(4,4))
+			FieldKit.socket(well,false)
+			if build.contentId then artIn(well,build.contentId,UDim2.fromOffset(46,46),UDim2.fromOffset(2,2)) end
+			local caption=label(card,"Plan",if build.contentId then contentName(build.contentId) else tr(build.name),UDim2.new(.66,-66,1,-6),UDim2.fromOffset(62,3))
+			caption.TextXAlignment,caption.TextWrapped=Enum.TextXAlignment.Left,true
+			local stamp=label(card,"PreviewLabel",tx("ui.common.preview"),UDim2.new(.34,-6,1,-10),UDim2.new(.66,0,0,5))
+			stamp.TextWrapped,stamp.TextColor3,stamp.BackgroundColor3,stamp.BackgroundTransparency=true,FieldKit.ink,FieldKit.brass,0
+			card.Activated:Connect(function()
 				clearPreview()
 				placement, rotation = build, 0
 				setPage(nil)
@@ -2687,7 +3911,7 @@ local function renderPanel()
 		if craft and not station then row(tx("ui.common.no.station.in.range"), nil, nil) end
 		if craft and station then
 			selectContext(data)
-			row(if station.definitionId then contentName(station.definitionId) else tr(station.name), nil, nil)
+			if all or preview then row(if station.definitionId then contentName(station.definitionId) else tr(station.name), nil, nil) end
 			if preview then
 				row(tx("ui.common.toggle.light"), "Light", function()
 					requests.send("Facility.SetLight", { facilityId = station.id, enabled = not station.light })
@@ -2703,22 +3927,35 @@ local function renderPanel()
 					end)
 				elseif station.ready == false then
 					if workSelection.cancelJob == jobId then
+						local refundsPanel = list
+						if not all and not preview then
+							refundsPanel=FieldPrint.scroll(list,"CancellationTerms",UDim2.new(1,-7,0,math.max(65,list.AbsoluteSize.Y-112)),UDim2.fromOffset(0,0))
+							refundsPanel.LayoutOrder=#list:GetChildren()
+							FieldPrint.flow(refundsPanel,4)
+						end
 						if progress and progress.cancelReturn then
 							local refunds = {}
 							for _, refund in progress.cancelReturn do
 								local destination = if refund.destination == "bag" then tx("ui.common.bag") else tx("ui.common.awaiting.server.details")
 								table.insert(refunds,{caption=contentName(refund.contentId),value=formatNumber(refund.quantity) .. "  →  " .. destination})
 							end
-							FieldSheets.manifest(list,tx("ui.craft.return.consumed.inputs"),refunds)
-							row(tx("ui.craft.returns.to.bag.cancellation.may.fail.if.full"), nil, nil)
+							FieldSheets.manifest(refundsPanel,tx("ui.craft.return.consumed.inputs"),refunds)
+							local warning=label(refundsPanel,"RefundHint",tx("ui.craft.returns.to.bag.cancellation.may.fail.if.full"),UDim2.new(1,-6,0,44),UDim2.fromOffset(0,0))
+							warning.TextWrapped,warning.AutomaticSize,warning.LayoutOrder=true,Enum.AutomaticSize.Y,#refundsPanel:GetChildren()
 						end
-						row(tx("ui.craft.confirm.cancel"),"CancelCraft",function()
+						local keys=box(list,"JobDecision",UDim2.new(1,-6,0,48),UDim2.fromOffset(0,0))
+						keys.LayoutOrder=#list:GetChildren()+1
+						local confirm=button(keys,"CancelCraft",tx("ui.craft.confirm.cancel"),UDim2.new(.6,-3,1,0),UDim2.fromOffset(0,0))
+						confirm.TextWrapped,confirm.BackgroundColor3=true,Color3.fromRGB(117,54,41)
+						confirm.Activated:Connect(function()
 							workSelection.cancelJob = ""
 							requests.send("Craft.Cancel",{stationId=station.id,jobId=jobId})
 							renderPanel()
 						end)
-						row(tx("ui.action.cancel"),"BackToJob",function()
-							workSelection.cancelJob = ""
+						local resume=button(keys,"BackToJob",tx("ui.action.cancel"),UDim2.new(.4,-3,1,0),UDim2.new(.6,3,0,0))
+						resume.TextWrapped=true
+						resume.Activated:Connect(function()
+							workSelection.cancelJob,workSelection.service = "",false
 							renderPanel()
 						end)
 					else
@@ -2730,24 +3967,50 @@ local function renderPanel()
 				end
 			else
 				for _, item in station.repairItems or {} do
-					itemCard(item)
-					row(tx("ui.common.repair.target",{target=itemTitle(item)}), "Repair", function()
-						requests.send("Craft.StartRepair", { stationId = station.id, itemId = item.id })
+					local repair=button(list,"Repair","",UDim2.new(1,-7,0,62),UDim2.fromOffset(0,0))
+					repair.LayoutOrder=#list:GetChildren()-1
+					repair.BackgroundColor3=FieldKit.rubber
+					local id=Projection.itemContentId(item)
+					if id then artIn(repair,id,UDim2.fromOffset(48,48),UDim2.fromOffset(5,5)) end
+					local caption=label(repair,"ServiceItem",itemTitle(item),UDim2.new(.65,-61,0,39),UDim2.fromOffset(60,1))
+					caption.TextXAlignment,caption.TextWrapped=Enum.TextXAlignment.Left,true
+					local cap=if data.durabilityCaps then data.durabilityCaps[item.id] else nil
+					local ratio=EquipmentSheetModel.ratio(item.durability,cap)
+					if ratio and item.durability and cap then
+						local readout=label(repair,"Condition",formatNumber(item.durability).." / "..formatNumber(cap),UDim2.fromOffset(96,18),UDim2.fromOffset(60,38))
+						readout.TextColor3,readout.TextSize,readout.TextXAlignment=FieldKit.mint,13,Enum.TextXAlignment.Left
+						local track=box(repair,"Track",UDim2.new(.65,-160,0,4),UDim2.fromOffset(154,45))
+						box(track,"Remaining",UDim2.fromScale(ratio,1),UDim2.fromOffset(0,0)).BackgroundColor3=FieldKit.mint
+					end
+					local pressLabel=label(repair,"ServiceAction",tx("ui.common.repair"),UDim2.new(.34,-4,1,-10),UDim2.new(.66,0,0,5))
+					pressLabel.BackgroundColor3,pressLabel.BackgroundTransparency,pressLabel.TextColor3,pressLabel.TextWrapped=FieldKit.brass,0,FieldKit.ink,true
+					repair.Activated:Connect(function()
+						requests.send("Craft.StartRepair", { stationId = station.id, itemId = item.id },function(reply)
+							if not id or not reply or not reply.ok or not reply.result or not reply.result.jobId then return end
+							jobReceipts[station.id]={id=reply.result.jobId,repairId=id}
+							if page=="Facilities" and workSelection.service and projection and projection.station and projection.station.id==station.id then
+								selectedRecipe=nil
+								recipeScroll.detail=0
+								if next(panelPointers) then deferredPage=page else renderPanel() end
+							end
+						end)
 					end)
 				end
 			end
 		end
 		local storage = data.storage
 		if power then
-			heading("ui.common.facilities.power")
+			if all then heading("ui.common.facilities.power") end
 			powerReadings(data)
 		end
-		if power and storage then
+		if power and storage and #storage.items > 0 then
+			heading("ui.common.storage")
+			local withdraw = switchKeys("StoredGoods",3)
 			for _, item in storage.items do
-				row(tx("ui.common.withdraw.target", {target=(if item.contentId then contentName(item.contentId) else tr(item.name)) .. " ×" .. Localization.number(item.quantity,locale)}), "Withdraw", function()
+				withdraw(tx("ui.common.withdraw.target", {target=(if item.contentId then contentName(item.contentId) else tr(item.name)) .. " ×" .. Localization.number(item.quantity,locale)}), "Withdraw", function()
 					requests.send("Inventory.Move", { fromContainerId = storage.id, toContainerId = "bag",
 						itemId = item.id, quantity = item.quantity })
-				end)
+				end,"claim")
 			end
 		end
 		local facility = data.facility
@@ -2757,101 +4020,74 @@ local function renderPanel()
 			if facility.battery ~= nil then table.insert(details, tx("ui.power.value.e", {value=facility.battery})) end
 			if facility.powered ~= nil then table.insert(details, tx(if facility.powered then "ui.power.powered" else "ui.power.no.power")) end
 			if facility.lightOn == false then table.insert(details, tx("ui.power.switch.off")) end
+			if facility.fuel ~= nil then table.insert(details,tx("ui.common.fuel") .. "  " .. formatNumber(facility.fuel)) end
 			local fid = facility.definitionId
-			instrument(fid, if fid then contentName(fid) else facility.id, table.concat(details, "   /   "))
+			instrument(list,fid,if fid then contentName(fid) else tx("ui.common.facilities.power"),details)
+			local toggle = switchKeys("FacilitySwitches",3)
 			if facility.lightOn ~= nil then
-				row(if facility.lightOn then tx("ui.common.switch.light.off") else tx("ui.common.switch.light.on"), "Light", function()
+				toggle(if facility.lightOn then tx("ui.common.switch.light.off") else tx("ui.common.switch.light.on"), "Light", function()
 					requests.send("Facility.SetLight", { facilityId = facility.id, enabled = not facility.lightOn })
-				end)
+				end,"use")
 			end
 			for _, id in facility.production or {} do
-				row(tx("ui.common.output.target", {target=contentName(id)}), "Production", function()
+				toggle(tx("ui.common.output.target", {target=contentName(id)}), "Production", function()
 					requests.send("Facility.SetProduction", { facilityId = facility.id, resourceContentId = id })
-				end)
+				end,"assign")
 			end
 			if facility.fuel ~= nil then
-				row(tx("ui.common.fuel") .. "   " .. Localization.number(facility.fuel,locale), nil, nil)
-				row(tx("ui.common.deposit.1.fuel"), "DepositFuel", function()
+				toggle(tx("ui.common.deposit.1.fuel"), "DepositFuel", function()
 					requests.send("Facility.TransferFuel", { facilityId = facility.id, direction = "DEPOSIT", quantity = 1 })
-				end)
+				end,"drop")
 			end
 		end
-		if robotTab then
+		if robotTab and not robot then
 			heading("ui.common.robots")
+			inactiveTerminal("ui.common.no.robot.in.range","explore")
 			row(tx("ui.common.collection.route") .. "   ›", "Collect", function() setPage("Collect") end)
-			if not robot then row(tx("ui.common.no.robot.in.range"), nil, nil) end
 		end
 		if robotTab and robot then
 			local robotName = robot.customName or (if robot.definitionId then contentName(robot.definitionId) else robot.name)
 			local modeLabel = if robot.mode == "HARVEST" and robot.targetId and robot.targetId:match("^FAC%-") then "COLLECT" else robot.mode
-			instrument(robot.definitionId, robotName, tx("status." .. robot.status) .. "  /  " .. tx("status." .. modeLabel), not all)
-			row("HP  " .. Localization.number(robot.hp,locale) .. "     ·     " .. tx("ui.power.value.e", {value=robot.energy}), nil, nil)
+			local readings = {tx("status." .. robot.status) .. "    /    " .. tx("status." .. modeLabel)}
 			local reason = robot.storageWaitReason
 			if robot.status == "WAIT_STORAGE" and reason and WorkshopTelemetry.waitKey[reason] then
-				row(tx(WorkshopTelemetry.waitKey[reason]), nil, nil)
+				table.insert(readings,tx(WorkshopTelemetry.waitKey[reason]))
 			end
 			local stage = robot.chargeStage
 			if stage and WorkshopTelemetry.stageKey[stage] then
-				row(tx(WorkshopTelemetry.stageKey[stage]) .. (if robot.chargeStationId then "   ·   " .. displaySerial(robot.chargeStationId) else ""), nil, nil)
 				local draw = ViewChanges.chargeReading(data)
-				row(tx("ui.power.actual.draw") .. "  " .. (if draw ~= nil then tx("ui.power.value.e", {value=draw})
-					else tx("ui.power.notMetered")), nil, nil)
+				table.insert(readings,tx(WorkshopTelemetry.stageKey[stage]) .. (if robot.chargeStationId then "   ·   " .. chargerName(data,robot.chargeStationId) else ""))
+				table.insert(readings,tx("ui.power.actual.draw") .. "  " .. (if draw ~= nil then tx("ui.power.value.e",{value=draw}) else tx("ui.power.notMetered")))
 			end
-			if robot.resourceId then row(tx("ui.common.work.resource") .. " · " .. contentName(robot.resourceId), nil, nil) end
-			if robot.targetId then row(tx("ui.common.work.target") .. " · " .. contentName(robot.targetId), nil, nil) end
-			if robot.storageId and data.collectOptions then
-				for _, destination in data.collectOptions.storages do
-					if destination.id == robot.storageId then row(tx("ui.robot.storage") .. " · " .. storageLabel(destination), nil, nil) end
-				end
-			end
-			if robot.cargo then
-				local manifest = {}
-				for _, carriedItem in robot.cargo do
-					table.insert(manifest, (if carriedItem.contentId then contentName(carriedItem.contentId) else tr(carriedItem.name)) .. " ×" .. Localization.number(carriedItem.quantity,locale))
-				end
-				row(tx("ui.common.cargo") .. " · " .. (if #manifest > 0 then table.concat(manifest, ", ") else "—"), nil, nil)
-			end
-			if (robot.definitionId == "BOT-01" or robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05") and storage then
-				for _, id in {"MAT-01", "MAT-02", "MAT-03", "MAT-04"} do
-					row(tx("ui.common.harvest.deliver.target", {target=contentName(id)}), "RobotConfigure", function()
-						requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST",
-							resourceId = id, storageId = storage.id })
-					end)
-				end
-			end
-			if robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05" then
-				for _, region in {"A","B"} do
-					row(tx("ui.common.breach.district.region", {region=region}),"RobotConfigure",function()
-						requests.send("Robot.Configure",{robotId=robot.id,mode="EXPLORE",targetId=region})
-					end)
-				end
-			elseif robot.definitionId == "BOT-03" or robot.definitionId == "BOT-04" or robot.definitionId == "BOT-06" then
-				local mode = if robot.mode == "FOLLOW" then "DEFEND" else "FOLLOW"
-				row(if mode == "FOLLOW" then tx("status.FOLLOW") else tx("status.DEFEND"), "RobotConfigure", function()
-					requests.send("Robot.Configure", { robotId = robot.id, mode = mode })
-				end)
-			elseif preview then
-				row(tx("ui.common.change.task"), "RobotConfigure", function()
-					requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST_CARRY" })
-				end)
-			end
+			local bridge=FieldSwitchboard.rack(list,"RobotBridge",230,2)
+			local identity=instrument(list,robot.definitionId,robotName,readings,not all)
+			bridge(identity)
+			local gauges=box(list,"ServiceRegisters",UDim2.fromOffset(230,62),UDim2.fromOffset(0,0))
+			gauges.AutomaticSize=Enum.AutomaticSize.Y
+			FieldSwitchboard.finish(gauges)
+			FieldSwitchboard.counter(gauges,tx("ui.common.hp"),formatNumber(robot.hp),UDim2.fromOffset(4,4),UDim2.new(.5,-6,0,50),palette.paper)
+			FieldSwitchboard.counter(gauges,tx("ui.robot.energy"),tx("ui.power.value.e",{value=robot.energy}),UDim2.new(.5,2,0,4),UDim2.new(.5,-6,0,50),
+				if robot.energy<=0 then palette.red else palette.green)
+			if robot.enabled~=nil then FieldSwitchboard.lamp(identity,"DriveEnable",if robot.enabled then palette.green else palette.muted) end
+			bridge(gauges)
+			local operate = switchKeys("RobotOperationSwitches",4)
 			local running = robot.enabled == true
-			row(if running then tx("ui.common.stop.robot") else tx("ui.common.start.robot"), "RobotToggle", function()
+			operate(if running then tx("ui.common.stop.robot") else tx("ui.common.start.robot"), "RobotToggle", function()
 				requests.send(if running then "Robot.Stop" else "Robot.Start", { robotId = robot.id })
-			end)
+			end,if running then "stop" else "run",true)
 			if not preview then
 				local receipt = recallReceipt
 				if receipt and receipt.robotId == robot.id and receipt.nonce == data.sessionNonce and receipt.runId == data.runId then
-					row(tx("ui.robot.cancel.recall"), "CancelRecall", function()
+					operate(tx("ui.robot.cancel.recall"), "CancelRecall", function()
 						requests.send("Robot.CancelRecall", {actionToken=receipt.token}, function(reply)
 							if reply and (reply.ok or reply.code == "INVALID_TARGET") and recallReceipt == receipt then
 								recallReceipt = nil
 								if page == "Facilities" then renderPanel() end
 							end
 						end)
-					end)
+					end,"cancel")
 				else
-					row(tx("ui.robot.recall"), "RobotRecall", function()
+					operate(tx("ui.robot.recall"), "RobotRecall", function()
 						requests.send("Robot.BeginRecall", {robotId=robot.id}, function(reply)
 							local token = if reply and reply.ok and reply.result then reply.result.actionToken else nil
 							if token then
@@ -2859,13 +4095,68 @@ local function renderPanel()
 								if page == "Facilities" then renderPanel() end
 							end
 						end)
+					end,"recall")
+				end
+				operate(tx("ui.common.request.charge"), "RobotCharge", function()
+					requests.send("Robot.RequestCharge", { robotId = robot.id })
+				end,"plug")
+				operate(tx("ui.common.take.cargo"), "RobotCargo", function()
+					requests.send("Robot.TakeCargo", { robotId = robot.id })
+				end,"claim")
+			end
+			local route = FieldSwitchboard.rack(list,"WorkRoute",166,3)
+			local function point(key: string, definitionId: string?, value: string)
+				route(instrument(list,definitionId,tx(key),{value}))
+			end
+			if robot.targetId then
+				if robot.targetId == "A" or robot.targetId == "B" then
+					point("ui.common.work.target",nil,tx("ui.robot.barrier",{region=robot.targetId}))
+				else
+					point("ui.common.work.target",robot.targetId,publicContentName(robot.targetId,nil))
+				end
+			end
+			if robot.resourceId then point("ui.common.work.resource",robot.resourceId,contentName(robot.resourceId)) end
+			if robot.storageId then
+				local name, definitionId = tx("ui.common.awaiting.server.details"), nil :: string?
+				if data.collectOptions then
+					for _, destination in data.collectOptions.storages do
+						if destination.id == robot.storageId then name,definitionId=storageLabel(destination,data.collectOptions.storages),destination.definitionId break end
+					end
+				end
+				point("ui.robot.storage",definitionId,name)
+			end
+			if robot.cargo then
+				local manifest = {}
+				for _, carriedItem in robot.cargo do
+					table.insert(manifest, (if carriedItem.contentId then contentName(carriedItem.contentId) else tr(carriedItem.name)) .. " ×" .. Localization.number(carriedItem.quantity,locale))
+				end
+				local cargo = FieldSwitchboard.readout(list,"CargoManifest",palette.ink,12)
+				FieldSwitchboard.line(cargo,tx("ui.common.cargo") .. "    " .. (if #manifest>0 then table.concat(manifest,"   ·   ") else "—"),14,palette.paper)
+			end
+			local configure = switchKeys("WorkOrders",3)
+			configure(tx("ui.common.collection.route"),"Collect",function() setPage("Collect") end,"assign")
+			if (robot.definitionId == "BOT-01" or robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05") and storage then
+				for _, id in {"MAT-01", "MAT-02", "MAT-03", "MAT-04"} do
+					configure(tx("ui.common.harvest.deliver.target", {target=contentName(id)}), "RobotConfigure", function()
+						requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST",
+							resourceId = id, storageId = storage.id })
+					end,id)
+				end
+			end
+			if robot.definitionId == "BOT-02" or robot.definitionId == "BOT-05" then
+				for _, region in {"A","B"} do
+					configure(tx("ui.common.breach.district.region", {region=region}),"RobotConfigure",function()
+						requests.send("Robot.Configure",{robotId=robot.id,mode="EXPLORE",targetId=region})
 					end)
 				end
-				row(tx("ui.common.request.charge"), "RobotCharge", function()
-					requests.send("Robot.RequestCharge", { robotId = robot.id })
+			elseif robot.definitionId == "BOT-03" or robot.definitionId == "BOT-04" or robot.definitionId == "BOT-06" then
+				local mode = if robot.mode == "FOLLOW" then "DEFEND" else "FOLLOW"
+				configure(if mode == "FOLLOW" then tx("status.FOLLOW") else tx("status.DEFEND"), "RobotConfigure", function()
+					requests.send("Robot.Configure", { robotId = robot.id, mode = mode })
 				end)
-				row(tx("ui.common.take.cargo"), "RobotCargo", function()
-					requests.send("Robot.TakeCargo", { robotId = robot.id })
+			elseif preview then
+				configure(tx("ui.common.change.task"), "RobotConfigure", function()
+					requests.send("Robot.Configure", { robotId = robot.id, mode = "HARVEST_CARRY" })
 				end)
 			end
 		end
@@ -2873,14 +4164,30 @@ local function renderPanel()
 	end
 end
 
+do
+	local function recoveryWidthClass(): number
+		local width=list.AbsoluteSize.X
+		return if width<405 then 1 elseif width<530 then 2 else 3
+	end
+	local previous=recoveryWidthClass()
+	list:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local current=recoveryWidthClass()
+		if current==previous then return end
+		previous=current
+		if page=="Death" then
+			if next(panelPointers) then deferredPage=page else task.defer(function() if page=="Death" then renderPanel() end end) end
+		end
+	end)
+end
+
 stack:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	if page=="Death" and stack.AbsoluteContentSize.Y>0 then
-		bounds.MaxSize=Vector2.new(780,math.clamp(math.ceil(stack.AbsoluteContentSize.Y)+73,224,560))
+		bounds.MaxSize=Vector2.new(818,math.clamp(math.ceil(stack.AbsoluteContentSize.Y)+72,182,600))
 	end
 end)
 setPage = function(nextPage)
 	if nextPage == "Bag" or page == "Bag" then workSelection.inspecting = false end
-	workSelection.cancelJob = ""
+	workSelection.cancelJob,workSelection.service = "",false
 	stopHold()
 	page, confirmReset = nextPage, false
 	list.CanvasPosition = Vector2.zero
@@ -2915,10 +4222,40 @@ local placementCard = label(gui, "BuildReadout", "", UDim2.new(.33,0,0,58), UDim
 placementCard.AnchorPoint, placementCard.Visible = Vector2.new(.5,0), false
 placementCard.TextWrapped, placementCard.BackgroundTransparency = true, .08
 placementCard.BackgroundColor3 = palette.ink
+placementCard.TextScaled=true
+do
+	local limit=Instance.new("UITextSizeConstraint")
+	limit.MinTextSize,limit.MaxTextSize,limit.Parent=12,17,placementCard
+	Instrument.edge(placementCard,palette.amber,.15)
+end
 local rotate = button(gui, "Rotate", tx("ui.common.rotate"), UDim2.fromOffset(86, 46), UDim2.new(1, -14, 1, -171))
 local cancel = button(gui, "CancelBuild", tx("ui.common.cancel"), UDim2.fromOffset(86, 46), UDim2.new(1, -14, 1, -222))
 rotate.AnchorPoint, cancel.AnchorPoint = Vector2.new(1, 1), Vector2.new(1, 1)
 rotate.Visible, cancel.Visible = false, false
+do
+	local function placeRail()
+		local tight=gui.AbsoluteSize.Y<440
+		local side=gui.AbsoluteSize.X>=660
+		local offset=if side then -12 else 0
+		local anchor=if side then 1 else .5
+		local top=if side then 7 elseif tight then 60 else 76
+		placementCard.AnchorPoint=Vector2.new(anchor,0)
+		placementCard.Position=UDim2.new(anchor,offset,0,top)
+		placementCard.Size=UDim2.fromOffset(218,50)
+		for i,key in {rotate,cancel} do
+			key.AnchorPoint=Vector2.new(anchor,0)
+			key.Position=UDim2.new(anchor,offset+(if i==1 then -112 else 0)+(if side then 0 else 56),0,top+54)
+			key.Size=UDim2.fromOffset(106,44)
+			key.TextWrapped,key.TextScaled=true,true
+		end
+	end
+	for _,key in {rotate,cancel} do
+		local cap=Instance.new("UITextSizeConstraint")
+		cap.MinTextSize,cap.MaxTextSize,cap.Parent=12,16,key
+	end
+	placeRail()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeRail)
+end
 local function rotatePreview()
 	rotation = (rotation + 90) % 360
 end
@@ -2939,7 +4276,40 @@ LocalizationService:GetPropertyChangedSignal("RobloxLocaleId"):Connect(function(
 	if playerGui:GetAttribute("Content05Language") == "auto" then refreshLanguage() end
 end)
 
-type Interaction = { kind: "LOOT" | "HARVEST" | "EXPLORE" | "DROP" | "REPAIR", id: string }
+type Interaction = { kind: "LOOT" | "HARVEST" | "EXPLORE" | "DROP" | "REPAIR", id: string, at: Vector3 }
+local function targetCallout()
+	local pin=box(gui,"ContextPin",UDim2.fromOffset(9,9),UDim2.fromOffset(0,0))
+	pin.Visible,pin.AnchorPoint=false,Vector2.new(.5,.5)
+	round(pin,5)
+	Instrument.edge(pin,palette.green,0)
+	local leader=box(pin,"Leader",UDim2.fromOffset(14,1),UDim2.fromOffset(8,1))
+	leader.Rotation,leader.BackgroundColor3=-25,palette.green
+	local caption=label(pin,"ContextName","",UDim2.fromOffset(128,32),UDim2.fromOffset(20,-19))
+	caption.TextWrapped,caption.TextColor3,caption.TextSize=true,palette.paper,13
+	caption.BackgroundColor3,caption.BackgroundTransparency=palette.ink,.02
+	caption.TextScaled=true
+	local font=Instance.new("UITextSizeConstraint")
+	font.MinTextSize,font.MaxTextSize,font.Parent=12,15,caption
+	Instrument.edge(caption,palette.green,.28)
+	round(caption,13)
+	return function(target: Interaction?, text: string): boolean
+		local camera=Workspace.CurrentCamera
+		if not target or not camera or page then pin.Visible=false return false end
+		local pos,onScreen=camera:WorldToScreenPoint(target.at+Vector3.new(0,1,0))
+		local x,y=pos.X-gui.AbsolutePosition.X,pos.Y-gui.AbsolutePosition.Y
+		local left=x>gui.AbsoluteSize.X-174
+		local usable=onScreen and x>6 and y>63 and x<gui.AbsoluteSize.X-8 and y<gui.AbsoluteSize.Y-92
+		if usable then
+			caption.Position=UDim2.fromOffset(if left then -139 else 20,-19)
+			leader.Position=UDim2.fromOffset(if left then -13 else 8,1)
+			leader.Rotation=if left then 25 else -25
+		end
+		pin.Visible=usable
+		if usable then pin.Position,caption.Text=UDim2.fromOffset(x,y),text end
+		return usable
+	end
+end
+local markTarget=targetCallout()
 type Anchor = Model | BasePart
 local indexedMap: Model? = nil
 local indexedEntities: Instance? = nil
@@ -3026,7 +4396,7 @@ local function nearby(root: BasePart): Interaction?
 		distance = planar
 		local nodeLoot = node and projection and projection.loot and projection.loot.siteId == node
 		best = { kind = if loot then "LOOT" elseif nodeLoot or drop then "DROP" elseif node then "HARVEST"
-			elseif facility or robotId then "REPAIR" else "EXPLORE", id = id }
+			elseif facility or robotId then "REPAIR" else "EXPLORE", id=id, at=origin+offset }
 	end
 	local cx, cz = math.floor(origin.X / 32), math.floor(origin.Z / 32)
 	for x = cx-1, cx+1 do
@@ -3205,6 +4575,21 @@ local function finishPanelGesture()
 			if deferredPage and deferredPage == page and next(panelPointers) == nil then renderPanel() end
 		end)
 	end
+end
+-- Some sheet layouts choose their column structure at creation time. Reflow the
+-- open sheet once the safe area settles, after an in-progress press completes.
+do
+	local pending: thread? = nil
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if pending then task.cancel(pending) pending = nil end
+		local current = page
+		if current ~= "Bag" and current ~= "Death" and current ~= "Recipes" and current ~= "Facilities" then return end
+		pending = task.delay(.12, function()
+			pending = nil
+			if current ~= page then return end
+			if next(panelPointers) then deferredPage = current else renderPanel() end
+		end)
+	end)
 end
 Input.InputEnded:Connect(function(input)
 	panelPointers[input] = nil
@@ -3392,6 +4777,9 @@ RunService.Heartbeat:Connect(function()
 		elseif nextInteraction.kind == "HARVEST" then tx("status.HARVEST")
 		elseif nextInteraction.kind == "REPAIR" then tx("ui.common.repair")
 		else tx("status.EXPLORE")
+	local worldLabel=markTarget(if not build and not useItem then nextInteraction else nil,contextual)
+	local keyLegend=interact:FindFirstChild("Legend") :: TextLabel
+	keyLegend.Visible=not worldLabel
 	local glyph=if build then "assign" elseif useItem then "use" elseif not nextInteraction then "attack"
 		elseif nextInteraction.kind=="LOOT" then "bag" elseif nextInteraction.kind=="DROP" then "claim"
 		elseif nextInteraction.kind=="HARVEST" then "harvest" elseif nextInteraction.kind=="REPAIR" then "craft" else "explore"
@@ -3401,6 +4789,7 @@ RunService.Heartbeat:Connect(function()
 		action.Text = contextual
 	else
 		action.Visible = page == nil and build == nil
+		toolbar.Visible = page==nil and build==nil
 		interact.Visible = page == nil and (build ~= nil or useItem ~= nil or nextInteraction ~= nil)
 		if build then
 			interact.Position=action.Position
