@@ -6,6 +6,8 @@ from difflib import unified_diff
 HERE=Path(__file__).resolve().parent
 REV='2cf70088e8e902bc999dcbb91f37871d927d9f8b'
 SOURCE='a227b3a2bc380a369a85d86800307a66fb45c3223f2bc4bc181fddb78e9c4121'
+EXPAND='a87f27ebf7222c0772bf527d462065e783f635dd0602474a1f2150affffc88da'
+UI_REV='cdf308596b73d95be1ef85516d4e49b97039c267'
 CLIENT='/StarterPlayer/StarterPlayerScripts/Client/'
 ART=CLIENT+'art/'
 REUSE=['ApprovedCatalog','PresentationHost','PilotBindings','DependencyGate','LazyImage','ImageFetch','NativeVisual']
@@ -92,10 +94,16 @@ def build(repo,local,out):
     if not __debug__: raise RuntimeError('Never skip validation')
     def git(path):
         return subprocess.check_output(['git','-C',repo,'show',REV+':tools/art_pilot_01/'+path])
-    assert sha(local.read_bytes())==SOURCE, 'requires frozen ART04 normal, not HERO or another revision'
+    digest=sha(local.read_bytes())
+    assert digest in (SOURCE,EXPAND), 'only frozen normal Places are supported'
     xml=ET.parse(local)
     old=sources(xml)
-    assert len(old)==95
+    assert len(old)==(97 if digest==EXPAND else 95)
+    if digest==EXPAND:
+        for stem in ['Bootstrap.client','interface/FieldFinish','interface/FieldSwitchboard']:
+            path='src/client/'+stem+'.luau'
+            pinned=subprocess.check_output(['git','-C',repo,'show',UI_REV+':'+path])
+            assert pinned == (repo/path).read_bytes() == old[CLIENT+stem.split('.')[0]].encode(), path
     refs=[i.get('referent') for _,i in nodes(xml)]
     index=dict(nodes(xml))
     manifest=json.loads(git('ledger/manifest.json'))
@@ -112,6 +120,8 @@ def build(repo,local,out):
     assert len(fit)==15
     layout={'fit':fit,'pivot':next(r['pivotStuds'] for r in manifest['units'] if r['key']=='district.S01.near.094')}
     src={k:git('candidate/'+k+'.luau').decode() for k in REUSE}
+    if digest==EXPAND:
+        src['ImageFetch']=(HERE.parent/'art_pilot_04'/'TypedFetch.luau').read_text()
     for f in sorted((HERE/'runtime').glob('*.luau')):
         assert f.stem not in src
         src[f.stem]=f.read_text()
@@ -155,10 +165,11 @@ def build(repo,local,out):
     assert ET.tostring(saved.getroot())==ET.tostring(ET.parse(local).getroot())
     for f in sorted(dest.glob('*.luau')):
         subprocess.run(['luau-compile','--null',f],check=True,stdout=subprocess.DEVNULL)
-    receipt={'revision':REV,'normal':SOURCE,'candidate':sha(file.read_bytes()),'originalScripts':len(old),
+    receipt={'revision':REV,'normal':digest,'candidate':sha(file.read_bytes()),'originalScripts':len(old),
         'sourceCount':len(actual),'linkedModules':len(src),'entryPoints':sorted(expected),'newOrModifiedCompiled':len(src)+4,
         'preservedOtherProperties':True,'serverChanges':0,'permanentIds':0,'active':False,
         'sources':{k:sha(v.encode()) for k,v in sorted(actual.items())}}
+    if digest==EXPAND: receipt['uiRevision']=UI_REV
     (out/'link.json').write_text(json.dumps(receipt,indent=2)+'\n')
     print({k:v for k,v in receipt.items() if k!='sources'})
 if __name__=='__main__':

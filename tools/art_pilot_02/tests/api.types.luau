@@ -12,13 +12,14 @@ type Instance={
     IsDescendantOf:(Instance,Instance)->boolean,Clone:(Instance)->Instance,Destroy:(Instance)->(),
     SetAttribute:(Instance,string,number|string|boolean|vector)->(),GetAttribute:(Instance,string)->unknown,
     ScaleTo:(Instance,number)->(),PivotTo:(Instance,CFrame)->(),RigType:string,
-    Image:string, ImageRectSize:vector, ImageRectOffset:vector,Destroying:{Once:(any,()->())->()},
+    Image:string, MeshId:string, ImageRectSize:vector, ImageRectOffset:vector,Destroying:{Once:(any,()->())->()},
 }
 type ImageLabel=Instance
 type SurfaceAppearance=Instance
 type Model=Instance
 type BasePart=Instance
-type Provider={PreloadAsync:(Provider,{string},(string,string)->())->()}
+type Provider={PreloadAsync:(Provider,{string}|{Instance},(string,string)->())->()}
+local Instance: {new: ("ImageLabel")->ImageLabel} = (nil :: any)
 type DataModel={CreatorId:number,CreatorType:{Name:string},GameId:number,PlaceId:number,
     GetService: ((DataModel,"ContentProvider")->Provider) & ((DataModel,"ReplicatedStorage")->Instance)}
 type Api={Content:{none:Content,fromUri:(string)->Content},game:DataModel,
