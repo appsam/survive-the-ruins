@@ -36,7 +36,7 @@ type LogisticsPorts = {
 local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?, logistics: LogisticsPorts?)
 	local time, serial = if restore then 900000 else 0, 0
 	local controls = {
-		player = point(0), storage = true, nodeVisible = true, barrierVisible = true,
+		obstacle = "", player = point(0), storage = true, nodeVisible = true, barrierVisible = true,
 		enemy = (nil :: Point?), wall = false, terrainVersion = 0, failPaths = false, deferPaths = false, longDelivery = false,
 		nodePoint = point(10), boxPoint = point(0), drop = (nil :: string?), jumpPaths = false, walkRequests = 0,
 	}
@@ -177,13 +177,16 @@ local function fixture(restore: Coordinator.WorldSnapshot?, walking: boolean?, l
 	}
 	local ports: Robot.Ports = {
 		newId = newId, player = function() return controls.player end, placeable = function() return true end,
-		traversable = function(_, from, to) return not wallBetween(from, to) end,
+		traversable = function(_, from, to)
+			return not wallBetween(from, to) and controls.obstacle ~= "blocked"
+				and (controls.obstacle == "" or to.x < 1.1)
+		end,
 		pathTerrainVersion = function() return controls.terrainVersion end,
 		requestWalkPath = if walking then function(context, id, from, to, validate)
 			controls.walkRequests += 1
 			return world.requestScopedPath(context, id, from, to, validate, "ROBOT_WALK")
 		end else nil,
-		visible = function(_, from, to) return not wallBetween(from, to) end,
+		visible = function(_, from, to) return not wallBetween(from, to) and (controls.obstacle ~= "occluded" or to.x < 4) end,
 		nodes = function(read, content)
 			if logistics then return logistics.sources(read, content, nil) end
 			if not controls.nodeVisible or content ~= "MAT-01" then return {} end
@@ -1499,5 +1502,30 @@ end
 
 robotRepairs()
 print("[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected")
+
+local function storageCorner()
+	-- Storage approach lies just outside reach. A full sweep hits the box corner.
+	for _, mode in { "corner", "blocked", "occluded" } do
+		local f = fixture()
+		f.controls.boxPoint = point(4.009)
+		f.controls.obstacle = mode
+		f.create("BOT-01", "carrier", point(0))
+		configureHarvest(f, "carrier")
+		local load: Inventory.Grant = { kind="GRANT", to="cargo:carrier", contentId="MAT-01", quantity=10 }
+		f.inventory({load})
+		for _ = 1, 5 do f.tick("carrier") end
+		local x = assert(f.read("carrier").position).x
+		if mode == "corner" then
+			assert(x > 0 and x < 1.1, "carrier stuck outside delivery reach")
+			assert(contents(f,"box")==10 and contents(f,"cargo:carrier")==0)
+			assert(f.energy("carrier") < 100*E and f.energy("carrier") > 100*E-800)
+		else
+			assert(x==0 and contents(f,"box")==0 and contents(f,"cargo:carrier")==10)
+			assert(f.energy("carrier")==100*E)
+		end
+	end
+	print("[ART-PRODUCT-01] Storage corner, blocked sweep, occlusion and energy passed")
+end
+storageCorner()
 
 return fixture

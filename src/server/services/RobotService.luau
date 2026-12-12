@@ -597,6 +597,21 @@ function Robot.new(world: World, ports: Ports)
 		robot.actionAt = nil
 	end
 
+	-- A full tick can hit the storage corner just outside handoff range.
+	-- Try only prefixes of the same step, with both the sweep and delivery LOS.
+	local function storageStop(from: Point, step: Point, goal: Point): Point?
+		for _, ratio in { 0.5, 0.25, 0.125 } do
+			local stop = {
+				x = from.x + (step.x - from.x) * ratio,
+				y = from.y + (step.y - from.y) * ratio,
+				z = from.z + (step.z - from.z) * ratio,
+			}
+			if pointDistance(stop, goal) <= WORK_REACH_STUDS and ports.traversable(world, from, stop, false)
+				and ports.visible(world, stop, goal) then return stop end
+		end
+		return nil
+	end
+
 	local function move(
 		context: Context, robot: Record, writes: { ChangeSet.Write }, kind: GoalKind, id: string,
 		to: Point, speed: number, arrivedWithin: number, valid: ((Read, Goal) -> boolean)?, generation: number?
@@ -653,7 +668,12 @@ function Robot.new(world: World, ports: Ports)
 				}
 				if (combatAnchor and pointDistance(combatAnchor, point) > rules.activityRangeStuds)
 					or not ports.traversable(world, nextPoint, point, waypoint.jump) then
-					return stand(context, robot, writes, "NO_PATH"), nil
+					local stop = if kind == "STORAGE" and not waypoint.jump and pointDistance(nextPoint, to) <= WORK_REACH_STUDS + travel
+						then storageStop(nextPoint, point, to) else nil
+					if not stop then return stand(context, robot, writes, "NO_PATH"), nil end
+					travelled += pointDistance(nextPoint, stop)
+					nextPoint = stop
+					break
 				end
 				travelled += travel
 				nextPoint = point
