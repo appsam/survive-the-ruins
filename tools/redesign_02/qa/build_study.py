@@ -5,7 +5,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def study(place,target,scenario):
     assert target.parent==place.parent and not target.exists() and target.name.startswith('QA-')
-    assert scenario in ('gate','worker')
+    assert scenario in ('gate','worker','rotation')
     code=Path(__file__).with_name(scenario+'.server.luau').read_text()
     root=ET.parse(place)
     def scripts(x):

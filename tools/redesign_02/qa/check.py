@@ -30,7 +30,9 @@ def check(base,place):
     for k in ('RuntimeData','PlayerService','CombatService','InventoryService','BuildingService',
         'CraftingService','CommandSchema','Protocol','MemoryDataStore','Registry','MonetizationService','Scene','MotionPose'):
         assert current[k]==old[k]
-    for word in ('CreateVirtualInput','SendMousePosition','SendKey(','FireServer({v=1','RD02Observation','RD02-TEMP'):
+    assert 'f.rotation)' in current["Main"]
+    assert 'CFrame.fromMatrix(vector(at), right, Vector3.yAxis)' in current["Main"]
+    for word in ('TurnsReady','TurnsData','GateTrace','GateStart','CreateVirtualInput','SendMousePosition','SendKey(','FireServer({v=1','RD02Observation','RD02-TEMP'):
         assert not any(word in source for source in current.values()),word
     print("PASS XML",len(current),"sources. Unchanged",len(old)-len([k for k in report["changes"] if k in old]),"of",len(old))
     print("PASS unpublished Studio guard, no scripted input or QA fixtures")

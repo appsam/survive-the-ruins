@@ -46,6 +46,20 @@ def run(place,out):
     import charging
     charging.apply(src,change)
     ground.apply(src,change)
+    # The server stores the occupied cells in world axes. Scene fits each model
+    # to the marker's local axes, so restore them before applying the saved turn.
+    main=change(src['Main'],'size: Vector3, color: Color3, collides: boolean): Part',
+                'size: Vector3, color: Color3, collides: boolean, turn: number?): Part')
+    main=change(main,'part.Size, part.Position = size, vector(at)', '''if turn and turn ~= 0 then
+                local quarter = turn == 90 or turn == 270
+                part.Size = if quarter then Vector3.new(size.Z, size.Y, size.X) else size
+                local right = if turn == 90 then -Vector3.zAxis elseif turn == 180 then -Vector3.xAxis else Vector3.zAxis
+                part.CFrame = CFrame.fromMatrix(vector(at), right, Vector3.yAxis)
+            else
+                part.Size, part.Position = size, vector(at)
+            end''')
+    src['Main']=change(main,'Color3.fromRGB(108, 118, 100), true)',
+                       'Color3.fromRGB(108, 118, 100), true, f.rotation)')
     ux.apply(src,change)
     import solid as blockers
     blockers.patch(src,change)

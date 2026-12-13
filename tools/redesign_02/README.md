@@ -91,5 +91,19 @@ python3 -B qa/mixed.py "$PLACE" "$REPO" "$OUT/load.json" 3 120
 - 원래 기대값을 넣은 첫 명령은 33/36으로 종료 코드 1을 낸다. 세 차이는 낮 이동과 파괴 좀비의 우선순위, 한국어 메시지, 이미 끝난 동작의 응답이다. `expectations.py`는 두 번째 검사에서만 임시 복사한 테스트 코드의 기대값을 조정한다. 원본 테스트를 바꾸지 않는다.
 - `worker_path.json`은 별도 Studio에서 충전소 두 대를 배치한 뒤 수집한 실제 경유점과 몸통 충돌 결과다. `robot_route.test.luau`는 평면상의 해당 시설 범위에서 재생한다. 291개 에너지·경로 사례에서 충전소, 에너지와 위치가 같아야 한다. 완전히 차단된 두 경우에는 움직임을 시작하기 전에 경로 거부를 기대한다.
 - `mixed.py`는 길찾기와 시간을 모의한다. 걸린 시간은 서버 로직 비교 전용이다. 실제 엔진의 물리, 렌더링, 네트워크 및 독립 Player 성능은 이 수치로 판정하지 않는다.
-- `qa/build_study.py`는 같은 폴더에 QA-로 시작하는 격리 사본만 만든다. gate는 방어물 위치와 적을, worker는 재료와 위치를 지정한다. 둘 다 일반 성장의 근거로 쓰지 않는다. `qa/menu_fixture.py`의 timber는 돌도끼 한 개만 야외 물자로 고정한다. 실제 목재나 완성 시설을 지급하지 않는다.
+- `qa/build_study.py`는 같은 폴더에 QA-로 시작하는 격리 사본만 만든다. gate는 방어물 위치와 적을, worker는 재료와 위치를 지정한다. rotation은 바리케이드와 제작대를 네 방향으로 설치하고 서버의 위치와 회전을 기록한다. 실제 검수 화면의 모델과 부딪히는 범위는 `qa/rotation.client.luau`로 읽는다. `qa/opening.py`는 최종본과 `qa/gate.server.luau`를 입력받아 서로 직각인 8칸을 설치하고 반대편을 철거하는 새 QA 전용 사본을 만든다. 이 검사는 모두 일반 성장과 분리한다. `qa/menu_fixture.py`의 timber는 돌도끼 한 개만 야외 물자로 고정한다. 실제 목재나 완성 시설을 지급하지 않는다.
 - `qa/survival.py`는 빈 가방과 일반 물자, 기존 게임 시계를 쓰는 독립 Studio 시험 스크립트를 만든다. `qa/timber.py`는 돌도끼 시험용이다. 둘 다 별도 클라이언트에서만 실행하고 사용자의 플레이에는 연결하지 않는다. 로컬 조작 시험과 실제 사용자의 입력을 구분한다.
+
+## 방향과 우회 재현
+
+```sh
+python3 -B qa/build_study.py "$PLACE" "$OUT/QA-Turn.rbxlx" rotation
+python3 -B qa/opening.py "$PLACE" qa/gate.server.luau "$OUT/QA-Opening.rbxlx"
+python3 -B qa/check_trace.py "$OUT/Turn.json" "$OUT/Gate.json"
+```
+
+두 시험 파일의 출력 폴더는 입력 파일 폴더와 같아야 한다. 이름이 다른 로컬 사본을 Studio에서 따로 실행한다. 마지막 명령은 아래 두 관찰이 끝난 뒤 실행한다.
+
+1. 회전은 서버에서 `workspace.TurnsReady` 속성이 설정된 뒤 `TurnsBegin` 속성을 true로 둔다. 서버가 `TurnsData`를 기록하고 클라이언트에 모델이 나타나면 `rotation.client.luau`가 돌려준 JSON을 Turn.json으로 보관한다.
+2. 반대편 개방은 서버의 `GateStep` 속성이 ready가 되면 `GateStart` 속성을 true로 둔다. `GateDone` 이후 `GateTrace` 속성의 JSON을 Gate.json으로 보관한다.
+3. 게임 파일에는 이 두 시험을 위한 속성이나 위치 이동, 물자 지급 코드가 포함되지 않는다. 공격 결과는 벽 7개의 내구도, 실제 체력, 거리를 함께 대조한다. 화면은 별도로 확인한다.
