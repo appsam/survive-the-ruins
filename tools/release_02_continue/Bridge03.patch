@@ -1,0 +1,18 @@
+--- a/tools/release_02/b/WorldNative.luau
++++ b/tools/release_02/b/WorldNative.luau
+@@ -351,7 +351,14 @@
+         part.Parent=s.model
+         part.Name=r.owner
+         part:SetAttribute("Layer",r.layer)
+-        part.CFrame=CFrame.new(table.unpack(r.center))
++        if r==plan.bridge and r.geometry=="5b3fbc06d698676d5b1f98862cd008f96170306c6ee1cda0d1c2829e865691bb" then
++            -- Import 260 reverses both horizontal axes. Undo that local yaw at
++            -- the existing pivot so the crossing at local +216 lands on Z=0.
++            local c=r.center
++            part.CFrame=CFrame.new(c[1],c[2],c[3], -1,0,0, 0,1,0, 0,0,-1)
++        else
++            part.CFrame=CFrame.new(table.unpack(r.center))
++        end
+         if applyNative(part,r) then
+             part:SetAttribute("NativeMaterialKey",r.mat)
+             s.pbr+=1

@@ -1,0 +1,16 @@
+--- a/tools/release_02/b/WorldNative.luau
++++ b/tools/release_02/b/WorldNative.luau
+@@ -561,7 +561,13 @@
+                 for _,model in folder:GetChildren() do
+                     if not s.full[model.Name] then continue end
+                     local facade=model.Name=="S01-BL04" or model.Name=="S02-BL05"
++                    -- Distant room meshes contain the floor only. Leave the existing
++                    -- shelf and bench visuals under their original visibility owners.
++                    local keepFurniture=s.mode=="Distant" and folder==map.Buildings
++                    local bench=if keepFurniture then model:FindFirstChild("Bench") else nil
+                     for _,part in model:GetDescendants() do
++                        if keepFurniture and ((part.Parent==model and (part.Name=="InteriorShelf" or part.Name=="ShelfBins"))
++                            or (bench and part.Parent==bench)) then continue end
+                         if part:IsA("BasePart") and not (facade and (part.Name=="Lintel" or part.Name=="FrontPier")) then
+                             change(s,part,"Transparency",1)
+                         end
