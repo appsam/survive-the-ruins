@@ -1,0 +1,15 @@
+{
+  "Bootstrap": "f9083e02d0cb214e21f7257425d91756b6bee93049b689bbedaeed6c9a651d3d",
+  "interface/localization/packs/ko": "27e3820839afb8e8c6515a76e3071d44085497ac251e69a5e3c8cc88a8aefa3e",
+  "interface/localization/packs/en": "efd843b2a451d319b6eb87c31af2e6ea6be59140633e2c5454fdeea75c78d94e",
+  "interface/localization/packs/ja": "fa1b36ceb0d6357404ff391271930e41551f9af113d28bacea203bd7065925d1",
+  "interface/localization/packs/zh_Hans": "ff905d7dd56a29a68abb5c4adb76a3844621f66501ac1940cbb6a28056a9293b",
+  "interface/localization/packs/zh_Hant": "97c3680bfb303c5dbb8ac2a2c35f33a0a40bfdca7815f2b0c09e1d734437cb7d",
+  "interface/localization/packs/es": "2aea50ffef1c1ee50e3473d05256fe75c710df66e8be949f92ec827e00e69ebe",
+  "interface/localization/packs/pt_BR": "ae096b4b8e5974a597f775156884c2ff208184e63910f5018575719cafbaa840",
+  "interface/localization/packs/id": "b1d8f0f2fb5f1f4148bee35fc4f5a23404224383e30dfe59ff4d7f791538e776",
+  "interface/localization/packs/th": "caf625a18b640e0a1604f769448d4a49aaa5966ebbb1c850ae4e41696f78f271",
+  "interface/localization/packs/vi": "04f10342a7cc510c6a5265c34af6105419a9e424c1ff3517857eef7386e7b026",
+  "interface/localization/packs/fr": "ed48fa7f4bf55626fb77226164d27531a66ebfc2d0570f769b5eea507c207e16",
+  "interface/localization/packs/de": "efcf9b0f7ca8b42707b0ecd7b6e819bc9c3a5b90211bca50e564bbba922050ec"
+}
