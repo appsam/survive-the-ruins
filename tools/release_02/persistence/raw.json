@@ -1,0 +1,261 @@
+{
+  "placeSHA256": "0638bebccd55fe9c46529f89119bd1df4301dae67af142d5a9ff6be3f82ac043",
+  "patch": {
+    "before": {
+      "SaveService": "2dd63a4825fd8c0d7f63bd7facede3323fced60ec2b3fda9ce5c817e40020ea9",
+      "ServerSession": "dbbd9b7e4b760e224a119761c16f05cd55051dad28008ecb72394f441efc79e7",
+      "Main": "b16691fa662605e0ad34fdce9ba5b36060a70e823aaf0b37e76263daba399a96"
+    },
+    "after": {
+      "SaveService": "60fadd913565a0895364785028ed3e6a0f9e380e5ea561768d08557002465fde",
+      "ServerSession": "088aa568b9492c7e574ada6ae4fdba8ccf0cedc467063d4eda9c9282023c81a2",
+      "Main": "678fd3da2ce6c5cfa3000756aeecb63b5afb6ca4238a5feb4eabfff9233f016c",
+      "ShutdownDrain": "9a520f0d2aeda2046a2a3a153d65739a2f10525a021e2cb3bace7e9ca4b8a036"
+    },
+    "budgetMs": 8000,
+    "newModule": "ServerScriptService/Server/persistence/ShutdownDrain"
+  },
+  "assembled": false,
+  "mainSHA256": "678fd3da2ce6c5cfa3000756aeecb63b5afb6ca4238a5feb4eabfff9233f016c",
+  "publishedServicesTouched": false,
+  "inputs": "R02 assembled modules or patched in-memory R01 XML, synthetic fault injection. Offline Luau CLI, synthetic users/products and time, fake datastore.",
+  "schema": "exact server and shared modules plus ClientState only",
+  "modules": {
+    "ReplicatedStorage/Shared/definitions/ContentDisplay": "44189942c4a7ff36932204a48d6111866f2ccf8635801060d3bc2d148f3fea84",
+    "ReplicatedStorage/Shared/protocols/GameplayView": "d64515fc5ac4f945f0cfc907e145d7d18b6c93b3a99b8b82bf68beda0dd11617",
+    "ReplicatedStorage/Shared/protocols/Protocol": "c3b9f336541a9f8b5cb5a08c08a689b3c64d92004a836372b600f485aa0f52b1",
+    "ReplicatedStorage/Shared/types/Ids": "ad039b121c90b34dba8b030cf3a62ab097db56ad3f3b3d73084c12b4335700ed",
+    "ReplicatedStorage/Shared/types/State": "eb4ff6d8d23f727ef7c152204d21716e89ac1e979cdb3537e92ec3d5fb73d9dd",
+    "ReplicatedStorage/Shared/utils/Value": "d83f5b51823ca7e5c3bf0658eba546aa37eea3440082bea4e311ff09bc40c398",
+    "ServerScriptService/Server/bootstrap/Environment": "57f6142a0b75d4f42bf9a2a68e2ecd2e273c897749dcdf7298c0c440d4c0d34a",
+    "ServerScriptService/Server/bootstrap/LocalReviveMock": "871ce313679444ea7a99747d408924b3d417b746f1b302b2a28f68e5e550de91",
+    "ServerScriptService/Server/bootstrap/LocalStart": "37d8fff54535bd52d42f8b117a8d6b455f34da273c49c7d74c985dbec9f2c1f1",
+    "ServerScriptService/Server/bootstrap/ServerSession": "088aa568b9492c7e574ada6ae4fdba8ccf0cedc467063d4eda9c9282023c81a2",
+    "ServerScriptService/Server/bootstrap/VerticalView": "594f30a4f4ed0408376d55df9b4afb9eab075632d1b3edb499ec2cd01d977b89",
+    "ServerScriptService/Server/bootstrap/VerticalWorld": "01b97a0092f1fd14fe42cfb5c06b5b0e5820b3ba4e1b1a6953bc9035bcb57beb",
+    "ServerScriptService/Server/config/RuntimeData": "0b497313e90ac2113310f770c3122b127bd5bd19fc51c17c183db266a339f253",
+    "ServerScriptService/Server/network/CommandRouter": "ea7b94bf0edd993e8b932bb34e3c0620a01761a601f984c568820797dd0a567e",
+    "ServerScriptService/Server/persistence/Codec": "8fa42228d22a67927f252ec87969bef18f9887981ab73bb451122ad0cb331611",
+    "ServerScriptService/Server/persistence/DataStorePort": "51b871955ff62c77ef790442301669a66db934ab3d0a7a04e7cd552ca8d553e0",
+    "ServerScriptService/Server/persistence/DevDataStore": "bb13d73d00334b89c73800a8741526ad32ce61cb0565ce7ee13022be464d8ffa",
+    "ServerScriptService/Server/persistence/DurableOperations": "0d88a76cba75f5b8635aed66878c5432fc3f16d445b2f464c9333bfffe079559",
+    "ServerScriptService/Server/persistence/InventorySnapshot": "e0a71ddaa7e16c9e19bee21c2bf1505221d2d7557c2dbc43f7e885328e2bf017",
+    "ServerScriptService/Server/persistence/MemoryDataStore": "78f7b790dc5d6085009f0846f256f67494db62982b377abbfc53d45e647294d9",
+    "ServerScriptService/Server/persistence/ReceiptPort": "580b6689478be90df1e21f23d883197475e5a4b2b75e8197ae51085ff97e0c56",
+    "ServerScriptService/Server/persistence/SaveCapture": "77e177abd2b63127a95cc903577e4d2dc46e139db7388c0a06255b3102663031",
+    "ServerScriptService/Server/persistence/SaveSchema": "03b76e5d267f3f48c90d5df833ab3d8dcbb5de76f85a32fe08b4cbee043682da",
+    "ServerScriptService/Server/persistence/Sha256": "0b1dee6d9b2a39ed9ecebbafbba0c9d734694a4b7c0de65513a2a114dc8966fb",
+    "ServerScriptService/Server/persistence/ShutdownDrain": "9a520f0d2aeda2046a2a3a153d65739a2f10525a021e2cb3bace7e9ca4b8a036",
+    "ServerScriptService/Server/persistence/WorldSession": "9880dbbdf9401a9f013cb6781ee3e6c97ee999bed6f20ae8d6c4ced600703803",
+    "ServerScriptService/Server/security/CommandSchema": "5d124a448d3f125548135b9284624e5aaf966758ad76a18a0d18237f0986980a",
+    "ServerScriptService/Server/services/BuildingService": "035a773ca10a5652312527cd55e25f0a8202af7dc4f9b7291d1d4b2d8fc50ab2",
+    "ServerScriptService/Server/services/CombatService": "48ca2b3d8a28b840f76b9034ca75da7cdc3adae5e575777b318745dc68d0a70d",
+    "ServerScriptService/Server/services/CraftingService": "b482c5cc36d4b93885a49b68ae5ff5450b352e280625544d52a09a44beae63a0",
+    "ServerScriptService/Server/services/EnemyService": "4d185686d267f54b11fb71efc6598af37a8e5c191de2daa70ab1796b0b5d94dc",
+    "ServerScriptService/Server/services/InventoryService": "24b14bcff2b9d7742789fbb5100edb2c5aefd4e816977225f049f0c4d1d291ad",
+    "ServerScriptService/Server/services/MonetizationService": "bfd5919c652a9863c0867266c817efac5eece647c8898d1ebc324f1d7b576fa5",
+    "ServerScriptService/Server/services/PlayerService": "e1b4a60d4248ec1925a9605e13284703ca4971eadc1a39843a2bc2d3584d27f1",
+    "ServerScriptService/Server/services/PowerService": "d88ea2b72f3090a638de6b8cc35ea00d37fe5fe4c489b7a2c0b180b0d4d35587",
+    "ServerScriptService/Server/services/ResourceService": "15457376a8bf42be0900285baea0789f55ebd34262371a5a03521475cf2ac144",
+    "ServerScriptService/Server/services/RobotService": "efbced1ca4c93f6ac46e2a8911b6d2547898bb03980e4ab9e6e4e7ff54abadd0",
+    "ServerScriptService/Server/services/SaveService": "60fadd913565a0895364785028ed3e6a0f9e380e5ea561768d08557002465fde",
+    "ServerScriptService/Server/services/WorldService": "38341183f1f34306213271bc8d8eab49e587f95dc637aa4b79bc2e790b73adbc",
+    "ServerScriptService/Server/simulation/DropExpiry": "145fd9baafda20c98a9f5f435311aa5a02f913e8caee3da44915e808328d1c23",
+    "ServerScriptService/Server/simulation/NavigationGeometry": "4a0f817e2471e76c422b15375aa5fdc5cbf67f1fb15d660d6cad0ae89e86af48",
+    "ServerScriptService/Server/simulation/PathQueue": "ff4908cf991b4b825c5ffc3cbc573d1c9277272c4cf0f9282ddf43f85fa197a0",
+    "ServerScriptService/Server/simulation/Regions": "53130918b07f375a251c34b7bbdfb9b608b6f9202e1079685f755225fefaee5a",
+    "ServerScriptService/Server/simulation/SimulationScheduler": "12bab057e6d2317648067820143a2c74c8db8b5f5e5da08a22a2af2c24054e00",
+    "ServerScriptService/Server/simulation/SpatialIndex": "24dd97eaa51a6231d5bf3f66b3f79ef5975c6fc0a203b1c303dcff8345fe40c3",
+    "ServerScriptService/Server/simulation/WorldClock": "25db3bf4eca17aa0f1d1451f010d3f7640465b8263696b3af2b654dd7c3d3652",
+    "ServerScriptService/Server/state/AccountJournal": "63cd56291bbdf01f5f58e1aa717fcf206ae91c0e985618fd3345363ae3b528e1",
+    "ServerScriptService/Server/state/ChangeSet": "e7905cec732db1eead75b40eb57175ce84b08eac77fc6f05d714becc2daae214",
+    "ServerScriptService/Server/state/Coordinator": "76ca895590b74d5154ecdbd59ee434c43a173a9dac96b3d00b1040758d5ab328",
+    "ServerScriptService/Server/state/PlanDraft": "2941d8479e4ee80a8ca66fa7c604b04de874c3dac08475079d08fbc54a16d265",
+    "ServerScriptService/Server/state/ServerState": "5d08f573a9240996a436ff391370ab8868a1f941e43fdbf8c9404d44379eb22e",
+    "StarterPlayer/StarterPlayerScripts/Client/ClientState": "199478c603201b07dff63366e68c3a031c0be41db4dac373ffff1b25f8fae9f9"
+  },
+  "products": {
+    "devProdIds": 0,
+    "passesDisabled": 5,
+    "productsDisabled": 18
+  },
+  "tests": {
+    "legacy_control": {
+      "exit": 0,
+      "sha256": "453e3df967e5a00c7a1bc0989ee2160cca127d20a2861d6661fbb6d4ebb14e2e",
+      "log": [
+        "GATE denied unknown/DEV/PROD, separate memory stores, no product resolver or grant",
+        "RESTORE isolated accounts, blocked second session, 4 facilities + tool/pack, carried robot, battery units\t72000\tremainingMs\t3800\tclaim once; shutdown polls\t61",
+        "RECEIPT synthetic 18 tiers, 5 verified passes, lost ACK, unknown owner/product, changed SKU denied, replay across close 18 grants and 0 duplicate writes",
+        "RISK three injected pre-write failures at 0/2/6s exhaust 8s close budget; an unsaved wood grant is absent after lease expiry while last commit survives",
+        "TRIAL identical three failures, 16s candidate confirms exactly one commit at 14s and recovers the item",
+        "LATE suspended update resumes at 16001ms and remains distinct from an in-budget release",
+        "SESSION closed server callback after takeover cannot overwrite, successor owns complete inventory\told ACK",
+        "MIGRATION unsupported revision preserved with 0 writes, valid legacy account migrated with same world and run"
+      ]
+    },
+    "unit/core05/save_spec": {
+      "exit": 0,
+      "sha256": "28b7e96513edfcd371b1dcfaa30c77647172135d5590c40a22074bf2f9152680",
+      "log": [
+        "CT-07/09 round-trip: full inventory, sparse slots, references, ownership, build cost, Run and active timer.",
+        "CT-09/11 faults: load error, simultaneous acquisition, one in-flight write, expired epoch, corrupt or unsupported profiles.",
+        "CT-07/09 autosave: 30s capture and renew, dirty generation during in-flight save, 60s pause and safe resume.",
+        "CT-08: receipt/right atomicity, response loss, autosave contention, death restoration, exclusive revive/reset and account retention.",
+        "CT-08/09: delayed receipt and subsequent autosave preserve both payment and newer gameplay.",
+        "CT-11: DEV provider isolation, uncached read, and below/above 256 KiB and 512 KiB save measurements.",
+        "CORE-05 passed: 6 scenario groups with Fake DataStore and mocked Roblox DEV/Marketplace ports."
+      ]
+    },
+    "unit/core06/integration_spec": {
+      "exit": 0,
+      "sha256": "9da55fe3921aba8cf2d1d74bc818a2ae2c6b3a3977c5c9b14b177e5c2037b46d",
+      "log": [
+        "[CORE06 PROBE] CT-01/11 source versions and local-only environment gates passed",
+        "[CORE06 PROBE] CT-02/07/08/09 load gate, day/night, death, reconnect, new Router, and release passed",
+        "[CORE06 PROBE] CT-07/09 yielding save, independent watchdog, frozen clock and epoch takeover passed",
+        "[CORE06 PROBE] CT-09 expiry between clock/context and immediately before simulation commit passed"
+      ]
+    },
+    "unit/proto04/crafting_spec": {
+      "exit": 0,
+      "sha256": "1f643c04865471cf0fbde439fa2b5cea89a1ecac45692e7fa9d431c3ade65b9a",
+      "log": [
+        "PROTO-04 passed: 8 scenario groups (CT-02/03/06, actual loot/craft/install path, mocked C power and robot plans)."
+      ]
+    },
+    "unit/proto05/power_spec": {
+      "exit": 0,
+      "sha256": "517a2a8570e2106084ff7427d60709b7b8d9e0166eff182374f61e2b1cab30bf",
+      "log": [
+        "[PROTO05] Real Inventory fuel cap, withdrawal, proportional burn, conflict and 500E bound passed",
+        "[PROTO05] Day/night edge, fractional persistence, distance and one-battery generation passed",
+        "[PROTO05] Defense > charge > work > light, FIFO/ID, no pooling, partial charge and blackout passed",
+        "[PROTO05] One reservation, FIFO/ID, dock gate, full-charge return once, cancellation and disconnect passed",
+        "[PROTO05] CT-07 real active clock, pause, restored slice and zero offline production passed",
+        "[CONTENT03] Two isolated bases, independent slots, FAC-21 outage, exact 2 E/min and local solar recovery passed"
+      ]
+    },
+    "unit/proto06/robot_spec": {
+      "exit": 0,
+      "sha256": "e7149344e15a8e2c5da5c7b8e34870af89d1e530a9ad82cdc5ab528943c6f314",
+      "log": [
+        "[PROTO06] Mock path work/delivery with real reservation, Inventory, Power and revision checks passed",
+        "[PROTO06] BOT-03 defense, obstruction, valid hit energy, follow catch-up and hysteresis passed",
+        "[PROTO06] Max-rate consumption, integrated charging, depleted recall, docking and cargo-preserving destruction passed",
+        "[PROTO06] Actual path-length early return, blackout hold, exact full charge and condition recheck passed",
+        "[PROTO06] Real World barrier permit with heavy E and pickaxe wear, grade gate, recovery and permanent opening passed",
+        "[PROTO06] Late path rejected after stop and stale lease; saved HP/E/ID, position and active time round-trip passed",
+        "[R14] Depleted undocked reservation releases; the next robot charges and actual docking preserves HP/E/ID",
+        "[R14] The final movement units can reach the dock and start charging at zero",
+        "[R15] Resource owns the partial award, remainder pickup, delivery and new generation; Robot commits power exactly once",
+        "[R16] 240ms paths move both robots and both enemies with 200ms Power settlement",
+        "[R16] 80ms paths move both robots and both enemies with 200ms Power settlement",
+        "[R16] Legacy revision, scoped completion/take, authority fields, non-yielding validation, shared capacity, expiry and cancel passed",
+        "[R16] Obsolete work, node generation, geometry, region and enemy destinations cannot move, spend, harvest or damage",
+        "[RISK-PATH-01] Late destruction and retired-session completions discarded; fresh session moves",
+        "[R20] Native failure, live collision, saved pre-profile exit on ROBOT_WALK, exact movement energy, station removal and manual cancellation passed",
+        "[R21] Native failure, unsupported jump, walking retry and reachable energy shortage passed",
+        "[CONTENT03] Six identities, cargo limits, canonical energy, recalls and destruction; four unique ordered hits with one debit passed",
+        "[CONTENT03] A/B independent slots, recovery and full 18000/36000 HP to permanent open on restore passed",
+        "[CONTENT03] Encoded nonempty legacy jump route recovered with physical walking and one debit",
+        "[R22] Two-node 8+2, six left on site, two producer buffers, racing plans, partial unload priority and path limits passed",
+        "[RobotRepair] Six real owner plans preserve identity, configuration, cargo and E; portable and destroyed targets rejected",
+        "[ART-PRODUCT-01] Storage corner, blocked sweep, occlusion and energy passed"
+      ]
+    },
+    "unit/proto09/death_spec": {
+      "exit": 0,
+      "sha256": "d499ad263ad8c11820d90e3fd7b502fe88b5a03b7baf87b12fce97aea95ea4e2",
+      "log": [
+        "R18/R19 passed: delayed, failed and stale preparation, exact immunity, pinned revive position, replay conflict and legacy history.",
+        "PROTO-09 passed: CT-08/09/11 death, durable receipts, revive/reset races, retention, immunity and mock isolation."
+      ]
+    },
+    "unit/proto10/slice_spec": {
+      "exit": 0,
+      "sha256": "ecb91ff6bc493f94f0bb312277ce3e8f58975e02b2e3f0c32342deb06d272672",
+      "log": [
+        "[PROTO10] LOCAL recovery ownership, real loot pickup, cooldown and roaming profile isolation PASS",
+        "[PROTO10] Router, blocked/open canonical loot, owner view, pickup and empty spawn PASS",
+        "[PROTO10 FIXTURE] real compose, build costs, active character loss, save/reacquire, and offline freeze PASS",
+        "[PROTO10 FIXTURE] composed solar generation, battery and light demand PASS",
+        "[PROTO10 FIXTURE] three invasion waves at canonical time boundaries PASS",
+        "[PROTO10] Three LOCAL profiles spawn 8/12/30 actual composed units before the first night PASS"
+      ]
+    },
+    "unit/proto_integration/integration_spec": {
+      "exit": 0,
+      "sha256": "d3a0198a0364b72d1ea03d66325310c85c4aca22cb31809016809d8a744fa137",
+      "log": [
+        "[R17] In-memory session: active deadline, both pickup/expiry outcomes, rejoin, HP/E/ID and permanent boss reward passed"
+      ]
+    },
+    "integration/content06/account": {
+      "exit": 0,
+      "sha256": "315529a424898e0ff6dd422584c0c2ab1c50f3f7d936f1662e3338ad19bf1d1d",
+      "log": [
+        "CONTENT-06: 30 milestones, automated kills, summon exclusion, stale replay, skin entitlement and unavailable lookup passed"
+      ]
+    },
+    "shutdown_spec": {
+      "exit": 0,
+      "sha256": "7c87539aedde197270ec130728b5ea4b504a2872a79e2088baa8d1d67494f37d",
+      "log": [
+        "RESTORE isolated accounts, blocked second session, 4 facilities + tool/pack, carried robot, battery units\t72000\tremainingMs\t3800\tclaim once; 5 passes and unused right; shutdown ms\t5350",
+        "R02_REPRO failures=3 writes=1 restored=1 budget=8000ms events(ms)\t0\t2000\t4000\t5350",
+        "LOST_ACK fresh read failures\t0\tupdates\t1\twrites\t1",
+        "LOST_ACK fresh read failures\t1\tupdates\t2\twrites\t1",
+        "OUTAGE\tSAVE_UNCONFIRMED\tTIMEOUT_RETRY_PENDING\tupdates\t9\tprior commit intact, latest pending lost, failed load creates 0 writes, previous world/run restored",
+        "STALLED\tbefore\tcommit, report immutable\t8000\tTIMEOUT_IN_FLIGHT",
+        "STALLED\tafter\tcommit, report immutable\t8000\tTIMEOUT_IN_FLIGHT",
+        "STALE_ACK takeover before return\tSAVE_UNCONFIRMED\tSESSION_LOST\tsuccessor data preserved",
+        "AUTOSAVE queued before close, newest staged generation preserved, concurrent command/save/receipt gated",
+        "BACKOFF previous 15s autosave delay bypassed at shutdown, same pending SAVE then CLOSE",
+        "JOIN one worker, two concurrent callers, budget shortened to 1000 ms, elapsedMs\t700",
+        "DEATH pending transition flushed before CLOSE, same world, same run, inventory retained, no implicit restart",
+        "RECEIPT pending lost ACK and lost read, rights preserved after restart, duplicate grants 0",
+        "HOST_STORE real MemoryDataStore + injected failures=3, item recovered on same store, separate process store is empty",
+        "[STR02][MEMORY] close LEASE_RELEASED\tLEASE_RELEASED CONFIRMED",
+        "MAIN real close + PlayerRemoving + BindToClose bodies with synthetic scheduler and events, duplicate cleanup 0, failure persisted as LastUnconfirmedSave"
+      ]
+    }
+  },
+  "graph": "Require graph: 52 ModuleScripts, 0 unresolved edges, 0 cycles.",
+  "fakeStoreSHA256": "d83686f1a226b9304cd9c066e9b3ae4cb94d6b73ff08aa49c0cbeb874d287298",
+  "mainCompile": {
+    "exit": 0,
+    "log": ""
+  },
+  "releaseGate": {
+    "memoryOnly": true,
+    "checkout": false,
+    "cloudSave": false,
+    "liveReceipts": false,
+    "declaredCloseBudgetMs": 8000,
+    "normalRetryDelaysMs": [
+      2000,
+      4000,
+      8000,
+      15000
+    ],
+    "unresolved": [
+      "transient data loss if failures outlast close budget",
+      "late yielding writes",
+      "live multi-server and rollback",
+      "real receipt processing and pass reconciliation"
+    ]
+  },
+  "callbacksSHA256": "2fcaeeecefe9c0c037363b4d7e21e19b7a305ccf5fb27cacce7dc32750852618",
+  "compile": {
+    "count": 65,
+    "exit": 0,
+    "log": ""
+  },
+  "analyze": {
+    "count": 65,
+    "exit": 0,
+    "log": ""
+  },
+  "passed": 11
+}
