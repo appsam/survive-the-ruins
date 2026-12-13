@@ -28,7 +28,7 @@ local function fresh()
 end
 local function detect(gap:number,night:boolean,brain:any):boolean
     user.position[1]=gap
-    return ai.acquire(options,enemy("ENEMY-WALKER"),brain,100,night,false)~=nil
+    return ai.acquire(options,enemy("ENEMY-WALKER"),brain,if night then 630000 else 100,night,false)~=nil
 end
 for _,n in {false,true} do
     local gate=if n then 112 else 36
@@ -52,14 +52,51 @@ for _,n in {false,true} do
     user.hp=100
 end
 assert(not detect(36.5,false,fresh()))
+-- The time samples include both sides of dusk, full night, dawn and the following night.
+local schedule={
+    {1000,0},{539999,0},{540000,0},{555000,2/27},{570000,7/27},
+    {585000,.5},{600000,20/27},{615000,25/27},{630000,1},{719999,1},
+    {720000,0},{1259999,0},{1260000,1},{1439999,1},{1440000,0}
+}
+for _,case in schedule do
+    local clock,k=case[1],case[2]
+    local function test(gap:number,b:any)
+        user.position[1]=gap
+        return ai.acquire(options,enemy("ENEMY-WALKER"),b,clock,clock%720000>=540000,false)~=nil
+    end
+    local gate=36+76*k
+    local hold=40+80*k
+    local b=fresh()
+    assert(not test(gate+.001,b))
+    assert(test(gate-.001,b) and test(hold-.001,b))
+    assert(not test(hold+.001,b) and not test(gate+.001,b))
+end
+-- Fixed distance samples from the Route 08 outdoor stop at 539 s. Replay sensing
+-- separately from movement, terrain and first injury. No grace timer at close range.
+local probes={{51.748,26400},{67.713,40200},{72.920,44200},{77.471,47800},
+    {80.265,50000},{99.698,67200},{113.215,-1},{119.563,-1},{35,0}}
+for _,test in probes do
+    user.position[1]=test[1]
+    local first=-1
+    local b=fresh()
+    for elapsed=0,90000,200 do
+        if ai.acquire(options,enemy("ENEMY-WALKER"),b,540000+elapsed,true,false) then
+            first=elapsed
+            break
+        end
+    end
+    assert(first==test[2])
+end
+print("PASS 9 stationary-distance checks. Six alerts spread from 26.4 to 67.2s. Close alert remains immediate.")
 user.position[1]=32
 for _,def in rules.enemies do
-    for _,clock in {1000,539999,540000,719999,720000} do
+    for _,case in schedule do
+        local clock,k=case[1],case[2]
         local b=fresh()
         local plan=ai.think(options,{activeTimeMs=clock},enemy(def.id),b)
         assert(plan.batch,def.id)
         local p=plan.batch.plans[1].writes[1].nextValue.position
-        local speed=def.speedStudsPerSec*(if clock%720000<540000 then .75 else 1)
+        local speed=def.speedStudsPerSec*(.75+.25*k)
         assert(math.abs(p.x-speed*.2)<1e-6,def.id)
         assert(p.y==3 and p.z==0)
         step=false
@@ -68,4 +105,4 @@ for _,def in rules.enemies do
         step=true
     end
 end
-print("PASS 5 ordinary profiles x 5 day/night boundary ticks x clear and blocked. 36/40 day, 112/120 night. Closed region, dead avatar and obstruction.")
+print("PASS 5 ordinary profiles x 15 day/night ticks x clear and blocked. 36/40 day, first dusk 90s to 112/120, full second night. Closed region, dead avatar and obstruction.")

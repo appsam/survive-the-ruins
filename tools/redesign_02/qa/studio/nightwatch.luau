@@ -35,7 +35,7 @@ task.spawn(function()
             last=now
             log.Value=hs:JSONEncode(report)
         end
-        if now>576 or world:GetAttribute("Phase")~="ACTIVE" then break end
+        if now>650 or world:GetAttribute("Phase")~="ACTIVE" then break end
         task.wait(.20)
     end
     link:Disconnect()

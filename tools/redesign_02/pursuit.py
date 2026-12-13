@@ -4,8 +4,18 @@ def apply(src,sub):
     s=sub(s,'local leash = 80','''local leash = 80
 -- Local study only. The start district is 800 by 800 studs.
 local daylightHearing, nightHearing = 36, 112
-local function hearing(night: boolean): number
-    return if night then nightHearing else daylightHearing
+-- Only the first dusk eases in. Both movement and acquisition use the run's server clock.
+local firstDuskMs = 90000
+local function nightBlend(now: number): number
+    if now % data.world.dayDurationMs < data.world.daylightMs then return 0 end
+    if now >= data.world.dayDurationMs then return 1 end
+    local t=math.clamp((now-data.world.daylightMs)/firstDuskMs,0,1)
+    return t*t*(3-2*t)
+end
+local function hearing(now: number, tracking: boolean): number
+    local k=nightBlend(now)
+    local radius=daylightHearing+(nightHearing-daylightHearing)*k
+    return radius+(if tracking then 4+4*k else 0)
 end''')
     s=sub(s,'then dayOneRoamers else roamingTarget(day)','then dayOneRoamers else math.max(44,roamingTarget(day))')
     s=sub(s,'else math.round(status.roamingTarget * difficulty.outerRoamingRatio)','else math.round(roamingTarget(day) * difficulty.outerRoamingRatio)')
@@ -15,7 +25,7 @@ end''')
     if actor and actorRef and unit.population~="BOSS" and not unit.summoner
         and open(read,map.regionAt(read,actor.position)) then
         local already=brain.focus and brain.focus.ref.role=="PLAYER"
-        local radius=hearing(night)+(if already then (if night then 8 else 4) else 0)
+        local radius=hearing(now,already==true)
         if distance(unit.position,actor.position)<=radius then
             brain.focus={ref=actorRef,seenAt=now}
             return actorRef,actor
@@ -52,10 +62,10 @@ end''')
                 local aim=approach(unit.position,target)
                 return samePoint(aim,goal) or (targetRef.role=="PLAYER" and unit.population~="BOSS"
                     and not unit.summoner and distance(aim,goal)<=10)''')
-    s=sub(s,'if context.activeTimeMs >= brain.nextThink then','''-- Wake a distant sleeper at the night boundary without increasing idle tick rates.
+    s=sub(s,'if context.activeTimeMs >= brain.nextThink then','''-- Wake a distant sleeper when the detection radius reaches it without increasing idle tick rates.
             if actor and (not brain.focus or brain.focus.ref.role~="PLAYER") and unit.population~="BOSS" and not unit.summoner
                 and context.activeTimeMs>=(brain.lastStep or 0)+data.ai.priorityActiveIntervalMs
-                and distance(unit.position,actor.position)<=hearing(context.activeTimeMs%data.world.dayDurationMs>=data.world.daylightMs) then
+                and distance(unit.position,actor.position)<=hearing(context.activeTimeMs,false) then
                 brain.nextThink=math.min(brain.nextThink,(brain.lastStep or 0)+data.ai.priorityActiveIntervalMs)
             end
             if context.activeTimeMs >= brain.nextThink then''')
@@ -78,8 +88,7 @@ end''')
     s=sub(s,'if focus then\n\t\tlocal previous = get(options, focus.ref, read)','if focus and not (ordinaryHunter and focus.ref.role=="PLAYER") then\n\t\tlocal previous = get(options, focus.ref, read)')
     s=sub(s,'if actor then consider("PLAYER", actor.id) end','if actor and not ordinaryHunter then consider("PLAYER", actor.id) end')
     s=sub(s,'local budget = movement.speedStudsPerSec * math.clamp','''-- Pace is shared by direct pursuit and paths. Leave damage and attack timing intact.
-    local daylight=context.activeTimeMs % data.world.dayDurationMs < data.world.daylightMs
-    local factor=if daylight and unit.population~="BOSS" and not unit.summoner then .75 else 1
+    local factor=if unit.population~="BOSS" and not unit.summoner then .75+.25*nightBlend(context.activeTimeMs) else 1
     local budget = movement.speedStudsPerSec * factor * math.clamp''')
     src["EnemyService"]=s
     s=src["Main"]
