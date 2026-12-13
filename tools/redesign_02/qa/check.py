@@ -65,8 +65,22 @@ def check(base,place):
             code=re.sub(r'require\("([^"]+)"\)',lambda m:'require("./'+m.group(1).split("/")[-1]+'")',v)
             if k=='EnemyService':
                 assert code.count("return table.freeze(Enemy)")==1
-                code=code.replace("return table.freeze(Enemy)","Enemy.think=think\nEnemy.acquire=acquire\nreturn table.freeze(Enemy)")
+                code=code.replace("return table.freeze(Enemy)","Enemy.think=think\nEnemy.acquire=acquire\nEnemy.around=aroundBarricade\nreturn table.freeze(Enemy)")
+            if k=='RobotService':
+                assert code.count("return table.freeze(Robot)")==1
+                code=code.replace("return table.freeze(Robot)","Robot.inspectPath=validatedPath\nreturn table.freeze(Robot)")
+            if k=='VerticalWorld':
+                assert code.count("return table.freeze(VerticalWorld)")==1
+                code=code.replace("return table.freeze(VerticalWorld)","VerticalWorld.stationList=stationList\nreturn table.freeze(VerticalWorld)")
             (d/(k+'.luau')).write_text(code)
+        # Measured PATH_SUCCESS waypoints and the actual server's blockcast at each edge.
+        observed=json.loads((DIR/'worker_path.json').read_text())
+        probe=[]
+        for location,paths in sorted(observed['trees'].items()):
+            for journey,row in sorted(paths.items()):
+                assert row['status']=='Success'
+                probe.append([location,journey,row['from'],row['to'],[[p,bool(hit)] for p,hit in row['steps']]])
+        (d/'measured.luau').write_text("return "+json.dumps([observed['facilities'],probe]).replace('[','{').replace(']','}'))
         for file in sorted(DIR.glob('*.test.luau')):
             (d/file.name).write_bytes(file.read_bytes())
             subprocess.run(['luau',file.name],cwd=d,check=True)

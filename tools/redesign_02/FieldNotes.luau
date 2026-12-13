@@ -84,4 +84,37 @@ function notes.get(id:string,s:any,w:any,name:any):string
     end
     return w("제작 재료","Crafting material")
 end
+-- These are sources, not promises about a specific loot roll. Keep the route off the main HUD.
+local places={
+    WAREHOUSE={"창고","Warehouse"},REPAIR_SHOP={"정비소","Repair shop"},
+    POLICE={"경찰서","Police station"},HOUSE={"주택","House"},
+    GROCERY={"식료품점","Grocery"},MEDICAL={"의료소","Clinic"},OUTDOOR={"거리","Street"},
+}
+local gather={
+    ["MAT-01"]={"도끼로 벌목","chop trees"},["MAT-02"]={"곡괭이로 채석","mine rocks"},
+    ["MAT-03"]={"망치로 폐품 해체","salvage scrap"},["MAT-04"]={"곡괭이로 채광","mine ore"},
+}
+function notes.source(id:string,w:any,f:any):string?
+    if id=="BOSS-01" then return w("A구역 · 채굴 파괴자","Sector A · Excavator") end
+    if id=="BOSS-02" then return w("B구역 · 전투 지휘관","Sector B · Commander") end
+    local p=f and f.sourceSite and places[f.sourceSite]
+    local g=gather[id]
+    if not p then return if g then w(g[1],g[2]) else nil end
+    return w(p[1],p[2])..(if g then " · "..w(g[1],g[2]) else "")
+end
+function notes.emptyHand(data:any,facts:any,w:any,keyboard:boolean):(string,boolean)
+    local n=0
+    for _,it in data and data.items or {} do
+        local f=facts[it.contentId]
+        if f and f.combat and not it.robot and not it.contentId:match("^BOT%-") and it.durability~=0 then
+            return if keyboard then w("[I] 무기 장착","[I] Equip a weapon") else w("가방에서 장착","Equip from bag"),false
+        end
+        if it.contentId=="MAT-01" then n+=it.quantity end
+    end
+    local price=facts["MELEE-01"].woodCost
+    if n<price then
+        return (if keyboard then "[F] " else "")..w("막대기 · 목재 ","Stick · Wood ")..n.."/"..price,true
+    end
+    return if keyboard then w("[F] 막대기 만들기","[F] Craft a stick") else w("제작 · 막대기","Craft · Stick"),true
+end
 return table.freeze(notes)

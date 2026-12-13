@@ -92,7 +92,9 @@ user.position[1]=32
 for _,def in rules.enemies do
     for _,case in schedule do
         local clock,k=case[1],case[2]
-        local b=fresh()
+        local b:any=fresh()
+        local atSpawn=ai.think(options,{activeTimeMs=clock-200},enemy(def.id),b)
+        assert(not atSpawn.batch,"cannot spend movement time before spawn")
         local plan=ai.think(options,{activeTimeMs=clock},enemy(def.id),b)
         assert(plan.batch,def.id)
         local p=plan.batch.plans[1].writes[1].nextValue.position
@@ -100,9 +102,26 @@ for _,def in rules.enemies do
         assert(math.abs(p.x-speed*.2)<1e-6,def.id)
         assert(p.y==3 and p.z==0)
         step=false
-        local wall=ai.think(options,{activeTimeMs=clock},enemy(def.id),fresh())
+        local wall=ai.think(options,{activeTimeMs=clock},enemy(def.id),{nextThink=0,retryAt=0,roamOrdinal=0,lastStep=clock-200})
         assert(not wall.batch and wall.request,"blocked shortcut")
         step=true
     end
 end
 print("PASS 5 ordinary profiles x 15 day/night ticks x clear and blocked. 36/40 day, first dusk 90s to 112/120, full second night. Closed region, dead avatar and obstruction.")
+
+-- An adjacent fence must not retain a roaming group past the daylight home limit.
+for _,def in rules.enemies do
+    local e=enemy(def.id)
+    e.position={x=76,y=3,z=0}
+    local b:any=fresh()
+    user.position[1]=80
+    assert(ai.acquire(options,e,b,2000,false,false))
+    user.position[1]=80.01
+    assert(not ai.acquire(options,e,b,2200,false,false))
+    assert(not b.focus)
+    assert(ai.acquire(options,e,b,630000,true,false))
+    assert(not ai.acquire(options,e,b,720000,false,false))
+    local back=ai.think(options,{activeTimeMs=720200},e,b)
+    assert(back.request and back.request.goal.x==0 and not back.request.target)
+end
+print("PASS all 5 roamers: day home 80, break at 80.01, nearby night chase, dawn release and return route")

@@ -35,6 +35,16 @@ def run(place,out):
     assert len(src)==125
     old=src.copy()
     pursuit.apply(src,change)
+    # Keep the world revision and the independent draft reads distinct.
+    vw=src["VerticalWorld"]
+    i=vw.index('\t\tstations = function(read)')
+    j=vw.index('\n\t\tbarrier = function(_, id)',i)
+    assert vw[i:j].count('definitions[source.definitionId].connectionRangeStuds')==1
+    vw=vw[:i]+'\t\tstations = stationList(world),'+vw[j:]
+    helper=Path(__file__).with_name('stations.luau').read_text().split('\n',1)[1]
+    src["VerticalWorld"]=change(vw,'function VerticalWorld.new(',helper+'\nfunction VerticalWorld.new(')
+    import charging
+    charging.apply(src,change)
     ground.apply(src,change)
     ux.apply(src,change)
     import solid as blockers

@@ -67,7 +67,10 @@ do
             setPage(if page=="Bag" then nil else "Bag")
         elseif key==Enum.KeyCode.F then
             if page=="Facilities" or page=="Recipes" then setPage(nil)
-            else workshopFilter="Craft" setPage("Facilities") end
+            else
+                if not page and Guide.kit.wantStick() then Guide.lookFor="MELEE-01" end
+                workshopFilter="Craft" setPage("Facilities")
+            end
         elseif key==Enum.KeyCode.M then
             setPage(if page=="Menu" then nil else "Menu")
         elseif key==Enum.KeyCode.E then
@@ -166,13 +169,8 @@ end
     s=sub(s,'if not preview and reason and (contextual or reason=="error.EMPTY_QUICKSLOT" or reason=="ui.guide.use") then',
     '''if not preview and reason and not contextual then
             heldInput=nil
-            if Guide.hand and Guide.hand.usable then message(if locale=="ko" then "무기 없음  [I] 가방" else "No weapon  [I] Bag") return end
-            if reason=="error.EMPTY_QUICKSLOT" or reason=="ui.guide.slot" or reason=="error.WRONG_EQUIPMENT" then
-                if Guide.hasWeapon then
-                    message(if locale=="ko" then "[I] 무기 장착" else "[I] Equip a weapon")
-                else
-                    message(if locale=="ko" then "[F] 막대기 만들기" else "[F] Craft a stick")
-                end
+            if reason=="error.EMPTY_QUICKSLOT" or reason=="ui.guide.slot" or reason=="error.WRONG_EQUIPMENT" or reason=="ui.guide.use" then
+                Guide.kit.emptyHand()
             else message(tx(reason)) end
             return
         end

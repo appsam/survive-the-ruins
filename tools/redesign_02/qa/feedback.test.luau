@@ -52,3 +52,37 @@ for _,k in {"LOOT","DROP","EXPLORE","HARVEST"} do
 end
 assert(actions.destination({},nil,nil)==nil and actions.destination(nil,nil,nil)==nil)
 print("PASS action wording, verified resource states",n,"and station, storage, robot and near-item priorities")
+local held={items={{contentId="BOT-03",robot=true},{contentId="MELEE-03",durability=0},{contentId="MAT-01",quantity=1}}}
+local prompt,recipe=notes.emptyHand(held,facts,ko,true)
+assert(recipe and prompt=="[F] 막대기 · 목재 1/2")
+held.items[3].quantity=2
+assert(notes.emptyHand(held,facts,ko,true)=="[F] 막대기 만들기")
+assert(notes.emptyHand(held,facts,en,false)=="Craft · Stick")
+held.items[2].durability=1
+local equipped,nextRecipe=notes.emptyHand(held,facts,ko,true)
+assert(equipped=="[I] 무기 장착" and not nextRecipe)
+local origins={}
+for _,r in defs.recipes.recipes do
+    for _,m in r.materials do
+        if facts[m[1]].bench then continue end
+        assert(notes.source(m[1],ko,facts[m[1]]) and notes.source(m[1],en,facts[m[1]]))
+        origins[m[1]]=true
+    end
+end
+assert(notes.source("MEC-11",ko,facts["MEC-11"])=="경찰서")
+for _,group in defs.loot.groups do
+    local index=assert(table.find(defs.loot.groupOrder,group.group))
+    for _,item in group.entries do
+        if not origins[item.contentId] then continue end
+        local chosen,best=0,0
+        for _,b in defs.loot.buildingWeights do
+            best=math.max(best,b.weights[index])
+            if b.buildingType==facts[item.contentId].sourceSite then chosen=b.weights[index] end
+        end
+        assert(chosen==best and chosen>0,item.contentId)
+    end
+end
+local size=0
+for _ in origins do size+=1 end
+assert(size==20 and facts["MELEE-01"].woodCost==2)
+print("PASS wood 1/2 and 2/2, touch label, broken item and combat robot exclusion; KR + EN source hints for 20 uncraftable ingredients.")

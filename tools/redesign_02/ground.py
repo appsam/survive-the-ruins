@@ -4,8 +4,10 @@ def apply(src,sub):
     s=src["VerticalWorld"]
     s=sub(s,"local nextRefill = 0", """local nextRefill = 0
     local nextReveal = 0
+    local revealRevision = 0
     local function reveal(now:number)
-        if now < nextReveal then return end
+        -- The original training map has explicit open requests for its fixed recovery supply.
+        if map.recoverySupply or now < nextReveal then return end
         nextReveal=now+120
         local positionNow=player(world)
         if not positionNow then return end
@@ -19,14 +21,15 @@ def apply(src,sub):
             local current=world.context()
             local batch=resource.planOpen(world,current,site.id)
             if batch then
-                world.commit(current,batch)
+                local _,denied=world.commit(current,batch)
+                if not denied then revealRevision+=1 end
                 count+=1
                 if count>=2 then break end
             end
         end
     end""")
     s=sub(s,"if now >= nextRefill then","reveal(now)\n\t\tif now >= nextRefill then")
-    src["VerticalWorld"]=sub(s,"readLootSource = resource.readLootSource,","readLootSource = resource.readLootSource, readSite = resource.readSite,")
+    src["VerticalWorld"]=sub(s,"readLootSource = resource.readLootSource,","readLootSource = resource.readLootSource, readSite = resource.readSite, revealRevision = function():number return revealRevision end,")
     src["GameplayView"]=sub(src["GameplayView"],"export type View = {","""export type GroundStack = { id:string, kind:string, name:string, siteId:string?, at:{number}, items:{Item} }
 export type View = {
     ground: {GroundStack}?, spent: {[string]:boolean}?, """)
@@ -79,10 +82,21 @@ export type View = {
     result.ground=piles
     result.spent=spent
     result.gatherHealth=remaining
-    result.loot=piles[1]
+    local first=piles[1]
+    if first then
+        result.loot={id=first.id,kind=first.kind,name=first.name,items=first.items,siteId=first.siteId}
+    end
     """+s[b:]
     src['ViewChanges']=sub(src['ViewChanges'],'elseif page == "Bag" then\n\t\treturn fieldsChanged(prior.storage','elseif page == "Bag" then\n\t\tif fieldsChanged(prior,nextView,{"ground"}) then return true end\n\t\treturn fieldsChanged(prior.storage')
     s=src["Main"]
+    # Expedite the owner view on a new server roll, not on incoming client input.
+    # Give a whole burst one early packet, never more often than 100 ms.
+    s=sub(s,'viewSeq: number, nextPublic: number,','viewSeq: number, nextPublic: number, lastReveal: number?,')
+    s=sub(s,'if live and (phase == "ACTIVE" or phase == "DEAD_PENDING") and now >= entry.nextPublic',
+          '''local reveal=if live and phase=="ACTIVE" then live.revealRevision() else nil
+    local early=if reveal and reveal~=entry.lastReveal then .15 else 0
+    if live and (phase == "ACTIVE" or phase == "DEAD_PENDING") and now >= entry.nextPublic-early''')
+    s=sub(s,'entry.nextPublic = now + 0.25','entry.nextPublic = now + 0.25\n        entry.lastReveal=reveal')
     s=sub(s,'local center = markedPosition(instance)','''local center = markedPosition(instance)
         if loot then
             local function retireBox(p:Instance)

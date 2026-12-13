@@ -409,12 +409,17 @@ function Panels.recipes(api:any,st:any,list:any,data:any,redraw:any,inset:number
     local m=0
     local firstMissing=nil
     local shortages={}
+    local sources={}
     for _,c in r.ingredients or {} do
         local id=c.contentId
         local total=owned(c,instant[r.id])
         local short=total<c.required
-        if short then table.insert(shortages,name(id).." "..(c.required-total)..w("개","")) end
         local canJump=byOutput[id] and id~=r.outputId
+        if short then
+            table.insert(shortages,name(id).." "..(c.required-total)..w("개",""))
+            local hint=if not canJump then Notes.source(id,w,Facts[id]) else nil
+            if hint then table.insert(sources,{id,hint}) end
+        end
         if short and canJump and not firstMissing then firstMissing=id end
         local b=S.button(info,"Ingredient"..m,"",off((m%columns)*cellW,y+math.floor(m/columns)*33),off(cellW-4,30),S.panel,nil,if canJump then function()navigate(id)end else nil)
         S.art(api,b,id,2,3,24)
@@ -424,6 +429,15 @@ function Panels.recipes(api:any,st:any,list:any,data:any,redraw:any,inset:number
         m+=1
     end
     y+=math.ceil(m/columns)*33
+    local paired=right>=396 and #sources==2 and m==2
+    local noteHeight=if compact or paired then 34 else 27
+    for index,row in sources do
+        local slotX=if paired then (index-1)*cellW else 0
+        local labelText=if paired then row[2] else name(row[1]).."  ·  "..row[2]
+        local hint=S.text(info,"Source"..index,labelText,off(slotX+4,y),off((if paired then cellW else right)-12,noteHeight),12,S.sea,false,true)
+        hint.TextXAlignment=Enum.TextXAlignment.Left
+        if not paired or index==2 then y+=noteHeight end
+    end
     S.text(info,"Description",Notes.get(r.outputId,Facts[r.outputId],w,name),off(4,y),dim(1,-12,0,48),12,S.sand,false,true)
     info.CanvasSize=off(0,y+50)
     local labelText,callback,tint=w("재료 부족","Need materials"),nil,S.muted

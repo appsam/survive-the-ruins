@@ -188,6 +188,16 @@ function Kit.new(api:any)
         harvestMeter.Visible=done~=nil
         if done then workFill.Size=dim(done,0,1,0) end
     end
+    function self.emptyHand()
+        local label,recipe=Notes.emptyHand(api.view(),Facts,w,input.KeyboardEnabled)
+        st.stickUntil=if recipe then api.time()+5 else nil
+        api.tip(label)
+    end
+    function self.wantStick():boolean
+        local untilTime=st.stickUntil
+        st.stickUntil=nil
+        return untilTime~=nil and api.time()<untilTime
+    end
     function self.toggle()
         help=not teach.Visible
     end
