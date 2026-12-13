@@ -61,7 +61,7 @@ if __name__=='__main__':
     src,dest=map(Path,sys.argv[1:])
     res={'v7user':human(src,dest),'studio':{},'rigFixture':{}}
     for p in sorted(dest.glob('*.json')):
-        if p.stem in ('v7route','preRoute','preDay','walk','transit','game','route','final','contact','extra','retreat'):
+        if p.stem in ('v7route','preRoute','preDay','walk','transit','game','route','final','contact','extra','retreat','ration','meal'):
             res['studio'][p.stem]=route(p)
         if p.stem in ('v7motion','secondMotion','motion08','cast'):
             res['rigFixture'][p.stem]=motion(p)
