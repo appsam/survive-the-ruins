@@ -1,0 +1,285 @@
+# 한국어 표시 문구. 왼쪽은 고정 키, 오른쪽은 실제 표시값이다.
+
+# 안내와 행동
+ui.inventory.title	가방
+ui.robot.title	로봇 관리
+error.POWER_UNAVAILABLE	전력 부족
+error.DURABILITY_ZERO	수리 필요
+error.STATION_BUSY	제작대 사용 중
+error.AMMO_EMPTY	탄약 부족
+error.REGION_LOCKED	아직 잠긴 구역
+error.PAYMENT_PENDING	부활 중
+error.ENTITLEMENT_REQUIRED	보유한 상품만 사용 가능
+error.LIMIT_REACHED	한도 초과
+error.CONFLICT	잠시 후 다시 시도
+error.STORAGE_UNAVAILABLE	저장 대기 중
+error.OK	완료
+error.PARTIAL	일부만 옮김
+error.NOT_READY	정보 불러오는 중
+error.OUT_OF_RANGE	조금 더 가까이
+error.BLOCKED	길이 막혔다
+error.INVENTORY_FULL	가방이 가득 찼다
+error.INSUFFICIENT_ITEMS	재료 부족
+error.STALE_SESSION	다시 연결하는 중
+error.STALE_RUN	생존 기록 불러오는 중
+error.STALE_REQUEST	다시 확인하는 중
+error.INVALID_TARGET	닿지 않는다
+error.RATE_LIMITED	잠시 후 다시 시도
+error.TIMEOUT	응답 없음. 다시 시도
+error.INVALID_STATE	지금은 쓸 수 없다
+error.BAD_REQUEST	지금은 할 수 없다
+error.DEAD_PENDING	사망
+error.PRICE_UNAVAILABLE	가격 확인 불가
+status.WAIT_STORAGE	보관함 대기 중
+status.NO_PATH	이동 불가
+status.MANUAL_STOP	정지
+error.UNSUPPORTED_VERSION	업데이트 후 다시 접속
+error.INTERNAL_ERROR	서버 오류
+ui.common.target.sim	{target} (미리보기)
+ui.common.target.take	{target} 줍기
+ui.common.target.powered	{target} 가동 중
+ui.common.target.unpowered	{target} 전력 부족
+ui.common.local.purchase.simulation	결제 테스트 (실제 결제 없음)
+ui.common.hold.to.use	길게 누르기
+ui.common.no.items.remain	남은 물건 없음
+ui.common.synchronizing	불러오는 중
+ui.common.start.robot	작동
+ui.common.stop.robot	정지
+ui.common.request.simulated.revive	부활권 테스트
+ui.common.free.new.run	새 게임 (무료)
+ui.common.place	설치
+ui.common.deploy.target	{target} 설치
+ui.common.preview.target	{target} 설치 위치
+ui.common.drop.target	{target} 버리기
+ui.common.store.target	{target} 넣기
+ui.common.withdraw.target	{target} 꺼내기
+ui.common.confirming.saved.death.state	기록 저장 중
+ui.common.no.revive.rights.available	부활권 없음
+ui.common.ready.to.use.target	{target} 사용
+ui.common.output.target	{target} 생산
+ui.common.assign.to.selected.slot	현재 칸에 넣기
+ui.common.simulated.controls	자세히 (미리보기)
+ui.common.awaiting.server.details	불러오는 중
+ui.common.session.disconnected	연결 끊김
+ui.common.repair.target	{target} 수리
+ui.common.rotate.then.place.on.the.grid	회전 후 설치
+ui.common.connecting	연결 중
+ui.common.no.open.loot.source	주변에 물건 없음
+ui.common.request.failed.target	{target}
+ui.common.work.resource	작업
+ui.common.cargo	짐
+ui.common.take.cargo	짐 받기
+ui.common.inventory	가방
+ui.common.change.task	작업 변경
+ui.common.equip.target	{target} 장착
+ui.common.craft.target	{target} 제작
+ui.common.claim.output	완성품 받기
+ui.common.toggle.light	조명
+ui.common.quick.craft.target	{target} 만들기
+ui.common.harvest.deliver.target	{target} 채집 후 보관
+ui.common.request.charge	충전소로
+ui.common.loot.salvage	줍기
+ui.common.open.loot	줍기
+ui.common.your.current.world.and.its.progress.will.be.reset	지금까지의 진행 상황과 기지가 사라집니다.
+ui.common.confirm.free.new.run	새 게임 시작 (무료)
+ui.common.dropped.items	바닥에 떨어진 물건
+ui.common.no.equipment.worn	빈 장비 칸
+ui.common.your.bag.is.empty	빈 가방
+ui.common.no.robot.in.range	근처에 로봇 없음
+ui.common.no.station.in.range	근처에 제작대 없음
+ui.common.awaiting.map	지도 불러오는 중
+ui.common.awaiting.account.records	기록 불러오는 중
+ui.common.best.completed.days	최장 생존
+ui.common.best.deathless.days	최장 연속 생존
+ui.common.enemies.defeated	적 처치
+ui.common.resources.gathered	채집량
+ui.common.awaiting.achievement.progress	업적 불러오는 중
+ui.common.view.revive.options.after.a.run.ends	부활권은 사망 시 사용
+ui.common.awaiting.store.offers	가격 확인 중
+ui.common.wear.selected.skin	이 스킨 입기
+ui.common.awaiting.entitlements	보유 목록 불러오는 중
+ui.common.approach.a.robot.to.equip.its.skin	로봇 가까이에서 선택
+ui.common.apply.collection.route	수거 시작
+ui.common.collection.preview.awaiting.server	수거 설정 미리보기
+ui.common.no.eligible.worker.nearby	작업 로봇 없음
+ui.common.awaiting.storage	보관함 찾는 중
+ui.common.model.unavailable	미리보기 없음
+ui.common.to.be.continued	준비 중
+ui.common.select.ground.rotate.then.place	회전 후 설치
+ui.common.no.recipes.available.in.this.category	제작법 없음
+ui.common.awaiting.ingredient.and.timing.details	재료 확인 중
+ui.common.request.selected.job	작업 시작
+ui.common.approach.the.required.station	제작대에서 제작
+ui.common.successful.revives	부활 횟수
+ui.settings.storagePicker	보관함 선택
+ui.tutorial.interact	가까이 다가가면 할 수 있는 일이 표시됩니다.
+ui.tutorial.attack	바라보는 쪽으로 공격합니다.
+ui.crafting.recipe	{item} 제작법
+ui.settings.unsaved	이번 게임에서만 변경됩니다.
+achievement.lifetimeRobotsClaimed	로봇 획득 {count}대
+achievement.specialCraftFirstClaim	특수 제작 {target} ×{count}
+
+# 가방과 제작
+ui.bag.field.pack	가방
+ui.bag.selected.gear	장비
+ui.bag.stack.limit	수량 / 한도
+ui.gear.unequip	해제
+ui.gear.ready	사용
+ui.gear.slot	{slot}번
+ui.gear.deploy	설치
+ui.bag.armor	방어구
+ui.bag.harvest	채집
+ui.bag.wood.value.s.value2.studs	목재 {value}/초 · 거리 {value2}
+ui.bag.assign.quickslot	퀵슬롯에 넣기
+ui.bag.equipped	장착
+ui.bag.slot.active	꺼내기
+ui.bag.no.item.selected	아이템 선택
+ui.bag.repair.order	수리 재료
+ui.bag.broken.repair.required	파손
+ui.bag.incompatible.equipment.slot	여기에 장착할 수 없다
+ui.loot.salvage.transfer	옮기기
+ui.loot.salvage	주변
+ui.loot.quantity	수량
+ui.loot.move.part	나눠 옮기기
+ui.loot.take.all	모두 줍기
+ui.loot.shelf.bag	선반에서 꺼내기
+ui.loot.take	줍기
+ui.loot.store	넣기
+ui.loot.insufficient.bag.space	가방이 가득 찼다
+ui.loot.items.received	획득
+ui.craft.build.sheet	제작법
+ui.craft.operation	진행 상황
+ui.craft.start	만들기
+ui.craft.review.cancellation	제작 취소
+ui.craft.ready.to.claim	완성
+ui.craft.confirm	받기
+ui.craft.melee.recipe.selection	근접 무기
+ui.craft.return.consumed.inputs	돌려받을 재료
+ui.craft.returns.to.bag.cancellation.may.fail.if.full	가방에 빈칸이 있어야 재료를 돌려받습니다.
+ui.craft.confirm.cancellation.and.returns	돌려받을 재료
+ui.craft.confirm.cancel	취소하기
+ui.craft.finished.output	완성품
+ui.craft.accepted	받기
+ui.craft.remaining.at.bench	제작대에 남은 수량
+ui.craft.free.space.to.collect.the.remaining.rounds	가방을 비운 뒤 나머지를 받으세요.
+ui.craft.partial.claim.check.remainder	남은 수량 확인
+ui.craft.claim.remainder	나머지 받기
+ui.craft.bag.full.output.retained	가방이 가득 차 제작대에 보관 중
+ui.craft.awaiting.restored.power	전력 대기
+ui.craft.no.power.paused	전력 부족으로 중단
+ui.repair.repair	수리할 장비
+ui.build.can.place.value	설치 가능  {value}°
+ui.build.placement.obstructed.choose.another.tile	다른 시설과 겹친다
+ui.build.placement.blocked	설치 불가
+
+# 로봇과 전력
+ui.robot.stop.work	정지
+ui.robot.offline	연결 중
+ui.robot.waiting.for.authoritative.state	응답 대기 중
+ui.robot.design.fixture	연습 화면
+ui.robot.storage	보관함
+ui.robot.clearing.requires.grade.value.or.higher	{value}등급부터 개척 가능
+ui.robot.confirm.setup	확인
+ui.robot.unloading	보관
+ui.robot.storage.full	보관함 가득 참
+ui.robot.no.path	길이 막혔다
+ui.robot.charge.request	충전소로
+ui.robot.request.travel.queue.dock.charge.resume	충전이 끝나면 다시 일합니다.
+ui.robot.returning.to.charger	충전소로 이동 중
+ui.robot.queued.for.dock	차례를 기다리는 중
+ui.robot.docked	충전소 연결
+ui.robot.request.dock.and.charge.are.distinct	충전소에 도착하면 순서대로 충전합니다.
+ui.robot.selected.duty.is.unavailable.for.this.model	다른 로봇이 필요하다
+ui.robot.recall.pending.cancellable	회수 중
+ui.robot.check.tool.range.and.repair.cost	수리 도구와 재료 필요
+ui.power.powered	가동 중
+ui.power.actual.output	발전량
+ui.power.actual.draw	사용량
+ui.power.lamp.demand	조명 소비량
+ui.power.inspect	시설 정보
+ui.power.no.power	전력 끊김
+ui.power.charge.requested.awaiting.arrival	충전소로 출발 대기
+ui.power.docked.charging	충전 중
+ui.power.switch.off	꺼짐
+ui.power.charger.one.dock	충전소 1대
+ui.power.illustrative.telemetry.topology.port.pending	전력망 미리보기
+ui.power.connected.loads	소비 전력
+ui.power.illustrative.delivered.power	전력 공급 예시
+ui.power.multiple.facilities.topology.port.needed	시설 목록 준비 중
+ui.power.destroyed.light.removed	파괴됨
+ui.map.barrier.clearable	봉쇄된 길
+ui.map.closed	잠김
+ui.map.boss.arena.no.access	보스 구역 잠김
+ui.journal.field.archive	생존 기록
+ui.journal.field.log.best.run	생존 기록
+ui.journal.tracks.completed.survival.days	하루를 버틸 때마다 기록됩니다.
+ui.journal.lifetime.quantity.fixture	누적 획득량 예시
+ui.journal.milestones.2	달성
+ui.journal.milestone.recorded.no.extra.reward	달성 (추가 보상 없음)
+ui.journal.waiting.for.account.records	기록 불러오는 중
+ui.shop.wardrobe	옷장
+ui.shop.survivor.preview	생존자 미리보기
+ui.shop.wardrobe.2	옷장
+ui.shop.entitlement	보유 여부
+ui.shop.preview.sales.unavailable	미리보기 (판매 준비 중)
+ui.shop.verified.entitlement.fixture	보유 상품 예시
+ui.shop.waiting.for.price.and.ownership	가격 확인 중
+ui.shop.preview.skin	미리 보기
+ui.shop.waiting.for.offer.and.ownership	상품 확인 중
+
+# 사망, 설정과 도움말
+ui.death.run.recovery	사망
+ui.death.run.ended	생존 기록
+ui.death.completed.days	버틴 날
+ui.death.saving.death.state	생존 기록 저장 중
+ui.death.saving	저장 중
+ui.death.one.existing.revive.right.available	부활권 1장 보유
+ui.death.free.new.game	새 게임 (무료)
+ui.death.confirm.free.reset	새 게임 시작 (무료)
+ui.death.no.eligible.revive.right	부활권 없음
+ui.death.rights.unavailable.ownership.unknown	부활권을 확인할 수 없습니다.
+ui.death.request.failed.refresh.rights.and.state	부활권과 진행 상황을 다시 확인해 주세요.
+ui.death.sales.disabled.purchase.unavailable	지금은 구매할 수 없습니다.
+ui.load.preparing.world	도시 불러오는 중
+ui.load.loading.the.district.and.survivor	도시와 캐릭터를 불러오는 중
+ui.load.recovering.session	다시 연결하는 중
+ui.load.checking.the.previous.run	지난 기록 확인 중
+ui.settings.local.display.and.audio.preferences	이 기기의 화면과 소리
+ui.settings.local.preferences	기기 설정
+ui.menu.field.index	메뉴
+ui.menu.pack.gear	가방
+ui.robot.checkBarrier	장벽에 더 가까이
+ui.robot.checkTask	작업 지점 확인
+ui.build.placementHeader	{facilityId} 설치
+ui.death.resetConsequences	지금까지 지은 기지와 진행 상황은 사라집니다. 구매한 상품과 남은 부활권은 유지됩니다.
+ui.facility.health	시설 내구도 {hp}
+error.EMPTY_QUICKSLOT	빈 퀵슬롯
+error.WRONG_EQUIPMENT	다른 도구가 필요하다
+ui.quickslot.caption	{slot}번  {item}
+ui.quickslot.assign	{slot}번에 {item} 장착
+robot.storageWait.UNAVAILABLE	사용할 수 없는 보관함
+robot.storageWait.FILTERED	이 보관함에 넣을 수 없는 물건
+robot.storageWait.FULL	보관함이 가득 찼다
+ui.power.partial	화면에 보이는 시설 합계
+ui.power.notMetered	정보 없음
+ui.rights.confirmed	확인 완료
+ui.crafting.claimResult	{accepted}개 획득 · 제작대에 {remaining}개 남음
+ui.guide.move	WASD 이동
+ui.guide.stick	왼쪽 스틱 이동
+ui.guide.find	근처 물자
+ui.guide.inside	실내
+ui.guide.outside	야외
+ui.guide.reach	거리 {d}  (범위 {r})
+ui.guide.bag	가방 열기
+ui.guide.slot	가방에서 장착
+ui.guide.use	가방에서 사용
+ui.guide.tool	채집 도구 필요
+ui.guide.need	{item} 필요
+ui.guide.craft	제작법 보기
+ui.guide.build	기본 제작대 설치
+ui.guide.store	보관함 설치
+ui.guide.night	해 지기 전에 식량 챙기기
+ui.guide.repair	제작대에서 장비 수리
+ui.guide.robot	로봇 제작대에서 작업 로봇 조립
+ui.guide.enemy	적 접근
+ui.guide.wait	비어 있음

@@ -1,0 +1,313 @@
+{
+  "Optimized": {
+    "Sedan_01": {
+      "S01/Optimized/011": 615,
+      "S01/Optimized/091": 4
+    },
+    "Cab_01": {
+      "S01/Optimized/011": 313
+    },
+    "Sedan_02": {
+      "S01/Optimized/012": 703,
+      "S01/Optimized/091": 6
+    },
+    "Cab_02": {
+      "S01/Optimized/012": 313
+    },
+    "Sedan_03": {
+      "S01/Optimized/008": 236,
+      "S01/Optimized/010": 564,
+      "S01/Optimized/091": 4
+    },
+    "Cab_03": {
+      "S01/Optimized/010": 313
+    },
+    "Sedan_04": {
+      "S01/Optimized/012": 592
+    },
+    "Cab_04": {
+      "S01/Optimized/012": 313
+    },
+    "Wire_01": {
+      "S01/Optimized/014": 20,
+      "S01/Optimized/015": 736,
+      "S01/Optimized/016": 118
+    },
+    "Wire_02": {
+      "S01/Optimized/008": 1112
+    },
+    "Rail_01": {
+      "S01/Optimized/013": 262
+    },
+    "Rail_02": {
+      "S01/Optimized/009": 186
+    },
+    "Rail_03": {
+      "S01/Optimized/014": 208
+    },
+    "WasteSkip_01": {
+      "S01/Optimized/010": 336
+    },
+    "WasteSkip_02": {
+      "S01/Optimized/007": 312
+    },
+    "WasteSkip_03": {
+      "S01/Optimized/015": 289
+    },
+    "Utility_01": {
+      "S01/Optimized/011": 47
+    },
+    "Utility_02": {
+      "S01/Optimized/010": 47
+    },
+    "Utility_03": {
+      "S01/Optimized/010": 47,
+      "S01/Optimized/092": 1
+    },
+    "Utility_04": {
+      "S01/Optimized/013": 47
+    },
+    "Utility_05": {
+      "S01/Optimized/013": 47
+    },
+    "Utility_06": {
+      "S01/Optimized/012": 47
+    },
+    "Seat_01": {
+      "S02/Optimized/095": 264
+    },
+    "Back_01": {
+      "S02/Optimized/095": 198
+    },
+    "ShelterPost_01": {
+      "S02/Optimized/095": 143
+    },
+    "ShelterPost_02": {
+      "S02/Optimized/095": 53
+    },
+    "ShelterPost_03": {
+      "S02/Optimized/095": 143
+    },
+    "ShelterPost_04": {
+      "S02/Optimized/095": 53
+    },
+    "Seat_02": {
+      "S02/Optimized/096": 264
+    },
+    "Back_02": {
+      "S02/Optimized/096": 198
+    },
+    "ShelterPost_05": {
+      "S02/Optimized/096": 53
+    },
+    "ShelterPost_06": {
+      "S02/Optimized/096": 143
+    },
+    "ShelterPost_07": {
+      "S02/Optimized/096": 53
+    },
+    "ShelterPost_08": {
+      "S02/Optimized/096": 143
+    },
+    "Directory_01": {
+      "S02/Optimized/087": 92
+    },
+    "DirectoryPost_01": {
+      "S02/Optimized/087": 37
+    },
+    "DirectoryPost_02": {
+      "S02/Optimized/087": 36
+    },
+    "Masonry_01": {
+      "S02/Optimized/087": 263
+    },
+    "Masonry_02": {
+      "S02/Optimized/087": 202
+    },
+    "Masonry_03": {
+      "S02/Optimized/087": 263
+    },
+    "Masonry_04": {
+      "S02/Optimized/087": 202
+    },
+    "Masonry_05": {
+      "S02/Optimized/090": 263
+    },
+    "Masonry_06": {
+      "S02/Optimized/090": 202
+    },
+    "Masonry_07": {
+      "S02/Optimized/090": 263
+    },
+    "Masonry_08": {
+      "S02/Optimized/090": 202
+    },
+    "Masonry_09": {
+      "S02/Optimized/095": 263
+    },
+    "Masonry_10": {
+      "S02/Optimized/095": 202
+    },
+    "Masonry_11": {
+      "S02/Optimized/096": 263
+    },
+    "Masonry_12": {
+      "S02/Optimized/096": 202
+    }
+  },
+  "Distant": {
+    "Sedan_01": {
+      "S01/Distant/010": 615,
+      "S01/Distant/088": 4
+    },
+    "Cab_01": {
+      "S01/Distant/010": 313
+    },
+    "Sedan_02": {
+      "S01/Distant/011": 598,
+      "S01/Distant/088": 6
+    },
+    "Cab_02": {
+      "S01/Distant/011": 313
+    },
+    "Sedan_03": {
+      "S01/Distant/007": 226,
+      "S01/Distant/009": 564,
+      "S01/Distant/088": 4
+    },
+    "Cab_03": {
+      "S01/Distant/009": 313
+    },
+    "Sedan_04": {
+      "S01/Distant/011": 592
+    },
+    "Cab_04": {
+      "S01/Distant/011": 313
+    },
+    "Wire_01": {
+      "S01/Distant/012": 20,
+      "S01/Distant/014": 854
+    },
+    "Wire_02": {
+      "S01/Distant/007": 102,
+      "S01/Distant/008": 1010
+    },
+    "Rail_01": {
+      "S01/Distant/012": 262
+    },
+    "Rail_02": {
+      "S01/Distant/008": 186
+    },
+    "Rail_03": {
+      "S01/Distant/013": 208
+    },
+    "WasteSkip_01": {
+      "S01/Distant/009": 336
+    },
+    "WasteSkip_02": {
+      "S01/Distant/007": 312
+    },
+    "WasteSkip_03": {
+      "S01/Distant/013": 285
+    },
+    "Utility_01": {
+      "S01/Distant/010": 47
+    },
+    "Utility_02": {
+      "S01/Distant/010": 47
+    },
+    "Utility_03": {
+      "S01/Distant/009": 47
+    },
+    "Utility_04": {
+      "S01/Distant/012": 47
+    },
+    "Utility_05": {
+      "S01/Distant/012": 47
+    },
+    "Utility_06": {
+      "S01/Distant/011": 47
+    },
+    "Seat_01": {
+      "S02/Distant/092": 264
+    },
+    "Back_01": {
+      "S02/Distant/092": 198
+    },
+    "ShelterPost_01": {
+      "S02/Distant/092": 143
+    },
+    "ShelterPost_02": {
+      "S02/Distant/092": 53
+    },
+    "ShelterPost_03": {
+      "S02/Distant/092": 143
+    },
+    "ShelterPost_04": {
+      "S02/Distant/092": 53
+    },
+    "Seat_02": {
+      "S02/Distant/093": 264
+    },
+    "Back_02": {
+      "S02/Distant/093": 198
+    },
+    "ShelterPost_05": {
+      "S02/Distant/093": 53
+    },
+    "ShelterPost_06": {
+      "S02/Distant/093": 143
+    },
+    "ShelterPost_07": {
+      "S02/Distant/093": 53
+    },
+    "ShelterPost_08": {
+      "S02/Distant/093": 143
+    },
+    "Directory_01": {
+      "S02/Distant/084": 92
+    },
+    "DirectoryPost_01": {
+      "S02/Distant/084": 37
+    },
+    "DirectoryPost_02": {
+      "S02/Distant/084": 36
+    },
+    "Masonry_01": {
+      "S02/Distant/084": 270
+    },
+    "Masonry_02": {
+      "S02/Distant/084": 99
+    },
+    "Masonry_03": {
+      "S02/Distant/084": 270
+    },
+    "Masonry_04": {
+      "S02/Distant/084": 99
+    },
+    "Masonry_05": {
+      "S02/Distant/087": 270
+    },
+    "Masonry_06": {
+      "S02/Distant/087": 99
+    },
+    "Masonry_07": {
+      "S02/Distant/087": 270
+    },
+    "Masonry_08": {
+      "S02/Distant/087": 99
+    },
+    "Masonry_09": {
+      "S02/Distant/092": 270
+    },
+    "Masonry_10": {
+      "S02/Distant/092": 99
+    },
+    "Masonry_11": {
+      "S02/Distant/093": 270
+    },
+    "Masonry_12": {
+      "S02/Distant/093": 99
+    }
+  }
+}

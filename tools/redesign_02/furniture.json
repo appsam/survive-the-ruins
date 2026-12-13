@@ -1,0 +1,310 @@
+[
+  {
+    "building": "S01-BL04",
+    "kind": "counter",
+    "nearSource": "S01/Optimized/004",
+    "geometry": "47cd37dd579ba008bc8f24a43a3eb3e5ddbb64b6ab8299d78f9901244b2d72a5",
+    "nearComponentXYZ": [
+      -155.0,
+      1.56,
+      -193.0
+    ],
+    "size": [
+      6.5,
+      2.9,
+      2.65
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S01-BL04",
+    "kind": "cooler",
+    "nearSource": "S01/Optimized/004",
+    "geometry": "47cd37dd579ba008bc8f24a43a3eb3e5ddbb64b6ab8299d78f9901244b2d72a5",
+    "nearComponentXYZ": [
+      -126.7,
+      2.01,
+      -207.36
+    ],
+    "size": [
+      2.4,
+      3.8,
+      4.85
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S01-BL05",
+    "kind": "workstation",
+    "nearSource": "S01/Optimized/005",
+    "geometry": "4fd8aaaefa6f2024483e01d34ad93306d8eaeb5fc95ea1a9d9f0b65357931390",
+    "nearComponentXYZ": [
+      -238.08,
+      1.53,
+      -134.8
+    ],
+    "size": [
+      4.25,
+      2.62,
+      2.13
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S01-BL04",
+    "kind": "rack",
+    "nearSource": "S01/Optimized/093",
+    "geometry": "e482fe98b2c626ae71ec649f00b4167c9842b23ac9424d629bf27fd8469d89f5",
+    "nearComponentXYZ": [
+      -144.0,
+      4.817,
+      -209.5
+    ],
+    "size": [
+      9.0,
+      0.115,
+      2.291
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S01-BL04",
+    "kind": "rack",
+    "nearSource": "S01/Optimized/093",
+    "geometry": "e482fe98b2c626ae71ec649f00b4167c9842b23ac9424d629bf27fd8469d89f5",
+    "nearComponentXYZ": [
+      -153.5,
+      4.817,
+      -196.0
+    ],
+    "size": [
+      5.7,
+      0.115,
+      2.291
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL04",
+    "kind": "counter",
+    "nearSource": "S02/Optimized/040",
+    "geometry": "77098840a7b9c91f01031998ac3e3b9e729439ecd9ca11c0c69ec7da82eb67b0",
+    "nearComponentXYZ": [
+      245.0,
+      1.56,
+      -193.0
+    ],
+    "size": [
+      6.5,
+      2.9,
+      2.65
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL04",
+    "kind": "cooler",
+    "nearSource": "S02/Optimized/040",
+    "geometry": "77098840a7b9c91f01031998ac3e3b9e729439ecd9ca11c0c69ec7da82eb67b0",
+    "nearComponentXYZ": [
+      273.3,
+      2.01,
+      -207.36
+    ],
+    "size": [
+      2.4,
+      3.8,
+      4.85
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL04",
+    "kind": "rack",
+    "nearSource": "S02/Optimized/041",
+    "geometry": "0e79fc802fb351aee8f688f6aa5a7087d7859408f097d7f553d4592692c2b1f0",
+    "nearComponentXYZ": [
+      256.0,
+      4.817,
+      -209.5
+    ],
+    "size": [
+      9.0,
+      0.115,
+      2.291
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL04",
+    "kind": "rack",
+    "nearSource": "S02/Optimized/041",
+    "geometry": "0e79fc802fb351aee8f688f6aa5a7087d7859408f097d7f553d4592692c2b1f0",
+    "nearComponentXYZ": [
+      246.5,
+      4.817,
+      -196.0
+    ],
+    "size": [
+      5.7,
+      0.115,
+      2.291
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL05",
+    "kind": "workstation",
+    "nearSource": "S02/Optimized/056",
+    "geometry": "cca5ceaab93e1de8ed2aa979797299e86d14f33024a48d8493074c347309df12",
+    "nearComponentXYZ": [
+      161.92,
+      1.53,
+      -134.8
+    ],
+    "size": [
+      4.25,
+      2.62,
+      2.13
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL06",
+    "kind": "cabinet",
+    "nearSource": "S02/Optimized/068",
+    "geometry": "74a870237579c585606aadfe5a67e8d2366bb2150ff0ce1e484ed6375e0976f0",
+    "nearComponentXYZ": [
+      268.0,
+      3.085,
+      -109.94
+    ],
+    "size": [
+      3.8,
+      5.75,
+      1.25
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [
+      "InteriorShelf"
+    ],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL06",
+    "kind": "cabinet",
+    "nearSource": "S02/Optimized/068",
+    "geometry": "74a870237579c585606aadfe5a67e8d2366bb2150ff0ce1e484ed6375e0976f0",
+    "nearComponentXYZ": [
+      261.0,
+      3.085,
+      -109.94
+    ],
+    "size": [
+      3.8,
+      5.75,
+      1.25
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL06",
+    "kind": "cabinet",
+    "nearSource": "S02/Optimized/068",
+    "geometry": "74a870237579c585606aadfe5a67e8d2366bb2150ff0ce1e484ed6375e0976f0",
+    "nearComponentXYZ": [
+      251.0,
+      3.085,
+      -109.94
+    ],
+    "size": [
+      3.8,
+      5.75,
+      1.25
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL06",
+    "kind": "cabinet",
+    "nearSource": "S02/Optimized/068",
+    "geometry": "74a870237579c585606aadfe5a67e8d2366bb2150ff0ce1e484ed6375e0976f0",
+    "nearComponentXYZ": [
+      244.0,
+      3.085,
+      -109.94
+    ],
+    "size": [
+      3.8,
+      5.75,
+      1.25
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [
+      "InteriorShelf"
+    ],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL06",
+    "kind": "cot",
+    "nearSource": "S02/Optimized/068",
+    "geometry": "74a870237579c585606aadfe5a67e8d2366bb2150ff0ce1e484ed6375e0976f0",
+    "nearComponentXYZ": [
+      267.6,
+      1.635,
+      -117.07
+    ],
+    "size": [
+      3.55,
+      0.37,
+      6.36
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  },
+  {
+    "building": "S02-BL06",
+    "kind": "cot",
+    "nearSource": "S02/Optimized/068",
+    "geometry": "74a870237579c585606aadfe5a67e8d2366bb2150ff0ce1e484ed6375e0976f0",
+    "nearComponentXYZ": [
+      243.4,
+      1.635,
+      -117.07
+    ],
+    "size": [
+      3.55,
+      0.37,
+      6.36
+    ],
+    "distantRoomTop": 0.08,
+    "overlap": [],
+    "policy": "review only, require visible fallback"
+  }
+]

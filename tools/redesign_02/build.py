@@ -1,0 +1,63 @@
+"""Build a new, local-only Studio candidate from the immutable Route 08 place."""
+from pathlib import Path
+import hashlib, sys, json, subprocess, tempfile, re
+import xml.etree.ElementTree as ET
+import pursuit, ground, ux
+
+HERE=Path(__file__).resolve().parent
+BASE='c5a30a7f6f8e74b5cdcc4ec607c90c23ec497adff736387c1c6375d940dc2076'
+def sha(x):return hashlib.sha256(x).hexdigest()
+def sources(root):
+    out={}
+    for node in root.iter("Item"):
+        source=node.find("Properties/*[@name='Source']")
+        if source is None:continue
+        key=node.findtext("Properties/string[@name='Name']")
+        if key in out:raise ValueError(key)
+        out[key]=(node,source)
+    return out
+def add(root,anchor,key,source):
+    node=sources(root)[anchor][0]
+    parent=next(el for el in root.iter() if node in el)
+    item=ET.SubElement(parent,'Item',{'class':'ModuleScript','referent':'RBX'+sha(('rd02/'+key).encode())[:32].upper()})
+    props=ET.SubElement(item,'Properties')
+    ET.SubElement(props,'string',name='Name').text=key
+    ET.SubElement(props,'ProtectedString',name='Source').text=source
+def change(s,a,b):
+    if s.count(a)!=1:raise ValueError(('expected one anchor',a[:112],s.count(a)))
+    return s.replace(a,b)
+def run(place,out):
+    if sha(place.read_bytes())!=BASE or out.exists() or out.with_suffix('.json').exists():
+        raise ValueError("Use frozen input and fresh destination")
+    root=ET.parse(place).getroot()
+    nodes=sources(root)
+    src={k:s.text for k,(_,s) in nodes.items()}
+    assert len(src)==125
+    old=src.copy()
+    pursuit.apply(src,change)
+    ground.apply(src,change)
+    ux.apply(src,change)
+    import solid as blockers
+    blockers.patch(src,change)
+    assert 'if not ownerReview then return end' in src['Main']
+    assert 'local store = MemoryDataStore(unixMs)' in src['Main']
+    for name in ['RuntimeData','MonetizationService','MemoryDataStore','InventoryService','CraftingService','CombatService','Registry','Protocol','CommandSchema']:
+        assert src[name]==old[name]
+    for key,code in src.items():
+        if key in old:nodes[key][1].text=code
+        else:add(root,'Bootstrap',key,code)
+    collision=blockers.apply(root)
+    refs=[i.get("referent") for i in root.iter("Item")]
+    assert len(refs)==len(set(refs))
+    with tempfile.TemporaryDirectory() as t:
+        tmp=Path(t)
+        for k,s in src.items():(tmp/(k+'.luau')).write_text(s)
+        subprocess.run(['luau-compile','--null',*sorted(p.name for p in tmp.glob('*.luau'))],cwd=tmp,check=True)
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with out.open("xb") as f:ET.ElementTree(root).write(f,encoding="utf-8")
+    assert {k:n.text for k,(_,n) in sources(ET.parse(out).getroot()).items()}==src
+    report=dict(base=BASE,sha256=sha(out.read_bytes()),scripts={k:sha(v.encode()) for k,v in sorted(src.items())},
+        changes=sorted(k for k,s in src.items() if old.get(k)!=s),collision=collision)
+    out.with_suffix('.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+    print(report["sha256"],len(src),report["changes"])
+if __name__=="__main__":run(*map(Path,sys.argv[1:]))
