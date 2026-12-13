@@ -10,7 +10,10 @@ local function targets(blocks:any, resident:any, p:any, mobile:boolean)
         local d=math.sqrt(dx*dx+dz*dz)
         local old=resident[key]
         if d < (if old then 220 else 180) then
-            table.insert(list,{key=key,d=d,score=d-(if old then 8 else 0)})
+            -- S01 has an inset visual envelope. At spawn its first supply route
+            -- is closer than the off-route districts selected by the camera.
+            local startBias=if key=="S01" and d<80 and math.abs(p.X)<40 and math.abs(p.Z)<40 then 36 else 0
+            table.insert(list,{key=key,d=d,score=d-(if old then 8 else 0)-startBias})
         end
     end
     table.sort(list,function(a:any,b:any) return a.score<b.score or (a.score==b.score and a.key<b.key) end)
@@ -142,6 +145,8 @@ function World.start(source:Instance)
     local retries:any={}
     local masks:any={}
     local models:any={}
+    local inFlight=0
+    local limit=if mobile then 4 else 8
     local templates=script:FindFirstChild("NativePBR")
     local pending:any=nil
     local bridge:any=nil
@@ -324,10 +329,10 @@ function World.start(source:Instance)
         if not ok and copy then copy:Destroy() end
         return ok
     end
-    local function native(s:any,r:any)
+    local function acquire(s:any,r:any)
         assert(ready(plan,r))
         local info=plan.meshes[r.geometry]
-        local template=retain(s,models,r.geometry,function()
+        return retain(s,models,r.geometry,function()
             local p=services:CreateMeshPartAsync(Content.fromUri(uri(r.geometry)),{CollisionFidelity=Enum.CollisionFidelity.Box,RenderFidelity=Enum.RenderFidelity.Automatic})
             local configured,why=pcall(function()
                 assert(current(s),"cancelled")
@@ -339,6 +344,8 @@ function World.start(source:Instance)
             if not configured then p:Destroy();error(why) end
             return p
         end)
+    end
+    local function native(s:any,r:any,template:any)
         local m=plan.materials[r.mat]
         local part=template:Clone()
         part.Parent=s.model
@@ -363,6 +370,9 @@ function World.start(source:Instance)
         s.n+=1
     end
     local function goals()
+        local owner=game:GetService("Players").LocalPlayer
+        local root=owner and owner.Character and owner.Character:FindFirstChild("HumanoidRootPart")
+        if root and root:IsA("BasePart") then return targets(plan.blocks,resident,root.Position,mobile) end
         local cam=workspace.CurrentCamera
         return if cam then targets(plan.blocks,resident,cam.CFrame.Position,mobile) else {}
     end
@@ -372,21 +382,74 @@ function World.start(source:Instance)
         for _,g in goals() do if g.key==s.key and g.mode==s.mode then return true end end
         return false
     end
+    -- Keep one template reference per distinct geometry per tile. Engine calls
+    -- can yield. Only the main loop clones/attaches and releases a pending tile.
+    local function fetch(s:any,rows:any)
+        local tickets:any={}
+        local seen:any={}
+        local cache:any={}
+        for _,r in rows do
+            if not seen[r.geometry] then
+                seen[r.geometry]=true
+                table.insert(tickets,r)
+            end
+        end
+        if #tickets==0 then return cache end
+        if #tickets==1 and inFlight<limit then
+            local r=tickets[1]
+            cache[r.geometry]=acquire(s,r)
+            return cache
+        end
+        local cursor=1
+        local pendingCount=0
+        local failed:string?=nil
+        local lastProgress=os.clock()
+        local function load(r:any)
+            local ok,item=pcall(acquire,s,r)
+            inFlight-=1
+            pendingCount-=1
+            lastProgress=os.clock()
+            if not ok then failed=tostring(item)
+            elseif current(s) then cache[r.geometry]=item end
+        end
+        repeat
+            assert(wanted(s),"cancelled")
+            assert(os.clock()-lastProgress<12,"template load timeout")
+            local issued=0
+            while not failed and cursor<=#tickets and inFlight<limit and issued<limit do
+                local ticket=tickets[cursor]
+                cursor+=1
+                pendingCount+=1
+                inFlight+=1
+                issued+=1
+                coroutine.wrap(load)(ticket)
+            end
+            if failed then error(failed) end
+            if cursor>#tickets and pendingCount==0 then break end
+            task.wait()
+        until false
+        return cache
+    end
     local function prepare(s:any)
         local rows,full
         if s.key=="Bridge" then rows={plan.bridge};full={}
         else rows,full=selection(plan,s.key,s.mode) end
         s.full=full
-        local start=0
+        if #rows>0 then
+            task.wait()
+            assert(wanted(s),"cancelled")
+        end
+        local cache=fetch(s,rows)
+        local start=os.clock()
         local burst=0
         for i,r in rows do
-            if burst==0 or burst>=4 or os.clock()-start>=.002 then
+            if burst>=4 or os.clock()-start>=.002 then
                 task.wait()
                 assert(wanted(s),"cancelled")
                 start=os.clock()
                 burst=0
             end
-            native(s,r)
+            native(s,r,assert(cache[r.geometry]))
             burst+=1
             if i%12==0 then measure() end
         end
