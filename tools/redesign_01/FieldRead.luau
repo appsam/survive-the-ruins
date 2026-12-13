@@ -15,7 +15,7 @@ function Field.intersects(x:number,y:number,z:number,fx:number,fz:number,range:n
     return inside>=0 and along-math.sqrt(inside)<=range
 end
 
-function Field.bind(gui:ScreenGui,art:any)
+function Field.bind(gui:ScreenGui,art:any,inspect:any)
     local player=players.LocalPlayer
     local function signal(k:string,v:any)
         if player:GetAttribute(k)~=v then player:SetAttribute(k,v) end
@@ -38,7 +38,8 @@ function Field.bind(gui:ScreenGui,art:any)
         f.Parent=gui
         table.insert(ticks,f)
     end
-    local small=Instance.new("Frame")
+    local small=Instance.new("TextButton")
+    small.Text=""
     small.Name="FieldChoice"
     small.BackgroundColor3=Color3.fromRGB(23,33,29)
     small.BackgroundTransparency=.09
@@ -63,20 +64,25 @@ function Field.bind(gui:ScreenGui,art:any)
     image.Position=UDim2.fromOffset(3,1)
     image.Parent=small
     local lastId=""
-    local function present(id:string,badge:string,y:number)
+    local bag=false
+    small.Activated:Connect(function()
+        if small.Visible and lastId~="" then inspect(lastId,bag) end
+    end)
+    local function present(id:string,badge:string,y:number,mobile:boolean)
+        bag=badge=="[I]"
         if lastId~=id then
             lastId=id
             image:ClearAllChildren()
             art(image,id,UDim2.fromScale(1,1),UDim2.fromOffset(0,0))
         end
-        tag.Text=badge
+        tag.Text=if mobile then "+" else badge
         small.Position=UDim2.new(.5,0,0,y)
         small.Visible=true
     end
     local function tick(root:BasePart?,guide:any,blocked:boolean,ready:boolean)
         signal("RDBusy",blocked)
         local site=nil
-        if not blocked and not guide.done.find and root then
+        if not blocked and not guide.done.find and #guide.items==0 and root then
             local first=(root.Position-Vector3.new(-96,3,-40)).Magnitude
             if first<58 and not guide.blocked["Outdoor-06"] then site="Outdoor-06"
             elseif guide.destination and guide.destination.loot then site=guide.destination.id end
