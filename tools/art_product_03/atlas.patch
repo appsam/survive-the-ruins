@@ -1,0 +1,165 @@
+--- a/src/client/art/Atlas.client.luau
++++ b/src/client/art/Atlas.client.luau
+@@ -44,0 +45 @@
++	local upgrading=false
+@@ -46,0 +48,93 @@
++		local function decode():buffer
++			local chunks={}
++			for _,value in page:GetChildren() do
++				if value:IsA("StringValue") then table.insert(chunks,value) end
++			end
++			table.sort(chunks,function(a,b) return a.Name<b.Name end)
++			local parts={}
++			for _,chunk in chunks do
++				table.insert(parts,buffer.tostring(encoding:Base64Decode(buffer.fromstring(chunk.Value))))
++			end
++			return encoding:DecompressBuffer(buffer.fromstring(table.concat(parts)),Enum.CompressionAlgorithm.Zstd)
++		end
++		-- One chain per page. Only a successful full target replaces a usable image.
++		local alive=true
++		local active: EditableImage?=nil
++		local pending: EditableImage?=nil
++		local retired: EditableImage?=nil
++		local function retire()
++			if retired then retired:Destroy();retired=nil end
++		end
++		local function stop()
++			alive=false
++			retire()
++			if pending then pending:Destroy();pending=nil end
++			if active then active:Destroy();active=nil end
++		end
++		page.Destroying:Once(stop)
++		script.Destroying:Once(stop)
++		local function valid():boolean
++			return alive and page.Parent==family and family.Parent==script.Parent
++		end
++		local function recover(width:number,height:number,previousStep:number)
++			local target=scales[1]
++			local dimensions=Vector2.new(width/target,height/target)
++			local function retry(attempt:number)
++				task.delay(2^attempt,function()
++					if not valid() then return end
++					-- Only one additional page allocation can be in flight, even across yields.
++					while upgrading and valid() do task.wait() end
++					if not valid() then return end
++					if not page:GetAttribute("Wanted") then
++						page:SetAttribute("UpgradePending",nil)
++						page:SetAttribute("AtlasRecovered",false)
++						return
++					end
++					upgrading=true
++					local ok,content=pcall(function()
++						local candidate=assets:CreateEditableImage({Size=dimensions})
++						if not candidate then return nil end
++						pending=candidate
++						local raw=decode()
++						assert(buffer.readu16(raw,0)==width and buffer.readu16(raw,2)==height)
++						local slice=os.clock()
++						local rgba=Pixels.resize(raw,width,0,0,width,height,target,function()
++							if os.clock()-slice>.005 then task.wait();slice=os.clock() end
++							assert(valid())
++						end)
++						candidate:WritePixelsBuffer(Vector2.zero,dimensions,rgba)
++						return Content.fromObject(candidate)
++					end)
++					if not ok or not content or not valid() or not page:GetAttribute("Wanted") then
++						if pending then pending:Destroy();pending=nil end
++						upgrading=false
++						if valid() then
++							if attempt<3 then retry(attempt+1) else
++								page:SetAttribute("UpgradePending",nil)
++								page:SetAttribute("AtlasRecovered",false)
++							end
++						end
++						return
++					end
++					retired,active,pending=active,pending,nil
++					for _,label in page:GetChildren() do
++						if label:IsA("ImageLabel") then
++							label.ImageRectOffset/=target/previousStep
++							label.ImageRectSize/=target/previousStep
++							label.ImageContent=content
++							label:SetAttribute("FieldMarkup",nil)
++						end
++					end
++					page:SetAttribute("TilePixels",128/target)
++					page:SetAttribute("DisplayMode","EditableImage")
++					page:SetAttribute("UpgradePending",nil)
++					page:SetAttribute("AtlasRecovered",true)
++					-- Deferred attribute listeners must finish before the old image is released.
++					task.delay(.25,function()
++						retire()
++						upgrading=false
++					end)
++				end)
++			end
++			retry(1)
++		end
+@@ -50,0 +145 @@
++			local w,h,used=0,0,1
+@@ -52,10 +147 @@
+-				local chunks={}
+-				for _,value in page:GetChildren() do
+-					if value:IsA("StringValue") then table.insert(chunks,value) end
+-				end
+-				table.sort(chunks,function(a,b) return a.Name<b.Name end)
+-				local parts={}
+-				for _,chunk in chunks do
+-					table.insert(parts,buffer.tostring(encoding:Base64Decode(buffer.fromstring(chunk.Value))))
+-				end
+-				local raw=encoding:DecompressBuffer(buffer.fromstring(table.concat(parts)),Enum.CompressionAlgorithm.Zstd)
++				local raw=decode()
+@@ -62,0 +149 @@
++				w,h=width,height
+@@ -72,0 +160 @@
++						used=step
+@@ -98,6 +186,13 @@
+-			if image then
+-				local owned=image
+-				if ok then script.Destroying:Once(function() owned:Destroy() end) else owned:Destroy() end
+-			end
+-			if not ok then page:SetAttribute("Failure",tostring(failure)) end
+-			page:SetAttribute("Ready",ok)
++			if not ok or not valid() then
++				if image then image:Destroy() end
++				if valid() then
++					page:SetAttribute("Failure",tostring(failure))
++					page:SetAttribute("Ready",false)
++				end
++				return
++			end
++			active=image
++			local low=task.delay~=nil and (not image or used>scales[1])
++			if low then page:SetAttribute("UpgradePending",true) end
++			page:SetAttribute("Ready",true)
++			if low then recover(w,h,used) end
+--- a/src/client/Bootstrap.client.luau
++++ b/src/client/Bootstrap.client.luau
+@@ -1042,0 +1043,15 @@
++				-- A local page upgrade must never overwrite a selected registered image.
++				if page:GetAttribute("UpgradePending") then
++					local upgrade=page:GetAttributeChangedSignal("AtlasRecovered"):Once(function()
++						if not page:GetAttribute("AtlasRecovered") or not tile.Parent or tile:GetAttribute("ContentId")~=id
++							or tile:GetAttribute("DisplayMode")=="RegisteredAtlas" or plate.Parent~=page then return end
++						tile.ImageRectOffset,tile.ImageRectSize=plate.ImageRectOffset,plate.ImageRectSize
++						tile.ImageContent=plate.ImageContent
++						tile:SetAttribute("DisplayMode",page:GetAttribute("DisplayMode"))
++						tile:SetAttribute("TilePixels",page:GetAttribute("TilePixels"))
++						tile:SetAttribute("FieldMarkup",nil)
++						local raster=tile:FindFirstChild("FieldRaster")
++						if raster then raster:Destroy() end
++					end)
++					tile.Destroying:Once(function() upgrade:Disconnect() end)
++				end
+@@ -1046 +1061 @@
+-				if type(markup)~="string" then return end
++				if type(markup)~="string" or tile:GetAttribute("DisplayMode")=="RegisteredAtlas" then return end
+@@ -1064 +1079 @@
+-				tile:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
++				local onSize=tile:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+@@ -1066 +1081 @@
+-				tile:GetPropertyChangedSignal("ImageTransparency"):Connect(function()
++				local onAlpha=tile:GetPropertyChangedSignal("ImageTransparency"):Connect(function()
+@@ -1068,0 +1084 @@
++				raster.Destroying:Once(function() onSize:Disconnect();onAlpha:Disconnect() end)
