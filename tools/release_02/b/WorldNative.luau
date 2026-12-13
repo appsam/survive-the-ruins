@@ -141,14 +141,13 @@ function World.start(source:Instance)
     local resident:any={}
     local retries:any={}
     local masks:any={}
-    local textures:any={}
     local models:any={}
-    local surfaces:any={}
+    local templates=script:FindFirstChild("NativePBR")
     local pending:any=nil
     local bridge:any=nil
     local base:any=nil
     local function state(key:string,mode:string)
-        local s:any={key=key,mode=mode,gen=generation,model=Instance.new("Model"),links={},saved={},refs={},styles={},colors={},hosts={},workers={},pbr=0,color=0,solid=0,n=0}
+        local s:any={key=key,mode=mode,gen=generation,model=Instance.new("Model"),links={},saved={},refs={},colors={},hosts={},workers={},pbr=0,color=0,solid=0,n=0}
         s.model.Name="ReleaseWorld_"..key
         return s
     end
@@ -170,7 +169,7 @@ function World.start(source:Instance)
             hosts+=count(s.hosts)
         end
         local prep=if pending then pending.n else 0
-        local measurements:{[string]:number}={Shown=visible,Preparing=prep,PBR=pbr,ColorMapOnly=color,SolidColor=solid,ImageHosts=hosts,NativeTemplates=count(models),Images=count(textures),Surfaces=count(surfaces),Masked=count(masks),Blocks=count(resident)}
+        local measurements:{[string]:number}={Shown=visible,Preparing=prep,PBR=pbr,ColorMapOnly=color,SolidColor=solid,ImageHosts=hosts,NativeTemplates=count(models),Images=0,Surfaces=pbr,NativePBR=pbr,Masked=count(masks),Blocks=count(resident)}
         for attr,val in measurements do
             if source:GetAttribute(attr)~=val then source:SetAttribute(attr,val) end
             if val>(source:GetAttribute("Peak"..attr) or -1) then source:SetAttribute("Peak"..attr,val) end
@@ -218,7 +217,6 @@ function World.start(source:Instance)
         s.model:Destroy()
         release(s,0)
         table.clear(s.links)
-        table.clear(s.styles)
         table.clear(s.saved)
     end
     local function current(s:any)
@@ -298,6 +296,34 @@ function World.start(source:Instance)
             s.workers[worker]=true
         end
     end
+    -- URI-backed SurfaceAppearance instances come only from the pinned build.
+    -- Keep templates detached from gameplay. Check all channels before cloning
+    -- and recheck on the clone before attaching it to this placement.
+    local function checkMaps(surface:any,r:any)
+        assert(surface:IsA("SurfaceAppearance") and surface.Name==r.mat)
+        assert(#surface:GetChildren()==0)
+        local channels=plan.materials[r.mat]
+        for _,role in {"ColorMap","NormalMap","RoughnessMap","MetalnessMap"} do
+            local expected=uri(channels[role])
+            local actual=surface[role.."Content"]
+            assert(actual==Content.fromUri(expected) or actual.Uri==expected,"material channel mismatch")
+        end
+    end
+    local function applyNative(part:any,r:any):boolean
+        if not templates or not templates:IsA("Folder") or templates.Parent~=script then return false end
+        local copy:any=nil
+        local ok=pcall(function()
+            local original:any=assert(templates:FindFirstChild(r.mat))
+            checkMaps(original,r)
+            copy=assert(original:Clone())
+            checkMaps(copy,r)
+            if r.tint then copy.Color=Color3.fromRGB(table.unpack(r.tint)) end
+            copy.Parent=part
+            assert(copy.Parent==part)
+        end)
+        if not ok and copy then copy:Destroy() end
+        return ok
+    end
     local function native(s:any,r:any)
         assert(ready(plan,r))
         local info=plan.meshes[r.geometry]
@@ -314,55 +340,13 @@ function World.start(source:Instance)
             return p
         end)
         local m=plan.materials[r.mat]
-        -- Keep one reference per style per tile. A failed channel or surface
-        -- must release everything acquired for this attempt before trying color.
-        local appearance:any=s.styles[r.mat]
-        local mark=#s.refs
-        if appearance==nil then
-            local ok,result=pcall(function()
-                local channels:any={}
-                for _,role in {"ColorMap","NormalMap","RoughnessMap","MetalnessMap"} do
-                    local h=m[role]
-                    local image=retain(s,textures,h,function()
-                        return assert(services:CreateEditableImageAsync(Content.fromUri(uri(h))),"image budget")
-                    end)
-                    channels[role]=Content.fromObject(image)
-                end
-                return retain(s,surfaces,r.mat,function()
-                    return assert(services:CreateSurfaceAppearanceAsync(channels),"surface budget")
-                end)
-            end)
-            assert(current(s),"cancelled")
-            if not ok then
-                release(s,mark)
-            end
-            appearance=if ok then result else false
-            s.styles[r.mat]=appearance
-        end
         local part=template:Clone()
         part.Parent=s.model
         part.Name=r.owner
         part:SetAttribute("Layer",r.layer)
         part.CFrame=CFrame.new(table.unpack(r.center))
-        local attached=false
-        if appearance then
-            local surf:any=nil
-            attached=pcall(function()
-                surf=(appearance :: any):Clone()
-                for _,role in {"ColorMap","NormalMap","RoughnessMap","MetalnessMap"} do
-                    assert(surf[role.."Content"].Object==textures[m[role]].obj,"incomplete surface")
-                end
-                if r.tint then surf.Color=Color3.fromRGB(table.unpack(r.tint)) end
-                surf.Parent=part
-                assert(surf.Parent==part)
-            end)
-            if not attached then
-                if surf then surf:Destroy() end
-                release(s,mark)
-                s.styles[r.mat]=false
-            end
-        end
-        if attached then
+        if applyNative(part,r) then
+            part:SetAttribute("NativeMaterialKey",r.mat)
             s.pbr+=1
             part:SetAttribute("MaterialMode","PBR")
         else

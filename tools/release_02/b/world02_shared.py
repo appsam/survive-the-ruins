@@ -6,13 +6,14 @@ import csv
 import hashlib
 import json
 import re
+import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 PLAYABLE = "0638bebccd55fe9c46529f89119bd1df4301dae67af142d5a9ff6be3f82ac043"
 PLAN = "facf5a2e0d4bd3ccb0f8f233542e0747e00addb6b6fc41bf8b2d4bd642565fdd"
 BOOT = "58ce742e7c4cf4efa926e224d269fb7ad5e668c1f3ddaec6eff46469a568ee1a"
 OLD = "29b711baf448d2c31fc334eed6cf5c24b466fbbfd9c71a1b955e47225d0cac43"
-NEW = "9ae89d5e42ee022dd2e229ddc944eafffbcf28c6048549184866a0bbbc6a4add"
+NEW = "d8f20bd2f3100ac6b4ebaa2df2ab539295ae1c24df728dc243bde20087d29090"
 LOCK = {
     "01.csv": "dba8e45cb5d21dfd163bda8cc30ad60ec7789da97f7c26581d1ed430eee5cf04",
     "02.csv": "fcd320669327ed813c107f214d288620a3d481aa68e07361e5cdd88124d9dc90",
@@ -280,6 +281,88 @@ def locate(tree):
     return src(mod), chunks, raw
 
 
+CHANNELS = ("ColorMap", "MetalnessMap", "NormalMap", "RoughnessMap")
+
+
+def _images(review, assets, bound):
+    # New image IDs arrive exclusively via reconcile. Reused images must also
+    # match the pinned prior receipt, including the historical reuse aliases.
+    def rows(f):
+        raw = checked(Path(review) / "registration" / f, LOCK[f])
+        return csv.DictReader(raw.decode("utf-8-sig").splitlines())
+
+    prior = {r["assetId"]: r for r in rows("existing70.csv")}
+    approved = {}
+    for r in rows("world/resources.csv"):
+        if r["kind"] != "Image":
+            continue
+        h = r["sha256"]
+        if h not in assets:
+            continue
+        uid = assets[h]
+        require(asset_id(uid), "invalid image ID")
+        if r["assetId"]:
+            old = prior.get(uid)
+            require(
+                old
+                and uid == r["assetId"]
+                and old["kind"] == "Image"
+                and old["creator"] == "11384580889"
+                and old["scope"] == "10785089729"
+                and old["moderation"] == "Approved"
+                and old["key"] == r["registeredKey"]
+                and old["uploadSHA256"] == r["registeredSHA"],
+                "unverified reused image",
+            )
+        else:
+            require(
+                bound.get(h) == uid and r["nativeSHA"] == h and uid not in prior,
+                "unverified image",
+            )
+        approved[h] = uid
+    return approved
+
+
+def _surface_folder(tree, materials, approved):
+    used = {n.get("referent") for n in tree.iter("Item")}
+
+    def item(kind, key):
+        ref = "RBX" + sha(("STR02B/" + kind + "/" + key).encode())[:32]
+        require(ref not in used, "template referent collision")
+        used.add(ref)
+        obj = ET.Element("Item", {"class": kind, "referent": ref})
+        props = ET.SubElement(obj, "Properties")
+        ET.SubElement(props, "string", name="Name").text = key
+        return obj, props
+
+    folder, _ = item("Folder", "NativePBR")
+    selected = {}
+    for key, channels in sorted(materials.items()):
+        require(
+            re.fullmatch("[0-9a-f]{16}", key) and set(channels) == set(CHANNELS),
+            "invalid material",
+        )
+        if not all(h in approved for h in channels.values()):
+            continue
+        obj, props = item("SurfaceAppearance", key)
+        ET.SubElement(props, "token", name="AlphaMode").text = "0"
+        color = ET.SubElement(props, "Color3", name="Color")
+        for axis in "RGB":
+            ET.SubElement(color, axis).text = "1"
+        selected[key] = {}
+        for role in CHANNELS:
+            uid = approved[channels[role]]
+            require(asset_id(uid), "unexpected channel ID")
+            node = ET.SubElement(props, "Content", name=role + "Content")
+            ET.SubElement(node, "uri").text = "rbxassetid://" + uid
+            selected[key][role] = uid
+        ET.SubElement(props, "token", name="ResampleMode").text = "0"
+        ET.SubElement(props, "int", name="SurfaceSlot").text = "-1"
+        # Never inherit a template's TexturePackContent, tags or unrelated IDs.
+        folder.append(obj)
+    return folder, selected
+
+
 def apply(tree, review, receipt=None, receipt_sha256=None):
     """On A's in-memory tree only. A pins the actual reviewed file outside that file."""
     module, chunks, raw = locate(tree)
@@ -293,8 +376,19 @@ def apply(tree, review, receipt=None, receipt_sha256=None):
     plan = json.loads(raw)
     require(not set(bound).intersection(plan["assets"]), "prior binding collision")
     plan["assets"].update(bound)
+    (host,) = [
+        n for n in tree.iter("Item") if n.find("Properties/*[@name='Source']") is module
+    ]
+    require(
+        not any(name(i) == "NativePBR" for i in host.findall("Item")),
+        "duplicate NativePBR",
+    )
+    images = _images(review, plan["assets"], bound)
+    folder, selected = _surface_folder(tree, plan["materials"], images)
+    expected = (23, 6) if batches == ["01"] else (48, 14)
+    require((len(images), len(selected)) == expected, "unexpected PBR coverage")
     text = json.dumps(plan, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    # Keep the exact 12 StringValue nodes and referents. No other scripts or data are changed.
+    # Preserve the 12 StringValue referents. Complete validation before mutating the tree.
     length = (len(text) + len(chunks) - 1) // len(chunks)
     require(length < 90000, "chunk size")
     values = [text[i : i + length] for i in range(0, len(text), length)]
@@ -302,6 +396,7 @@ def apply(tree, review, receipt=None, receipt_sha256=None):
     for node, v in zip(chunks, values):
         node.text = v
     module.text = module_text
+    host.append(folder)
     return dict(
         changed=True,
         batches=batches,
@@ -309,4 +404,7 @@ def apply(tree, review, receipt=None, receipt_sha256=None):
         loader=NEW,
         registered=len(plan["assets"]),
         receipt=receipt_sha256,
+        nativePBRTemplates=len(selected),
+        nativePBRImages=len(images),
+        nativePBRKeys=sorted(selected),
     )
